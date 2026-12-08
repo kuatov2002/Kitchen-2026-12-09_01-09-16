@@ -1,0 +1,14 @@
+{
+  "extraKnownMarketplaces": {
+    "obsidian-wiki": {
+      "source": {
+        "source": "github",
+        "repo": "Ar9av/obsidian-wiki"
+      }
+    }
+  },
+  "autoMemoryEnabled": false,
+  "enabledPlugins": {
+    "obsidian-wiki@obsidian-wiki": true
+  }
+}

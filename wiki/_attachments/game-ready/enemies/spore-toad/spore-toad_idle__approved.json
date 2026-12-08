@@ -1,0 +1,28 @@
+{
+ "name": "spore-toad_idle",
+ "frame_ms": [
+  125,
+  125,
+  125,
+  125,
+  125,
+  125
+ ],
+ "fps": 8,
+ "loop": true,
+ "hit_frame": null,
+ "cell_size": [
+  608,
+  608
+ ],
+ "sheet": "spore-toad_idle_sheet__approved.png",
+ "sheet_layout": "1 row, Grid by Cell Size",
+ "pivot": {
+  "x_px": 304.0,
+  "y_px_from_top": 578,
+  "x_norm": 0.5,
+  "y_norm_from_bottom": 0.0493
+ },
+ "world_scale": 1.0,
+ "note": "world_scale: multiply by this to get Tim-relative world size (Tim = 360 px tall)"
+}
