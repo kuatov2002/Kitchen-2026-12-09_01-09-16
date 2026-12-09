@@ -1,0 +1,129 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Kitchen
+{
+    public class Solid
+    {
+        public Rect rect;
+        public bool oneWay;   // shelves: stand on top, jump through from below, drop through with down + jump
+        public bool isFloor;  // the stone floor (moles travel only here)
+        public string name;
+        public float Top => rect.yMax;
+    }
+
+    /// <summary>Kinematic body: <see cref="pos"/> is the feet centre.</summary>
+    public class Body
+    {
+        public Vector2 pos;
+        public Vector2 size;
+        public Vector2 vel;
+        public bool grounded;
+        public Solid ground;
+        public Solid ignore;
+        public float ignoreTimer;
+        public int wallDir;          // -1/+1 when blocked horizontally this frame
+        public Solid wallSolid;
+        public bool collide = true;
+
+        public Rect Rect => new(pos.x - size.x * 0.5f, pos.y, size.x, size.y);
+    }
+
+    /// <summary>Axis-aligned room geometry and body movement (deterministic, no Physics2D).</summary>
+    [DefaultExecutionOrder(-900)]
+    public class Arena : MonoBehaviour
+    {
+        public static Arena I { get; private set; }
+        public readonly List<Solid> solids = new();
+        public Rect bounds = new(-13f, 0f, 26f, 14f);
+        public float FloorY = 0f;
+
+        void Awake() { I = this; }
+
+        public Solid Add(Rect r, bool oneWay, bool isFloor = false, string name = null)
+        {
+            var s = new Solid { rect = r, oneWay = oneWay, isFloor = isFloor, name = name };
+            solids.Add(s);
+            return s;
+        }
+
+        const float Eps = 0.001f;
+
+        public void Move(Body b, Vector2 delta)
+        {
+            if (b.ignoreTimer > 0f) { b.ignoreTimer -= GameTime.Delta; if (b.ignoreTimer <= 0f) b.ignore = null; }
+            b.wallDir = 0; b.wallSolid = null;
+            if (!b.collide) { b.pos += delta; return; }
+            // X
+            b.pos.x += delta.x;
+            foreach (var s in solids)
+            {
+                if (s.oneWay) continue;
+                var r = b.Rect;
+                if (r.xMax <= s.rect.xMin + Eps || r.xMin >= s.rect.xMax - Eps || r.yMax <= s.rect.yMin + Eps || r.yMin >= s.rect.yMax - Eps) continue;
+                // feet only just below the top: step up instead of being shoved sideways
+                float penUp = s.rect.yMax - r.yMin;
+                if (penUp <= 0.12f && b.vel.y <= 0.01f) { b.pos.y = s.rect.yMax; continue; }
+                // otherwise leave by the nearer free side; if both sides are blocked (wedged against a wall), go on top
+                float fromLeft = r.xMax - s.rect.xMin, fromRight = s.rect.xMax - r.xMin;
+                float leftX = b.pos.x - fromLeft, rightX = b.pos.x + fromRight;
+                bool leftFree = Free(leftX, b, s), rightFree = Free(rightX, b, s);
+                if (leftFree && (fromLeft <= fromRight || !rightFree)) { b.pos.x = leftX; b.wallDir = 1; }
+                else if (rightFree) { b.pos.x = rightX; b.wallDir = -1; }
+                else { b.pos.y = s.rect.yMax; continue; }
+                b.wallSolid = s;
+            }
+            b.pos.x = Mathf.Clamp(b.pos.x, bounds.xMin + b.size.x * 0.5f, bounds.xMax - b.size.x * 0.5f);
+            // Y
+            float prevBottom = b.pos.y, prevTop = b.pos.y + b.size.y;
+            b.pos.y += delta.y;
+            b.grounded = false; b.ground = null;
+            foreach (var s in solids)
+            {
+                var r = b.Rect;
+                if (r.xMax <= s.rect.xMin + Eps || r.xMin >= s.rect.xMax - Eps) continue;
+                if (delta.y <= 0f && prevBottom >= s.Top - 0.02f && b.pos.y <= s.Top + Eps)
+                {
+                    if (s.oneWay && s == b.ignore) continue;
+                    b.pos.y = s.Top; b.grounded = true; b.ground = s;
+                    if (b.vel.y < 0f) b.vel.y = 0f;
+                }
+                else if (!s.oneWay && delta.y > 0f && prevTop <= s.rect.yMin + Eps && r.yMax > s.rect.yMin)
+                {
+                    b.pos.y = s.rect.yMin - b.size.y;
+                    if (b.vel.y > 0f) b.vel.y = 0f;
+                }
+            }
+        }
+
+        bool Free(float x, Body b, Solid except)
+        {
+            var r = new Rect(x - b.size.x * 0.5f, b.pos.y, b.size.x, b.size.y);
+            if (r.xMin < bounds.xMin || r.xMax > bounds.xMax) return false;
+            foreach (var o in solids)
+            {
+                if (o == except || o.oneWay) continue;
+                if (r.xMax > o.rect.xMin + Eps && r.xMin < o.rect.xMax - Eps && r.yMax > o.rect.yMin + Eps && r.yMin < o.rect.yMax - Eps) return false;
+            }
+            return true;
+        }
+
+        /// <summary>Highest standable surface under x at or below y (for landing targets and the mole).</summary>
+        public Solid SurfaceBelow(float x, float y, bool floorOnly = false)
+        {
+            Solid best = null;
+            foreach (var s in solids)
+            {
+                if (floorOnly && !s.isFloor) continue;
+                if (x < s.rect.xMin || x > s.rect.xMax || s.Top > y + 0.05f) continue;
+                if (best == null || s.Top > best.Top) best = s;
+            }
+            return best;
+        }
+
+        public Solid Floor
+        {
+            get { foreach (var s in solids) if (s.isFloor) return s; return null; }
+        }
+    }
+}

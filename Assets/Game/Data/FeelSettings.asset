@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e9d86d24d0e9494bbb0795aa4d74dba, type: 3}
+  m_Name: FeelSettings
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FeelSettings
+  timHeight: 1.8
+  runSpeed: 4.14
+  stickDeadzone: 0.3
+  jumpHeight: 3
+  jumpRiseTime: 0.3
+  fallGravityMult: 1.9
+  jumpCutMult: 0.45
+  fastFallGravityMult: 2.8
+  maxFallSpeed: 17
+  fastFallMaxSpeed: 26
+  coyoteTime: 0.12
+  jumpBuffer: 0.15
+  ledgeAssistHeight: 0.6
+  dropThroughTime: 0.25
+  attackBuffer: 0.25
+  rollBuffer: 0.25
+  rollInvuln: 0.35
+  rollDuration: 0.36
+  rollDistance: 2.7
+  rollCooldown: 0.4
+  rollAttackCancelFrom: 0.24
+  rollFrontLoad: 0.45
+  airControlInAttack: 5
+  missComboDelay: 0.034
+  freezeCutMinFrames: 3
+  rollReadyGlint: 0.08
+  invulnAfterHit: 1
+  hurtDuration: 0.22
+  hurtKnockDistance: 1.2
+  hurtKnockTime: 0.22
+  hurtHitstopFrames: 8
+  hurtShake: 1
+  blinkHz: 15
+  maxHp: 100
+  snackDuration: 0.6
+  snackHeal: 35
+  snackCharges: 2
+  bongPushTim: 0.35
+  bongPushAttacker: 0.8
+  bongHitstopFrames: 4
+  bongShake: 0.2
+  plopDiveSpeed: 22
+  plopStartHop: 2.5
+  plopMinHeight: 0.8
+  airHitHang: 1.5
+  airHitboxDrop: 0.35
+  plopCancelFrom: 0.2
+  plopLandingGrace: 0.034
+  impactFlashFrames: 2
+  killExtraHitstopFrames: 5
+  killExtraHitstopFramesBusy: 2
+  heavyKillMinHitstopFrames: 10
+  lastEnemySlowScale: 0.25
+  lastEnemySlowTime: 0.45
+  sparkScale: 0.6
+  sparkScaleJitter: 0.15
+  sparkRotJitter: 25
+  pitchJitter: 0.065
+  knockCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 3.2
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  landSquash: 0.78
+  jumpStretch: 1.18
+  squashReturn: 14
+  stepInterval: 0.25
+  deathRestartDelay: 1.1
+  waveBreak: 2
+  waveBreakAfterPickup: 0.5
+  provisionHomingDelay: 0.4
+  provisionSpeed: 14
+  shakeGain: 0.16
+  rumbleGain: 1

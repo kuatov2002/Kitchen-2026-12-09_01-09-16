@@ -1,0 +1,705 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Kitchen
+{
+    /// <summary>Tim with the frying pan. Ticked by <see cref="CombatWorld"/> in a fixed order each frame.</summary>
+    public class Player : MonoBehaviour, IHittable
+    {
+        public enum State { Move, Attack, PlopDive, PlopLand, Bong, Snack, Roll, Hurt, Dead }
+
+        [Header("Data")]
+        public AnimLibrary lib;
+        public AttackData[] combo = new AttackData[3];
+        public AttackData plop;
+        public SpriteRenderer spriteRenderer;
+        public Vector2 bodySize = new(0.6f, 1.6f);
+
+        public Body body = new();
+        public SpriteFx fx;
+        public FramePlayer anim;
+        public GameInput input;
+
+        public State state;
+        public float hp;
+        public int snacks;
+        public int facing = 1;
+        public float stateT;
+        public int comboIndex;
+
+        // input buffer timestamps (game time, so hit-stop never eats a press)
+        float _jumpT = -99f, _attackT = -99f, _rollT = -99f, _snackT = -99f, _specialT = -99f;
+        float _lastGroundedT = -99f;
+        bool _jumpCut, _airRollUsed, _wasGrounded = true, _bongToggleOn, _anyHit, _missChecked;
+        float _rollStartT = -99f, _rollCdUntil = -99f, _invulnUntil = -99f, _rollDir = 1f;
+        float _lungeSpeed, _lungeEnd, _knockDist, _knockTime, _knockDir, _knockT, _stepT;
+        bool _plopHit, _attackFromAir, _rollDenied;
+        float _contactReal = -1f, _rollDeniedT = -99f;
+        float _landT = -99f, _fallTime, _airT;
+        readonly List<IHittable> _hitThisSwing = new(8);
+        AttackData _atk;
+        FeelSettings F => FeelSettings.I;
+
+        // measurements for tests, bots and the review table
+        public float LastAttackPressGameTime { get; private set; } = -1f;
+        public int LastAttackStartFrame { get; private set; } = -1;
+        public float LastAttackStartGameTime { get; private set; } = -1f;
+        public float LastHitGameTime { get; private set; } = -1f;
+        public int LastHitFrame { get; private set; } = -1;
+        public int HitsLanded { get; private set; }
+        public int BlockCount { get; private set; }
+        public int RollCount { get; private set; }
+        public float RollStartGameTime => _rollStartT;
+        public float InvulnUntil => _invulnUntil;
+        public event System.Action<string> OnEvent;
+
+        public Team Team => Team.Player;
+        public Vector2 Center => body.pos + new Vector2(0f, body.size.y * 0.5f);
+        public Rect Hurtbox => new(body.pos.x - 0.28f, body.pos.y, 0.56f, state == State.Roll ? 0.9f : 1.55f);
+        public bool Targetable => state != State.Dead;
+        public bool Grounded => body.grounded;
+        public bool OnFloor => body.grounded && body.ground != null && body.ground.isFloor;
+
+        public bool Invulnerable =>
+            state == State.Dead ||
+            (state == State.Roll && GameTime.Now - _rollStartT < F.rollInvuln - 0.0005f) ||
+            GameTime.Now < _invulnUntil - 0.0005f;
+
+        public void Init(Vector2 pos)
+        {
+            input ??= new GameInput();
+            if (fx == null) { fx = new SpriteFx(spriteRenderer); anim = new FramePlayer(spriteRenderer); }
+            body.size = bodySize;
+            body.pos = pos; body.vel = Vector2.zero;
+            body.grounded = false; body.ground = null; body.ignore = null;   // a teleport is not standing anywhere until the first step
+            hp = F.maxHp; snacks = F.snackCharges;
+            state = State.Move; stateT = 0f; facing = 1;
+            _jumpT = _attackT = _rollT = _snackT = _specialT = -99f;
+            _invulnUntil = -99f; _rollCdUntil = -99f; _rollStartT = -99f; _lastGroundedT = -99f; _wasGrounded = true; _airRollUsed = false;
+            _knockT = _knockTime = 0f; _bongToggleOn = false; comboIndex = 0;
+            fx.alpha = 1f; fx.squash = fx.hold = Vector2.one; fx.facing = 1;
+            Combat.Player = this;
+            PlayAnim("tim_idle");
+            fx.Tick();
+        }
+
+        void OnDestroy()
+        {
+            if (Combat.Player == this) Combat.Player = null;
+            input?.Dispose();
+        }
+
+        void PlayAnim(string n, bool restart = true) => anim.Play(lib.Get(n), restart);
+
+        bool Buffered(float t, float window) => GameTime.Now - t <= window;
+
+        int InputX()
+        {
+            float x = input.Move.x;
+            if (Mathf.Abs(x) < F.stickDeadzone) return 0;
+            return x > 0 ? 1 : -1;
+        }
+
+        bool DownHeld => input.Move.y < -0.5f;
+
+        void ReadInput()
+        {
+            float now = GameTime.Now;
+            if (input.jump.WasPressedThisFrame()) _jumpT = now;
+            if (input.attack.WasPressedThisFrame()) { _attackT = now; LastAttackPressGameTime = now; Log(state == State.Move ? "press_attack" : "press_attack_buffered"); }
+            if (input.roll.WasPressedThisFrame())
+            {
+                _rollT = now;
+                if (now < _rollCdUntil - F.rollBuffer) { _rollDenied = true; _rollDeniedT = now; }   // too early even for the buffer
+            }
+            if (input.snack.WasPressedThisFrame()) _snackT = now;
+            if (input.special.WasPressedThisFrame()) { _specialT = now; if (GameSettings.BongToggle) _bongToggleOn = !_bongToggleOn; }
+        }
+
+        bool BongWanted => GameSettings.BongToggle ? _bongToggleOn : input.special.IsPressed();
+
+        /// <summary>A press that turns into a roll, Bong or jump once time runs again (mirrors TryDefend).
+        /// Death and the plop keep their whole freeze: they commit.</summary>
+        bool DefensivePressed()
+        {
+            if (state == State.Dead || state == State.PlopDive || state == State.PlopLand) return false;
+            if (input.roll.WasPressedThisFrame() && GameTime.Now >= _rollCdUntil - F.rollBuffer) return true;
+            if (state == State.Hurt || state == State.Snack) return false;
+            return (input.special.WasPressedThisFrame() && body.grounded) || (input.jump.WasPressedThisFrame() && !DownHeld && CanJumpNow);
+        }
+
+        /// <summary>A roll pressed too early in the cooldown (before the buffer can hold it) is not silently lost:
+        /// when the roll comes back Tim glints and clicks, so the player sees why nothing happened and that it is ready.</summary>
+        void RollReadyCue()
+        {
+            if (!_rollDenied || GameTime.Now < _rollCdUntil) return;
+            _rollDenied = false;
+            if (state == State.Roll || Buffered(_rollT, F.rollBuffer) || GameTime.Now - _rollDeniedT > 0.6f) return;   // a queued roll fires now: no extra click
+            fx.Glint(F.rollReadyGlint);
+            Sfx.I?.Play("roll_ready", 0.5f, 1f, 0.03f);
+            Log("roll_ready");
+        }
+
+        void Log(string e)
+        {
+            OnEvent?.Invoke(e);
+            if (CombatLog.Enabled) CombatLog.Add("tim", e);
+        }
+
+        // ------------------------------------------------------------------ tick
+        public void Tick(float dt)
+        {
+            if (input == null || (TimeManager.I && TimeManager.I.Paused)) return;
+            ReadInput();
+            // no freeze adds to the wait for a defensive move: a roll/jump/Bong press cuts it after 3 frames
+            if (GameTime.Frozen && TimeManager.I && DefensivePressed() && TimeManager.I.CutHitStop(F.freezeCutMinFrames)) Log("freeze_cut");
+            RollReadyCue();
+            if (dt > 0f)
+            {
+                stateT += dt;
+                switch (state)
+                {
+                    case State.Move: TickMove(dt); break;
+                    case State.Attack: TickAttack(dt); break;
+                    case State.PlopDive: TickPlopDive(dt); break;
+                    case State.PlopLand: TickPlopLand(dt); break;
+                    case State.Bong: TickBong(dt); break;
+                    case State.Snack: TickSnack(dt); break;
+                    case State.Roll: TickRoll(dt); break;
+                    case State.Hurt: TickHurt(dt); break;
+                    case State.Dead: TickDead(dt); break;
+                }
+                anim.Tick(dt);
+            }
+            // invulnerability blink after a hit (not during the roll's own i-frames)
+            bool blink = GameTime.Now < _invulnUntil && state != State.Dead;
+            fx.alpha = blink ? (Mathf.Repeat(GameTime.Now * F.blinkHz, 1f) < 0.5f ? 0.3f : 1f) : 1f;
+            fx.facing = facing;
+            transform.position = body.pos;
+            fx.Tick();
+        }
+
+        // ------------------------------------------------------------------ move
+        void TickMove(float dt)
+        {
+            int x = InputX();
+            if (x != 0) facing = x;
+            body.vel.x = x * F.runSpeed;
+            if (body.grounded) { _lastGroundedT = GameTime.Now; _airRollUsed = false; }
+
+            if (Buffered(_jumpT, F.jumpBuffer))
+            {
+                if (DownHeld && body.grounded && body.ground != null && body.ground.oneWay) DropThrough();
+                else if (body.grounded || GameTime.Now - _lastGroundedT <= F.coyoteTime) Jump();
+            }
+            if (TryActions()) return;
+            Gravity(dt, 1f);
+            Step(dt, x);
+            if (body.grounded)
+            {
+                if (x != 0) PlayAnim("tim_run", false); else PlayAnim("tim_idle", false);
+                _stepT += dt;
+                if (x != 0 && _stepT >= F.stepInterval)
+                {
+                    _stepT = 0f;
+                    Sfx.I?.Play("step", 0.35f);
+                    Fx.I?.Spawn("vfx_dust", body.pos + new Vector2(-facing * 0.25f, 0f), 0, 0.45f, facing, 18);
+                }
+            }
+            else PlayAnim(body.vel.y > 0f ? "tim_jump-rise" : "tim_jump-fall", false);
+        }
+
+        /// <summary>Roll > attack/plop > snack > bong. Returns true when the state changed.</summary>
+        bool TryActions()
+        {
+            if (Buffered(_rollT, F.rollBuffer) && CanRoll()) { StartRoll(); return true; }
+            if (Buffered(_attackT, F.attackBuffer))
+            {
+                if (!body.grounded && DownHeld && HeightAboveGround() >= F.plopMinHeight) StartPlop();
+                else StartAttack(0);
+                return true;
+            }
+            if (Buffered(_snackT, 0.1f) && body.grounded && snacks > 0) { StartSnack(); return true; }
+            if (BongWanted && body.grounded) { StartBong(); return true; }
+            return false;
+        }
+
+        void Jump()
+        {
+            _jumpT = -99f; _lastGroundedT = -99f;
+            body.vel.y = 2f * F.jumpHeight / F.jumpRiseTime;
+            body.grounded = false;
+            _jumpCut = false;
+            fx.Squash(0.82f, F.jumpStretch);
+            Sfx.I?.Play("jump", 0.5f);
+            Fx.I?.Spawn("vfx_dust", body.pos, 0, 0.6f, facing, 18);
+            Log("jump");
+        }
+
+        void DropThrough()
+        {
+            _jumpT = -99f;
+            body.ignore = body.ground; body.ignoreTimer = F.dropThroughTime;
+            body.grounded = false; body.pos.y -= 0.05f; body.vel.y = -1f;
+            Log("drop");
+        }
+
+        void Gravity(float dt, float mult)
+        {
+            float g = 2f * F.jumpHeight / (F.jumpRiseTime * F.jumpRiseTime);
+            if (body.vel.y > 0f && !input.jump.IsPressed() && !_jumpCut) { body.vel.y *= F.jumpCutMult; _jumpCut = true; }
+            float maxFall = F.maxFallSpeed;
+            if (body.vel.y <= 0f) g *= F.fallGravityMult;
+            if (!body.grounded && DownHeld && state == State.Move) { g *= F.fastFallGravityMult; maxFall = F.fastFallMaxSpeed; }
+            body.vel.y = Mathf.Max(body.vel.y - g * mult * dt, -maxFall);
+        }
+
+        void Step(float dt, int pushDir)
+        {
+            Arena.I.Move(body, body.vel * dt);
+            if (body.grounded && body.vel.y <= 0f) _lastGroundedT = GameTime.Now;
+            // auto-grab: pushing into a ledge whose top is within reach snaps Tim onto it
+            if (pushDir != 0 && body.wallDir == pushDir && body.wallSolid != null)
+            {
+                float rise = body.wallSolid.Top - body.pos.y;
+                if (rise > 0f && rise <= F.ledgeAssistHeight)
+                {
+                    body.pos.y = body.wallSolid.Top + 0.001f;
+                    body.pos.x += pushDir * 0.12f;
+                    body.vel.y = 0f;
+                    Arena.I.Move(body, new Vector2(0f, -0.01f));
+                    Log("ledge_grab");
+                }
+            }
+            // the roll passes through enemies; the swing step may press into a body instead of stopping dead at it
+            if (state != State.Roll && !(state == State.Attack && stateT <= _lungeEnd)) Separate();
+            if (!body.grounded) _airT += GameTime.Delta;
+            bool landed = body.grounded && !_wasGrounded;
+            if (landed) { _landT = GameTime.Now; _fallTime = _airT; }
+            if (body.grounded) _airT = 0f;
+            if (landed && state != State.PlopDive)
+            {
+                fx.Squash(1.22f, F.landSquash);
+                Sfx.I?.Play("land", 0.45f);
+                Fx.I?.Spawn("vfx_dust", body.pos, 0, 0.8f, facing, 18);
+                Log("land");
+            }
+            _wasGrounded = body.grounded;
+        }
+
+        /// <summary>Tim can't walk through enemies (only the roll passes through).</summary>
+        void Separate()
+        {
+            var me = new Rect(body.pos.x - body.size.x * 0.5f, body.pos.y, body.size.x, body.size.y);
+            foreach (var e in Combat.Enemies)
+            {
+                if (!e.Solid) continue;
+                var r = e.body.Rect;
+                if (!me.Overlaps(r)) continue;
+                float push = body.pos.x < e.body.pos.x ? r.xMin - me.xMax : r.xMax - me.xMin;
+                if (Mathf.Abs(push) < 0.4f) body.pos.x += push * 0.5f;
+            }
+        }
+
+        // ------------------------------------------------------------------ attack
+        void StartAttack(int i)
+        {
+            _attackT = -99f;
+            int x = InputX();
+            if (x != 0) facing = x;
+            else if (NearestInFront(_atkMagnet(i)) == null) { facing = -facing; if (NearestInFront(_atkMagnet(i)) == null) facing = -facing; }   // neutral stick: swing at the enemy behind
+            state = State.Attack; stateT = 0f; comboIndex = i; _attackFromAir = !body.grounded; _contactReal = -1f;
+            _atk = combo[i];
+            anim.Play(lib.Get(_atk.anim));
+            _hitThisSwing.Clear(); _anyHit = false; _missChecked = false;
+            // small step forward with a soft pull to the enemy in front
+            float dist = _atk.lungeDistance;
+            var target = NearestInFront(_atk.magnetRange);
+            if (target != null)
+            {
+                float gap = Mathf.Abs(target.Center.x - body.pos.x) - (target.Hurtbox.width * 0.5f + 0.55f);
+                dist = Mathf.Clamp(gap, _atk.lungeDistance * 0.6f, _atk.lungeDistance * 2.2f);   // always a small step, pulled further toward a target
+            }
+            _lungeSpeed = dist / Mathf.Max(0.01f, _atk.lungeMs / 1000f);
+            _lungeEnd = _atk.lungeMs / 1000f;
+            body.vel.x = 0f;
+            if (body.vel.y > 0f) body.vel.y *= 0.5f;
+            Sfx.I?.Play(i == 2 ? "swing_heavy" : "swing", 0.7f);
+            fx.Squash(1.08f, 0.94f);
+            LastAttackStartFrame = Time.frameCount;
+            LastAttackStartGameTime = GameTime.Now;
+            Log("attack" + (i + 1));
+        }
+
+        float _atkMagnet(int i) => combo[i] ? combo[i].magnetRange : 1.8f;
+
+        IHittable NearestInFront(float range)
+        {
+            IHittable best = null; float bd = range;
+            foreach (var e in Combat.Enemies)
+            {
+                if (!e.Targetable) continue;
+                float dx = (e.Center.x - body.pos.x) * facing;
+                if (dx < -0.2f || dx > bd || Mathf.Abs(e.Center.y - Center.y) > 1.3f) continue;
+                bd = dx; best = e;
+            }
+            return best;
+        }
+
+        /// <summary>The swing commits only for its active window (contact + 100 ms). Before contact and in recovery a roll,
+        /// the Bong or a jump cancels it at once; inside the window they are buffered and fire on its last frame. Turning is
+        /// free outside the window; walking ends the swing on its last art frame. In the air Tim keeps half his air control.</summary>
+        void TickAttack(float dt)
+        {
+            int x = InputX();
+            float hitT = anim.Anim ? anim.Anim.HitTime : 0.134f;
+            float activeEnd = hitT + _atk.activeMs / 1000f;
+            bool active = stateT + dt * 0.5f >= hitT && stateT < activeEnd;
+            // the lock after contact counts real time from the contact, through the freeze: a freeze never adds to it
+            if (active && _contactReal >= 0f && GameTime.RealNow - _contactReal >= _atk.activeMs / 1000f - 0.0005f) active = false;
+            bool afterContact = !active && stateT + dt * 0.5f >= hitT;
+            if (!active && !afterContact && x != 0 && x != facing) { facing = x; Log("turn"); }
+            if (body.grounded) body.vel.x = stateT <= _lungeEnd ? facing * _lungeSpeed : 0f;
+            else body.vel.x = Mathf.Lerp(body.vel.x, x * F.runSpeed, 1f - Mathf.Exp(-F.airControlInAttack * dt));
+            Gravity(dt, body.grounded ? 1f : 0.35f);
+            Step(dt, 0);
+            // contact on the frame closest to the hit time
+            if (stateT + dt * 0.5f >= hitT && stateT - dt < activeEnd) ResolveHits(_atk, AttackRect(_atk));
+            if (!_missChecked && stateT >= activeEnd)
+            {
+                _missChecked = true;
+                if (!_anyHit) { Sfx.I?.Play(_atk.missSfx, 0.55f); Log("miss"); }
+            }
+            if (!active && TryDefend()) return;
+            // next swing: earlier after a hit than after a whiff; after the heavy the string loops
+            float comboFrom = _anyHit ? _atk.comboFromMs / 1000f : Mathf.Max(_atk.comboFromMs / 1000f, activeEnd + F.missComboDelay);
+            if (Buffered(_attackT, F.attackBuffer) && stateT >= comboFrom) { StartAttack(comboIndex < 2 ? comboIndex + 1 : 0); return; }
+            // stick against the swing after the active window: turn and run at once (holding forward keeps the follow-through)
+            if (afterContact && x != 0 && x != facing)
+            {
+                facing = x; state = State.Move; stateT = 0f;
+                if (body.grounded) { body.vel.x = x * F.runSpeed; PlayAnim("tim_run"); } else PlayAnim(body.vel.y > 0f ? "tim_jump-rise" : "tim_jump-fall");
+                Log("turn_out");
+                return;
+            }
+            float lastFrame = anim.Anim ? anim.Anim.Duration - anim.Anim.frameMs[anim.Anim.frameMs.Length - 1] / 1000f : 0.4f;
+            bool walkOut = x != 0 && stateT >= lastFrame;
+            bool landedInRecovery = _attackFromAir && body.grounded && stateT >= activeEnd;
+            if (anim.Finished || walkOut || landedInRecovery) { state = State.Move; stateT = 0f; PlayAnim(x != 0 && body.grounded ? "tim_run" : "tim_idle"); }
+        }
+
+        bool CanJumpNow => body.grounded || GameTime.Now - _lastGroundedT <= F.coyoteTime;
+
+        /// <summary>Defence and movement escapes, in priority order: roll, Bong, jump. Returns true when one fired.</summary>
+        bool TryDefend()
+        {
+            if (Buffered(_rollT, F.rollBuffer) && CanRoll()) { _bongToggleOn = false; StartRoll(); return true; }
+            if (BongWanted && body.grounded && state != State.Bong) { StartBong(); return true; }
+            if (Buffered(_jumpT, F.jumpBuffer) && !DownHeld && CanJumpNow)
+            {
+                _bongToggleOn = false;
+                state = State.Move; stateT = 0f;
+                Jump();
+                PlayAnim("tim_jump-rise");
+                return true;
+            }
+            return false;
+        }
+
+        public Rect AttackRect(AttackData a)
+        {
+            float cx = body.pos.x + facing * a.hitboxOffset.x;
+            float cy = body.pos.y + a.hitboxOffset.y;
+            float drop = !body.grounded && state == State.Attack ? F.airHitboxDrop : 0f;
+            return new Rect(cx - a.hitboxSize.x * 0.5f, cy - a.hitboxSize.y * 0.5f - drop, a.hitboxSize.x, a.hitboxSize.y + drop);
+        }
+
+        void ResolveHits(AttackData a, Rect hb)
+        {
+            int frameHits = 0;
+            for (int i = Combat.Enemies.Count - 1; i >= 0; i--)
+            {
+                var e = Combat.Enemies[i];
+                if (!e.Targetable || _hitThisSwing.Contains(e) || !hb.Overlaps(e.Hurtbox)) continue;
+                _hitThisSwing.Add(e);
+                var point = Combat.ContactPoint(hb, e.Hurtbox);
+                int dir = state == State.PlopLand ? (e.Center.x >= body.pos.x ? 1 : -1) : facing;
+                var info = new HitInfo
+                {
+                    team = Team.Player, damage = a.damage, point = point, dir = dir, knockDistance = a.knockDistance,
+                    knockTime = a.knockTime, stun = a.stun, stunsHeavy = a.stunsHeavy, hitstopFrames = a.hitstopFrames,
+                    blockable = true, source = this, attack = a
+                };
+                var r = e.TakeHit(info);
+                if (r == HitResult.Ignored) continue;
+                _anyHit = true; HitsLanded++; frameHits++;
+                if (_contactReal < 0f) _contactReal = GameTime.RealNow;
+                LastHitGameTime = GameTime.Now; LastHitFrame = Time.frameCount;
+                Combat.PlayerHitFeedback(a, e, r, point, dir);
+            }
+            // reflected projectiles can be batted too
+            Projectile.HitByPlayer(hb, facing);
+            if (frameHits > 0 && !body.grounded) body.vel.y = Mathf.Max(body.vel.y, F.airHitHang);   // a hit in the air keeps Tim up for the next swing
+            if (frameHits > 1) TimeManager.I?.AddHitStop(Mathf.Min(frameHits - 1, 2));   // more victims, a little more crunch
+        }
+
+        // ------------------------------------------------------------------ plop
+        float HeightAboveGround()
+        {
+            var s = Arena.I.SurfaceBelow(body.pos.x, body.pos.y);
+            return s != null ? body.pos.y - s.Top : body.pos.y;
+        }
+
+        void StartPlop()
+        {
+            _attackT = -99f;
+            state = State.PlopDive; stateT = 0f;
+            body.vel = new Vector2(0f, F.plopStartHop);
+            fx.hold = new Vector2(0.8f, 1.3f);
+            PlayAnim("tim_plop-dive");
+            Sfx.I?.Play("swing_heavy", 0.7f, 0.85f);
+            Log("plop");
+        }
+
+        void TickPlopDive(float dt)
+        {
+            if (stateT > 0.06f) body.vel.y = -F.plopDiveSpeed;
+            body.vel.x = 0f;
+            Step(dt, 0);
+            if (body.grounded) BeginPlopLand();
+        }
+
+        void BeginPlopLand()
+        {
+            {
+                _attackT = -99f;
+                state = State.PlopLand; stateT = 0f;
+                fx.hold = Vector2.one; fx.Squash(1.45f, 0.6f);
+                PlayAnim(plop.anim);
+                _hitThisSwing.Clear(); _plopHit = false;
+                Fx.I?.Spawn("vfx_dust", body.pos + new Vector2(-0.5f, 0f), 0, 1.4f, -1, 18);
+                Fx.I?.Spawn("vfx_dust", body.pos + new Vector2(0.5f, 0f), 0, 1.4f, 1, 18);
+                // dust reaches the edges of the shockwave
+                Fx.I?.Spawn("vfx_dust", body.pos + new Vector2(-plop.hitboxSize.x * 0.5f, 0f), 0, 0.9f, -1, 18);
+                Fx.I?.Spawn("vfx_dust", body.pos + new Vector2(plop.hitboxSize.x * 0.5f, 0f), 0, 0.9f, 1, 18);
+                Fx.I?.Shake(plop.shake, Vector2.down);
+                Fx.I?.Rumble(plop.rumbleLow, plop.rumbleHigh, plop.rumbleTime);
+                Sfx.I?.Play("plop_land", 1f);
+                Log("plop_land");
+            }
+        }
+
+        void TickPlopLand(float dt)
+        {
+            body.vel.x = 0f;
+            Gravity(dt, 1f);
+            Step(dt, 0);
+            if (!_plopHit) { _plopHit = true; ResolveHits(plop, AttackRect(plop)); }
+            if (anim.Finished) { state = State.Move; stateT = 0f; PlayAnim("tim_idle"); }
+            else if (Buffered(_rollT, F.rollBuffer) && stateT > 0f && CanRoll()) StartRoll();   // as soon as the landing freeze ends
+            else if (stateT >= F.plopCancelFrom && TryDefend()) { }
+            else if (Buffered(_attackT, F.attackBuffer) && stateT >= F.plopCancelFrom) StartAttack(0);
+        }
+
+        // ------------------------------------------------------------------ bong
+        void StartBong()
+        {
+            state = State.Bong; stateT = 0f; body.vel.x = 0f;
+            PlayAnim("tim_bong");
+            Sfx.I?.Play("bong_up", 0.5f);
+            Log("bong");
+        }
+
+        void TickBong(float dt)
+        {
+            int x = InputX();
+            if (x != 0) facing = x;
+            body.vel.x = 0f;
+            Knock(dt);
+            Gravity(dt, 1f);
+            Step(dt, 0);
+            if (TryDefend()) return;
+            if (Buffered(_attackT, F.attackBuffer)) { _bongToggleOn = false; StartAttack(0); return; }
+            if (!BongWanted || !body.grounded) { state = State.Move; stateT = 0f; PlayAnim("tim_idle"); }
+            else if (anim.Anim && anim.Anim.animName == "tim_bong-hit" && anim.Finished) PlayAnim("tim_bong");
+        }
+
+        bool BlocksFrom(float attackerX) => state == State.Bong && Mathf.Sign(attackerX - body.pos.x) == facing;
+
+        void Blocked(in HitInfo hit, float attackerX)
+        {
+            BlockCount++;
+            PlayAnim("tim_bong-hit");
+            var p = new Vector2(body.pos.x + facing * 0.55f, body.pos.y + 1.0f);
+            var sp = Fx.I?.Spawn("vfx_impact", p, facing > 0 ? 180f : 0f, 0.75f, 1, 45);
+            if (sp != null) sp.unscaled = true;
+            Fx.I?.Shake(F.bongShake, new Vector2(-facing, 0));
+            Fx.I?.Rumble(0.2f, 0.6f, 0.1f);
+            // a blocked body thuds on the pan; a returned shot rings (its own departing ping comes from the projectile)
+            Sfx.I?.Play(hit.source is Projectile ? "block_clang" : "armor_clank", 1f, 1f, -1f, 1.3f);
+            TimeManager.I?.HitStop(F.bongHitstopFrames);
+            if (CombatLog.Enabled) CombatLog.Add("tim", "block hitstop=" + F.bongHitstopFrames);
+            _knockDir = -facing; _knockDist = F.bongPushTim; _knockTime = 0.15f; _knockT = 0f;
+            if (hit.source is Enemy en) en.BlockPush(facing * F.bongPushAttacker);
+            fx.Squash(0.9f, 1.08f);
+            Log("block");
+        }
+
+        // ------------------------------------------------------------------ snack
+        void StartSnack()
+        {
+            _snackT = -99f;
+            state = State.Snack; stateT = 0f; body.vel.x = 0f;
+            PlayAnim("tim_snack");
+            Sfx.I?.Play("snack_munch", 0.8f);
+            Log("snack_start");
+        }
+
+        void TickSnack(float dt)
+        {
+            body.vel.x = 0f;
+            Gravity(dt, 1f);
+            Step(dt, 0);
+            // the only committed action, except for the roll: dodging out costs time, not the charge
+            if (Buffered(_rollT, F.rollBuffer) && CanRoll()) { Log("snack_cancelled"); StartRoll(); return; }
+            if (stateT >= F.snackDuration - 0.0005f)
+            {
+                snacks--;
+                hp = Mathf.Min(F.maxHp, hp + F.snackHeal);
+                Sfx.I?.Play("snack_done", 0.9f);
+                Fx.I?.Spawn("vfx_pop-cloud", Center + new Vector2(0, 0.5f), 0, 0.35f, 1, 42);
+                fx.Squash(1.1f, 1.1f);
+                state = State.Move; stateT = 0f; PlayAnim("tim_idle");
+                Log("snack_done");
+            }
+        }
+
+        // ------------------------------------------------------------------ roll
+        bool CanRoll() => GameTime.Now >= _rollCdUntil && (body.grounded || !_airRollUsed);
+
+        void StartRoll()
+        {
+            _rollT = -99f;
+            int x = InputX();
+            _rollDir = x != 0 ? x : facing;
+            facing = (int)_rollDir;
+            if (!body.grounded) _airRollUsed = true;
+            state = State.Roll; stateT = 0f; _rollStartT = GameTime.Now;
+            RollCount++;
+            PlayAnim("tim_roll");
+            Sfx.I?.Play("roll", 0.7f);
+            Fx.I?.Spawn("vfx_dust", body.pos + new Vector2(-_rollDir * 0.3f, 0f), 0, 0.9f, -(int)_rollDir, 18);
+            fx.Squash(1.15f, 0.88f);
+            if (!body.grounded) body.vel.y = Mathf.Max(body.vel.y, 0f);
+            Log("roll");
+        }
+
+        void TickRoll(float dt)
+        {
+            // front-loaded push-off: fast start easing out, same total distance
+            float k = Mathf.Clamp01(stateT / F.rollDuration);
+            body.vel.x = _rollDir * F.rollDistance / F.rollDuration * (1f + F.rollFrontLoad * (1f - 2f * k));
+            if (!body.grounded && stateT < 0.25f) body.vel.y = Mathf.Max(body.vel.y, -1f);
+            else Gravity(dt, 1f);
+            Step(dt, 0);
+            if (stateT >= F.rollAttackCancelFrom && Buffered(_attackT, F.attackBuffer))
+            {
+                EndRoll();
+                if (!body.grounded && DownHeld && HeightAboveGround() >= F.plopMinHeight) StartPlop(); else StartAttack(0);
+                return;
+            }
+            if (stateT >= F.rollAttackCancelFrom && Buffered(_jumpT, F.jumpBuffer) && !DownHeld && CanJumpNow)
+            {
+                EndRoll();
+                state = State.Move; stateT = 0f;
+                Jump();
+                PlayAnim("tim_jump-rise");
+                return;
+            }
+            if (stateT >= F.rollDuration - 0.0005f) { EndRoll(); state = State.Move; stateT = 0f; PlayAnim("tim_idle"); }
+        }
+
+        void EndRoll() { _rollCdUntil = GameTime.Now + F.rollCooldown; if (body.grounded) _airRollUsed = false; }
+
+        public float RollCooldownUntil => _rollCdUntil;
+        public bool AirRollUsed => _airRollUsed;
+
+        // ------------------------------------------------------------------ getting hit
+        public HitResult TakeHit(in HitInfo hit)
+        {
+            if (state == State.Dead) return HitResult.Ignored;
+            float ax = hit.source is Enemy en ? en.body.pos.x : hit.point.x - hit.dir;
+            if (hit.blockable && BlocksFrom(ax)) { Blocked(hit, ax); return HitResult.Blocked; }
+            if (Invulnerable) return HitResult.Ignored;
+            float dmg = GameSettings.IncomingDamage(hit.damage);
+            hp -= dmg;
+            bool interruptedSnack = state == State.Snack;
+            _attackT = _jumpT = _rollT = _snackT = -99f;
+            TimeManager.I?.HitStop(F.hurtHitstopFrames);
+            fx.Flash(F.impactFlashFrames + 1);
+            fx.Squash(0.85f, 1.12f);
+            var hs = Fx.I?.Spawn("vfx_impact", Center, Random.Range(0f, 360f), 0.7f, 1, 45);
+            if (hs != null) hs.unscaled = true;
+            Fx.I?.Shake(F.hurtShake, new Vector2(hit.dir, 0.15f));
+            Fx.I?.Rumble(0.7f, 0.9f, 0.25f);
+            Sfx.I?.Play("tim_hurt", 1f, 1f, 0.03f, 1.6f);
+            Sfx.I?.Play("hurt_crunch", 1f, 1f, 0.05f, 1.6f);
+            Sfx.I?.Play("sub_thud", 0.9f);
+            _invulnUntil = GameTime.Now + F.invulnAfterHit;
+            _knockDir = hit.dir; _knockDist = F.hurtKnockDistance; _knockTime = F.hurtKnockTime; _knockT = 0f;
+            body.vel = new Vector2(0f, body.grounded ? 3f : Mathf.Max(body.vel.y, 2f));
+            body.grounded = false;
+            Log(interruptedSnack ? "snack_interrupted" : "hurt");
+            if (CombatLog.Enabled) CombatLog.Add("tim", "hurt hitstop=" + F.hurtHitstopFrames);
+            Sfx.I?.Duck(0.25f, 0.4f);
+            if (CombatLog.Enabled) CombatLog.Add("tim_hp", hp.ToString("0"));
+            if (hp <= 0f) { Die(); return HitResult.Killed; }
+            state = State.Hurt; stateT = 0f;
+            PlayAnim("tim_hurt");
+            return HitResult.Hit;
+        }
+
+        void TickHurt(float dt)
+        {
+            Knock(dt);
+            Gravity(dt, 1f);
+            Step(dt, 0);
+            if (Buffered(_rollT, F.rollBuffer) && CanRoll()) { Log("hurt_roll"); StartRoll(); return; }
+            if (stateT >= F.hurtDuration - 0.0005f) { state = State.Move; stateT = 0f; PlayAnim("tim_idle"); }
+        }
+
+        void Knock(float dt)
+        {
+            if (_knockT >= _knockTime) { body.vel.x = 0f; return; }
+            var c = F.knockCurve;
+            float t0 = _knockT / _knockTime;
+            _knockT += dt;
+            float t1 = Mathf.Min(1f, _knockT / _knockTime);
+            body.vel.x = _knockDir * _knockDist * (c.Evaluate(t1) - c.Evaluate(t0)) / dt;
+        }
+
+        void Die()
+        {
+            state = State.Dead; stateT = 0f;
+            hp = 0f;
+            PlayAnim("tim_death");
+            Sfx.I?.Play("tim_death", 1f);
+            TimeManager.I?.SlowMo(0.4f, 0.5f);
+            GameSettings.Deaths++;
+            Log("death");
+        }
+
+        void TickDead(float dt)
+        {
+            Knock(dt);
+            Gravity(dt, 1f);
+            body.vel.x *= 0.9f;
+            Arena.I.Move(body, body.vel * dt);
+            if (stateT >= F.deathRestartDelay && RoomDirector.I) { RoomDirector.I.Restart(); }
+        }
+
+        /// <summary>Test hook: put Tim into a fresh state.</summary>
+        public void ForceState(State s) { state = s; stateT = 0f; }
+        public void SetInvulnUntil(float t) => _invulnUntil = t;
+    }
+}

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: crab-foreman_claw-slam
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: crab-foreman_claw-slam
+  frames:
+  - {fileID: 1437314779, guid: b0e6a5579eb44114193763cc09b00a1f, type: 3}
+  - {fileID: 1062665144, guid: b0e6a5579eb44114193763cc09b00a1f, type: 3}
+  - {fileID: -1417168602, guid: b0e6a5579eb44114193763cc09b00a1f, type: 3}
+  - {fileID: -965827801, guid: b0e6a5579eb44114193763cc09b00a1f, type: 3}
+  - {fileID: 25593255, guid: b0e6a5579eb44114193763cc09b00a1f, type: 3}
+  - {fileID: -1275302485, guid: b0e6a5579eb44114193763cc09b00a1f, type: 3}
+  - {fileID: -383972408, guid: b0e6a5579eb44114193763cc09b00a1f, type: 3}
+  - {fileID: -1128785791, guid: b0e6a5579eb44114193763cc09b00a1f, type: 3}
+  - {fileID: 1944951674, guid: b0e6a5579eb44114193763cc09b00a1f, type: 3}
+  - {fileID: -728730964, guid: b0e6a5579eb44114193763cc09b00a1f, type: 3}
+  frameMs: 530000005300000053000000a600000053000000a600000053000000530000005300000053000000
+  loop: 0
+  hitFrame: 4
+  pivotNorm: {x: 0.5, y: 0.0183}
+  worldScale: 2
+  approved: 1
+  sourcePath: wiki/_attachments/game-ready/bosses/crab-foreman/crab-foreman_claw-slam__approved.json

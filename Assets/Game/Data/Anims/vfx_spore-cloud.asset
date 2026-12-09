@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: vfx_spore-cloud
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: vfx_spore-cloud
+  frames:
+  - {fileID: -874589735, guid: ee11acf1437c2104690e489ca47bf01f, type: 3}
+  - {fileID: 726810806, guid: ee11acf1437c2104690e489ca47bf01f, type: 3}
+  - {fileID: 315847439, guid: ee11acf1437c2104690e489ca47bf01f, type: 3}
+  - {fileID: 141517596, guid: ee11acf1437c2104690e489ca47bf01f, type: 3}
+  - {fileID: 1205830549, guid: ee11acf1437c2104690e489ca47bf01f, type: 3}
+  - {fileID: 1285167487, guid: ee11acf1437c2104690e489ca47bf01f, type: 3}
+  - {fileID: 954940862, guid: ee11acf1437c2104690e489ca47bf01f, type: 3}
+  - {fileID: 1230209658, guid: ee11acf1437c2104690e489ca47bf01f, type: 3}
+  frameMs: 32000000320000004300000053000000fa000000fa000000fa000000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.09375, y: 0.0625}
+  worldScale: 1
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/vfx/vfx_spore-cloud__placeholder.json

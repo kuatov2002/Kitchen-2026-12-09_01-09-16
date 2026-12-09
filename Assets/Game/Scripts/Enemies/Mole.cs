@@ -1,0 +1,199 @@
+using UnityEngine;
+
+namespace Kitchen
+{
+    /// <summary>Moss mole (wiki entities/moss-mole): digs and throws earth until it notices Tim, then goes under;
+    /// a moss mound crawls toward him. "Undermine": the mound freezes under Tim, a stripe burns on the platform for
+    /// 0.5 s, the mole jumps straight up. Stunned on the surface for 0.8 s after (punish). Light.</summary>
+    public class Mole : Enemy
+    {
+        float _dirtT, _rumbleT, _cooldown;
+        DangerShape _stripe;
+        bool _hitDone;
+        public bool Underground { get; private set; }
+
+        public const float EmergeHeight = 2.3f;
+
+        public override bool Targetable => !dead && !Underground;
+        public override bool Solid => !dead && !Underground;
+
+        protected override void OnInit()
+        {
+            Underground = false;
+            facing = Random.value < 0.5f ? -1 : 1;
+            SetState("dig");
+            Play("moss-mole_dig");
+        }
+
+        bool TimOnFloor => TimAlive && Tim.body.pos.y < 0.6f;
+
+        protected override void Think(float dt)
+        {
+            switch (stateName)
+            {
+                case "dig": Dig(dt); break;
+                case "notice":
+                    if (stateT >= 0.4f) Burrow();
+                    break;
+                case "burrow":
+                    if (anim.Finished) { Underground = true; SetState("under"); Play("moss-mole_mound"); }
+                    break;
+                case "under": Under(dt); break;
+                case "windup": Windup(dt); break;
+                case "attack": Emerge(dt); break;
+                case "punish":
+                    if (stateT >= data.attack.punishWindow - 0.0005f) { EndPunish(); _cooldown = 0.6f; Burrow(); }
+                    break;
+            }
+            if (stateName != "attack") Gravity(dt);
+            Arena.I.Move(body, body.vel * dt);
+        }
+
+        void Dig(float dt)
+        {
+            body.vel.x = 0f;
+            _dirtT -= dt;
+            if (_dirtT <= 0f)
+            {
+                _dirtT = 0.55f;
+                Fx.I?.Spawn("vfx_dirt", body.pos + new Vector2(-facing * 0.3f, 0.1f), 0, 0.8f, -facing, 17);
+                Sfx.I?.Play("mole_dig", 0.3f);
+            }
+            if (TimAlive && Mathf.Abs(TimDx) < data.noticeRange && Mathf.Abs(TimDy) < 3f)
+            {
+                FaceTim();
+                SetState("notice");
+                Play("moss-mole_notice");
+                fx.Squash(0.85f, 1.2f);
+                Sfx.I?.Play("mole_notice", 0.7f);
+            }
+        }
+
+        void Burrow()
+        {
+            SetState("burrow");
+            Play("moss-mole_burrow");
+            Fx.I?.Spawn("vfx_dirt", body.pos, 0, 1f, facing, 17);
+            Sfx.I?.Play("mole_dig", 0.6f);
+        }
+
+        void Under(float dt)
+        {
+            _cooldown -= dt;
+            if (!TimAlive) { body.vel.x = 0f; return; }
+            float dx = TimDx;
+            // the mound only crawls along the stone floor; if Tim is up on a shelf it waits under him
+            float tx = Mathf.Clamp(Tim.body.pos.x, Arena.I.bounds.xMin + 1f, Arena.I.bounds.xMax - 1f);
+            float ddx = tx - body.pos.x;
+            facing = ddx >= 0 ? 1 : -1;
+            body.vel.x = Mathf.Abs(ddx) < 0.12f ? 0f : facing * Mathf.Min(data.moveSpeed, Mathf.Abs(ddx) / Mathf.Max(dt, 0.001f));
+            _rumbleT -= dt;
+            if (_rumbleT <= 0f && Mathf.Abs(body.vel.x) > 0.1f)
+            {
+                _rumbleT = 0.22f;
+                Fx.I?.Spawn("vfx_dust", body.pos, 0, 0.5f, -facing, 17);
+                Sfx.I?.Play("mole_dig", 0.35f, 0.8f);   // the mound is heard as well as seen
+            }
+            if (_cooldown <= 0f && Mathf.Abs(ddx) < 0.15f && TimOnFloor && Mathf.Abs(dx) < 0.3f && Combat.CanStartWindup(this, data.attack.Windup)) StartWindup();
+        }
+
+        void StartWindup()
+        {
+            SetState("windup");
+            body.vel.x = 0f;
+            float w = data.attack.Windup;
+            BeginWindup(w);
+            var floor = Arena.I.Floor;
+            _stripe = Telegraphs.I?.Stripe(body.pos.x - 0.75f, body.pos.x + 0.75f, floor != null ? floor.Top : 0f);
+            if (_stripe != null) Telegraphs.I.Place(_stripe, new Rect(body.pos.x - 0.75f, (floor != null ? floor.Top : 0f) - 0.03f, 1.5f, 0.32f), 26);   // no body above ground: a taller footprint
+        }
+
+        void Windup(float dt)
+        {
+            float w = data.attack.Windup;
+            body.vel.x = 0f;
+            fx.offset = new Vector2(Mathf.Sin(stateT * 70f) * 0.04f, 0f);
+            if (_stripe != null) Telegraphs.I.Pulse(_stripe, stateT / w);
+            if (stateT >= w - 0.0005f) StartEmerge();
+        }
+
+        void StartEmerge()
+        {
+            EndWindup();
+            ClearStripe();
+            fx.offset = Vector2.zero;
+            Underground = false;
+            SetState("attack");
+            Play("moss-mole_emerge");
+            body.vel = new Vector2(0f, Mathf.Sqrt(2f * 30f * EmergeHeight));
+            body.grounded = false;
+            _hitDone = false;
+            LastDamageWindowStart = GameTime.Now;
+            fx.Squash(0.7f, 1.45f);
+            Fx.I?.Spawn("vfx_dirt", body.pos, 0, 1.3f, 1, 17);
+            Fx.I?.Spawn("vfx_dirt", body.pos, 0, 1.3f, -1, 17);
+            Fx.I?.Shake(0.15f, Vector2.up);
+            Sfx.I?.Play("mole_emerge", 1f);
+        }
+
+        void Emerge(float dt)
+        {
+            Gravity(dt);
+            // the rising mole hurts (column above the mound)
+            if (!_hitDone && body.vel.y > 0f)
+            {
+                var r = new Rect(body.pos.x - 0.55f, body.pos.y, 1.1f, body.size.y + 0.4f);
+                if (HitTim(r, data.attack) != HitResult.Ignored) _hitDone = true;
+            }
+            if (body.vel.y <= 0f && LastDamageWindowEnd < LastDamageWindowStart) LastDamageWindowEnd = GameTime.Now;
+            if (body.grounded && stateT > 0.15f)
+            {
+                fx.Squash(1.3f, 0.7f);
+                Fx.I?.Spawn("vfx_dust", body.pos, 0, 0.9f, 1, 18);
+                Sfx.I?.Play("land", 0.6f, 0.8f);
+                SetState("punish");
+                BeginPunish();
+                Play("moss-mole_stunned");
+                Stars(data.attack.punishWindow);
+            }
+        }
+
+        Effect _stars;
+        void Stars(float t)
+        {
+            _stars = Fx.I?.Spawn("vfx_stun-stars", body.pos + new Vector2(0, body.size.y + 0.2f), 0, 0.5f, 1, 44);
+            if (_stars != null) { _stars.life = t; _stars.follow = transform; _stars.followOffset = new Vector2(0, body.size.y + 0.2f); }
+            Sfx.I?.Play("stun", 0.5f);
+        }
+
+        void ClearStripe() { if (_stripe != null) { Telegraphs.I?.Release(_stripe); _stripe = null; } }
+
+        public override void Alert() { if (stateName == "dig" && TimAlive) { FaceTim(); SetState("notice"); Play("moss-mole_notice"); } }
+
+        protected override void OnInterrupted()
+        {
+            ClearStripe();
+            fx.offset = Vector2.zero;
+            EndWindup();
+        }
+
+        protected override void OnRecoverFromHit()
+        {
+            base.OnRecoverFromHit();
+            if (!dead && stateName == "punish" && stateT < data.attack.punishWindow) { Play("moss-mole_stunned"); return; }
+            EndPunish();
+            if (_stars != null && _stars.active) Fx.I.Release(_stars);
+            _stars = null;
+            if (dead) return;
+            _cooldown = 0.4f;
+            Burrow();
+        }
+
+        protected override void OnDespawn()
+        {
+            ClearStripe();
+            if (_stars != null && _stars.active) Fx.I?.Release(_stars);
+            _stars = null;
+        }
+    }
+}

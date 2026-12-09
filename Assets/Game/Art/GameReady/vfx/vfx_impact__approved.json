@@ -1,0 +1,27 @@
+{
+ "name": "vfx_impact",
+ "frame_ms": [
+  67,
+  67,
+  67,
+  67,
+  67
+ ],
+ "fps": 15,
+ "loop": false,
+ "hit_frame": null,
+ "cell_size": [
+  352,
+  352
+ ],
+ "sheet": "vfx_impact_sheet__approved.png",
+ "sheet_layout": "1 row, Grid by Cell Size",
+ "pivot": {
+  "x_px": 176.0,
+  "y_px_from_top": 176.0,
+  "x_norm": 0.5,
+  "y_norm_from_bottom": 0.5
+ },
+ "world_scale": 1.0,
+ "note": "world_scale: multiply by this to get Tim-relative world size (Tim = 360 px tall)"
+}

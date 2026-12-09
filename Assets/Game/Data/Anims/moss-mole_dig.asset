@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: moss-mole_dig
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: moss-mole_dig
+  frames:
+  - {fileID: 902565946, guid: f6f50a64f19a7e04a982849aa73cb36b, type: 3}
+  - {fileID: -227152878, guid: f6f50a64f19a7e04a982849aa73cb36b, type: 3}
+  - {fileID: -245801928, guid: f6f50a64f19a7e04a982849aa73cb36b, type: 3}
+  - {fileID: 1185689253, guid: f6f50a64f19a7e04a982849aa73cb36b, type: 3}
+  frameMs: 64000000640000006400000064000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.48828125, y: 0.082}
+  worldScale: 1
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/moss-mole/moss-mole_dig__placeholder.json

@@ -1,0 +1,406 @@
+fileFormatVersion: 2
+guid: b0e6a5579eb44114193763cc09b00a1f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1382600648221706634
+    second: crab-foreman_claw-slam_sheet__approved_0
+  - first:
+      213: 2366152363905151447
+    second: crab-foreman_claw-slam_sheet__approved_1
+  - first:
+      213: -6911719761409271416
+    second: crab-foreman_claw-slam_sheet__approved_2
+  - first:
+      213: 6252571243932354292
+    second: crab-foreman_claw-slam_sheet__approved_3
+  - first:
+      213: 995424531248254089
+    second: crab-foreman_claw-slam_sheet__approved_4
+  - first:
+      213: -6356517032995837975
+    second: crab-foreman_claw-slam_sheet__approved_5
+  - first:
+      213: -2394792772837902969
+    second: crab-foreman_claw-slam_sheet__approved_6
+  - first:
+      213: 360520750409174114
+    second: crab-foreman_claw-slam_sheet__approved_7
+  - first:
+      213: 355096584576884927
+    second: crab-foreman_claw-slam_sheet__approved_8
+  - first:
+      213: 8046676988943943927
+    second: crab-foreman_claw-slam_sheet__approved_9
+  - first:
+      213: -9134381544224362861
+    second: crab-foreman_claw-slam_sheet__approved_10
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 16384
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: crab-foreman_claw-slam_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1312
+        height: 1312
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0183}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2f07dd5423f807408aeb67e38a81b91
+      internalID: 1437314779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crab-foreman_claw-slam_1
+      rect:
+        serializedVersion: 2
+        x: 1312
+        y: 0
+        width: 1312
+        height: 1312
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0183}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59b656af2eb7d0345b75ef0e24ec0b0d
+      internalID: 1062665144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crab-foreman_claw-slam_2
+      rect:
+        serializedVersion: 2
+        x: 2624
+        y: 0
+        width: 1312
+        height: 1312
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0183}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45064b61973b1db40a3491cf3498fe0e
+      internalID: -1417168602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crab-foreman_claw-slam_3
+      rect:
+        serializedVersion: 2
+        x: 3936
+        y: 0
+        width: 1312
+        height: 1312
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0183}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd9bb19471891d948b1177717302ba05
+      internalID: -965827801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crab-foreman_claw-slam_4
+      rect:
+        serializedVersion: 2
+        x: 5248
+        y: 0
+        width: 1312
+        height: 1312
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0183}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a661e4c94a38ef845b26533b85e904da
+      internalID: 25593255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crab-foreman_claw-slam_5
+      rect:
+        serializedVersion: 2
+        x: 6560
+        y: 0
+        width: 1312
+        height: 1312
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0183}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88d65c8e17a0a0843a50955350ac85ba
+      internalID: -1275302485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crab-foreman_claw-slam_6
+      rect:
+        serializedVersion: 2
+        x: 7872
+        y: 0
+        width: 1312
+        height: 1312
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0183}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 291acf498b3972749880a599f801b106
+      internalID: -383972408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crab-foreman_claw-slam_7
+      rect:
+        serializedVersion: 2
+        x: 9184
+        y: 0
+        width: 1312
+        height: 1312
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0183}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4521ad98e0688284981c0eaeecd9459b
+      internalID: -1128785791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crab-foreman_claw-slam_8
+      rect:
+        serializedVersion: 2
+        x: 10496
+        y: 0
+        width: 1312
+        height: 1312
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0183}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2a6738563f4f46418886446b3e51e04
+      internalID: 1944951674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: crab-foreman_claw-slam_9
+      rect:
+        serializedVersion: 2
+        x: 11808
+        y: 0
+        width: 1312
+        height: 1312
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0183}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 821e75a0966b8c144bdd72719288d6ad
+      internalID: -728730964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: f77d39c7362e67a4d8337b17281bf06a
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      crab-foreman_claw-slam_0: 1437314779
+      crab-foreman_claw-slam_1: 1062665144
+      crab-foreman_claw-slam_2: -1417168602
+      crab-foreman_claw-slam_3: -965827801
+      crab-foreman_claw-slam_4: 25593255
+      crab-foreman_claw-slam_5: -1275302485
+      crab-foreman_claw-slam_6: -383972408
+      crab-foreman_claw-slam_7: -1128785791
+      crab-foreman_claw-slam_8: 1944951674
+      crab-foreman_claw-slam_9: -728730964
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

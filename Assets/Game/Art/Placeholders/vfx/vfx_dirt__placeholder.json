@@ -1,0 +1,27 @@
+{
+ "name": "vfx_dirt",
+ "frame_ms": [
+  67,
+  67,
+  67,
+  67,
+  67
+ ],
+ "fps": 15,
+ "loop": false,
+ "hit_frame": null,
+ "cell_size": [
+  256,
+  256
+ ],
+ "sheet": "vfx_dirt_sheet__placeholder.png",
+ "sheet_layout": "1 row, Grid by Cell Size",
+ "pivot": {
+  "x_px": 128,
+  "y_px_from_top": 236,
+  "x_norm": 0.5,
+  "y_norm_from_bottom": 0.0781
+ },
+ "world_scale": 1.0,
+ "placeholder": true
+}

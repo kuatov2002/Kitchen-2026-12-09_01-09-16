@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: tim_pan-attack-3
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: tim_pan-attack-3
+  frames:
+  - {fileID: -1773906079, guid: 03bca6cec5a826d4ca3e1655d50fcb4e, type: 3}
+  - {fileID: 1938440144, guid: 03bca6cec5a826d4ca3e1655d50fcb4e, type: 3}
+  - {fileID: -489010836, guid: 03bca6cec5a826d4ca3e1655d50fcb4e, type: 3}
+  - {fileID: 480770047, guid: 03bca6cec5a826d4ca3e1655d50fcb4e, type: 3}
+  - {fileID: 1076709120, guid: 03bca6cec5a826d4ca3e1655d50fcb4e, type: 3}
+  - {fileID: -790300741, guid: 03bca6cec5a826d4ca3e1655d50fcb4e, type: 3}
+  - {fileID: -292630638, guid: 03bca6cec5a826d4ca3e1655d50fcb4e, type: 3}
+  - {fileID: 1377492885, guid: 03bca6cec5a826d4ca3e1655d50fcb4e, type: 3}
+  - {fileID: -363795044, guid: 03bca6cec5a826d4ca3e1655d50fcb4e, type: 3}
+  frameMs: 430000004300000043000000430000004300000043000000430000004300000043000000
+  loop: 0
+  hitFrame: 4
+  pivotNorm: {x: 0.5, y: 0.0234}
+  worldScale: 1
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/tim/pan/tim_pan-attack-3__placeholder.json

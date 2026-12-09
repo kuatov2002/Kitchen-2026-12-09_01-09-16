@@ -1,0 +1,275 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace Kitchen.EditorTools
+{
+    /// <summary>Placeholder sounds synthesized in code (no library sounds: those need a licence).
+    /// Every clip gets a 5 ms fade in/out. Deterministic: same seed, same files.</summary>
+    public static class SfxSynth
+    {
+        public const string Dir = "Assets/Game/Audio/Synth";
+        const int SR = 44100;
+        static System.Random _rnd;
+
+        static float N() => (float)(_rnd.NextDouble() * 2.0 - 1.0);
+
+        delegate float Fn(float t);
+
+        static float[] Gen(float dur, Fn f)
+        {
+            int n = (int)(dur * SR);
+            var a = new float[n];
+            for (int i = 0; i < n; i++) a[i] = f(i / (float)SR);
+            return a;
+        }
+
+        // ---------------------------------------------------------------- building blocks
+        /// <summary>Oscillator with a pitch sweep (phase accumulated). shape: 0 sine, 1 triangle, 2 square, 3 saw.</summary>
+        static float[] Sweep(float dur, float f0, float f1, float curve = 1f, int shape = 0)
+        {
+            int n = (int)(dur * SR);
+            var a = new float[n];
+            double ph = 0;
+            for (int i = 0; i < n; i++)
+            {
+                float k = Mathf.Pow(i / (float)n, curve);
+                float f = Mathf.Lerp(f0, f1, k);
+                ph += f / SR;
+                float p = (float)(ph - Math.Floor(ph));
+                a[i] = shape switch
+                {
+                    1 => 1f - 4f * Mathf.Abs(p - 0.5f),
+                    2 => p < 0.5f ? 0.8f : -0.8f,
+                    3 => 2f * p - 1f,
+                    _ => Mathf.Sin(2f * Mathf.PI * p)
+                };
+            }
+            return a;
+        }
+
+        static float[] Noise(float dur) { int n = (int)(dur * SR); var a = new float[n]; for (int i = 0; i < n; i++) a[i] = N(); return a; }
+
+        static float[] Brown(float dur)
+        {
+            int n = (int)(dur * SR); var a = new float[n]; float v = 0;
+            for (int i = 0; i < n; i++) { v = Mathf.Clamp(v + N() * 0.02f, -1f, 1f) * 0.998f; a[i] = v; }
+            return a;
+        }
+
+        /// <summary>State-variable filter; cutoff may sweep from c0 to c1. mode: 0 lowpass, 1 bandpass, 2 highpass.</summary>
+        static float[] Svf(float[] x, float c0, float c1, float q, int mode)
+        {
+            var y = new float[x.Length];
+            float low = 0, band = 0;
+            for (int i = 0; i < x.Length; i++)
+            {
+                float c = Mathf.Lerp(c0, c1, i / (float)x.Length);
+                float f = 2f * Mathf.Sin(Mathf.PI * Mathf.Min(c, SR * 0.2f) / SR);
+                low += f * band;
+                float high = x[i] - low - q * band;
+                band += f * high;
+                y[i] = mode == 0 ? low : mode == 1 ? band : high;
+            }
+            return y;
+        }
+
+        static float[] Env(float[] x, Fn env) { for (int i = 0; i < x.Length; i++) x[i] *= env(i / (float)SR); return x; }
+        static Fn Decay(float tau, float attack = 0.002f) => t => (t < attack ? t / attack : 1f) * Mathf.Exp(-(t - attack) / tau);
+        static Fn Bell(float dur) => t => Mathf.Sin(Mathf.Clamp01(t / dur) * Mathf.PI);
+
+        static float[] Mix(params (float[] x, float gain, float at)[] parts)
+        {
+            int n = 0;
+            foreach (var p in parts) n = Math.Max(n, (int)(p.at * SR) + p.x.Length);
+            var o = new float[n];
+            foreach (var p in parts)
+            {
+                int off = (int)(p.at * SR);
+                for (int i = 0; i < p.x.Length; i++) o[off + i] += p.x[i] * p.gain;
+            }
+            return o;
+        }
+
+        /// <summary>Inharmonic metal partials: the frying pan "bong".</summary>
+        static float[] Metal(float f0, float dur, float[] ratios, float[] amps, float[] taus, float drop = 0.03f)
+        {
+            int n = (int)(dur * SR);
+            var o = new float[n];
+            for (int k = 0; k < ratios.Length; k++)
+            {
+                double ph = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    float t = i / (float)SR;
+                    float f = f0 * ratios[k] * (1f + drop * Mathf.Exp(-t / 0.03f));
+                    ph += f / SR;
+                    o[i] += Mathf.Sin((float)(2 * Math.PI * ph)) * amps[k] * Mathf.Exp(-t / taus[k]) * (t < 0.002f ? t / 0.002f : 1f);
+                }
+            }
+            return o;
+        }
+
+        static float[] Formant(float[] src, float center, float q = 0.35f) => Svf(src, center, center, q, 1);
+
+        // ---------------------------------------------------------------- the clips
+        static Dictionary<string, float[]> Build()
+        {
+            _rnd = new System.Random(20271009);
+            var d = new Dictionary<string, float[]>();
+            var panR = new[] { 1f, 2.76f, 5.40f, 8.93f, 13.3f };
+            // cast-iron pan: a bright clang transient, a heavy body ring and a 120 Hz thump
+            d["pan_bong"] = Mix(
+                (Metal(196f, 0.8f, panR, new[] { 1f, 0.7f, 0.45f, 0.28f, 0.14f }, new[] { 0.5f, 0.3f, 0.16f, 0.09f, 0.05f }), 0.8f, 0f),
+                (Metal(1240f, 0.18f, new[] { 1f, 1.53f, 2.31f }, new[] { 1f, 0.6f, 0.4f }, new[] { 0.05f, 0.035f, 0.025f }), 0.35f, 0f),
+                (Env(Sweep(0.14f, 130f, 62f), Decay(0.06f)), 1.0f, 0f),
+                (Env(Svf(Noise(0.035f), 4200f, 1500f, 0.5f, 0), Decay(0.008f)), 0.7f, 0f));
+            d["pan_bong_heavy"] = Mix(
+                (Metal(150f, 1.1f, panR, new[] { 1f, 0.6f, 0.35f, 0.2f, 0.1f }, new[] { 0.7f, 0.38f, 0.2f, 0.1f, 0.05f }, 0.05f), 0.8f, 0f),
+                (Env(Sweep(0.2f, 120f, 45f), Decay(0.08f)), 1f, 0f),
+                (Env(Svf(Noise(0.07f), 2500f, 600f, 0.6f, 0), Decay(0.02f)), 0.7f, 0f));
+            d["body_thud"] = Mix((Env(Sweep(0.16f, 150f, 55f, 0.6f), Decay(0.06f)), 1f, 0f), (Env(Svf(Noise(0.05f), 900f, 300f, 0.7f, 0), Decay(0.015f)), 0.8f, 0f));
+            d["body_thud_heavy"] = Mix((Env(Sweep(0.25f, 110f, 38f, 0.6f), Decay(0.1f)), 1f, 0f), (Env(Svf(Noise(0.09f), 600f, 200f, 0.6f, 0), Decay(0.03f)), 0.9f, 0f));
+            d["swing"] = Env(Svf(Noise(0.17f), 700f, 2600f, 0.5f, 1), Bell(0.17f));
+            d["swing_heavy"] = Env(Svf(Noise(0.26f), 380f, 1700f, 0.45f, 1), Bell(0.26f));
+            d["miss"] = Mix((Env(Svf(Noise(0.14f), 2600f, 4200f, 0.6f, 1), Bell(0.14f)), 0.6f, 0f), (Env(Sweep(0.16f, 640f, 360f, 1f, 1), Decay(0.06f)), 0.35f, 0.05f));
+            d["pop"] = Mix((Env(Sweep(0.06f, 280f, 1100f, 0.5f), Decay(0.03f)), 1f, 0f), (Env(Sweep(0.05f, 500f, 1400f, 0.5f), Decay(0.025f)), 0.6f, 0.05f),
+                           (Env(Svf(Noise(0.02f), 4000f, 2000f, 0.7f, 1), Decay(0.006f)), 0.5f, 0f));
+            d["pickup"] = Mix((Env(Sweep(0.09f, 880f, 1320f), Decay(0.07f)), 0.8f, 0f), (Env(Sweep(0.12f, 1320f, 1760f), Decay(0.08f)), 0.6f, 0.06f));
+            d["provision_bounce"] = Env(Sweep(0.05f, 900f, 700f, 1f, 1), Decay(0.015f));
+            d["roll"] = Env(Svf(Noise(0.36f), 300f, 900f, 0.5f, 1), Bell(0.36f));
+            d["step"] = Env(Svf(Noise(0.04f), 1400f, 700f, 0.8f, 0), Decay(0.012f));
+            d["jump"] = Mix((Env(Sweep(0.08f, 280f, 560f), Decay(0.04f)), 0.4f, 0f), (Env(Svf(Noise(0.12f), 800f, 2000f, 0.6f, 1), Bell(0.12f)), 0.5f, 0f));
+            d["land"] = Mix((Env(Sweep(0.08f, 130f, 60f), Decay(0.04f)), 0.8f, 0f), (Env(Svf(Noise(0.05f), 1100f, 400f, 0.7f, 0), Decay(0.015f)), 0.6f, 0f));
+            d["plop_land"] = Mix(
+                (Env(Sweep(0.35f, 95f, 32f, 0.6f), Decay(0.14f)), 1f, 0f),
+                (Env(Svf(Noise(0.2f), 1500f, 200f, 0.6f, 0), Decay(0.06f)), 0.9f, 0f),
+                (Metal(120f, 0.7f, panR, new[] { 1f, 0.5f, 0.3f, 0.15f, 0.08f }, new[] { 0.45f, 0.25f, 0.12f, 0.06f, 0.04f }), 0.45f, 0f));
+            d["block_clang"] = Mix(
+                (Metal(620f, 0.6f, new[] { 1f, 2.32f, 4.25f, 6.63f }, new[] { 1f, 0.6f, 0.4f, 0.25f }, new[] { 0.3f, 0.18f, 0.1f, 0.06f }, 0.02f), 0.75f, 0f),
+                (Env(Svf(Noise(0.03f), 6000f, 3000f, 0.6f, 2), Decay(0.008f)), 0.6f, 0f));
+            d["bong_up"] = Env(Svf(Noise(0.1f), 2800f, 3400f, 0.4f, 1), Bell(0.1f));
+            d["reflect"] = Mix((Env(Sweep(0.15f, 500f, 1600f), Decay(0.08f)), 0.6f, 0f),
+                               (Metal(880f, 0.35f, new[] { 1f, 2.3f, 4.1f }, new[] { 1f, 0.5f, 0.3f }, new[] { 0.15f, 0.08f, 0.05f }), 0.4f, 0f));
+            d["tim_hurt"] = Env(Formant(Sweep(0.2f, 190f, 120f, 1f, 2), 750f, 0.3f), Decay(0.09f, 0.01f));
+            d["hurt_crunch"] = Mix((Env(Svf(Noise(0.09f), 3200f, 1400f, 0.35f, 1), Decay(0.025f)), 1f, 0f),
+                                   (Metal(980f, 0.25f, new[] { 1f, 2.1f, 3.7f }, new[] { 1f, 0.5f, 0.3f }, new[] { 0.06f, 0.04f, 0.03f }), 0.5f, 0f));
+            d["armor_clank"] = Mix((Metal(330f, 0.22f, new[] { 1f, 1.9f, 3.1f }, new[] { 1f, 0.5f, 0.25f }, new[] { 0.06f, 0.04f, 0.02f }), 0.8f, 0f),
+                                   (Env(Svf(Noise(0.03f), 900f, 500f, 0.6f, 0), Decay(0.01f)), 0.6f, 0f));
+            d["roll_ready"] = Mix((Env(Sweep(0.04f, 1400f, 1900f), Decay(0.012f)), 0.6f, 0f), (Env(Svf(Noise(0.02f), 5000f, 5000f, 0.6f, 1), Decay(0.006f)), 0.4f, 0f));
+            d["sub_thud"] = Env(Sweep(0.22f, 95f, 38f, 0.5f), Decay(0.08f, 0.003f));
+            d["tim_death"] = Env(Formant(Sweep(0.8f, 300f, 95f, 0.8f, 1), 600f, 0.4f), t => Mathf.Clamp01(t / 0.02f) * Mathf.Clamp01((0.8f - t) / 0.3f));
+            var crunch = Env(Svf(Noise(0.05f), 2600f, 1800f, 0.4f, 1), Decay(0.015f));
+            d["snack_munch"] = Mix((crunch, 1f, 0f), (crunch, 0.9f, 0.18f), (crunch, 0.85f, 0.36f));
+            d["snack_done"] = Mix((Env(Sweep(0.12f, 660f, 660f), Decay(0.08f)), 0.6f, 0f), (Env(Sweep(0.2f, 990f, 990f), Decay(0.12f)), 0.6f, 0.1f));
+            // warnings: each attack has its own
+            // every warning starts with a short bright chirp (1.8-2.6 kHz) that cuts through impacts, then its own body
+            var chirp = Env(Sweep(0.07f, 1800f, 2600f), Decay(0.03f, 0.002f));
+            d["warn_slime"] = Mix((chirp, 0.45f, 0f), (Env(Sweep(0.45f, 180f, 520f, 1.4f), t => Mathf.Clamp01(t / 0.03f) * (0.6f + 0.4f * Mathf.Sin(t * 60f))), 0.8f, 0f),
+                                  (Env(Svf(Noise(0.45f), 500f, 1200f, 0.3f, 1), Bell(0.45f)), 0.3f, 0f));
+            d["warn_toad"] = Mix((Env(Sweep(0.09f, 1500f, 2100f, 1f, 1), Decay(0.04f, 0.002f)), 0.45f, 0f), (Env(Sweep(0.75f, 140f, 430f, 1.2f, 1), t => Mathf.Clamp01(t / 0.05f) * (0.7f + 0.3f * Mathf.Sin(t * 45f))), 0.8f, 0f),
+                                 (Env(Svf(Noise(0.75f), 1200f, 2400f, 0.5f, 1), t => t / 0.75f), 0.25f, 0f));
+            var pulses = Mix((chirp, 0.35f, 0f), (chirp, 0.3f, 0.12f), (chirp, 0.25f, 0.24f));
+            d["warn_mole"] = Mix((pulses, 1f, 0f), (Env(Svf(Brown(0.5f), 160f, 260f, 0.5f, 0), t => Mathf.Clamp01(t / 0.45f)), 4f, 0f),
+                                 (Env(Sweep(0.5f, 48f, 70f), t => Mathf.Clamp01(t / 0.4f)), 0.7f, 0f),
+                                 (Env(Svf(Noise(0.5f), 1800f, 2400f, 0.6f, 1), t => 0.2f + 0.8f * Mathf.Abs(Mathf.Sin(t * 50f))), 0.15f, 0f));
+            d["slime_land"] = Mix((Env(Svf(Noise(0.12f), 1600f, 300f, 0.5f, 0), Decay(0.04f)), 1f, 0f), (Env(Sweep(0.16f, 170f, 70f), Decay(0.06f)), 0.8f, 0f));
+            d["slime_leap"] = Env(Sweep(0.16f, 250f, 640f, 0.7f), Decay(0.08f));
+            d["slime_notice"] = Env(Sweep(0.12f, 380f, 720f), Decay(0.06f));
+            d["slime_hop"] = Env(Svf(Noise(0.06f), 900f, 500f, 0.6f, 0), Decay(0.02f));
+            var sniff = Env(Svf(Noise(0.05f), 3000f, 3000f, 0.5f, 1), Bell(0.05f));
+            d["slime_sniff"] = Mix((sniff, 1f, 0f), (sniff, 0.8f, 0.1f));
+            d["toad_croak"] = Env(Formant(Sweep(0.38f, 115f, 95f, 1f, 2), 500f, 0.4f), t => Mathf.Clamp01(t / 0.02f) * (0.5f + 0.5f * Mathf.Sin(t * 2f * Mathf.PI * 28f)) * Mathf.Clamp01((0.38f - t) / 0.1f));
+            d["toad_exhale"] = Mix((Env(Svf(Noise(0.6f), 1800f, 700f, 0.5f, 1), t => Mathf.Clamp01(t / 0.02f) * Mathf.Exp(-t / 0.25f)), 1f, 0f),
+                                   (Env(Svf(Brown(0.4f), 300f, 150f, 0.5f, 0), Decay(0.15f)), 3f, 0f));
+            d["toad_deflate"] = Env(Sweep(0.3f, 420f, 150f, 1f, 1), Decay(0.15f));
+            d["toad_lick"] = Env(Sweep(0.05f, 800f, 2200f), Decay(0.02f));
+            d["toad_hop"] = Env(Sweep(0.1f, 160f, 240f), Decay(0.05f));
+            d["toad_land"] = Mix((Env(Sweep(0.14f, 110f, 50f), Decay(0.06f)), 1f, 0f), (Env(Svf(Noise(0.06f), 700f, 300f, 0.6f, 0), Decay(0.02f)), 0.6f, 0f));
+            var scratch = Env(Svf(Noise(0.07f), 1800f, 900f, 0.5f, 1), Decay(0.025f));
+            d["mole_dig"] = Mix((scratch, 1f, 0f), (scratch, 0.7f, 0.09f));
+            var squeak = Env(Sweep(0.07f, 1200f, 1650f), Decay(0.03f));
+            d["mole_notice"] = Mix((squeak, 0.7f, 0f), (squeak, 0.6f, 0.1f));
+            d["mole_emerge"] = Mix((Env(Svf(Noise(0.3f), 2000f, 500f, 0.5f, 0), Decay(0.08f)), 1f, 0f), (Env(Sweep(0.15f, 120f, 60f), Decay(0.06f)), 0.8f, 0f), (squeak, 0.5f, 0.05f));
+            d["stun"] = Mix((Env(Sweep(0.1f, 1500f, 1500f), Decay(0.06f)), 0.4f, 0f), (Env(Sweep(0.1f, 1900f, 1900f), Decay(0.06f)), 0.4f, 0.08f), (Env(Sweep(0.15f, 2300f, 2300f), Decay(0.08f)), 0.4f, 0.16f));
+            d["spawn"] = Env(Svf(Noise(0.22f), 600f, 1800f, 0.6f, 1), Bell(0.22f));
+            d["gate_close"] = Mix((Metal(95f, 0.8f, new[] { 1f, 2.7f, 5.1f }, new[] { 1f, 0.5f, 0.3f }, new[] { 0.35f, 0.2f, 0.1f }), 0.7f, 0f),
+                                  (Env(Svf(Brown(0.6f), 200f, 100f, 0.5f, 0), Decay(0.25f)), 4f, 0f));
+            d["wave_start"] = Env(Sweep(0.3f, 90f, 60f), Decay(0.1f));
+            // pizzicato triad sting (cellar: bassoon and pizzicato strings)
+            Fn pluck = Decay(0.09f, 0.003f);
+            d["wave_clear"] = Mix((Env(Sweep(0.3f, 523f, 523f, 1f, 1), pluck), 0.5f, 0f), (Env(Sweep(0.3f, 659f, 659f, 1f, 1), pluck), 0.5f, 0.11f), (Env(Sweep(0.45f, 784f, 784f, 1f, 1), Decay(0.16f, 0.003f)), 0.55f, 0.22f));
+            d["restart"] = Env(Svf(Noise(0.35f), 400f, 2400f, 0.5f, 1), Bell(0.35f));
+            d["ui_move"] = Env(Svf(Noise(0.02f), 3000f, 3000f, 0.6f, 1), Decay(0.006f));
+            d["ui_click"] = Env(Sweep(0.05f, 700f, 900f, 1f, 1), Decay(0.015f));
+            d["ui_open"] = Env(Sweep(0.12f, 400f, 700f, 1f, 1), Decay(0.05f));
+            d["ui_close"] = Env(Sweep(0.12f, 700f, 400f, 1f, 1), Decay(0.05f));
+            // ambient: low cellar hum, seamless 8 s loop
+            var amb = Mix((Env(Svf(Brown(8f), 140f, 140f, 0.6f, 0), t => 1f), 3.0f, 0f),
+                          (Env(Sweep(8f, 55f, 55f), t => 0.55f + 0.45f * Mathf.Sin(t * 2f * Mathf.PI / 8f)), 0.25f, 0f),
+                          (Env(Sweep(8f, 82.5f, 82.5f), t => 0.5f + 0.5f * Mathf.Sin(t * 2f * Mathf.PI / 4f + 1f)), 0.08f, 0f));
+            int xf = SR / 2;
+            for (int i = 0; i < xf; i++) { float k = i / (float)xf; amb[i] = amb[i] * k + amb[amb.Length - xf + i] * (1 - k); }
+            Array.Resize(ref amb, amb.Length - xf);
+            d["ambient_cellar"] = amb;
+            return d;
+        }
+
+        [MenuItem("Kitchen/Synthesize placeholder sounds")]
+        public static List<string> WriteAll()
+        {
+            Directory.CreateDirectory(Dir);
+            var written = new List<string>();
+            foreach (var kv in Build())
+            {
+                var x = kv.Value;
+                bool loop = kv.Key.StartsWith("ambient");
+                float peak = 1e-6f;
+                foreach (var v in x) peak = Mathf.Max(peak, Mathf.Abs(v));
+                float g = (loop ? 0.5f : 0.89f) / peak;
+                int fade = (int)(0.005f * SR);
+                for (int i = 0; i < x.Length; i++)
+                {
+                    float e = 1f;
+                    if (!loop)
+                    {
+                        if (i < fade) e = i / (float)fade;
+                        if (i > x.Length - fade) e = (x.Length - i) / (float)fade;
+                    }
+                    x[i] = Mathf.Clamp(x[i] * g * e, -1f, 1f);
+                }
+                string path = $"{Dir}/{kv.Key}.wav";
+                WriteWav(path, x);
+                written.Add(path);
+            }
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            foreach (var p in written)
+            {
+                var imp = (AudioImporter)AssetImporter.GetAtPath(p);
+                var s = imp.defaultSampleSettings;
+                bool amb = p.Contains("ambient");
+                s.loadType = amb ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
+                s.compressionFormat = amb ? AudioCompressionFormat.Vorbis : AudioCompressionFormat.PCM;
+                imp.defaultSampleSettings = s;
+                imp.forceToMono = true;
+                imp.loadInBackground = false;
+                imp.SaveAndReimport();
+            }
+            Debug.Log($"[SfxSynth] wrote {written.Count} clips");
+            return written;
+        }
+
+        static void WriteWav(string path, float[] x)
+        {
+            using var f = new FileStream(path, FileMode.Create);
+            using var w = new BinaryWriter(f);
+            int bytes = x.Length * 2;
+            w.Write(new[] { 'R', 'I', 'F', 'F' }); w.Write(36 + bytes); w.Write(new[] { 'W', 'A', 'V', 'E' });
+            w.Write(new[] { 'f', 'm', 't', ' ' }); w.Write(16); w.Write((short)1); w.Write((short)1); w.Write(SR); w.Write(SR * 2); w.Write((short)2); w.Write((short)16);
+            w.Write(new[] { 'd', 'a', 't', 'a' }); w.Write(bytes);
+            foreach (var v in x) w.Write((short)Mathf.RoundToInt(v * 32767f));
+        }
+    }
+}

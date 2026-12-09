@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fe7dcc0b24c00245994679be538d0c7, type: 3}
+  m_Name: CellarRoom
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.RoomData
+  waves:
+  - name: "\u0421\u043B\u0438\u0437\u043D\u0438"
+    spawns:
+    - enemy: {fileID: 11400000, guid: 98bb2dcac26517848a5d38011879af7c, type: 2}
+      position: {x: -1.5, y: 0}
+      facing: -1
+    - enemy: {fileID: 11400000, guid: 98bb2dcac26517848a5d38011879af7c, type: 2}
+      position: {x: 2.5, y: 0}
+      facing: -1
+    - enemy: {fileID: 11400000, guid: 98bb2dcac26517848a5d38011879af7c, type: 2}
+      position: {x: 6, y: 0}
+      facing: -1
+  - name: "\u0416\u0430\u0431\u0430"
+    spawns:
+    - enemy: {fileID: 11400000, guid: 05cba515581ec1b4287a260ed97f6eb5, type: 2}
+      position: {x: 4, y: 0}
+      facing: -1
+  - name: "\u041A\u0440\u043E\u0442\u044B"
+    spawns:
+    - enemy: {fileID: 11400000, guid: d8c4b186b6c56c94580542f8fefacd59, type: 2}
+      position: {x: -2, y: 0}
+      facing: 1
+    - enemy: {fileID: 11400000, guid: d8c4b186b6c56c94580542f8fefacd59, type: 2}
+      position: {x: 4.5, y: 0}
+      facing: -1
+  - name: "\u0421\u043C\u0435\u0448\u0430\u043D\u043D\u0430\u044F"
+    spawns:
+    - enemy: {fileID: 11400000, guid: 98bb2dcac26517848a5d38011879af7c, type: 2}
+      position: {x: -9, y: 2.3500001}
+      facing: 1
+    - enemy: {fileID: 11400000, guid: 98bb2dcac26517848a5d38011879af7c, type: 2}
+      position: {x: 2, y: 0}
+      facing: -1
+    - enemy: {fileID: 11400000, guid: 05cba515581ec1b4287a260ed97f6eb5, type: 2}
+      position: {x: 6, y: 0}
+      facing: -1
+    - enemy: {fileID: 11400000, guid: d8c4b186b6c56c94580542f8fefacd59, type: 2}
+      position: {x: -3, y: 0}
+      facing: 1

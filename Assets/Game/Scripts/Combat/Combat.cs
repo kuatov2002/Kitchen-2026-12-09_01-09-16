@@ -1,0 +1,95 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Kitchen
+{
+    public enum HitResult { Ignored, Hit, Blocked, Killed }
+
+    public interface IHittable
+    {
+        Team Team { get; }
+        Rect Hurtbox { get; }
+        bool Targetable { get; }
+        Vector2 Center { get; }
+        HitResult TakeHit(in HitInfo hit);
+    }
+
+    /// <summary>Registry of combatants and the shared impact feedback (hit-stop, sparks, shake, rumble, sound).</summary>
+    public static class Combat
+    {
+        public static readonly List<Enemy> Enemies = new();   // alive and hittable
+        public static readonly List<Enemy> Ticking = new();   // active objects (alive + dying)
+        public static Player Player;
+
+        /// <summary>Attack token: an enemy may start a windup only if its strike would not land within
+        /// <paramref name="spacing"/> seconds of another enemy's pending strike, so mixed waves stay readable.</summary>
+        public static bool CanStartWindup(Enemy self, float windup, float spacing = 0.35f)
+        {
+            float myStrike = GameTime.Now + windup;
+            foreach (var e in Enemies)
+            {
+                if (e == self || e.dead) continue;
+                float strike = e.InWindup ? e.WindupEndsAt : (e.stateName == "attack" ? GameTime.Now : -99f);
+                if (strike > 0f && Mathf.Abs(strike - myStrike) < spacing) return false;
+            }
+            return true;
+        }
+
+        /// <summary>Contact point: middle of the overlap, pushed toward the target centre.</summary>
+        public static Vector2 ContactPoint(Rect hitbox, Rect hurt)
+        {
+            float x0 = Mathf.Max(hitbox.xMin, hurt.xMin), x1 = Mathf.Min(hitbox.xMax, hurt.xMax);
+            float y0 = Mathf.Max(hitbox.yMin, hurt.yMin), y1 = Mathf.Min(hitbox.yMax, hurt.yMax);
+            var mid = new Vector2((x0 + x1) * 0.5f, (y0 + y1) * 0.5f);
+            return Vector2.Lerp(mid, hurt.center, 0.15f);
+        }
+
+        /// <summary>Feedback for Tim hitting an enemy. Hit-stop by attack weight, kill adds a short extra pause.</summary>
+        public static void PlayerHitFeedback(AttackData atk, Enemy target, HitResult r, Vector2 point, int dir)
+        {
+            var feel = FeelSettings.I;
+            int frames = atk.hitstopFrames;
+            if (r == HitResult.Killed) frames += Enemies.Count == 0 ? feel.killExtraHitstopFrames : feel.killExtraHitstopFramesBusy;
+            if (r == HitResult.Killed && target && target.data.weight == Weight.Heavy) frames = Mathf.Max(frames, feel.heavyKillMinHitstopFrames);
+            TimeManager.I?.HitStop(frames);
+            if (Fx.I)
+            {
+                float rot = (dir > 0 ? 0f : 180f) + Random.Range(-feel.sparkRotJitter, feel.sparkRotJitter);
+                float sc = feel.sparkScale * (atk.stunsHeavy ? 1.3f : 1f) * (r == HitResult.Killed ? 1.15f : 1f)
+                           * (1f + Random.Range(-feel.sparkScaleJitter, feel.sparkScaleJitter));
+                var spark = Fx.I.Spawn("vfx_impact", point, rot, sc, Random.value < 0.5f ? 1 : -1, 45);
+                if (spark != null) spark.unscaled = true;   // the burst plays through the hit-stop freeze
+                bool heavyTarget = target && target.data.weight == Weight.Heavy;
+                Fx.I.Shake(atk.shake * (r == HitResult.Killed ? 1.3f : 1f) * (heavyTarget ? 1.15f : 1f), new Vector2(dir * 0.8f, -0.2f));
+                Fx.I.Rumble(atk.rumbleLow, atk.rumbleHigh, atk.rumbleTime);
+            }
+            if (Sfx.I)
+            {
+                Sfx.I.Play(atk.hitSfx, 0.95f * Sfx.I.DuckMult, 1f, -1f, 1.35f);
+                if (atk.stunsHeavy || r == HitResult.Killed) Sfx.I.Play("sub_thud", 0.9f);
+                Sfx.I.Play(target && target.data.weight == Weight.Heavy ? "body_thud_heavy" : atk.bodySfx, 0.85f);
+            }
+            if (CombatLog.Enabled) CombatLog.Add("hit", $"{atk.name}->{(target ? target.data.id : "?")} hitstop={frames} result={r}");
+        }
+    }
+
+    /// <summary>Lightweight event log for time maps, measurements and tests. Disabled unless a bot or test enables it.</summary>
+    public static class CombatLog
+    {
+        public struct Entry { public float game, real; public int frame; public string type, detail; }
+        public static bool Enabled;
+        public static readonly List<Entry> Entries = new(4096);
+        public static float RealStart;
+        public static event System.Action<Entry> Added;
+
+        public static void Add(string type, string detail = null)
+        {
+            if (!Enabled) return;
+            var e = new Entry { game = GameTime.Now, real = GameTime.RealNow - RealStart, frame = Time.frameCount, type = type, detail = detail };
+            Entries.Add(e);
+            Added?.Invoke(e);
+        }
+
+        public static void Begin() { Entries.Clear(); RealStart = GameTime.RealNow; Enabled = true; }
+    }
+}

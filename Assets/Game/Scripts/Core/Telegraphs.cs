@@ -1,0 +1,116 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Kitchen
+{
+    /// <summary>A flat danger shape: thin stripe on a platform's top edge, or a translucent vertical column.</summary>
+    public class DangerShape
+    {
+        public GameObject go;
+        public SpriteRenderer sr;
+        public MaterialPropertyBlock mpb = new();
+        public bool active;
+        public bool column;
+    }
+
+    /// <summary>Pool of danger shapes drawn by the Kitchen/Danger shader (magenta with a white core).</summary>
+    public class Telegraphs : MonoBehaviour
+    {
+        public static Telegraphs I { get; private set; }
+        public Sprite white;
+        public Material dangerMaterial;
+        public float stripeHeight = 0.22f;   // ~1/8 of Tim's height
+        public float columnAlpha = 0.24f;   // blended in linear space: reads as ~38% on screen
+
+        readonly Stack<DangerShape> _free = new();
+        public readonly List<DangerShape> active = new();
+        static readonly int AlphaId = Shader.PropertyToID("_Alpha");
+        static readonly int CoreId = Shader.PropertyToID("_Core");
+        static readonly int AxisId = Shader.PropertyToID("_CoreAxis");
+        static readonly int CoreAlphaId = Shader.PropertyToID("_CoreAlpha");
+        static readonly int PulseId = Shader.PropertyToID("_Pulse");
+        static readonly int ProgressId = Shader.PropertyToID("_Progress");
+
+        void Awake()
+        {
+            I = this;
+            for (int i = 0; i < 12; i++) _free.Push(Create());
+        }
+
+        void OnDestroy() { if (I == this) I = null; }
+
+        DangerShape Create()
+        {
+            var go = new GameObject("danger");
+            go.transform.SetParent(transform, false);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = white; sr.sharedMaterial = dangerMaterial; sr.drawMode = SpriteDrawMode.Simple;
+            go.SetActive(false);
+            return new DangerShape { go = go, sr = sr };
+        }
+
+        DangerShape Get()
+        {
+            var d = _free.Count > 0 ? _free.Pop() : Create();
+            d.active = true; d.go.SetActive(true); active.Add(d);
+            return d;
+        }
+
+        public void Release(DangerShape d)
+        {
+            if (d == null || !d.active) return;
+            d.active = false; d.go.SetActive(false); active.Remove(d); _free.Push(d);
+        }
+
+        /// <summary>Thin stripe along the top edge of a platform from x0 to x1.</summary>
+        public DangerShape Stripe(float x0, float x1, float top)
+        {
+            var d = Get(); d.column = false;
+            Place(d, new Rect(x0, top - 0.03f, x1 - x0, stripeHeight), 26);
+            Set(d, 1f, 0.3f, 0f, 1f, 0f);
+            return d;
+        }
+
+        /// <summary>Wide translucent vertical column (35–40% opacity) from y0 up to y1.</summary>
+        public DangerShape Column(float x, float width, float y0, float y1)
+        {
+            var d = Get(); d.column = true;
+            Place(d, new Rect(x - width * 0.5f, y0, width, y1 - y0), 6);
+            Set(d, columnAlpha, 0.08f, 1f, 0.6f, 0f);
+            return d;
+        }
+
+        public void Place(DangerShape d, Rect r, int order)
+        {
+            float ppu = white.pixelsPerUnit;
+            float sw = white.rect.width / ppu, sh = white.rect.height / ppu;
+            d.go.transform.position = new Vector3(r.center.x, r.center.y, 0f);
+            d.go.transform.localScale = new Vector3(r.width / sw, r.height / sh, 1f);
+            d.sr.sortingOrder = order;
+        }
+
+        public void Set(DangerShape d, float alpha, float core, float axis, float coreAlpha, float pulse, float progress = 0f)
+        {
+            d.sr.GetPropertyBlock(d.mpb);
+            d.mpb.SetFloat(AlphaId, alpha);
+            d.mpb.SetFloat(CoreId, core);
+            d.mpb.SetFloat(AxisId, axis);
+            d.mpb.SetFloat(CoreAlphaId, coreAlpha);
+            d.mpb.SetFloat(PulseId, pulse);
+            d.mpb.SetFloat(ProgressId, progress);
+            d.sr.SetPropertyBlock(d.mpb);
+        }
+
+        public void Pulse(DangerShape d, float progress)
+        {
+            if (d == null) return;
+            float a = d.column ? columnAlpha : 1f;
+            Set(d, a, d.column ? 0.08f : 0.3f, d.column ? 1f : 0f, d.column ? 0.6f : 1f, progress > 0.85f ? 1f : 0f, Mathf.Clamp01(progress));
+        }
+
+        public void ClearAll()
+        {
+            for (int i = active.Count - 1; i >= 0; i--) Release(active[i]);
+        }
+    }
+}

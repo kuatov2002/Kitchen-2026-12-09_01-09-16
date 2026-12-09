@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: tim_jump-rise
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: tim_jump-rise
+  frames:
+  - {fileID: 242956398, guid: a9c73f812e9516142af7e37bb18d2cc9, type: 3}
+  - {fileID: 779036926, guid: a9c73f812e9516142af7e37bb18d2cc9, type: 3}
+  frameMs: 5300000053000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0234}
+  worldScale: 1
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/tim/pan/tim_jump-rise__placeholder.json

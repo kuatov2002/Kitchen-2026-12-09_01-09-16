@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: spore-toad_idle
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: spore-toad_idle
+  frames:
+  - {fileID: 418267239, guid: 812d7da15ef670b46894dded8cbb0885, type: 3}
+  - {fileID: 1960948879, guid: 812d7da15ef670b46894dded8cbb0885, type: 3}
+  - {fileID: 1548022703, guid: 812d7da15ef670b46894dded8cbb0885, type: 3}
+  - {fileID: 785550649, guid: 812d7da15ef670b46894dded8cbb0885, type: 3}
+  - {fileID: -2118407797, guid: 812d7da15ef670b46894dded8cbb0885, type: 3}
+  - {fileID: 1183901082, guid: 812d7da15ef670b46894dded8cbb0885, type: 3}
+  frameMs: 7d0000007d0000007d0000007d0000007d0000007d000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0493}
+  worldScale: 1
+  approved: 1
+  sourcePath: wiki/_attachments/game-ready/enemies/spore-toad/spore-toad_idle__approved.json

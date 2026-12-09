@@ -1,0 +1,241 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Kitchen
+{
+    /// <summary>Runs the locked Cellar room: intro corridor, gate lock, waves in a loop, fast restart after death.</summary>
+    public class RoomDirector : MonoBehaviour
+    {
+        public static RoomDirector I { get; private set; }
+
+        public RoomData room;
+        public Player tim;
+        public Slime slimeTemplate;
+        public Toad toadTemplate;
+        public Mole moleTemplate;
+        public Transform gateVisual;
+        public CameraRig cameraRig;
+        public ScreenFader fader;
+        public bool autoWaves = true;
+        public bool startInRoom;
+
+        readonly List<Slime> _slimes = new();
+        readonly List<Toad> _toads = new();
+        readonly List<Mole> _moles = new();
+
+        public enum Phase { Intro, Fight, Break, Restarting, Manual }
+        public Phase phase;
+        public int waveIndex;
+        public int cycle;
+        public bool Locked { get; private set; }
+        float _phaseT, _pickupClearT = -1f;
+        Solid _gateSolid;
+        bool _restartQueued;
+        float _restartT;
+        public int Restarts { get; private set; }
+        public event System.Action<int> WaveStarted;
+        public event System.Action<int> WaveCleared;
+
+        void Awake()
+        {
+            I = this;
+            Pool(slimeTemplate, _slimes, 5);
+            Pool(toadTemplate, _toads, 3);
+            Pool(moleTemplate, _moles, 4);
+        }
+
+        void OnDestroy() { if (I == this) I = null; }
+
+        static void Pool<T>(T template, List<T> list, int n) where T : Enemy
+        {
+            list.Add(template);
+            template.gameObject.SetActive(false);
+            for (int i = 1; i < n; i++)
+            {
+                var c = Instantiate(template, template.transform.parent);
+                c.name = template.name + i;
+                c.gameObject.SetActive(false);
+                list.Add(c);
+            }
+        }
+
+        public void Begin()
+        {
+            if (startInRoom) EnterRoomDirect(); else StartIntro();
+        }
+
+        void StartIntro()
+        {
+            phase = Phase.Intro;
+            Unlock();
+            tim.Init(RoomLayout.IntroSpawn);
+            cameraRig?.Follow(true);
+        }
+
+        void EnterRoomDirect()
+        {
+            tim.Init(RoomLayout.RoomSpawn);
+            Lock(true);
+            waveIndex = 0;
+            if (autoWaves) StartWave(0); else phase = Phase.Manual;
+        }
+
+        public float TruffleX(int i) => RoomLayout.Truffles[i % RoomLayout.Truffles.Length];
+
+        // ------------------------------------------------------------------ gate
+        void Lock(bool instant)
+        {
+            if (Locked) return;
+            Locked = true;
+            _gateSolid = Arena.I.Add(RoomLayout.Gate, false, false, "gate");
+            if (gateVisual) gateVisual.gameObject.SetActive(true);
+            cameraRig?.Follow(false, instant);
+            if (!instant)
+            {
+                Sfx.I?.Play("gate_close", 0.9f);
+                Fx.I?.Shake(0.2f, Vector2.down);
+                Fx.I?.Spawn("vfx_dust", new Vector2(RoomLayout.Gate.center.x, 0f), 0, 1.3f, 1, 18);
+            }
+            if (CombatLog.Enabled) CombatLog.Add("room", "locked");
+        }
+
+        void Unlock()
+        {
+            Locked = false;
+            if (_gateSolid != null) { Arena.I.solids.Remove(_gateSolid); _gateSolid = null; }
+            if (gateVisual) gateVisual.gameObject.SetActive(false);
+        }
+
+        // ------------------------------------------------------------------ waves
+        public void StartWave(int i)
+        {
+            if (room == null || room.waves.Count == 0) return;
+            waveIndex = i % room.waves.Count;
+            phase = Phase.Fight; _phaseT = 0f;
+            var w = room.waves[waveIndex];
+            foreach (var s in w.spawns) Spawn(s.enemy, s.position, s.facing);
+            Sfx.I?.Play("wave_start", 0.6f);
+            WaveStarted?.Invoke(waveIndex);
+            if (CombatLog.Enabled) CombatLog.Add("room", "wave " + waveIndex + " " + w.name);
+        }
+
+        public Enemy Spawn(EnemyData data, Vector2 pos, int facing = -1)
+        {
+            Enemy e = data.id switch
+            {
+                "truffle-slime" => Take(_slimes),
+                "spore-toad" => Take(_toads),
+                "moss-mole" => Take(_moles),
+                _ => null
+            };
+            if (!e) { Debug.LogError("[Room] no pooled enemy for " + data.id); return null; }
+            e.data = data;
+            e.gameObject.SetActive(true);
+            e.facing = facing;
+            e.Init(pos);
+            e.facing = facing;
+            e.fx.Squash(1.4f, 0.6f);
+            Fx.I?.Spawn("vfx_dust", pos + new Vector2(-0.4f, 0), 0, 1f, -1, 18);
+            Fx.I?.Spawn("vfx_dust", pos + new Vector2(0.4f, 0), 0, 1f, 1, 18);
+            Sfx.I?.Play("spawn", 0.5f);
+            return e;
+        }
+
+        static T Take<T>(List<T> list) where T : Enemy
+        {
+            foreach (var e in list) if (!e.gameObject.activeSelf) return e;
+            return null;
+        }
+
+        public void OnEnemyKilled(Enemy e)
+        {
+            foreach (var o in Combat.Enemies) o.Alert();   // the pop wakes the rest of the room
+            if (phase != Phase.Fight) return;
+            if (Combat.Enemies.Count == 0)
+            {
+                // last enemy of the wave: a short slow-mo on top of the hit-stop
+                TimeManager.I?.SlowMo(FeelSettings.I.lastEnemySlowScale, FeelSettings.I.lastEnemySlowTime);
+                Sfx.I?.Play("wave_clear", 0.8f);
+                phase = Phase.Break; _phaseT = 0f; _pickupClearT = -1f;
+                WaveCleared?.Invoke(waveIndex);
+                if (CombatLog.Enabled) CombatLog.Add("room", "wave_cleared " + waveIndex);
+            }
+        }
+
+        public void Tick(float dt)
+        {
+            _phaseT += dt;
+            switch (phase)
+            {
+                case Phase.Intro:
+                    if (tim.body.pos.x > RoomLayout.LockX) { Lock(false); if (autoWaves) StartWave(0); else phase = Phase.Manual; }
+                    break;
+                case Phase.Break:
+                    if (Provision.ActiveCount == 0 && _pickupClearT < 0f) _pickupClearT = _phaseT;
+                    bool ready = _phaseT >= FeelSettings.I.waveBreak || (_pickupClearT >= 0f && _phaseT - _pickupClearT >= FeelSettings.I.waveBreakAfterPickup && _phaseT >= 0.8f);
+                    if (ready && autoWaves)
+                    {
+                        int next = waveIndex + 1;
+                        if (next >= room.waves.Count) { cycle++; next = 0; }
+                        StartWave(next);
+                    }
+                    break;
+            }
+            if (_restartQueued)
+            {
+                _restartT += GameTime.Unscaled;
+                if (_restartT >= 0.25f) DoRestart();
+            }
+        }
+
+        // ------------------------------------------------------------------ restart
+        /// <summary>Quick room restart after Tim's death: no stats screen, a short fade, the room again.</summary>
+        public void Restart()
+        {
+            if (_restartQueued) return;
+            _restartQueued = true; _restartT = 0f;
+            phase = Phase.Restarting;
+            fader?.FadeOut(0.25f);
+        }
+
+        void DoRestart()
+        {
+            _restartQueued = false;
+            Restarts++;
+            ClearRoom();
+            tim.Init(RoomLayout.RoomSpawn);
+            Lock(true);
+            fader?.FadeIn(0.3f);
+            Sfx.I?.Play("restart", 0.7f);
+            if (autoWaves) StartWave(0); else phase = Phase.Manual;
+            if (CombatLog.Enabled) CombatLog.Add("room", "restart");
+        }
+
+        public void ClearRoom()
+        {
+            for (int i = Combat.Ticking.Count - 1; i >= 0; i--) Combat.Ticking[i].ForceRemove();
+            Combat.Enemies.Clear(); Combat.Ticking.Clear();
+            Fx.I?.ClearAll();
+            Telegraphs.I?.ClearAll();
+            Provision.ClearAll();
+            Projectile.ClearAll();
+            TimeManager.I?.ClearAll();
+        }
+
+        /// <summary>Bots and tests: stop the automatic waves and set up enemies by hand.</summary>
+        public void ManualMode(Vector2 timPos)
+        {
+            autoWaves = false;
+            ClearRoom();
+            tim.Init(timPos);
+            Lock(true);
+            phase = Phase.Manual;
+        }
+
+        public void SetAutoWaves(int fromWave)
+        {
+            autoWaves = true;
+            StartWave(fromWave);
+        }
+    }
+}

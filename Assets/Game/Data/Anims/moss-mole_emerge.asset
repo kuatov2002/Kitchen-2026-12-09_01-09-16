@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: moss-mole_emerge
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: moss-mole_emerge
+  frames:
+  - {fileID: 1887716001, guid: 260fc67fc3b843b42b47fae5a388bfee, type: 3}
+  - {fileID: 18356983, guid: 260fc67fc3b843b42b47fae5a388bfee, type: 3}
+  - {fileID: 2101171102, guid: 260fc67fc3b843b42b47fae5a388bfee, type: 3}
+  - {fileID: 238654014, guid: 260fc67fc3b843b42b47fae5a388bfee, type: 3}
+  frameMs: 43000000430000004300000043000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.48828125, y: 0.082}
+  worldScale: 1
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/moss-mole/moss-mole_emerge__placeholder.json

@@ -1,0 +1,46 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Kitchen
+{
+    /// <summary>All gameplay actions per the wiki controls table (Xbox gamepad + keyboard/mouse).
+    /// Players, PlayMode tests and bots all go through these same actions.</summary>
+    public class GameInput
+    {
+        public readonly InputActionMap map;
+        public readonly InputAction move, jump, attack, special, roll, utensil1, utensil2, snack, interact, mapView, pause;
+
+        public GameInput()
+        {
+            map = new InputActionMap("Gameplay");
+            move = map.AddAction("Move", InputActionType.Value, expectedControlLayout: "Vector2");
+            move.AddBinding("<Gamepad>/leftStick");
+            move.AddBinding("<Gamepad>/dpad");
+            move.AddCompositeBinding("2DVector").With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
+            jump = Button("Jump", "<Gamepad>/buttonSouth", "<Keyboard>/space");
+            attack = Button("Attack", "<Gamepad>/buttonWest", "<Mouse>/leftButton");
+            special = Button("Special", "<Gamepad>/buttonNorth", "<Mouse>/rightButton");
+            roll = Button("Roll", "<Gamepad>/rightTrigger", "<Keyboard>/leftShift");
+            utensil1 = Button("Utensil1", "<Gamepad>/leftShoulder", "<Keyboard>/q");
+            utensil2 = Button("Utensil2", "<Gamepad>/rightShoulder", "<Keyboard>/r");
+            snack = Button("Snack", "<Gamepad>/leftTrigger", "<Keyboard>/f");
+            interact = Button("Interact", "<Gamepad>/buttonEast", "<Keyboard>/e");
+            mapView = Button("Map", "<Gamepad>/select", "<Keyboard>/tab");
+            pause = Button("Pause", "<Gamepad>/start", "<Keyboard>/escape");
+            map.Enable();
+        }
+
+        InputAction Button(string name, string pad, string kbm)
+        {
+            var a = map.AddAction(name, InputActionType.Button);
+            a.AddBinding(pad);
+            a.AddBinding(kbm);
+            return a;
+        }
+
+        public Vector2 Move => move.ReadValue<Vector2>();
+
+        public void Dispose() { map.Disable(); map.Dispose(); }
+    }
+}

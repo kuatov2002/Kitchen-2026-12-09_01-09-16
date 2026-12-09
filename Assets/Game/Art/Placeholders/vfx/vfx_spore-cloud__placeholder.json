@@ -1,0 +1,29 @@
+{
+ "name": "vfx_spore-cloud",
+ "frame_ms": [
+  50,
+  50,
+  67,
+  83,
+  250,
+  250,
+  250
+ ],
+ "fps": 20,
+ "loop": false,
+ "hit_frame": null,
+ "cell_size": [
+  768,
+  768
+ ],
+ "sheet": "vfx_spore-cloud_sheet__placeholder.png",
+ "sheet_layout": "1 row, Grid by Cell Size",
+ "pivot": {
+  "x_px": 80,
+  "y_px_from_top": 720,
+  "x_norm": 0.10416666666666667,
+  "y_norm_from_bottom": 0.0625
+ },
+ "world_scale": 1.0,
+ "placeholder": true
+}

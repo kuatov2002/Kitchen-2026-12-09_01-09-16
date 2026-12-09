@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcb2f28ebb89e25448d317dd7c9499b5, type: 3}
+  m_Name: pan-1
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.AttackData
+  anim: tim_pan-attack-1
+  activeMs: 100
+  comboFromMs: 200
+  rollCancelFromMs: 234
+  windup: 0
+  elite: 0
+  punishWindow: 0
+  warnSfx: 
+  blockable: 1
+  damage: 10
+  hitstopFrames: 4
+  knockDistance: 0.55
+  knockTime: 0.16
+  stun: 0.28
+  stunsHeavy: 0
+  hitboxOffset: {x: 1, y: 0.95}
+  hitboxSize: {x: 1.9, y: 1.6}
+  lungeDistance: 0.28
+  lungeMs: 120
+  magnetRange: 1.9
+  shake: 0.33
+  rumbleLow: 0.15
+  rumbleHigh: 0.35
+  rumbleTime: 0.08
+  swingSfx: swing
+  hitSfx: pan_bong
+  bodySfx: body_thud
+  missSfx: miss

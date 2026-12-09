@@ -1,0 +1,76 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Kitchen
+{
+    /// <summary>Top-left HUD: wooden ladle with a solid strip of orange soup (health, animates smoothly) and the
+    /// snack baskets. No numbers, no text, no button prompts.</summary>
+    public class Hud : MonoBehaviour
+    {
+        public Player tim;
+        public RectTransform ladle;
+        public Image soupFill;
+        public Image[] baskets;
+        public Sprite basketFull, basketEmpty;
+        public float smoothTime = 0.25f;
+
+        float _shown = 1f, _vel, _shakeT, _flashT;
+        float _lastHp = -1f;
+        int _lastSnacks = -1;
+        Vector2 _ladleBase;
+        Vector3 _ladleScale;
+        readonly float[] _pop = new float[4];
+
+        public float ShownFill => _shown;
+
+        void Start() { _ladleBase = ladle.anchoredPosition; _ladleScale = ladle.localScale; _lastHp = tim ? tim.hp : -1f; }
+
+        void Update()
+        {
+            if (!tim || FeelSettings.I == null) return;
+            float target = Mathf.Clamp01(tim.hp / FeelSettings.I.maxHp);
+            if (_lastHp >= 0f && tim.hp < _lastHp - 0.01f) { _shakeT = 0.3f; _flashT = 0.2f; }
+            if (_lastHp > 0f && tim.hp > _lastHp + 0.01f && tim.state != Player.State.Dead) _shakeT = -0.25f;
+            _lastHp = tim.hp;
+            _shown = Mathf.SmoothDamp(_shown, target, ref _vel, smoothTime, Mathf.Infinity, GameTime.RealDelta);
+            soupFill.fillAmount = _shown;
+            // the soup flashes pale when Tim is hit, so the loss reads even in the corner of the eye
+            if (_flashT > 0f) { _flashT -= GameTime.RealDelta; soupFill.color = new Color(1f, 1f, 1f, Mathf.Repeat(_flashT * 15f, 1f) < 0.5f ? 0.35f : 1f); }
+            else soupFill.color = Color.white;
+
+            if (_shakeT > 0f)
+            {
+                _shakeT -= GameTime.RealDelta;
+                float a = _shakeT * 30f;
+                ladle.anchoredPosition = _ladleBase + new Vector2(Mathf.Sin(_shakeT * 90f) * a, Mathf.Cos(_shakeT * 70f) * a * 0.5f);
+            }
+            else if (_shakeT < 0f)
+            {
+                _shakeT += GameTime.RealDelta;
+                float s = 1f + 0.1f * Mathf.Sin(-_shakeT / 0.25f * Mathf.PI);
+                ladle.localScale = _ladleScale * s;
+                ladle.anchoredPosition = _ladleBase;
+                if (_shakeT >= 0f) ladle.localScale = _ladleScale;
+            }
+            else ladle.anchoredPosition = _ladleBase;
+
+            if (tim.snacks != _lastSnacks)
+            {
+                for (int i = 0; i < baskets.Length; i++)
+                {
+                    bool full = i < tim.snacks;
+                    if (baskets[i].sprite != (full ? basketFull : basketEmpty)) _pop[i] = 0.25f;
+                    baskets[i].sprite = full ? basketFull : basketEmpty;
+                }
+                _lastSnacks = tim.snacks;
+            }
+            for (int i = 0; i < baskets.Length; i++)
+            {
+                if (_pop[i] <= 0f) { baskets[i].rectTransform.localScale = Vector3.one; continue; }
+                _pop[i] -= GameTime.RealDelta;
+                float s = 1f + 0.3f * Mathf.Sin(Mathf.Clamp01(1f - _pop[i] / 0.25f) * Mathf.PI);
+                baskets[i].rectTransform.localScale = new Vector3(s, s, 1f);
+            }
+        }
+    }
+}

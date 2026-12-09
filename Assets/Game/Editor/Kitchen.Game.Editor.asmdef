@@ -1,0 +1,18 @@
+{
+    "name": "Kitchen.Game.Editor",
+    "rootNamespace": "Kitchen.EditorTools",
+    "references": [
+        "Kitchen.Game",
+        "Unity.InputSystem",
+        "Unity.Cinemachine",
+        "Unity.Recorder",
+        "Unity.Recorder.Editor",
+        "Unity.2D.Sprite.Editor",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "autoReferenced": true
+}

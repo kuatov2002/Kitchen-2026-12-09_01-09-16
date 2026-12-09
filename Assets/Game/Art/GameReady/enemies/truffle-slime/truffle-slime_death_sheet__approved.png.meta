@@ -1,0 +1,341 @@
+fileFormatVersion: 2
+guid: b9370a48b9fc9b94fa99d7b6eb42709b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1210166131773892629
+    second: truffle-slime_death_sheet__approved_0
+  - first:
+      213: -2164651104020736378
+    second: truffle-slime_death_sheet__approved_1
+  - first:
+      213: 2403035492057927154
+    second: truffle-slime_death_sheet__approved_2
+  - first:
+      213: 4977526009929004744
+    second: truffle-slime_death_sheet__approved_3
+  - first:
+      213: -5379109641123743421
+    second: truffle-slime_death_sheet__approved_4
+  - first:
+      213: -2484546481234705014
+    second: truffle-slime_death_sheet__approved_5
+  - first:
+      213: -4365350767110491840
+    second: truffle-slime_death_sheet__approved_6
+  - first:
+      213: -5988672431978340728
+    second: truffle-slime_death_sheet__approved_7
+  - first:
+      213: 1382666054246925321
+    second: truffle-slime_death_sheet__approved_8
+  - first:
+      213: -9043196423830785746
+    second: truffle-slime_death_sheet__approved_9
+  - first:
+      213: 1206476580830590674
+    second: truffle-slime_death_sheet__approved_10
+  - first:
+      213: -1628092913350923004
+    second: truffle-slime_death_sheet__approved_11
+  - first:
+      213: 998932934402269630
+    second: truffle-slime_death_sheet__approved_12
+  - first:
+      213: -1594667954368188584
+    second: truffle-slime_death_sheet__approved_13
+  - first:
+      213: 5951421300443959485
+    second: truffle-slime_death_sheet__approved_14
+  - first:
+      213: 5775096657802857881
+    second: truffle-slime_death_sheet__approved_15
+  - first:
+      213: -7375892191607262587
+    second: truffle-slime_death_sheet__approved_16
+  - first:
+      213: 8842398533403150464
+    second: truffle-slime_death_sheet__approved_17
+  - first:
+      213: -2008377671950716674
+    second: truffle-slime_death_sheet__approved_18
+  - first:
+      213: 3579394647682413615
+    second: truffle-slime_death_sheet__approved_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 16384
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: truffle-slime_death_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 624
+        height: 624
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8dab7c52ca2c3b444b25466ee1ed8ac7
+      internalID: -867027922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: truffle-slime_death_1
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 0
+        width: 624
+        height: 624
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de7562d05e27a3f47b33c8a2cd07b1ea
+      internalID: -2104863213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: truffle-slime_death_2
+      rect:
+        serializedVersion: 2
+        x: 1248
+        y: 0
+        width: 624
+        height: 624
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d00a65f5400416b47a98239b49ffd57d
+      internalID: 1539060994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: truffle-slime_death_3
+      rect:
+        serializedVersion: 2
+        x: 1872
+        y: 0
+        width: 624
+        height: 624
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8fda48dea13f43f418f329b7e8faee3a
+      internalID: -524324271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: truffle-slime_death_4
+      rect:
+        serializedVersion: 2
+        x: 2496
+        y: 0
+        width: 624
+        height: 624
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 267450b8ba659ad4d83321995d59d53d
+      internalID: -1246542075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: truffle-slime_death_5
+      rect:
+        serializedVersion: 2
+        x: 3120
+        y: 0
+        width: 624
+        height: 624
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9f970123ccaa7a45a9f05aef3d8b648
+      internalID: 830366094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 202f8934cb93dbe40b9950e6228c9602
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      truffle-slime_death_0: -867027922
+      truffle-slime_death_1: -2104863213
+      truffle-slime_death_2: 1539060994
+      truffle-slime_death_3: -524324271
+      truffle-slime_death_4: -1246542075
+      truffle-slime_death_5: 830366094
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
