@@ -49,7 +49,8 @@ namespace Kitchen
         public static event System.Action<string, float, float, float> Played;
 
         /// <summary>Plays a clip; pitch jitter defaults to the feel setting (±5–8%). <paramref name="x"/> is where the
-        /// sound comes from in the world (default: Tim); it is panned gently by its place on screen.</summary>
+        /// sound comes from in the world; it is panned gently by its place on screen. Without it (Tim's own sounds, the room,
+        /// the UI) the sound stays centred: the hero is never heard off to one side.</summary>
         public AudioSource Play(string id, float volume = 1f, float pitch = 1f, float jitter = -1f, float priority = 1f, float x = float.NaN)
         {
             if (string.IsNullOrEmpty(id) || !_map.TryGetValue(id, out var clip)) return null;
@@ -73,7 +74,7 @@ namespace Kitchen
         /// <summary>Gentle stereo placement by screen position: at most half-way to one speaker.</summary>
         static float Pan(float x)
         {
-            if (float.IsNaN(x)) { if (Combat.Player == null) return 0f; x = Combat.Player.body.pos.x; }
+            if (float.IsNaN(x)) return 0f;
             var cam = Camera.main;
             if (!cam || !cam.orthographic) return 0f;
             float half = cam.orthographicSize * cam.aspect;
