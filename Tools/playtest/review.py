@@ -1,19 +1,16 @@
 """Video reviewers for an agent playtest round, through the LiteLLM proxy (based on Tools/combat-review/review.py).
 
-  python Tools/playtest/review.py --round round-1 [--only gemini|gpt] [--personas novice,master]
+  python Tools/playtest/review.py --round round-1 [--personas novice,master]
   python Tools/playtest/review.py --round round-1 --summary
 
-Gemini 4 Carbon watches the session video with sound, cut into pieces of at most two minutes (and ~15 MB) with an
-overlap. GPT-6.2 Astra takes no video or sound: it gets contact sheets of frames every 0.2 s for +-2 s around each
-player note, frames once a second over the whole session, and the session's sounds in words; sound is judged by
-Gemini only. Both get the player's notes and report. Each says how the combat feels (the criteria of the earlier
+Gemini 4 Carbon (the only model on the proxy that takes video) watches the session video with sound, cut into pieces
+of at most two minutes (and ~14 MB) with an overlap, and gets the player's notes and report. It says how the combat feels (the criteria of the earlier
 review), whether each player complaint shows in the recording and whether it agrees, and what the player missed.
 Reads LITELLM_BASE_URL and LITELLM_API_KEY; the key is never printed or written."""
 import argparse
 import glob
 import json
 import os
-import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -21,7 +18,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "combat-review"
 import stand  # noqa: E402
 import review as old  # noqa: E402  (call, parse_json, video_part, image_part, run, duration)
 
-MODELS = {"gemini": "gemini-4-carbon", "gpt": "gpt-6.2-astra"}
+MODELS = {"gemini": "gemini-4-carbon"}
 CRITERIA = old.CRITERIA
 CHUNK_S, OVERLAP_S, MAX_MB = 120.0, 10.0, 14.0
 
@@ -44,7 +41,7 @@ Fixed design rules. Do not propose breaking them; if you think one hurts the fee
 Your three tasks:
 1. Score the feel of the combat you see (and hear, if you get sound) from 1 to 10 on each criterion: {criteria}.
    10 is as satisfying as the best moments of Dead Cells or Hades, 7 a solid indie game, 5 works but feels flat.
-   Do not inflate: every score below 9 needs a concrete fix.{sound_rule}
+   Do not inflate: every score below 9 needs a concrete fix.
 2. For every player complaint (each note and each "disliked" item of the report that falls in your material): is it
    visible in the recording, do you agree, and why. Some complaints are the player's own mistake (misread the
    picture, pressed late): say so.
@@ -98,60 +95,13 @@ def chunks(video):
     return out
 
 
-def grab(video, times, size=(320, 180)):
-    """Frames at the given seconds (one ffmpeg pass per frame)."""
-    from PIL import Image
-    import io
-    ims = []
-    for t in times:
-        r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{max(0.0, t):.3f}", "-i", video, "-frames:v", "1",
-                            "-vf", f"scale={size[0]}:{size[1]}", "-f", "image2pipe", "-vcodec", "png", "-"], capture_output=True)
-        ims.append(Image.open(io.BytesIO(r.stdout)).convert("RGB") if r.stdout else Image.new("RGB", size))
-    return ims
-
-
-def sheet(ims, times, cols, path):
-    from PIL import Image, ImageDraw
-    w, h = ims[0].size
-    rows = (len(ims) + cols - 1) // cols
-    s = Image.new("RGB", (w * cols, rows * (h + 18)), (20, 14, 22))
-    d = ImageDraw.Draw(s)
-    for i, (im, t) in enumerate(zip(ims, times)):
-        x, y = (i % cols) * w, (i // cols) * (h + 18)
-        s.paste(im, (x, y + 18))
-        d.text((x + 4, y + 3), f"t={t:.2f}s", fill=(255, 240, 200))
-    s.save(path)
-    return path
-
-
-def gpt_material(d, video, notes):
-    """Contact sheets: +-2 s at 0.2 s around each note, then the whole session at 1 fps; and sounds in words."""
-    os.makedirs(os.path.join(d, "review_sheets"), exist_ok=True)
-    parts = []
-    dur = old.duration(video)
-    for k, n in enumerate(notes[:24]):
-        t0 = n["frame"] / stand.FPS
-        ts = [round(t0 + i * 0.2, 2) for i in range(-10, 11) if 0 <= t0 + i * 0.2 <= dur]
-        p = sheet(grab(video, ts), ts, 7, os.path.join(d, "review_sheets", f"note{k:02d}.png"))
-        parts.append((f"Frames every 0.2 s around the note at {n['time']}: {n['text']}", p))
-    ts = [float(t) for t in range(0, int(dur) + 1)]
-    for k in range(0, len(ts), 30):
-        part = ts[k:k + 30]
-        p = sheet(grab(video, part, (288, 162)), part, 6, os.path.join(d, "review_sheets", f"secs{k:04d}.png"))
-        parts.append((f"The whole session, one frame per second ({part[0]:.0f}-{part[-1]:.0f} s)", p))
-    with open(os.path.join(d, "sounds.tsv"), encoding="utf-8") as f:
-        lines = f.read().splitlines()[1:]
-    sounds = "\n".join(stand.describe_sounds(lines))
-    return parts, sounds
-
-
 def review_session(rnd_dir, persona, only=None):
     d = os.path.join(rnd_dir, persona)
     video = os.path.join(d, "session.mp4")
     if not os.path.exists(video):
         print("no video", persona)
         return
-    notes, ptxt = player_material(d)
+    _, ptxt = player_material(d)
     out = os.path.join(rnd_dir, "reviews")
     os.makedirs(out, exist_ok=True)
     for mk, model in MODELS.items():
@@ -161,27 +111,16 @@ def review_session(rnd_dir, persona, only=None):
         if os.path.exists(path):
             print("exists", path)
             continue
-        base = PROMPT.format(persona=persona, criteria=", ".join(CRITERIA),
-                             sound_rule="" if mk == "gemini" else " You get no sound: give sound the score null.")
+        base = PROMPT.format(persona=persona, criteria=", ".join(CRITERIA))
         results = []
-        if mk == "gemini":
-            for i, (a, b, clip) in enumerate(chunks(video)):
-                content = [{"type": "text", "text": base},
-                           {"type": "text", "text": ptxt},
-                           {"type": "text", "text": f"This video is the part of the session from {a:.1f} s to {b:.1f} s of game time "
-                                                    f"(video time 0 = game time {a:.1f} s). Only judge complaints in this range."},
-                           old.video_part(clip)]
-                print("asking", model, persona, f"chunk {i}", flush=True)
-                results.append(ask(model, content, path.replace(".json", f".chunk{i}.raw.txt")))
-        else:
-            parts, sounds = gpt_material(d, video, notes)
-            content = [{"type": "text", "text": base}, {"type": "text", "text": ptxt},
-                       {"type": "text", "text": "Sounds of the session in words (game time: what, loudness, side):\n" + sounds}]
-            for cap, p in parts:
-                content.append({"type": "text", "text": cap})
-                content.append(old.image_part(p))
-            print("asking", model, persona, flush=True)
-            results.append(ask(model, content, path.replace(".json", ".raw.txt")))
+        for i, (a0, b0, clip) in enumerate(chunks(video)):
+            content = [{"type": "text", "text": base},
+                       {"type": "text", "text": ptxt},
+                       {"type": "text", "text": f"This video is the part of the session from {a0:.1f} s to {b0:.1f} s of game time "
+                                                f"(video time 0 = game time {a0:.1f} s). Only judge complaints in this range."},
+                       old.video_part(clip)]
+            print("asking", model, persona, f"chunk {i}", flush=True)
+            results.append(ask(model, content, path.replace(".json", f".chunk{i}.raw.txt")))
         results = [r for r in results if r]
         if not results:
             continue

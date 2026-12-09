@@ -151,8 +151,14 @@ def launch_copy(out_dir, port, seed, extra=(), exe=None):
     os.makedirs(out_dir, exist_ok=True)
     args = [exe or EXE, "-batchmode", "-playtest", "-playtestPort", str(port), "-playtestOut", out_dir,
             "-playtestSeed", str(seed), "-logFile", os.path.join(out_dir, "player.log"), *extra]
-    flags = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
-    return subprocess.Popen(args, creationflags=flags, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # detached: a copy outlives the command that started it (the organiser's shell call returns at once)
+    flags = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+    try:
+        return subprocess.Popen(args, creationflags=flags | subprocess.CREATE_BREAKAWAY_FROM_JOB,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+    except OSError:   # the parent's job does not allow breakaway
+        return subprocess.Popen(args, creationflags=flags, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                stdin=subprocess.DEVNULL)
 
 
 # ---------------------------------------------------------------- plan -> frames
