@@ -92,6 +92,63 @@ public class CombatTests : InputTestFixture
         Assert.AreEqual(1, Tim.comboIndex, "buffered press chained into swing 2");
     }
 
+    /// <summary>Playtest round 1: X pressed early in the heavy third swing was lost, because the heavy only chains
+    /// after 0.4-0.47 s and the buffer held the press for 0.25 s.</summary>
+    [UnityTest]
+    public IEnumerator Attack_PressEarlyInTheHeavySwingIsNotLost()
+    {
+        yield return Boot();
+        yield return Frames(5);
+        for (int k = 0; k < 3; k++)
+        {
+            yield return Tap(_pad.buttonWest);
+            for (int i = 0; i < 60 && Tim.comboIndex != k; i++) yield return null;
+        }
+        Assert.AreEqual(2, Tim.comboIndex, "in the heavy swing");
+        int heavyStart = Tim.LastAttackStartFrame;
+        yield return Frames(2);
+        yield return Tap(_pad.buttonWest);                  // ~67 ms into the 603 ms heavy swing, with no enemy (a miss)
+        for (int i = 0; i < 60 && Tim.LastAttackStartFrame == heavyStart; i++) yield return null;
+        Assert.AreNotEqual(heavyStart, Tim.LastAttackStartFrame, "the early press started the next swing");
+        Assert.AreEqual(0, Tim.comboIndex, "the string looped to swing 1");
+    }
+
+    /// <summary>Playtest round 1: a short tilt toward an enemy, released just before X, was forgotten when the queued
+    /// swing started, so the swing went the other way.</summary>
+    [UnityTest]
+    public IEnumerator Attack_ShortTiltBeforeThePressSetsTheSwingDirection()
+    {
+        yield return Boot();
+        yield return Frames(5);
+        Assert.AreEqual(1, Tim.facing);
+        yield return Tap(_pad.buttonWest);                  // swing 1 to the right
+        yield return Frames(6);                              // into the active window: turning is locked here
+        Set(_pad.leftStick, Vector2.left, queueEventOnly: true);
+        yield return Frames(3);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+        yield return Frames(2);
+        int start = Tim.LastAttackStartFrame;
+        yield return Tap(_pad.buttonWest);                  // stick already back in neutral
+        for (int i = 0; i < 60 && Tim.LastAttackStartFrame == start; i++) yield return null;
+        Assert.AreNotEqual(start, Tim.LastAttackStartFrame, "the next swing started");
+        Assert.AreEqual(-1, Tim.facing, "it went where the stick pointed when X was pressed");
+    }
+
+    [UnityTest]
+    public IEnumerator Snack_PressedDuringARollIsNotLost()
+    {
+        yield return Boot();
+        yield return Frames(5);
+        Tim.hp = 40f;
+        yield return Tap(_pad.rightTrigger);
+        for (int i = 0; i < 10 && Tim.state != Player.State.Roll; i++) yield return null;
+        Assert.AreEqual(Player.State.Roll, Tim.state);
+        yield return Frames(8);
+        yield return Tap(_pad.leftTrigger);                 // pressed with ~0.2 s of the roll left
+        for (int i = 0; i < 40 && Tim.state != Player.State.Snack; i++) yield return null;
+        Assert.AreEqual(Player.State.Snack, Tim.state, "the snack waited for the roll to end");
+    }
+
     [UnityTest]
     public IEnumerator Attack_PressDuringHitStopIsNotLost()
     {

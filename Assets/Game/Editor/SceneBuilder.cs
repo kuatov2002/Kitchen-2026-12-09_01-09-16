@@ -113,6 +113,13 @@ namespace Kitchen.EditorTools
                 var m = Place(room, "mass", white, r.center, new Vector2(r.width, r.height), -5, mats.sprite);
                 m.GetComponent<SpriteRenderer>().color = mass;
             }
+            // the corridor ceiling ends in a mossy stone lintel (the floor tile, flipped), so the dark mass reads as
+            // masonry and not as a missing piece of the background
+            var cc = RoomLayout.CorridorCeiling;
+            const int lintelTiles = 3;
+            float tileW = cc.width / lintelTiles;
+            for (int i = 0; i < lintelTiles; i++)
+                Place(room, "lintel", floor, new Vector2(cc.xMin + tileW * (i + 0.5f), cc.yMin + 0.51f), new Vector2(tileW / 5.12f, -0.4f), -4, mats.sprite);
             var truffle = Spr("props/truffle");
             foreach (var x in RoomLayout.Truffles.Take(4)) Place(room, "truffle", truffle, new Vector2(x, 0.2f), Vector2.one, 1, mats.sprite);
 
@@ -234,7 +241,7 @@ namespace Kitchen.EditorTools
             var spFrame = GameReadyImporter.ImportSingle($"{P}/hud/ladle_frame.png", 100, true);
             Img(ladle, "back", spBack, Vector2.zero, new Vector2(520, 120));
             var fill = Img(ladle, "soup", spFill, new Vector2(30, -22), new Vector2(478, 76));
-            fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Horizontal; fill.fillOrigin = 0; fill.fillAmount = 1f;
+            fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Horizontal; fill.fillOrigin = (int)Image.OriginHorizontal.Right;   // the bowl keeps the soup longest: half health never reads as empty fill.fillAmount = 1f;
             Img(ladle, "frame", spFrame, Vector2.zero, new Vector2(520, 120));
             hud.ladle = ladle; hud.soupFill = fill;
             hud.basketFull = GameReadyImporter.ImportSingle($"{P}/hud/basket_full.png", 100, true);

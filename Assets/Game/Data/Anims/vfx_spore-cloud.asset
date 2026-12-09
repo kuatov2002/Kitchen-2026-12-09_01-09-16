@@ -21,11 +21,10 @@ MonoBehaviour:
   - {fileID: 1205830549, guid: ee11acf1437c2104690e489ca47bf01f, type: 3}
   - {fileID: 1285167487, guid: ee11acf1437c2104690e489ca47bf01f, type: 3}
   - {fileID: 954940862, guid: ee11acf1437c2104690e489ca47bf01f, type: 3}
-  - {fileID: 1230209658, guid: ee11acf1437c2104690e489ca47bf01f, type: 3}
   frameMs: 32000000320000004300000053000000fa000000fa000000fa000000
   loop: 0
   hitFrame: -1
-  pivotNorm: {x: 0.09375, y: 0.0625}
+  pivotNorm: {x: 0.104166664, y: 0.0625}
   worldScale: 1
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/vfx/vfx_spore-cloud__placeholder.json

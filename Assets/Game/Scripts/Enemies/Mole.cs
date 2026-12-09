@@ -20,6 +20,7 @@ namespace Kitchen
         protected override void OnInit()
         {
             Underground = false;
+            body.passOneWay = true;   // playtest: an emerging mole landed on a shelf and stayed up there
             facing = Random.value < 0.5f ? -1 : 1;
             SetState("dig");
             Play("moss-mole_dig");

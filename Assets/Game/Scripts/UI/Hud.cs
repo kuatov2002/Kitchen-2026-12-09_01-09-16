@@ -35,7 +35,7 @@ namespace Kitchen
             _shown = Mathf.SmoothDamp(_shown, target, ref _vel, smoothTime, Mathf.Infinity, GameTime.RealDelta);
             soupFill.fillAmount = _shown;
             // the soup flashes pale when Tim is hit, so the loss reads even in the corner of the eye
-            if (_flashT > 0f) { _flashT -= GameTime.RealDelta; soupFill.color = new Color(1f, 1f, 1f, Mathf.Repeat(_flashT * 15f, 1f) < 0.5f ? 0.35f : 1f); }
+            if (_flashT > 0f) { _flashT -= GameTime.RealDelta; soupFill.color = new Color(1f, 1f, 1f, Mathf.Repeat(_flashT * 15f, 1f) < 0.5f ? 0.6f : 1f); }
             else soupFill.color = Color.white;
 
             if (_shakeT > 0f)

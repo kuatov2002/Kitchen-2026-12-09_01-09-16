@@ -141,9 +141,15 @@ def send(port, cmd, timeout=600):
     return json.loads(line)
 
 
-def launch_copy(out_dir, port, seed, extra=()):
+def round_exe(session_dir):
+    """The build a session was played with: each round keeps its own copy (sessions stay replayable after a rebuild)."""
+    exe = os.path.join(os.path.dirname(session_dir), "build", "KitchenCombat.exe")
+    return exe if os.path.exists(exe) else EXE
+
+
+def launch_copy(out_dir, port, seed, extra=(), exe=None):
     os.makedirs(out_dir, exist_ok=True)
-    args = [EXE, "-batchmode", "-playtest", "-playtestPort", str(port), "-playtestOut", out_dir,
+    args = [exe or EXE, "-batchmode", "-playtest", "-playtestPort", str(port), "-playtestOut", out_dir,
             "-playtestSeed", str(seed), "-logFile", os.path.join(out_dir, "player.log"), *extra]
     flags = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
     return subprocess.Popen(args, creationflags=flags, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -152,6 +158,13 @@ def launch_copy(out_dir, port, seed, extra=()):
 # ---------------------------------------------------------------- plan -> frames
 def ms2f(ms):
     return int(round(ms * FPS / 1000.0))
+
+
+def _num(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return 0.0
 
 
 def plan_to_step(plan, reaction_ms, min_turn_ms, held):
@@ -192,8 +205,19 @@ def plan_to_step(plan, reaction_ms, min_turn_ms, held):
         ev.append({"f": eff, "kind": "stick", "x": float(st.get("x", 0)), "y": float(st.get("y", 0))})
     elif isinstance(st, (list, tuple)) and len(st) == 2:
         ev.append({"f": eff, "kind": "stick", "x": float(st[0]), "y": float(st[1])})
+    changes = []
     for c in plan.get("stick_changes", []) or []:
-        ev.append({"f": at(c.get("at_ms", 0)), "kind": "stick", "x": float(c.get("x", 0)), "y": float(c.get("y", 0))})
+        try:
+            ms = float(c.get("at_ms", 0))
+        except (TypeError, ValueError):
+            ms = 0.0
+        changes.append((ms, float(c.get("x", 0)), float(c.get("y", 0))))
+    last = eff if st is not None else eff - 1
+    for ms, x, y in sorted(changes):
+        # stick moves planned sooner than the reaction keep their order, a frame apart, instead of overwriting each other
+        f = max(at(ms), last + 1)
+        ev.append({"f": f, "kind": "stick", "x": x, "y": y})
+        last = f
     for b in plan.get("release", []) or []:
         b = btn(b)
         if b:
@@ -227,6 +251,9 @@ def plan_to_step(plan, reaction_ms, min_turn_ms, held):
         ev.append({"f": f, "kind": "down", "btn": b})
         ev.append({"f": f + dur, "kind": "up", "btn": b})
         last_up[b] = f + dur
+    early = [p for p in (plan.get("press") or []) if _num(p.get("at_ms", 0)) < reaction_ms - 1] +             [c for c in (plan.get("stick_changes") or []) if _num(c.get("at_ms", 0)) < reaction_ms - 1]
+    if len(early) > 1:
+        notes.append(f"Часть плана была раньше, чем успевают руки (около {int(reaction_ms)} мс): она сработала в этот момент, по порядку.")
     ev.sort(key=lambda e: (e["f"], 0 if e["kind"] == "up" else 1))
     shots = sorted({max(0, int(frames * k / 4)) for k in (1, 2, 3)} - {frames - 1})
     return {"cmd": "step", "frames": frames, "effective": eff, "events": ev, "shots": shots}, sorted(held), notes

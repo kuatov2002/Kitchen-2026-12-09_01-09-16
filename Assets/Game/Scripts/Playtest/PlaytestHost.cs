@@ -67,7 +67,7 @@ namespace Kitchen
         string _padText = "";
 
         // replay
-        readonly List<(int f, Vector2 stick, uint buttons)> _replay = new();
+        readonly List<(int f, Vector2 stick, ulong buttons)> _replay = new();
         int _replayIdx, _replayEnd;
 
         static readonly Dictionary<string, GamepadButton> Buttons = new()
@@ -257,7 +257,7 @@ namespace Kitchen
                 {
                     var r = _replay[_replayIdx++];
                     _pad.Clear(); _pad.Stick = r.stick;
-                    foreach (var kv in Buttons) if ((r.buttons & (1u << (int)kv.Value)) != 0) _pad.Set(kv.Value, true);
+                    foreach (var kv in Buttons) if ((r.buttons & (1UL << (int)kv.Value)) != 0) _pad.Set(kv.Value, true);
                     changed = true;
                 }
             }
@@ -275,8 +275,8 @@ namespace Kitchen
             }
             if (!changed && _frame > 0) return;
             _pad.Push();
-            uint mask = 0;
-            foreach (var kv in Buttons) if (_pad.Get(kv.Value)) mask |= 1u << (int)kv.Value;
+            ulong mask = 0;   // 64 bits: the triggers are GamepadButton 32 and 33
+            foreach (var kv in Buttons) if (_pad.Get(kv.Value)) mask |= 1UL << (int)kv.Value;
             string text = string.Format(CultureInfo.InvariantCulture, "{0:0.###}\t{1:0.###}\t{2}", _pad.Stick.x, _pad.Stick.y, mask);
             if (text == _padText) return;
             _padText = text;
@@ -301,6 +301,20 @@ namespace Kitchen
             if (e.type == "room" && e.detail != null && e.detail.StartsWith("wave_cleared")) _wavesCleared++;
             if (e.type == "room" && e.detail == "restart") _cycleWaves = 0;
             if (e.type == "room" && e.detail != null && e.detail.StartsWith("wave_cleared")) _cycleWaves++;
+            // where everyone stood at each swing, miss and hit on Tim: complaints about reach and fairness are checked against this
+            if ((e.type == "tim" && e.detail != null && (e.detail.StartsWith("attack") || e.detail == "miss" || e.detail == "hurt")) && Combat.Player)
+            {
+                var t = Combat.Player;
+                var sb = new StringBuilder();
+                sb.AppendFormat(CultureInfo.InvariantCulture, "tim x={0:0.00} y={1:0.00} face={2}", t.body.pos.x, t.body.pos.y, t.facing);
+                foreach (var en in Combat.Enemies)
+                {
+                    var r = en.Hurtbox;
+                    sb.AppendFormat(CultureInfo.InvariantCulture, " | {0} x={1:0.00} y={2:0.00} hurt=[{3:0.00},{4:0.00} {5:0.00}x{6:0.00}] {7}",
+                        en.data.id, en.body.pos.x, en.body.pos.y, r.x, r.y, r.width, r.height, en.stateName);
+                }
+                _eventLog.WriteLine($"{_cur}\t{e.game.ToString("0.000", CultureInfo.InvariantCulture)}\tpos\t{sb}");
+            }
         }
 
         void OnSound(string id, float vol, float pitch, float pan)
@@ -407,7 +421,7 @@ namespace Kitchen
             {
                 var p = lines[i].Split('\t');
                 if (p.Length < 4) continue;
-                _replay.Add((int.Parse(p[0]), new Vector2(float.Parse(p[1], CultureInfo.InvariantCulture), float.Parse(p[2], CultureInfo.InvariantCulture)), uint.Parse(p[3])));
+                _replay.Add((int.Parse(p[0]), new Vector2(float.Parse(p[1], CultureInfo.InvariantCulture), float.Parse(p[2], CultureInfo.InvariantCulture)), ulong.Parse(p[3])));
             }
             int last = _replay.Count > 0 ? _replay[^1].f : 0;
             // play to the frame the original session stopped at (written by the server), else a second past the last input

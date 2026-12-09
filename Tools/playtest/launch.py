@@ -51,7 +51,7 @@ def start_session(round_name, persona, port, seed, max_turns, max_waves):
     if os.path.exists(d):
         shutil.rmtree(d)
     os.makedirs(d)
-    proc = stand.launch_copy(d, port, seed)
+    proc = stand.launch_copy(d, port, seed, exe=stand.round_exe(d))
     reaction, min_turn = PERSONAS[persona]
     reg = stand.registry()
     reg[sid] = {"dir": d, "port": port, "seed": seed, "persona": persona, "reaction_ms": reaction,
@@ -112,6 +112,10 @@ def main():
     a = ap.parse_args()
     personas = [p.strip() for p in a.personas.split(",") if p.strip()]
     sessions = []
+    # the round keeps its own copy of the build, so its sessions can be replayed after later rebuilds
+    bd = os.path.join(stand.REC, a.round, "build")
+    if not os.path.exists(bd):
+        shutil.copytree(os.path.dirname(stand.EXE), bd, ignore=shutil.ignore_patterns("*DoNotShip*"))
     for i, p in enumerate(personas):
         sid, d, proc = start_session(a.round, p, a.base_port + i, a.seed + i, a.max_turns, a.max_waves)
         sessions.append((sid, d, p, proc))

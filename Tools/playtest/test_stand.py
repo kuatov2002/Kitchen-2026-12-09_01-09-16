@@ -56,6 +56,10 @@ def test_plan_units():
     downs = [e["f"] for e in cmd["events"] if e["kind"] == "down"]
     ups = [e["f"] for e in cmd["events"] if e["kind"] == "up"]
     check("plan: two presses moved onto one moment stay two presses", len(downs) == 2 and downs[1] > ups[0], f"{downs} {ups}")
+    cmd, _, _ = stand.plan_to_step({"stick": {"x": -1, "y": 0}, "stick_changes": [{"at_ms": 280, "x": 0, "y": 0}]}, 350, 250, [])
+    sticks = [(e["f"], e["x"]) for e in cmd["events"] if e["kind"] == "stick"]
+    check("plan: early stick moves keep their order instead of overwriting each other",
+          sticks == [(21, -1.0), (22, 0.0)], str(sticks))
     cmd, held, _ = stand.plan_to_step({"press": [{"button": "RT", "at_ms": 0}]}, 170, 100, ["RT"])
     kinds = [(e["kind"], e["f"]) for e in cmd["events"]]
     check("plan: pressing a held button releases it first", kinds[0][0] == "up" and kinds[1][0] == "down" and kinds[1][1] > kinds[0][1], str(kinds))
@@ -104,6 +108,9 @@ def test_determinism():
           f"{len(a)} vs {len(b)} events; first diff: " + next((f"{x} != {y}" for x, y in zip(a, b) if x != y), "-"))
     with open(os.path.join(d, "input.tsv")) as f1, open(os.path.join(d2, "input_replay.tsv")) as f2:
         check("determinism: the replay applied the same input", f1.read() == f2.read())
+    masks = [int(r.split("\t")[3]) for r in open(os.path.join(d, "input.tsv")).read().splitlines()[1:]]
+    check("input log: the right trigger is its own bit (33), not d-pad down",
+          any(m >> 33 & 1 for m in masks) and not any(m >> 1 & 1 for m in masks), str(sorted(set(masks))[:12]))
     return d
 
 
@@ -176,7 +183,7 @@ def test_no_hidden_state():
     kinds = {c["type"] for c in contents}
     check("no hidden state: the observation is only text and pictures", kinds <= {"text", "image"}, str(kinds))
     texts = "\n".join(c["text"] for c in contents if c["type"] == "text")
-    allowed = [r"Ход \d+", r"\d+,\d\d с", r"×\d+", r"Осталось ходов: \d+", r"\(\d+,\d\d с\)"]
+    allowed = [r"через \d+ мс", r"около \d+ мс", r"Ход \d+", r"\d+,\d\d с", r"×\d+", r"Осталось ходов: \d+", r"\(\d+,\d\d с\)"]
     stripped = texts
     for a in allowed:
         stripped = re.sub(a, "", stripped)

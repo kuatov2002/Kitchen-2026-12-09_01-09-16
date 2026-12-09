@@ -69,7 +69,7 @@ namespace Kitchen
             phase = Phase.Intro;
             Unlock();
             tim.Init(RoomLayout.IntroSpawn);
-            cameraRig?.Follow(true);
+            cameraRig?.Follow(true, true);   // cut, no blend: the first frame already shows Tim
         }
 
         void EnterRoomDirect()

@@ -71,6 +71,9 @@ def respond(s, st, obs, extra=()):
     paths = stand.compose_images(obs.get("shots", []), s["dir"], obs["turn"])
     left = max(0, s["max_turns"] - st["turns"])
     extra = list(extra)
+    if obs["turn"] == 0:
+        extra.append(f"Твои руки успевают примерно через {s['reaction_ms']} мс после кадра, который ты видел; "
+                     f"посмотреть снова можно не раньше чем через {s['min_turn_ms']} мс.")
     reason = over_reason(s, st, obs)
     if reason:
         extra.append(reason)

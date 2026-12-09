@@ -142,11 +142,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 128
-        width: 640
-        height: 640
+        y: 0
+        width: 768
+        height: 768
       alignment: 9
-      pivot: {x: 0.09375, y: 0.0625}
+      pivot: {x: 0.104166664, y: 0.0625}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -163,12 +163,12 @@ TextureImporter:
       name: vfx_spore-cloud_1
       rect:
         serializedVersion: 2
-        x: 640
-        y: 128
-        width: 640
-        height: 640
+        x: 768
+        y: 0
+        width: 768
+        height: 768
       alignment: 9
-      pivot: {x: 0.09375, y: 0.0625}
+      pivot: {x: 0.104166664, y: 0.0625}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -185,12 +185,12 @@ TextureImporter:
       name: vfx_spore-cloud_2
       rect:
         serializedVersion: 2
-        x: 1280
-        y: 128
-        width: 640
-        height: 640
+        x: 1536
+        y: 0
+        width: 768
+        height: 768
       alignment: 9
-      pivot: {x: 0.09375, y: 0.0625}
+      pivot: {x: 0.104166664, y: 0.0625}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -207,12 +207,12 @@ TextureImporter:
       name: vfx_spore-cloud_3
       rect:
         serializedVersion: 2
-        x: 1920
-        y: 128
-        width: 640
-        height: 640
+        x: 2304
+        y: 0
+        width: 768
+        height: 768
       alignment: 9
-      pivot: {x: 0.09375, y: 0.0625}
+      pivot: {x: 0.104166664, y: 0.0625}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -229,12 +229,12 @@ TextureImporter:
       name: vfx_spore-cloud_4
       rect:
         serializedVersion: 2
-        x: 2560
-        y: 128
-        width: 640
-        height: 640
+        x: 3072
+        y: 0
+        width: 768
+        height: 768
       alignment: 9
-      pivot: {x: 0.09375, y: 0.0625}
+      pivot: {x: 0.104166664, y: 0.0625}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -251,12 +251,12 @@ TextureImporter:
       name: vfx_spore-cloud_5
       rect:
         serializedVersion: 2
-        x: 3200
-        y: 128
-        width: 640
-        height: 640
+        x: 3840
+        y: 0
+        width: 768
+        height: 768
       alignment: 9
-      pivot: {x: 0.09375, y: 0.0625}
+      pivot: {x: 0.104166664, y: 0.0625}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -273,12 +273,12 @@ TextureImporter:
       name: vfx_spore-cloud_6
       rect:
         serializedVersion: 2
-        x: 3840
-        y: 128
-        width: 640
-        height: 640
+        x: 4608
+        y: 0
+        width: 768
+        height: 768
       alignment: 9
-      pivot: {x: 0.09375, y: 0.0625}
+      pivot: {x: 0.104166664, y: 0.0625}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -287,28 +287,6 @@ TextureImporter:
       bones: []
       spriteID: 774dbb52f303f6445811a6a331e4557c
       internalID: 954940862
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: vfx_spore-cloud_7
-      rect:
-        serializedVersion: 2
-        x: 4480
-        y: 128
-        width: 640
-        height: 640
-      alignment: 9
-      pivot: {x: 0.09375, y: 0.0625}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 599b994d51a456641b5e5b08b3942fe5
-      internalID: 1230209658
       vertices: []
       indices: 
       edges: []
@@ -334,7 +312,6 @@ TextureImporter:
       vfx_spore-cloud_4: 1205830549
       vfx_spore-cloud_5: 1285167487
       vfx_spore-cloud_6: 954940862
-      vfx_spore-cloud_7: 1230209658
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

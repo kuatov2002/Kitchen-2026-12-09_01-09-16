@@ -25,6 +25,7 @@ namespace Kitchen
         public int wallDir;          // -1/+1 when blocked horizontally this frame
         public Solid wallSolid;
         public bool collide = true;
+        public bool passOneWay;      // never lands on shelves (moles live in the floor)
 
         public Rect Rect => new(pos.x - size.x * 0.5f, pos.y, size.x, size.y);
     }
@@ -84,7 +85,7 @@ namespace Kitchen
                 if (r.xMax <= s.rect.xMin + Eps || r.xMin >= s.rect.xMax - Eps) continue;
                 if (delta.y <= 0f && prevBottom >= s.Top - 0.02f && b.pos.y <= s.Top + Eps)
                 {
-                    if (s.oneWay && s == b.ignore) continue;
+                    if (s.oneWay && (s == b.ignore || b.passOneWay)) continue;
                     b.pos.y = s.Top; b.grounded = true; b.ground = s;
                     if (b.vel.y < 0f) b.vel.y = 0f;
                 }

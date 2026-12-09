@@ -1,0 +1,151 @@
+"""The organiser's digest of a playtest round from the hidden logs: turns, game time, deaths and what killed Tim,
+hits taken by source, swings and hits landed, rolls, presses that produced nothing (eaten), pauses, waves.
+
+  python Tools/playtest/analyze.py --round round-1   -> Recordings/playtest/<round>/digest.md + digest.json"""
+import argparse
+import collections
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+import stand  # noqa: E402
+
+def rows(p):
+    if not os.path.exists(p):
+        return []
+    with open(p, encoding="utf-8") as f:
+        return [ln.rstrip("\n").split("\t") for ln in f.readlines()[1:]]
+
+
+def press_frames(d):
+    """Frames where a button goes down, from input.tsv (bit masks of the Input System's GamepadButton)."""
+    # GamepadButton: DpadUp0 Down1 Left2 Right3 North4(Y) East5(B) South6(A) West7(X) LS8 RS9 LB10 RB11 Start12 Select13 ... LT32 RT33
+    bits = {"Y": 4, "B": 5, "A": 6, "X": 7, "MENU": 12, "LT": 32, "RT": 33}
+    prev = 0
+    out = collections.defaultdict(list)
+    src = os.path.join(d, "input.tsv")
+    fixed = os.path.join(d, "replay", "input.tsv")   # logs from before the 64-bit mask, triggers rebuilt by replay.py --legacy
+    if os.path.exists(fixed) and not any(int(r[3]) >> 32 for r in rows(src)):
+        src = fixed
+    for r in rows(src):
+        f, mask = int(r[0]), int(r[3])
+        for name, b in bits.items():
+            if (mask >> b) & 1 and not (prev >> b) & 1:
+                out[name].append(f)
+        prev = mask
+    return out
+
+
+def session_digest(d):
+    ev = rows(os.path.join(d, "events.tsv"))
+    st = {}
+    if os.path.exists(os.path.join(d, "state.json")):
+        with open(os.path.join(d, "state.json"), encoding="utf-8") as f:
+            st = json.load(f)
+    end = 0
+    if os.path.exists(os.path.join(d, "end_frame.txt")):
+        with open(os.path.join(d, "end_frame.txt")) as f:
+            end = int(f.read().strip() or 0)
+    hits_taken = collections.Counter()
+    deaths = []
+    last_hit_by = None
+    swings = landed = rolls = blocks = snacks = pauses = 0
+    waves = []
+    tim_states = []
+    for r in ev:
+        if len(r) < 4:
+            continue
+        f, typ, det = int(r[0]), r[2], r[3]
+        if typ.endswith(("slime", "toad", "mole")) and det.startswith("hit_tim Hit") or (det.startswith("hit_tim Killed")):
+            hits_taken[typ] += 1
+            last_hit_by = typ
+        if typ == "tim":
+            if det.startswith("attack"):
+                swings += 1
+            elif det == "roll" or det == "hurt_roll":
+                rolls += 1
+            elif det == "block":
+                blocks += 1
+            elif det == "snack_done":
+                snacks += 1
+            elif det == "death":
+                deaths.append((round(f / 60, 2), last_hit_by))
+        if typ == "hit" and det.startswith("pan-"):
+            landed += 1
+        if typ == "room" and det.startswith(("wave ", "wave_cleared", "restart")):
+            waves.append(f"{f / 60:.1f}s {det}")
+        if typ == "tim_state":
+            tim_states.append((f, det))
+    # eaten presses: an attack/roll press with no attack/roll starting within the buffer (0.25 s), Tim not hurt/dead/paused
+    presses = press_frames(d)
+    starts = {"X": [int(r[0]) for r in ev if len(r) > 3 and r[2] == "tim" and (r[3].startswith("attack") or r[3] == "plop")],
+              "RT": [int(r[0]) for r in ev if len(r) > 3 and r[2] == "tim" and r[3] in ("roll", "hurt_roll")]}
+    blocked_states = {"Hurt", "Dead"}
+
+    def state_at(f):
+        s = "Move"
+        for ff, det in tim_states:
+            if ff > f:
+                break
+            s = det
+        return s
+    eaten = {}
+    for b in ("X", "RT"):
+        n = 0
+        lst = []
+        fs = presses.get(b, [])
+        for k, f in enumerate(fs):
+            if state_at(f) in blocked_states:
+                continue
+            nxt = fs[k + 1] if k + 1 < len(fs) else 10 ** 9
+            # eaten: nothing started within the buffer (0.25 s; 0.36 s covers the slowest assist speed) and no later
+            # press of the same button took its place in the buffer
+            if not any(f <= s <= f + 22 for s in starts[b]) and nxt > f + 22:
+                n += 1
+                lst.append(round(f / 60, 2))
+        eaten[b] = {"count": n, "of": len(presses.get(b, [])), "at_s": lst[:30]}
+    pauses = len(presses.get("MENU", []))
+    notes = []
+    if os.path.exists(os.path.join(d, "notes.jsonl")):
+        with open(os.path.join(d, "notes.jsonl"), encoding="utf-8") as f:
+            notes = [json.loads(x) for x in f if x.strip()]
+    rep = {}
+    if os.path.exists(os.path.join(d, "report.json")):
+        with open(os.path.join(d, "report.json"), encoding="utf-8") as f:
+            rep = json.load(f)
+    use = {}
+    if os.path.exists(os.path.join(d, "player_usage.json")):
+        with open(os.path.join(d, "player_usage.json")) as f:
+            use = json.load(f)
+    return {"turns": st.get("turns"), "game_s": round(end / 60, 1), "deaths": deaths, "hits_taken": dict(hits_taken),
+            "swings": swings, "hits_landed": landed, "rolls": rolls, "blocks": blocks, "snacks": snacks, "pauses": pauses,
+            "eaten_presses": eaten, "waves": waves, "notes": len(notes), "want": rep.get("want_to_keep_playing"),
+            "over": st.get("over"), "usage": use}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--round", required=True)
+    a = ap.parse_args()
+    rd = os.path.join(stand.REC, a.round)
+    out = {}
+    for p in sorted(os.listdir(rd)):
+        d = os.path.join(rd, p)
+        if os.path.isdir(os.path.join(d, "frames")):
+            out[p] = session_digest(d)
+    with open(os.path.join(rd, "digest.json"), "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+    lines = ["| персона | ходов | игра, с | смерти | урон по Тиму | взмахов/попаданий | перекатов | блоков | перекусов | пауз | съедено X | съедено RT | хочу дальше | $ |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for p, s in out.items():
+        lines.append(f"| {p} | {s['turns']} | {s['game_s']} | {len(s['deaths'])} {s['deaths']} | {s['hits_taken']} | {s['swings']}/{s['hits_landed']} | "
+                     f"{s['rolls']} | {s['blocks']} | {s['snacks']} | {s['pauses']} | {s['eaten_presses']['X']['count']}/{s['eaten_presses']['X']['of']} | "
+                     f"{s['eaten_presses']['RT']['count']}/{s['eaten_presses']['RT']['of']} | {s['want']} | {s['usage'].get('cost_usd')} |")
+    with open(os.path.join(rd, "digest.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main()
