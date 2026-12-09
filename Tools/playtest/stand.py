@@ -204,11 +204,16 @@ def plan_to_step(plan, reaction_ms, min_turn_ms, held):
         if b:
             ev.append({"f": eff, "kind": "down", "btn": b})
             held.add(b)
+    last_up = {}
+    presses = []
     for p in plan.get("press", []) or []:
         b = btn(p.get("button", ""))
-        if not b:
-            continue
-        f = at(p.get("at_ms", 0))
+        if b:
+            presses.append((at(p.get("at_ms", 0)), b, p))
+    for f, b, p in sorted(presses, key=lambda x: x[0]):
+        # two presses of one button moved onto the same moment by the reaction time stay two presses
+        if f <= last_up.get(b, -1):
+            f = last_up[b] + 1
         hold = p.get("hold_ms", 50)
         try:
             hold = float(hold)
@@ -221,6 +226,7 @@ def plan_to_step(plan, reaction_ms, min_turn_ms, held):
             f = max(f, eff + 1)
         ev.append({"f": f, "kind": "down", "btn": b})
         ev.append({"f": f + dur, "kind": "up", "btn": b})
+        last_up[b] = f + dur
     ev.sort(key=lambda e: (e["f"], 0 if e["kind"] == "up" else 1))
     shots = sorted({max(0, int(frames * k / 4)) for k in (1, 2, 3)} - {frames - 1})
     return {"cmd": "step", "frames": frames, "effective": eff, "events": ev, "shots": shots}, sorted(held), notes

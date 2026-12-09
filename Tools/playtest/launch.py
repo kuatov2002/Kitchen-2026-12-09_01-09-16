@@ -3,9 +3,9 @@
   python Tools/playtest/launch.py --round round-1 --personas novice,master,cautious,masher,breaker,assist
   python Tools/playtest/launch.py --round trial --personas novice --max-waves 1 --max-turns 120
 
-Each player is a fresh `claude -p` process outside the project (no CLAUDE.md, no wiki), with the persona from
-.claude/agents/playtest-<persona>.md as its system prompt and only the `playtest` MCP server's tools.
-It knows only its session id."""
+Each player is a fresh agent process (player.py: Claude through the LiteLLM proxy) with the persona from
+.claude/agents/playtest-<persona>.md as its system prompt and only the four stand tools (no files, shell, web or
+CLAUDE.md). It knows only its session id."""
 import argparse
 import json
 import os
@@ -13,7 +13,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import threading
 import time
 
@@ -62,33 +61,16 @@ def start_session(round_name, persona, port, seed, max_turns, max_waves):
     return sid, d, proc
 
 
-def run_player(sid, d, persona, model, max_agent_turns):
-    prompt, meta = persona_prompt(persona)
-    work = os.path.join(tempfile.gettempdir(), "kitchen-playtest", sid)
-    os.makedirs(work, exist_ok=True)
-    cfg = os.path.join(work, "mcp.json")
-    with open(cfg, "w", encoding="utf-8") as f:
-        json.dump({"mcpServers": {"playtest": {"command": sys.executable,
-                                               "args": [os.path.join(stand.ROOT, "Tools", "playtest", "mcp_server.py")]}}}, f)
-    args = ["claude", "-p", f"Твоя игровая сессия: {sid}. Начинай.",
-            "--system-prompt", prompt,
-            "--tools", "",
-            "--mcp-config", cfg, "--strict-mcp-config",
-            "--allowedTools", "mcp__playtest",
-            "--setting-sources", "project",
-            "--output-format", "stream-json", "--verbose",
-            "--no-session-persistence",
-            "--max-turns", str(max_agent_turns or meta.get("maxTurns", 900))]
-    if model:
-        args += ["--model", model]
+def run_player(sid, d, persona, effort):
+    """A fresh player process (Tools/playtest/player.py): Claude with only the four stand tools."""
     t0 = time.time()
-    with open(os.path.join(d, "player_stream.jsonl"), "w", encoding="utf-8") as out, \
-            open(os.path.join(d, "player_stderr.txt"), "w", encoding="utf-8") as err:
-        p = subprocess.Popen(args, cwd=work, stdout=out, stderr=err, shell=False,
-                             creationflags=subprocess.CREATE_NO_WINDOW)
+    with open(os.path.join(d, "player_stdout.txt"), "w", encoding="utf-8") as out:
+        p = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(__file__), "player.py"), "--session", sid,
+                              "--persona", persona, "--effort", effort],
+                             stdout=out, stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NO_WINDOW)
         p.wait()
     with open(os.path.join(d, "player_time.txt"), "w") as f:
-        f.write(f"{time.time() - t0:.0f}\n")
+        f.write(f"{time.time() - t0:.0f}")
 
 
 def close_session(sid):
@@ -110,21 +92,11 @@ def close_session(sid):
 
 
 def usage(d):
-    """Tokens and cost from the player's stream (the final result message)."""
-    p = os.path.join(d, "player_stream.jsonl")
-    res = {}
-    if os.path.exists(p):
-        with open(p, encoding="utf-8") as f:
-            for ln in f:
-                try:
-                    m = json.loads(ln)
-                except json.JSONDecodeError:
-                    continue
-                if m.get("type") == "result":
-                    res = {"cost_usd": m.get("total_cost_usd"), "num_turns": m.get("num_turns"),
-                           "usage": m.get("usage"), "duration_s": (m.get("duration_ms") or 0) / 1000,
-                           "subtype": m.get("subtype")}
-    return res
+    p = os.path.join(d, "player_usage.json")
+    if not os.path.exists(p):
+        return {}
+    with open(p) as f:
+        return json.load(f)
 
 
 def main():
@@ -135,8 +107,7 @@ def main():
     ap.add_argument("--max-waves", type=int, default=99)
     ap.add_argument("--base-port", type=int, default=9201)
     ap.add_argument("--seed", type=int, default=100)
-    ap.add_argument("--model", default="")
-    ap.add_argument("--agent-turns", type=int, default=0)
+    ap.add_argument("--effort", default="low")
     ap.add_argument("--no-players", action="store_true", help="only start the copies and sessions")
     a = ap.parse_args()
     personas = [p.strip() for p in a.personas.split(",") if p.strip()]
@@ -147,7 +118,7 @@ def main():
         print("started", sid, "port", a.base_port + i, flush=True)
     if a.no_players:
         return
-    threads = [threading.Thread(target=run_player, args=(sid, d, p, a.model, a.agent_turns)) for sid, d, p, _ in sessions]
+    threads = [threading.Thread(target=run_player, args=(sid, d, p, a.effort)) for sid, d, p, _ in sessions]
     for t in threads:
         t.start()
     for t in threads:

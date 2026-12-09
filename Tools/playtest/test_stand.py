@@ -52,6 +52,10 @@ def test_plan_units():
     check("plan: hold_ms sets the release", ups[0]["f"] - stand.ms2f(500) == stand.ms2f(200))
     cmd, held, _ = stand.plan_to_step({"hold": ["RT"]}, 170, 100, [])
     check("plan: hold keeps the button", held == ["RT"])
+    cmd, _, _ = stand.plan_to_step({"press": [{"button": "B", "at_ms": 0}, {"button": "B", "at_ms": 300}]}, 350, 250, [])
+    downs = [e["f"] for e in cmd["events"] if e["kind"] == "down"]
+    ups = [e["f"] for e in cmd["events"] if e["kind"] == "up"]
+    check("plan: two presses moved onto one moment stay two presses", len(downs) == 2 and downs[1] > ups[0], f"{downs} {ups}")
     cmd, held, _ = stand.plan_to_step({"press": [{"button": "RT", "at_ms": 0}]}, 170, 100, ["RT"])
     kinds = [(e["kind"], e["f"]) for e in cmd["events"]]
     check("plan: pressing a held button releases it first", kinds[0][0] == "up" and kinds[1][0] == "down" and kinds[1][1] > kinds[0][1], str(kinds))
