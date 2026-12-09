@@ -45,8 +45,12 @@ namespace Kitchen
 
         public bool Has(string id) => !string.IsNullOrEmpty(id) && _map.ContainsKey(id);
 
-        /// <summary>Plays a clip; pitch jitter defaults to the feel setting (±5–8%).</summary>
-        public AudioSource Play(string id, float volume = 1f, float pitch = 1f, float jitter = -1f, float priority = 1f)
+        /// <summary>Every played sound (id, final volume, pitch, pan): the playtest stand describes it in words.</summary>
+        public static event System.Action<string, float, float, float> Played;
+
+        /// <summary>Plays a clip; pitch jitter defaults to the feel setting (±5–8%). <paramref name="x"/> is where the
+        /// sound comes from in the world (default: Tim); it is panned gently by its place on screen.</summary>
+        public AudioSource Play(string id, float volume = 1f, float pitch = 1f, float jitter = -1f, float priority = 1f, float x = float.NaN)
         {
             if (string.IsNullOrEmpty(id) || !_map.TryGetValue(id, out var clip)) return null;
             if (jitter < 0f) jitter = FeelSettings.I ? FeelSettings.I.pitchJitter : 0.065f;
@@ -56,12 +60,24 @@ namespace Kitchen
             s.clip = clip;
             s.volume = Mathf.Clamp01(volume * sfxGain * priority * (priority > 1.2f ? 1f : DuckMult));
             s.pitch = pitch * (1f + Random.Range(-jitter, jitter)) * Mathf.Lerp(1f, GameSettings.GameSpeed, 0.5f);
+            s.panStereo = Pan(x);
             s.Play();
+            Played?.Invoke(id, s.volume, s.pitch, s.panStereo);
             LastPlayed = id;
             PlayCount++;
             _counts.TryGetValue(id, out int n);
             _counts[id] = n + 1;
             return s;
+        }
+
+        /// <summary>Gentle stereo placement by screen position: at most half-way to one speaker.</summary>
+        static float Pan(float x)
+        {
+            if (float.IsNaN(x)) { if (Combat.Player == null) return 0f; x = Combat.Player.body.pos.x; }
+            var cam = Camera.main;
+            if (!cam || !cam.orthographic) return 0f;
+            float half = cam.orthographicSize * cam.aspect;
+            return Mathf.Clamp((x - cam.transform.position.x) / half, -1f, 1f) * 0.5f;
         }
 
         public int Count(string id) => _counts.TryGetValue(id, out var n) ? n : 0;

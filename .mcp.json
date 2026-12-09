@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "playtest": {
+      "command": "python",
+      "args": ["Tools/playtest/mcp_server.py"]
+    }
+  }
+}

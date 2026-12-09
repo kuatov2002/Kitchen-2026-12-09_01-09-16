@@ -81,7 +81,7 @@ namespace Kitchen
             _fly.sprite = Mathf.Repeat(_flyT * 20f, 1f) < 0.5f ? flySprite0 : flySprite1;
             facing = fp.x > body.pos.x ? 1 : -1;
             _nextLick -= dt;
-            if (_nextLick <= 0f && _tongueT < 0f) { _tongueT = 0f; Sfx.I?.Play("toad_lick", 0.35f); }
+            if (_nextLick <= 0f && _tongueT < 0f) { _tongueT = 0f; Sfx.I?.Play("toad_lick", 0.35f, x: body.pos.x); }
             if (_tongueT >= 0f)
             {
                 _tongueT += dt;
@@ -105,7 +105,7 @@ namespace Kitchen
                 SetState("notice");
                 Play("spore-toad_notice");
                 fx.Squash(1.15f, 0.9f);
-                Sfx.I?.Play("toad_croak", 0.8f);
+                Sfx.I?.Play("toad_croak", 0.8f, x: body.pos.x);
             }
         }
 
@@ -134,7 +134,7 @@ namespace Kitchen
                 body.vel = new Vector2(facing * data.moveSpeed, 6f);
                 body.grounded = false;
                 fx.Squash(0.85f, 1.15f);
-                Sfx.I?.Play("toad_hop", 0.45f);
+                Sfx.I?.Play("toad_hop", 0.45f, x: body.pos.x);
             }
         }
 
@@ -147,7 +147,7 @@ namespace Kitchen
                 fx.Squash(1.2f, 0.82f);
                 Fx.I?.Spawn("vfx_dust", body.pos, 0, 0.9f, facing, 18);
                 Fx.I?.Shake(0.06f, Vector2.down);
-                Sfx.I?.Play("toad_land", 0.6f);
+                Sfx.I?.Play("toad_land", 0.6f, x: body.pos.x);
                 _cooldown = 0.5f;
                 SetState("ready");
             }
@@ -194,7 +194,7 @@ namespace Kitchen
             float front = body.pos.x + facing * 0.6f;
             _cloud = Fx.I?.Spawn("vfx_spore-cloud", new Vector2(front, body.pos.y + 0.05f), 0, 0.92f, facing, 41);
             if (_cloud != null) { _cloud.life = DamageWindow + CloudFade; _cloud.fadeFrom = DamageWindow; _cloud.fadeStartAlpha = 0.45f; _cloud.fx.outline = 1f; _cloud.fx.outlineWidth = 10f; }
-            Sfx.I?.Play("toad_exhale", 1f);
+            Sfx.I?.Play("toad_exhale", 1f, x: body.pos.x);
             Fx.I?.Shake(0.1f, new Vector2(facing, 0));
             fx.Squash(0.8f, 1.1f);
             Exhale(0f);   // the exhale hurts from its very first frame
@@ -217,7 +217,7 @@ namespace Kitchen
                 BeginPunish();
                 Play("spore-toad_deflate");
                 fx.Squash(1.1f, 0.85f);
-                Sfx.I?.Play("toad_deflate", 0.6f);
+                Sfx.I?.Play("toad_deflate", 0.6f, x: body.pos.x);
             }
         }
 

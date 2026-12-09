@@ -27,12 +27,111 @@ namespace Kitchen
         void Start()
         {
             Build();
+            BuildControls();
             panel.SetActive(false);
+        }
+
+        // ------------------------------------------------------------------ controls screen
+        GameObject _controls;
+        Text _bongLabel;
+        public bool ControlsOpen => _controls && _controls.activeSelf;
+
+        /// <summary>The gamepad layout (the only place the controls are shown): Xbox buttons drawn in the game's
+        /// style, each with what it does in this room.</summary>
+        void BuildControls()
+        {
+            _controls = new GameObject("Controls", typeof(RectTransform));
+            _controls.transform.SetParent(panel.transform, false);
+            var crt = (RectTransform)_controls.transform;
+            crt.anchorMin = Vector2.zero; crt.anchorMax = Vector2.one; crt.offsetMin = crt.offsetMax = Vector2.zero;
+            var bg = new GameObject("bg", typeof(RectTransform), typeof(Image));
+            bg.transform.SetParent(crt, false);
+            var brt = (RectTransform)bg.transform;
+            brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0.5f); brt.anchoredPosition = new Vector2(0, -20); brt.sizeDelta = new Vector2(1180, 1010);
+            bg.GetComponent<Image>().color = new Color(0.12f, 0.07f, 0.13f, 0.96f);
+            var stick = PadIcons.Make(PadIcons.Shape.Stick, PadIcons.Cream);
+            var down = PadIcons.Make(PadIcons.Shape.StickDown, PadIcons.Cream);
+            Sprite Face(Color c) => PadIcons.Make(PadIcons.Shape.Face, c);
+            var a = Face(PadIcons.Green); var b = Face(PadIcons.Red); var x = Face(PadIcons.Blue); var y = Face(PadIcons.Yellow);
+            var trig = PadIcons.Make(PadIcons.Shape.Trigger, PadIcons.Cream);
+            var menu = PadIcons.Make(PadIcons.Shape.Menu, PadIcons.Cream);
+            Label(crt, "Управление", new Vector2(-540, 390), 40, new Color(1f, 0.85f, 0.55f));
+            int row = 0;
+            void Row(string text, params (Sprite s, string letter)[] icons)
+            {
+                float yy = 300 - row * 76;
+                float xx = -520;
+                for (int i = 0; i < icons.Length; i++)
+                {
+                    if (i > 0) { Label(crt, "+", new Vector2(xx - 6, yy), 34, Cream, 40); xx += 34; }
+                    Icon(crt, icons[i].s, icons[i].letter, new Vector2(xx + 32, yy));
+                    xx += 72;
+                }
+                var t = Label(crt, text, new Vector2(-330, yy), fontSize, Cream, 860);
+                if (text.StartsWith("«Бонг»")) _bongLabel = t;
+                row++;
+            }
+            Row("Бег", (stick, "L"));
+            Row("Прыжок: держи кнопку — прыгнешь выше", (a, "A"));
+            Row("Спрыгнуть с полки", (down, ""), (a, "A"));
+            Row("Удар сковородой: жми ещё — серия из трёх", (x, "X"));
+            Row("«Плюх»: в прыжке удар вниз с пикирования", (down, ""), (x, "X"));
+            Row("«Бонг»", (y, "Y"));
+            Row("Перекат", (trig, "RT"));
+            Row("Перекус: лечит", (trig, "LT"));
+            Row("Пауза", (menu, ""));
+            row++;
+            Row("Назад", (b, "B"));
+            _controls.SetActive(false);
+        }
+
+        Text Label(RectTransform parent, string text, Vector2 pos, int size, Color color, float width = 600)
+        {
+            var go = new GameObject("label", typeof(RectTransform), typeof(Text), typeof(Outline));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f); rt.pivot = new Vector2(0f, 0.5f);
+            rt.anchoredPosition = pos; rt.sizeDelta = new Vector2(width, 64);
+            var t = go.GetComponent<Text>();
+            t.font = font; t.fontSize = size; t.color = color; t.alignment = TextAnchor.MiddleLeft; t.fontStyle = FontStyle.Bold; t.text = text;
+            go.GetComponent<Outline>().effectColor = new Color(0.16f, 0.08f, 0.1f, 0.9f);
+            return t;
+        }
+
+        void Icon(RectTransform parent, Sprite sprite, string letter, Vector2 pos)
+        {
+            var go = new GameObject("icon", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f); rt.anchoredPosition = pos; rt.sizeDelta = new Vector2(64, 64);
+            go.GetComponent<Image>().sprite = sprite;
+            if (string.IsNullOrEmpty(letter)) return;
+            var t = new GameObject("letter", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            t.transform.SetParent(rt, false);
+            var trt = (RectTransform)t.transform;
+            trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one; trt.offsetMin = trt.offsetMax = Vector2.zero;
+            t.font = font; t.fontSize = letter.Length > 1 ? 22 : 30; t.fontStyle = FontStyle.Bold; t.alignment = TextAnchor.MiddleCenter;
+            t.color = PadIcons.Ink; t.text = letter;
+        }
+
+        void ShowControls()
+        {
+            if (_bongLabel) _bongLabel.text = GameSettings.BongToggle ? "«Бонг»: нажми — закрыться сковородой, ещё раз — опустить" : "«Бонг»: держи — закрыться сковородой";
+            list.gameObject.SetActive(false);
+            _controls.SetActive(true);
+        }
+
+        void HideControls()
+        {
+            _controls.SetActive(false);
+            list.gameObject.SetActive(true);
+            Sfx.I?.Play("ui_close", 0.6f, 1f, 0f);
         }
 
         void Build()
         {
             AddRow(() => "Вернуться в бой", null, Close);
+            AddRow(() => "Управление геймпадом", null, ShowControls);
             AddRow(() => "Тряска экрана, вспышки и вибрация: " + (GameSettings.ShakeAndFlash ? "включены" : "выключены"),
                 d => GameSettings.ShakeAndFlash = !GameSettings.ShakeAndFlash, () => GameSettings.ShakeAndFlash = !GameSettings.ShakeAndFlash);
             AddRow(() => "Замах врагов длиннее: ×" + GameSettings.TelegraphMult.ToString("0.##"),
@@ -102,6 +201,7 @@ namespace Kitchen
         public void Close()
         {
             IsOpen = false; panel.SetActive(false);
+            if (ControlsOpen) { _controls.SetActive(false); list.gameObject.SetActive(true); }
             if (TimeManager.I) TimeManager.I.Paused = false;
             GameSettings.Save();
             Sfx.I?.Play("ui_close", 0.6f, 1f, 0f);
@@ -121,6 +221,11 @@ namespace Kitchen
             var inp = tim.input;
             if (inp.pause.WasPressedThisFrame()) { if (IsOpen) Close(); else Open(); return; }
             if (!IsOpen) return;
+            if (ControlsOpen)
+            {
+                if (inp.interact.WasPressedThisFrame() || inp.jump.WasPressedThisFrame()) HideControls();
+                return;
+            }
             if (inp.interact.WasPressedThisFrame()) { Close(); return; }
             var m = inp.Move;
             _navCooldown -= GameTime.RealDelta;

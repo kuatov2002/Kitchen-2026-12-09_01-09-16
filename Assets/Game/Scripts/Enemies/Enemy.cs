@@ -154,7 +154,7 @@ namespace Kitchen
                     // armoured through its attack: squeezed away from the pan with a dull clank, the attack goes on
                     StartKnock(h.dir, 0.04f, 0.08f);
                     fx.Squash(0.84f, 1.06f);
-                    if (InWindup || stateName == "attack") Sfx.I?.Play("armor_clank", 0.8f);
+                    if (InWindup || stateName == "attack") Sfx.I?.Play("armor_clank", 0.8f, x: body.pos.x);
                 }
             }
             else
@@ -190,7 +190,7 @@ namespace Kitchen
                 if (_stars != null) _stars.life = t;
             }
             else _stars.life = _stars.t + t;
-            Sfx.I?.Play("stun", 0.6f);
+            Sfx.I?.Play("stun", 0.6f, x: body.pos.x);
             OnStunned();
         }
 
@@ -269,7 +269,7 @@ namespace Kitchen
                 spriteRenderer.enabled = false;
                 Fx.I?.Spawn("vfx_pop-cloud", c, 0, 0.9f * data.scale, 1, 42);
             }
-            Sfx.I?.Play("pop", 1f);
+            Sfx.I?.Play("pop", 1f, x: body.pos.x);
             for (int i = 0; i < data.provision; i++) Provision.Spawn(c + new Vector2(0, 0.2f));
             Combat.Enemies.Remove(this);
             RoomDirector.I?.OnEnemyKilled(this);
@@ -317,7 +317,7 @@ namespace Kitchen
         {
             InWindup = true; LastWindupStart = GameTime.Now; LastWindupDuration = seconds; _plannedWindup = seconds;
             if (CombatLog.Enabled) CombatLog.Add(data.id, "windup_start " + seconds.ToString("0.000"));
-            Sfx.I?.Play(data.attack.warnSfx, 0.9f, 1f, 0.03f, 1.4f);
+            Sfx.I?.Play(data.attack.warnSfx, 0.9f, 1f, 0.03f, 1.4f, x: body.pos.x);
             Sfx.I?.Duck(0.2f);
         }
 

@@ -57,7 +57,7 @@ namespace Kitchen
             {
                 _dirtT = 0.55f;
                 Fx.I?.Spawn("vfx_dirt", body.pos + new Vector2(-facing * 0.3f, 0.1f), 0, 0.8f, -facing, 17);
-                Sfx.I?.Play("mole_dig", 0.3f);
+                Sfx.I?.Play("mole_dig", 0.3f, x: body.pos.x);
             }
             if (TimAlive && Mathf.Abs(TimDx) < data.noticeRange && Mathf.Abs(TimDy) < 3f)
             {
@@ -65,7 +65,7 @@ namespace Kitchen
                 SetState("notice");
                 Play("moss-mole_notice");
                 fx.Squash(0.85f, 1.2f);
-                Sfx.I?.Play("mole_notice", 0.7f);
+                Sfx.I?.Play("mole_notice", 0.7f, x: body.pos.x);
             }
         }
 
@@ -74,7 +74,7 @@ namespace Kitchen
             SetState("burrow");
             Play("moss-mole_burrow");
             Fx.I?.Spawn("vfx_dirt", body.pos, 0, 1f, facing, 17);
-            Sfx.I?.Play("mole_dig", 0.6f);
+            Sfx.I?.Play("mole_dig", 0.6f, x: body.pos.x);
         }
 
         void Under(float dt)
@@ -92,7 +92,7 @@ namespace Kitchen
             {
                 _rumbleT = 0.22f;
                 Fx.I?.Spawn("vfx_dust", body.pos, 0, 0.5f, -facing, 17);
-                Sfx.I?.Play("mole_dig", 0.35f, 0.8f);   // the mound is heard as well as seen
+                Sfx.I?.Play("mole_dig", 0.35f, 0.8f, x: body.pos.x);   // the mound is heard as well as seen
             }
             if (_cooldown <= 0f && Mathf.Abs(ddx) < 0.15f && TimOnFloor && Mathf.Abs(dx) < 0.3f && Combat.CanStartWindup(this, data.attack.Windup)) StartWindup();
         }
@@ -133,7 +133,7 @@ namespace Kitchen
             Fx.I?.Spawn("vfx_dirt", body.pos, 0, 1.3f, 1, 17);
             Fx.I?.Spawn("vfx_dirt", body.pos, 0, 1.3f, -1, 17);
             Fx.I?.Shake(0.15f, Vector2.up);
-            Sfx.I?.Play("mole_emerge", 1f);
+            Sfx.I?.Play("mole_emerge", 1f, x: body.pos.x);
         }
 
         void Emerge(float dt)
@@ -150,7 +150,7 @@ namespace Kitchen
             {
                 fx.Squash(1.3f, 0.7f);
                 Fx.I?.Spawn("vfx_dust", body.pos, 0, 0.9f, 1, 18);
-                Sfx.I?.Play("land", 0.6f, 0.8f);
+                Sfx.I?.Play("land", 0.6f, 0.8f, x: body.pos.x);
                 SetState("punish");
                 BeginPunish();
                 Play("moss-mole_stunned");
@@ -163,7 +163,7 @@ namespace Kitchen
         {
             _stars = Fx.I?.Spawn("vfx_stun-stars", body.pos + new Vector2(0, body.size.y + 0.2f), 0, 0.5f, 1, 44);
             if (_stars != null) { _stars.life = t; _stars.follow = transform; _stars.followOffset = new Vector2(0, body.size.y + 0.2f); }
-            Sfx.I?.Play("stun", 0.5f);
+            Sfx.I?.Play("stun", 0.5f, x: body.pos.x);
         }
 
         void ClearStripe() { if (_stripe != null) { Telegraphs.I?.Release(_stripe); _stripe = null; } }

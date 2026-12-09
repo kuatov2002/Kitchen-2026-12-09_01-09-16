@@ -140,10 +140,17 @@ namespace Kitchen
             impulse.GenerateImpulseWithVelocity(new Vector3(v.x, v.y, 0f) * strength * g);
         }
 
+        /// <summary>Every rumble (low, high motor, seconds) for the playtest stand, which also sets
+        /// <see cref="NoRealPads"/> so a playtest copy never shakes the pad of the person at the computer.</summary>
+        public static event System.Action<float, float, float> Rumbled;
+        public static bool NoRealPads;
+
         public void Rumble(float low, float high, float time)
         {
             if (!GameSettings.ShakeAndFlash) return;
             float g = FeelSettings.I ? FeelSettings.I.rumbleGain : 1f;
+            Rumbled?.Invoke(Mathf.Clamp01(low * g), Mathf.Clamp01(high * g), time);
+            if (NoRealPads) return;
             var pad = Gamepad.current;
             if (pad == null) return;
             pad.SetMotorSpeeds(Mathf.Clamp01(low * g), Mathf.Clamp01(high * g));
@@ -153,6 +160,7 @@ namespace Kitchen
         void StopRumble()
         {
             _rumbleLeft = 0f;
+            if (NoRealPads) return;
             var pad = Gamepad.current;
             pad?.SetMotorSpeeds(0f, 0f);
         }

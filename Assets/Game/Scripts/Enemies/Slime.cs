@@ -58,9 +58,9 @@ namespace Kitchen
                 float dx = tx - body.pos.x;
                 facing = dx > 0 ? 1 : -1;
                 body.vel.x = Mathf.Abs(dx) < 0.3f ? 0f : facing * data.moveSpeed * 0.45f;
-                if (Mathf.Abs(dx) < 0.3f) { _sniffLeft = Random.Range(0.8f, 1.6f); Sfx.I?.Play("slime_sniff", 0.25f); }
+                if (Mathf.Abs(dx) < 0.3f) { _sniffLeft = Random.Range(0.8f, 1.6f); Sfx.I?.Play("slime_sniff", 0.25f, x: body.pos.x); }
             }
-            if (Notices()) { SetState("notice"); fx.hold = Vector2.one; FaceTim(); Play("truffle-slime_notice"); fx.Squash(1.15f, 0.85f); Sfx.I?.Play("slime_notice", 0.7f); }
+            if (Notices()) { SetState("notice"); fx.hold = Vector2.one; FaceTim(); Play("truffle-slime_notice"); fx.Squash(1.15f, 0.85f); Sfx.I?.Play("slime_notice", 0.7f, x: body.pos.x); }
         }
 
         bool Notices() => TimAlive && Mathf.Abs(TimDx) < data.noticeRange && Mathf.Abs(TimDy) < 3.5f;
@@ -74,7 +74,7 @@ namespace Kitchen
             int f = anim.Frame;
             bool air = f == 2 || f == 3;
             body.vel.x = air ? facing * data.moveSpeed * 1.6f : 0f;
-            if (anim.Frame != (int)_hopPhase) { _hopPhase = anim.Frame; if (f == 4) Sfx.I?.Play("slime_hop", 0.3f); }
+            if (anim.Frame != (int)_hopPhase) { _hopPhase = anim.Frame; if (f == 4) Sfx.I?.Play("slime_hop", 0.3f, x: body.pos.x); }
             // slimes take turns: no two windups start within 0.35 s of each other
             if (_cooldown <= 0f && body.grounded && !air && Mathf.Abs(TimDx) <= data.attackRange && Mathf.Abs(TimDy) < 4f && GameTime.Now - _groupWindup >= 0.35f && Combat.CanStartWindup(this, data.attack.Windup))
             { _groupWindup = GameTime.Now; StartWindup(); }
@@ -133,7 +133,7 @@ namespace Kitchen
             fx.hold = new Vector2(0.82f, 1.25f); fx.Squash(0.7f, 1.4f);
             SetState("attack");
             Play("truffle-slime_leap");
-            Sfx.I?.Play("slime_leap", 0.8f);
+            Sfx.I?.Play("slime_leap", 0.8f, x: body.pos.x);
             _column = Telegraphs.I?.Column(_targetX, body.size.x * 1.1f, _targetY, _targetY + 2.6f);
         }
 
@@ -166,7 +166,7 @@ namespace Kitchen
             Fx.I?.Spawn("vfx_dust", body.pos + new Vector2(-0.45f, 0), 0, 0.9f, -1, 18);
             Fx.I?.Spawn("vfx_dust", body.pos + new Vector2(0.45f, 0), 0, 0.9f, 1, 18);
             Fx.I?.Shake(0.12f, Vector2.down);
-            Sfx.I?.Play("slime_land", 0.9f);
+            Sfx.I?.Play("slime_land", 0.9f, x: body.pos.x);
             SetState("punish");
             BeginPunish();
             Play("truffle-slime_pancake");

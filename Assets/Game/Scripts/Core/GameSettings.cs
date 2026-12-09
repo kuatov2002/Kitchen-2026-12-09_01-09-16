@@ -33,6 +33,7 @@ namespace Kitchen
 
         public static void Save()
         {
+            if (BotHooks.Active) return;   // bots, tests and playtest copies never touch the player's own settings
             PlayerPrefs.SetInt("k.shake", ShakeAndFlash ? 1 : 0);
             PlayerPrefs.SetFloat("k.tele", TelegraphMult);
             PlayerPrefs.SetFloat("k.speed", GameSpeed);

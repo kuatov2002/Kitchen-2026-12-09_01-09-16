@@ -137,7 +137,7 @@ namespace Kitchen
             e.fx.Squash(1.4f, 0.6f);
             Fx.I?.Spawn("vfx_dust", pos + new Vector2(-0.4f, 0), 0, 1f, -1, 18);
             Fx.I?.Spawn("vfx_dust", pos + new Vector2(0.4f, 0), 0, 1f, 1, 18);
-            Sfx.I?.Play("spawn", 0.5f);
+            Sfx.I?.Play("spawn", 0.5f, x: pos.x);
             return e;
         }
 
