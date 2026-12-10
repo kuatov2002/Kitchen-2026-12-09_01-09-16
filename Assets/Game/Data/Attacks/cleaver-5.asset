@@ -20,7 +20,7 @@ MonoBehaviour:
   punishWindow: 0
   warnSfx: 
   blockable: 1
-  damage: 16
+  damage: 19
   hitstopFrames: 6
   knockDistance: 1.1
   knockTime: 0.22
@@ -32,6 +32,10 @@ MonoBehaviour:
   cuts: 1
   hitboxOffset: {x: 0.95, y: 0.95}
   hitboxSize: {x: 2, y: 1.9}
+  shot: 0
+  flatten: 0
+  wets: 0
+  chill: 0
   lungeDistance: 0.35
   lungeMs: 120
   magnetRange: 1.8

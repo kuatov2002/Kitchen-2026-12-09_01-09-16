@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: rabbit_notice
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: rabbit_notice
+  frames:
+  - {fileID: 332320134, guid: eb978b7aca6b4a74a8515603b8058b4b, type: 3}
+  - {fileID: -1326083434, guid: eb978b7aca6b4a74a8515603b8058b4b, type: 3}
+  frameMs: 7800000096000000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0972}
+  worldScale: 1
+  tops:
+  - {x: 0.10785714, y: 1.265064}
+  - {x: 0.125, y: 1.100064}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/rabbit/rabbit_notice__placeholder.json

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: icicle-mammoth_out_spent
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: icicle-mammoth_out_spent
+  frames:
+  - {fileID: 587883931, guid: bcb7231ead16ef44d8cfd56775407f8b, type: 3}
+  - {fileID: 425655599, guid: bcb7231ead16ef44d8cfd56775407f8b, type: 3}
+  frameMs: c8000000c8000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0625}
+  worldScale: 2
+  tops:
+  - {x: 0.555, y: 2.54}
+  - {x: 0.555, y: 2.58}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/bosses/icicle-mammoth/icicle-mammoth_out_spent__placeholder.json

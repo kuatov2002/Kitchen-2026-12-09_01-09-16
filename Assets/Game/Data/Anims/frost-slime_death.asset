@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: frost-slime_death
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: frost-slime_death
+  frames:
+  - {fileID: -1126190788, guid: 4e01c2fecd4b60a4abd7c58fa96dd34d, type: 3}
+  - {fileID: 228567839, guid: 4e01c2fecd4b60a4abd7c58fa96dd34d, type: 3}
+  - {fileID: 872107704, guid: 4e01c2fecd4b60a4abd7c58fa96dd34d, type: 3}
+  - {fileID: -453477770, guid: 4e01c2fecd4b60a4abd7c58fa96dd34d, type: 3}
+  - {fileID: -1796251650, guid: 4e01c2fecd4b60a4abd7c58fa96dd34d, type: 3}
+  - {fileID: -1705337139, guid: 4e01c2fecd4b60a4abd7c58fa96dd34d, type: 3}
+  frameMs: 530000005300000053000000530000005300000053000000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0385}
+  worldScale: 1
+  tops:
+  - {x: 0.044999998, y: 0.75487995}
+  - {x: -0.089999996, y: 0.41487998}
+  - {x: -0.1025, y: 1.41488}
+  - {x: -0.8375, y: 1.82988}
+  - {x: 0.08, y: 1.89488}
+  - {x: -0.59749997, y: 1.20988}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/frost-slime/frost-slime_death__placeholder.json

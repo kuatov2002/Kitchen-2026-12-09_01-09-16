@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: snow-mole_stunned
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: snow-mole_stunned
+  frames:
+  - {fileID: -1073989935, guid: 2837ff164a61db64993e1d2d474a4c08, type: 3}
+  - {fileID: 1753152061, guid: 2837ff164a61db64993e1d2d474a4c08, type: 3}
+  frameMs: 9600000096000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.48828125, y: 0.082}
+  worldScale: 1
+  tops:
+  - {x: -0.01, y: 0.71507996}
+  - {x: 0.057499997, y: 0.7550799}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/snow-mole/snow-mole_stunned__placeholder.json

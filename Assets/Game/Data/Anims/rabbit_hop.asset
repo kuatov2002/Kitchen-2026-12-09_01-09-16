@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: rabbit_hop
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: rabbit_hop
+  frames:
+  - {fileID: -1786452580, guid: a63de8c44d8d50b4899a0e806b69bdbd, type: 3}
+  - {fileID: -2050328600, guid: a63de8c44d8d50b4899a0e806b69bdbd, type: 3}
+  - {fileID: -1017747898, guid: a63de8c44d8d50b4899a0e806b69bdbd, type: 3}
+  - {fileID: 323020572, guid: a63de8c44d8d50b4899a0e806b69bdbd, type: 3}
+  frameMs: 5a0000005a0000005a0000005a000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0972}
+  worldScale: 1
+  tops:
+  - {x: 0.13, y: 1.015064}
+  - {x: -0.082499996, y: 1.060064}
+  - {x: -0.0975, y: 1.065064}
+  - {x: 0.057499997, y: 1.100064}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/rabbit/rabbit_hop__placeholder.json

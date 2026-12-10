@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: tim_pin_attack-3
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: tim_pin_attack-3
+  frames:
+  - {fileID: 332684503, guid: 83c5bcbd79fd5454bbdb06e5f964c97c, type: 3}
+  - {fileID: 529730985, guid: 83c5bcbd79fd5454bbdb06e5f964c97c, type: 3}
+  - {fileID: 897423639, guid: 83c5bcbd79fd5454bbdb06e5f964c97c, type: 3}
+  - {fileID: -1528737934, guid: 83c5bcbd79fd5454bbdb06e5f964c97c, type: 3}
+  - {fileID: 433650656, guid: 83c5bcbd79fd5454bbdb06e5f964c97c, type: 3}
+  - {fileID: -682130044, guid: 83c5bcbd79fd5454bbdb06e5f964c97c, type: 3}
+  - {fileID: -776212165, guid: 83c5bcbd79fd5454bbdb06e5f964c97c, type: 3}
+  - {fileID: 861053260, guid: 83c5bcbd79fd5454bbdb06e5f964c97c, type: 3}
+  frameMs: 5300000064000000960000003200000064000000850000006400000054000000
+  loop: 0
+  hitFrame: 4
+  pivotNorm: {x: 0.5, y: 0.0234}
+  worldScale: 1
+  tops:
+  - {x: -0.7025, y: 2.2300959}
+  - {x: -0.91249996, y: 1.750096}
+  - {x: -0.2025, y: 1.740096}
+  - {x: 0.22749999, y: 2.015096}
+  - {x: 0.5625, y: 1.615096}
+  - {x: 0.255, y: 1.5350959}
+  - {x: 0.1475, y: 1.6850959}
+  - {x: 0.082499996, y: 1.765096}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/tim/pin/tim_pin_attack-3__placeholder.json

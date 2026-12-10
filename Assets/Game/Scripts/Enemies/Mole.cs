@@ -103,7 +103,7 @@ namespace Kitchen
             _cooldown -= dt;
             if (!TimAlive) { body.vel.x = 0f; return; }
             _awayT = TimOnFloor || !Tim.Grounded && _awayT <= 0f ? 0f : _awayT + dt;
-            if (_awayT > 1.4f && _cooldown <= 0f && Clod && Combat.CanStartWindup(this, Clod.Windup)) { StartAim(); return; }
+            if (_awayT > 1.8f && _cooldown <= 0f && (GameTime.Now >= _nextClod || _nextClod > GameTime.Now + 3f) && Clod && Combat.CanStartWindup(this, Clod.Windup)) { StartAim(); return; }
             if (data.attack2 && _cooldown <= 0f && Mathf.Abs(TimDx) is > 4f and < 10f && Combat.CanStartWindup(this, ClodWindup)) { StartAim(); return; }
             float dx = TimDx;
             // the mound only crawls along the stone floor; if Tim is up on a shelf it waits under him
@@ -146,6 +146,7 @@ namespace Kitchen
         }
 
         // ------------------------------------------------------------------ the clod: no place in the room is out of reach
+        static float _nextClod;      // one clod in the air at a time, whoever throws
         AttackData Clod => data.attack2 ? data.attack2 : clod; int _balls;
         float ClodWindup => elite ? Mathf.Max(EliteWindup, Clod.windup) * GameSettings.TelegraphMult : Clod.Windup;
         void StartAim()
@@ -174,7 +175,7 @@ namespace Kitchen
             if (data.attack2) p.Dress(Content.Spr("snowball"), 1.2f, at => { Fx.I?.Spawn("vfx_drops", at, 0f, 1f, 1, 24); Sfx.I?.Play("snow_poof", 0.6f, x: at.x); });
             Fx.I?.Spawn("vfx_dirt", body.pos, 0, 1f, facing, 17);
             Sfx.I?.Play("toad_lick", 0.8f, 0.5f, x: body.pos.x);
-            _cooldown = 1.6f; _awayT = 0.6f;
+            _cooldown = 2.2f; _awayT = 0.6f; if (!data.attack2) _nextClod = GameTime.Now + 2.4f;
             if (data.attack2 && elite && ++_balls % 3 != 0) _cooldown = 0.15f;
             SetState("under"); Play(data.id + "_mound");
         }

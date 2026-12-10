@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: rabbit_stuck
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: rabbit_stuck
+  frames:
+  - {fileID: -1459224558, guid: 076e20a51226a644886ccd71644ba232, type: 3}
+  - {fileID: 1834577535, guid: 076e20a51226a644886ccd71644ba232, type: 3}
+  frameMs: 8200000082000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0972}
+  worldScale: 1
+  tops:
+  - {x: 0.505, y: 1.110064}
+  - {x: 0.4525, y: 1.115064}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/rabbit/rabbit_stuck__placeholder.json

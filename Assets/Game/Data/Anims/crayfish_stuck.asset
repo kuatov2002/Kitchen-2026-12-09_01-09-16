@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: crayfish_stuck
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: crayfish_stuck
+  frames:
+  - {fileID: 1154037874, guid: 587a8bb753aa5a7428bddbfdad5d2da6, type: 3}
+  - {fileID: 117610676, guid: 587a8bb753aa5a7428bddbfdad5d2da6, type: 3}
+  frameMs: a0000000a0000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0781}
+  worldScale: 1
+  tops:
+  - {x: 0.11, y: 0.96507996}
+  - {x: 0.0775, y: 0.97007996}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/crayfish/crayfish_stuck__placeholder.json

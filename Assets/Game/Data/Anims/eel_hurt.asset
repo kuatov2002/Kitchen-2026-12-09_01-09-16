@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: eel_hurt
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: eel_hurt
+  frames:
+  - {fileID: -432777123, guid: ff184ade6424d5041bb97e0f19fef22a, type: 3}
+  frameMs: 64000000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.4792}
+  worldScale: 1
+  tops:
+  - {x: 0.57, y: 0.864872}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/eel/eel_hurt__placeholder.json

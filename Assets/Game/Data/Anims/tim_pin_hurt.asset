@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: tim_pin_hurt
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: tim_pin_hurt
+  frames:
+  - {fileID: -1843621986, guid: a2ea89d251d0493468da6bc282915cef, type: 3}
+  - {fileID: -54043203, guid: a2ea89d251d0493468da6bc282915cef, type: 3}
+  - {fileID: -1061024296, guid: a2ea89d251d0493468da6bc282915cef, type: 3}
+  - {fileID: 685159637, guid: a2ea89d251d0493468da6bc282915cef, type: 3}
+  frameMs: 53000000530000005300000053000000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0234}
+  worldScale: 1
+  tops:
+  - {x: -0.175, y: 2.2500958}
+  - {x: -0.074999996, y: 2.2400959}
+  - {x: -0.122499995, y: 1.760096}
+  - {x: -0.01, y: 1.770096}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/tim/pin/tim_pin_hurt__placeholder.json

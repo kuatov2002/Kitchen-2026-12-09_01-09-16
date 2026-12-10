@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: tim_pin_death
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: tim_pin_death
+  frames:
+  - {fileID: 290184056, guid: 3141f89f51cd580438425b64c3310a5d, type: 3}
+  - {fileID: -268258283, guid: 3141f89f51cd580438425b64c3310a5d, type: 3}
+  - {fileID: -1239443421, guid: 3141f89f51cd580438425b64c3310a5d, type: 3}
+  - {fileID: 1963876061, guid: 3141f89f51cd580438425b64c3310a5d, type: 3}
+  - {fileID: -5974966, guid: 3141f89f51cd580438425b64c3310a5d, type: 3}
+  - {fileID: -537727874, guid: 3141f89f51cd580438425b64c3310a5d, type: 3}
+  frameMs: 530000005300000053000000530000005300000053000000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0234}
+  worldScale: 1
+  tops:
+  - {x: -0.26999998, y: 2.275096}
+  - {x: -0.635, y: 2.1450958}
+  - {x: -1.09, y: 1.230096}
+  - {x: -0.53, y: 0.72009593}
+  - {x: -0.53249997, y: 0.675096}
+  - {x: -0.53249997, y: 0.675096}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/tim/pin/tim_pin_death__placeholder.json

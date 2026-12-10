@@ -1183,7 +1183,7 @@ public class CombatTests : InputTestFixture
             if (e.InWindup && !was) { windups++; began = GameTime.Now; }
             if (!e.InWindup && was) Assert.GreaterOrEqual(GameTime.Now - began, 0.79f, "elite windup");
             was = e.InWindup;
-            if (wave == 1 && e.InWindup) Assert.AreEqual(2, Telegraphs.I.active.Count, "the cloud is marked on both sides");
+            if (wave == 1 && e.InWindup) Assert.AreEqual(4, Telegraphs.I.active.Count, "the cloud is marked on both sides, on the floor and to its full height");
             yield return null;
         }
         Assert.AreEqual("punish", e.stateName);

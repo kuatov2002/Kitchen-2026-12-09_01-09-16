@@ -20,6 +20,7 @@ MonoBehaviour:
   b: 20
   c: 6
   starter: 0
+  guest: 
   fusion: 0
   second: 0
   signature: 0

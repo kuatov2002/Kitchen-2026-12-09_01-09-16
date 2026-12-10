@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: crayfish_idle
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: crayfish_idle
+  frames:
+  - {fileID: 1812731047, guid: 5ce6ccf33e6618c45b013f5e1002c9e2, type: 3}
+  - {fileID: 1859624097, guid: 5ce6ccf33e6618c45b013f5e1002c9e2, type: 3}
+  - {fileID: -1717155250, guid: 5ce6ccf33e6618c45b013f5e1002c9e2, type: 3}
+  - {fileID: 1258685044, guid: 5ce6ccf33e6618c45b013f5e1002c9e2, type: 3}
+  frameMs: a0000000a0000000a0000000a0000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0781}
+  worldScale: 1
+  tops:
+  - {x: -0.33249998, y: 1.1950799}
+  - {x: -0.345, y: 1.2100799}
+  - {x: -0.33249998, y: 1.1950799}
+  - {x: -0.345, y: 1.17508}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/crayfish/crayfish_idle__placeholder.json

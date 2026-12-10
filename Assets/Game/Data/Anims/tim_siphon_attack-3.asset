@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: tim_siphon_attack-3
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: tim_siphon_attack-3
+  frames:
+  - {fileID: -129628398, guid: d03b32c35ee33ab4c8ca1948d82f1182, type: 3}
+  - {fileID: -1009872932, guid: d03b32c35ee33ab4c8ca1948d82f1182, type: 3}
+  - {fileID: 1478601262, guid: d03b32c35ee33ab4c8ca1948d82f1182, type: 3}
+  - {fileID: -307493681, guid: d03b32c35ee33ab4c8ca1948d82f1182, type: 3}
+  - {fileID: 1558606180, guid: d03b32c35ee33ab4c8ca1948d82f1182, type: 3}
+  frameMs: 5300000054000000530000005300000064000000
+  loop: 0
+  hitFrame: 2
+  pivotNorm: {x: 0.5, y: 0.0234}
+  worldScale: 1
+  tops:
+  - {x: -0.037499998, y: 1.770096}
+  - {x: 0.085, y: 1.620096}
+  - {x: -0.2025, y: 1.7000959}
+  - {x: -0.082499996, y: 1.7100959}
+  - {x: 0.044999998, y: 1.770096}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/tim/siphon/tim_siphon_attack-3__placeholder.json

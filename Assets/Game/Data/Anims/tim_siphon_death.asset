@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: tim_siphon_death
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: tim_siphon_death
+  frames:
+  - {fileID: 528651893, guid: e93698d7fea174c4da2e6598d2fb00df, type: 3}
+  - {fileID: 1511036422, guid: e93698d7fea174c4da2e6598d2fb00df, type: 3}
+  - {fileID: 136736568, guid: e93698d7fea174c4da2e6598d2fb00df, type: 3}
+  - {fileID: 1445877157, guid: e93698d7fea174c4da2e6598d2fb00df, type: 3}
+  - {fileID: 1737813512, guid: e93698d7fea174c4da2e6598d2fb00df, type: 3}
+  - {fileID: 536626768, guid: e93698d7fea174c4da2e6598d2fb00df, type: 3}
+  frameMs: 530000005300000053000000530000005300000053000000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0234}
+  worldScale: 1
+  tops:
+  - {x: -0.3175, y: 1.895096}
+  - {x: -0.5775, y: 1.765096}
+  - {x: -0.46249998, y: 1.110096}
+  - {x: -0.53, y: 0.72009593}
+  - {x: -0.53249997, y: 0.675096}
+  - {x: -0.53249997, y: 0.675096}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/tim/siphon/tim_siphon_death__placeholder.json

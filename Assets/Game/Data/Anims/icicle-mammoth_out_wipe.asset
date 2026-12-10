@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: icicle-mammoth_out_wipe
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: icicle-mammoth_out_wipe
+  frames:
+  - {fileID: 1137549032, guid: 33ebbf20110041145b7dd263f1e160af, type: 3}
+  - {fileID: 983073149, guid: 33ebbf20110041145b7dd263f1e160af, type: 3}
+  frameMs: a0000000a0000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0625}
+  worldScale: 2
+  tops:
+  - {x: 0.555, y: 2.37}
+  - {x: 0.555, y: 2.37}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/bosses/icicle-mammoth/icicle-mammoth_out_wipe__placeholder.json

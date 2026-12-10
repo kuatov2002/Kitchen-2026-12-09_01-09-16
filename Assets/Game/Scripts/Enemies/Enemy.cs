@@ -300,7 +300,7 @@ namespace Kitchen
                 else { hitstunLeft = Mathf.Max(hitstunLeft, Mathf.Min(h.stun, 0.8f)); if (h.stunsHeavy) hitstunLeft = 0.35f; Play(data.id + "_hurt"); body.vel.y = 1.5f; }
                 if (h.launch > 0f) { body.vel.y = h.launch; _airHits = 0; Play(TossedAnim); }
                 // a juggled enemy hangs for the next swing, a little lower every time
-                else if (airborne && h.power < 2) { body.vel.y = 6f * Mathf.Pow(0.82f, _airHits++); hitstunLeft = Mathf.Max(hitstunLeft, 0.45f); }
+                else if (airborne && h.power < 2 && data.weight != Weight.Heavy) { body.vel.y = 6f * Mathf.Pow(0.82f, _airHits++); hitstunLeft = Mathf.Max(hitstunLeft, 0.45f); }
                 _bowls = h.bowls;
                 body.grounded = false;
             }

@@ -1,0 +1,24 @@
+{
+ "name": "frost-slime_idle",
+ "frame_ms": [
+  300,
+  300
+ ],
+ "fps": 3,
+ "loop": true,
+ "hit_frame": null,
+ "cell_size": [
+  624,
+  624
+ ],
+ "sheet": "frost-slime_idle_sheet__placeholder.png",
+ "sheet_layout": "1 row, Grid by Cell Size",
+ "pivot": {
+  "x_px": 312.0,
+  "y_px_from_top": 600,
+  "x_norm": 0.5,
+  "y_norm_from_bottom": 0.0385
+ },
+ "world_scale": 1.0,
+ "placeholder": true
+}

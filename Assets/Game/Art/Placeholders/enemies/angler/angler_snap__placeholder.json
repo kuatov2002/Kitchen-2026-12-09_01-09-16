@@ -1,0 +1,25 @@
+{
+ "name": "angler_snap",
+ "frame_ms": [
+  80,
+  90,
+  80
+ ],
+ "fps": 12,
+ "loop": false,
+ "hit_frame": null,
+ "cell_size": [
+  640,
+  640
+ ],
+ "sheet": "angler_snap_sheet__placeholder.png",
+ "sheet_layout": "1 row, Grid by Cell Size",
+ "pivot": {
+  "x_px": 320,
+  "y_px_from_top": 560,
+  "x_norm": 0.5,
+  "y_norm_from_bottom": 0.125
+ },
+ "world_scale": 1.0,
+ "placeholder": true
+}

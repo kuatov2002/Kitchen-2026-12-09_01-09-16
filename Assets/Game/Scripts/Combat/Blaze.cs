@@ -60,8 +60,8 @@ namespace Kitchen
                 var r = new Rect(b.x0 + 0.2f, b.top, Mathf.Max(0.1f, b.x1 - b.x0 - 0.4f), b.height);
                 if (tim && r.Overlaps(tim.Hurtbox) && (!b.cold || !tim.Invulnerable))
                 {
-                    if (b.cold) tim.Chill(2f);
-                    tim.TakeHit(new HitInfo { team = Team.Enemy, damage = b.damage, point = tim.body.pos, dir = -tim.facing, knockDistance = 0.4f, knockTime = 0.15f, hitstopFrames = 5, blockable = false, source = b.cold ? "frost" : "fire" });
+                    var r0 = tim.TakeHit(new HitInfo { team = Team.Enemy, damage = b.damage, point = tim.body.pos, dir = -tim.facing, knockDistance = 0.4f, knockTime = 0.15f, hitstopFrames = 5, blockable = false, source = b.cold ? "frost" : "fire" });
+                    if (b.cold && r0 != HitResult.Ignored) tim.Chill(2f);
                 }
                 if (!b.beastsToo) continue;
                 foreach (var e in Combat.Enemies) if (!e.dead && !e.IsBoss && e.data.id != "oven-salamander" && r.Overlaps(e.Hurtbox)) { if (b.cold) e.status.Chill(Status.FrostMax); else e.status.Burn(8f, 1.5f); }

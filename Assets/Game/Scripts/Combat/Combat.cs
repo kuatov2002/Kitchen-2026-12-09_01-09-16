@@ -31,6 +31,8 @@ namespace Kitchen
         bool Slippery(Vector2 feet) => false;
         /// <summary>B beside a campfire, a chest, a guest. True when the press was used, so it does not roll.</summary>
         bool Interact(Player p) => false;
+        /// <summary>Something to use lies just ahead and no beast is about: B pressed now is meant for it.</summary>
+        bool UseAhead(Player p) => false;
     }
 
     public static class Stage { public static IStage I; }

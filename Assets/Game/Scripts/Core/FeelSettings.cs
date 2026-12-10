@@ -28,6 +28,7 @@ namespace Kitchen
         public float coyoteTime = 0.12f;
         public float jumpBuffer = 0.15f;
         public float ledgeAssistHeight = 1f;
+        [Tooltip("A shelf or a belt missed by this much is caught by its edge")] public float shelfAssistHeight = 0.55f;
         public float dropThroughTime = 0.25f;
 
         [Header("Buffers")]

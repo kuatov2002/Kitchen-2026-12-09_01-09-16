@@ -171,6 +171,7 @@ namespace Kitchen
         public Action onBack;
         public float width = 1120f;
         public string portrait = "";
+        public string why = "";      // what a press on a row that only tells about itself answers
         int _sel, _first;
         Text _note; RectTransform _list, _stock; float _sayT = -9f; int _saySel;
         /// <summary>Why the row refused: stands in the line below for a moment.</summary>
@@ -257,7 +258,8 @@ namespace Kitchen
             if (Yes && rows.Count > 0)
             {
                 var r = rows[_sel];
-                if (r.press != null) { Click(); r.press(); if (this && Top == this) Refresh(); }
+                if (r.press == null && why != "") { Refuse(); Say(why); }
+                else if (r.press != null) { Click(); r.press(); if (this && Top == this) Refresh(); }
                 else if (r.change != null && !Change(1)) { string b; do { b = r.text(); r.change(-1); } while (r.text() != b); Click(); Refresh(); }   // the end of the range: A starts over
             }
         }

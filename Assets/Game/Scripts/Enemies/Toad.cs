@@ -15,12 +15,14 @@ namespace Kitchen
         Vector2 _flyCenter;
         float _flyT, _tongueT = -1f, _nextLick, _hopT;
         Effect _puff, _cloud;
+        DangerShape _tall, _tallBack;      // how high the cloud will stand
         DangerShape _stripe, _stripeBack;   // garnished: breathes out of both cheeks, behind its back is no longer safe
         Effect _cloudBack;
         bool _hitDone;
         float _cloudX0, _cloudX1;
 
         public const float CloudLength = 2.7f;    // 1.5 x Tim height (1.8)
+        public const float CloudHeight = 1.7f;
         public const float DamageWindow = 0.3f;
         public const float CloudFade = 0.6f;
 
@@ -184,7 +186,8 @@ namespace Kitchen
             var surf = body.ground ?? Arena.I.SurfaceBelow(body.pos.x, body.pos.y + 0.1f);
             float top = surf != null ? surf.Top : body.pos.y;
             _stripe = Telegraphs.I?.Stripe(_cloudX0, _cloudX1, top, surf);
-            if (elite) { Back(out float b0, out float b1); _stripeBack = Telegraphs.I?.Stripe(b0, b1, top, surf); }
+            _tall = Telegraphs.I?.Column((_cloudX0 + _cloudX1) * 0.5f, CloudLength, top, top + CloudHeight);
+            if (elite) { Back(out float b0, out float b1); _stripeBack = Telegraphs.I?.Stripe(b0, b1, top, surf); _tallBack = Telegraphs.I?.Column((b0 + b1) * 0.5f, CloudLength, top, top + CloudHeight); }
         }
 
         void Back(out float x0, out float x1) { x0 = 2f * body.pos.x - _cloudX1; x1 = 2f * body.pos.x - _cloudX0; }
@@ -209,6 +212,8 @@ namespace Kitchen
             fx.outline = 1f;
             if (_stripe != null) Telegraphs.I.Pulse(_stripe, stateT / w);
             if (_stripeBack != null) Telegraphs.I.Pulse(_stripeBack, stateT / w);
+            if (_tall != null) Telegraphs.I.Pulse(_tall, stateT / w);
+            if (_tallBack != null) Telegraphs.I.Pulse(_tallBack, stateT / w);
             if (stateT >= w - 0.0005f) StartExhale();
         }
 
@@ -235,7 +240,7 @@ namespace Kitchen
             {
                 // a little narrower than the stripe: Tim's body may overlap its edge, standing beside it is safe
                 float reach = (CloudLength - 0.5f) * Mathf.Clamp01(0.4f + stateT / 0.12f * 0.6f);   // the hit grows with the drawn cloud
-                var r = new Rect(facing > 0 ? _cloudX0 + 0.25f : _cloudX1 - 0.25f - reach, body.pos.y, reach, 1.7f);
+                var r = new Rect(facing > 0 ? _cloudX0 + 0.25f : _cloudX1 - 0.25f - reach, body.pos.y, reach, CloudHeight - 0.15f);
                 if (HitTim(r, data.attack) != HitResult.Ignored) _hitDone = true;
                 if (elite && !_hitDone)
                 {
@@ -268,6 +273,8 @@ namespace Kitchen
         {
             if (_stripe != null) { Telegraphs.I?.Release(_stripe); _stripe = null; }
             if (_stripeBack != null) { Telegraphs.I?.Release(_stripeBack); _stripeBack = null; }
+            if (_tall != null) { Telegraphs.I?.Release(_tall); _tall = null; }
+            if (_tallBack != null) { Telegraphs.I?.Release(_tallBack); _tallBack = null; }
         }
 
         protected override void OnInterrupted()

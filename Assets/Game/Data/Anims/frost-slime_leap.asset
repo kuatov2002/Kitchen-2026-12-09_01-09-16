@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: frost-slime_leap
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: frost-slime_leap
+  frames:
+  - {fileID: -343358734, guid: 8123d6b6b27c2cd418ec213b2aa9b779, type: 3}
+  - {fileID: -1151541555, guid: 8123d6b6b27c2cd418ec213b2aa9b779, type: 3}
+  frameMs: 6400000064000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0385}
+  worldScale: 1
+  tops:
+  - {x: 0.012499999, y: 1.53988}
+  - {x: -0.055, y: 1.68488}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/frost-slime/frost-slime_leap__placeholder.json

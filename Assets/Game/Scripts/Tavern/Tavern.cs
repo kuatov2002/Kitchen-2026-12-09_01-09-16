@@ -234,7 +234,7 @@ namespace Kitchen
 
         public static void OpenRecipes() => Modal.Open<ListScreen>(s =>
         {
-            s.title = Loc.T("book.title"); s.width = 1240f;
+            s.title = Loc.T("book.title"); s.width = 1240f; s.why = Loc.T("book.cook");
             foreach (var d in Content.I.dishes.OrderBy(d => d.cuisine).ThenBy(d => !M.recipes.Contains(d.id)))
             {
                 var dish = d; bool known = M.recipes.Contains(d.id), cooked = M.cooked.Contains(d.id);

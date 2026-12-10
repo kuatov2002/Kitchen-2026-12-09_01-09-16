@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: icicle-mammoth_out_stomp
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: icicle-mammoth_out_stomp
+  frames:
+  - {fileID: -1858187805, guid: 17fcf65f18a057b48867fe36413bc4bd, type: 3}
+  - {fileID: 549060549, guid: 17fcf65f18a057b48867fe36413bc4bd, type: 3}
+  - {fileID: -1168455575, guid: 17fcf65f18a057b48867fe36413bc4bd, type: 3}
+  - {fileID: -969170240, guid: 17fcf65f18a057b48867fe36413bc4bd, type: 3}
+  frameMs: d4000000d5000000d4000000d5000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0625}
+  worldScale: 2
+  tops:
+  - {x: 0.765, y: 2.36}
+  - {x: 0.16499999, y: 3.02}
+  - {x: 0.765, y: 2.36}
+  - {x: 0.265, y: 2.97}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/bosses/icicle-mammoth/icicle-mammoth_out_stomp__placeholder.json

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: eel_notice
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: eel_notice
+  frames:
+  - {fileID: 1889322785, guid: 9a1dbb64dae1aa24bbca15db7fb7bc9c, type: 3}
+  - {fileID: 537279427, guid: 9a1dbb64dae1aa24bbca15db7fb7bc9c, type: 3}
+  frameMs: 78000000a0000000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.4792}
+  worldScale: 1
+  tops:
+  - {x: 0.6925, y: 0.81487197}
+  - {x: 0.69, y: 0.669872}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/eel/eel_notice__placeholder.json

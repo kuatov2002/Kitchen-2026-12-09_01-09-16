@@ -947,12 +947,12 @@ def make_fx():
 
 
 # ---------------------------------------------------------------- contact sheet
-def contact():
-    """All demo animations, one row each, every frame on the pivot line; big cells are scaled to the same world size."""
+def contact(groups, fx, stage):
+    """All animations of a stage, one row each, every frame on the pivot line; big cells are scaled to the same world size."""
     files = []
-    for g in ('tim/cleaver', 'enemies/ash-mouse', 'enemies/oven-salamander', 'enemies/fire-hen', 'enemies/dough-toad', 'bosses/oven-basilisk'):
+    for g in groups:
         files += sorted(glob.glob(os.path.join(OUT, g, '*__placeholder.json')))
-    files += [os.path.join(OUT, 'vfx', f'{n}__placeholder.json') for n in FX if os.path.exists(os.path.join(OUT, 'vfx', f'{n}__placeholder.json'))]
+    files += [os.path.join(OUT, 'vfx', f'{n}__placeholder.json') for n in fx if os.path.exists(os.path.join(OUT, 'vfx', f'{n}__placeholder.json'))]
     H, COLS, W = 190, 3, 1730
     rows = math.ceil(len(files) / COLS)
     img = Image.new('RGBA', (W * COLS, (H + 20) * rows), (122, 92, 88, 255)); d = ImageDraw.Draw(img)
@@ -965,7 +965,7 @@ def contact():
         py = y + 18 + m['pivot']['y_px_from_top'] * k
         d.line((x, py, x + s.size[0] * k, py), fill=(70, 50, 50, 255))
         img.alpha_composite(s.resize((round(s.size[0] * k), H), Image.LANCZOS), (x, y + 18))
-    path = os.path.join(ROOT, 'Recordings', 'game', 'demo', 'placeholders.png')
+    path = os.path.join(ROOT, 'Recordings', 'game', stage, 'placeholders.png')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     img.convert('RGB').save(path)
     print('contact sheet', path, len(files))
@@ -981,4 +981,4 @@ if __name__ == '__main__':
     if want('toad'): make_toad()
     if want('boss'): make_boss()
     if want('fx'): make_fx()
-    contact()
+    contact(('tim/cleaver', 'enemies/ash-mouse', 'enemies/oven-salamander', 'enemies/fire-hen', 'enemies/dough-toad', 'bosses/oven-basilisk'), FX, 'demo')

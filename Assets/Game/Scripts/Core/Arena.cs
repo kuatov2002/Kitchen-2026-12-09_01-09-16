@@ -31,6 +31,7 @@ namespace Kitchen
         public bool collide = true;
         public const float FootHalf = 0.15f;   // standing needs the middle of the body over the edge, not a corner
         public bool homebody;        // a beast: boards between rooms are solid for it
+        public float corner;         // a head that clips a corner by no more than this slips round it
         public bool passOneWay;      // never lands on shelves (moles live in the floor)
 
         public Rect Rect => new(pos.x - size.x * 0.5f, pos.y, size.x, size.y);
@@ -136,10 +137,27 @@ namespace Kitchen
                 }
                 else if (!s.oneWay && delta.y > 0f && prevTop <= s.rect.yMin + Eps && r.yMax > s.rect.yMin)
                 {
+                    float left = r.xMax - s.rect.xMin, right = s.rect.xMax - r.xMin, aside = left < right ? -left : right;
+                    if (b.corner > 0f && Mathf.Abs(aside) <= b.corner && Free(b.pos.x + aside, b, s)) { b.pos.x += aside; continue; }
                     b.pos.y = s.rect.yMin - b.size.y;
                     if (b.vel.y > 0f) b.vel.y = 0f;
                 }
             }
+        }
+
+        /// <summary>The shelf whose near edge is at the body's chest or below, with room to stand on it.</summary>
+        public Solid ShelfEdge(Body b, int dir, float height)
+        {
+            foreach (var s in Near(b.pos.x - 1f, b.pos.x + 1f))
+            {
+                if (!s.oneWay || s == b.ignore || s.homeOnly) continue;
+                float rise = s.Top - b.pos.y, edge = dir > 0 ? s.rect.xMin : s.rect.xMax, gap = (edge - b.pos.x) * dir;      // gap < 0: already over it
+                if (rise <= 0.02f || rise > height || gap > b.size.x * 0.5f + 0.08f || gap < -0.6f) continue;
+                var r = new Rect(edge + dir * 0.05f - b.size.x * 0.5f, s.Top + 0.02f, b.size.x, b.size.y); bool free = true;
+                foreach (var o in Near(r.xMin, r.xMax, _far)) if (!o.oneWay && r.Overlaps(o.rect)) { free = false; break; }
+                if (free) return s;
+            }
+            return null;
         }
 
         static bool Stands(Body b, Solid s) => b.pos.x + Body.FootHalf > s.rect.xMin && b.pos.x - Body.FootHalf < s.rect.xMax;

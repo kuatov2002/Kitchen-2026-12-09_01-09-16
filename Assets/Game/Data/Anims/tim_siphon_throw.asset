@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: tim_siphon_throw
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: tim_siphon_throw
+  frames:
+  - {fileID: -944974520, guid: 251d0f027e5f6be41a1336c230a261e9, type: 3}
+  - {fileID: -735536220, guid: 251d0f027e5f6be41a1336c230a261e9, type: 3}
+  - {fileID: -855652067, guid: 251d0f027e5f6be41a1336c230a261e9, type: 3}
+  - {fileID: 1064052684, guid: 251d0f027e5f6be41a1336c230a261e9, type: 3}
+  - {fileID: 893952047, guid: 251d0f027e5f6be41a1336c230a261e9, type: 3}
+  - {fileID: 203672341, guid: 251d0f027e5f6be41a1336c230a261e9, type: 3}
+  - {fileID: 1909315945, guid: 251d0f027e5f6be41a1336c230a261e9, type: 3}
+  frameMs: 320000003200000032000000aa000000aa0000005000000050000000
+  loop: 0
+  hitFrame: 3
+  pivotNorm: {x: 0.5, y: 0.0234}
+  worldScale: 1
+  tops:
+  - {x: 0.055, y: 1.765096}
+  - {x: -0.02, y: 1.770096}
+  - {x: 0.055, y: 1.765096}
+  - {x: -0.2375, y: 1.725096}
+  - {x: -0.2375, y: 1.725096}
+  - {x: -0.0925, y: 1.770096}
+  - {x: 0.044999998, y: 1.770096}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/tim/siphon/tim_siphon_throw__placeholder.json

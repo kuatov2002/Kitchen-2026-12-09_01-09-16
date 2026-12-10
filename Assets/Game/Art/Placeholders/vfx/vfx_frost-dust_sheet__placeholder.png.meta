@@ -1,0 +1,407 @@
+fileFormatVersion: 2
+guid: ea62be5b3d27f9944bd1fc911ff9452f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8176441970822262860
+    second: vfx_frost-dust_sheet__placeholder_0
+  - first:
+      213: 1284815928816965799
+    second: vfx_frost-dust_sheet__placeholder_1
+  - first:
+      213: 7825051989664884491
+    second: vfx_frost-dust_sheet__placeholder_2
+  - first:
+      213: -5635445510819192110
+    second: vfx_frost-dust_sheet__placeholder_3
+  - first:
+      213: -6081661072158431575
+    second: vfx_frost-dust_sheet__placeholder_4
+  - first:
+      213: 2213940383083642023
+    second: vfx_frost-dust_sheet__placeholder_5
+  - first:
+      213: -4170452308510124361
+    second: vfx_frost-dust_sheet__placeholder_6
+  - first:
+      213: -3754043413347731310
+    second: vfx_frost-dust_sheet__placeholder_7
+  - first:
+      213: -3350576188649219164
+    second: vfx_frost-dust_sheet__placeholder_8
+  - first:
+      213: -3177005564175806975
+    second: vfx_frost-dust_sheet__placeholder_9
+  - first:
+      213: 6797442550698633823
+    second: vfx_frost-dust_sheet__placeholder_10
+  - first:
+      213: 3742661520796310670
+    second: vfx_frost-dust_sheet__placeholder_11
+  - first:
+      213: 3259744402765882162
+    second: vfx_frost-dust_sheet__placeholder_12
+  - first:
+      213: 1133114629281852181
+    second: vfx_frost-dust_sheet__placeholder_13
+  - first:
+      213: 8287586197091721286
+    second: vfx_frost-dust_sheet__placeholder_14
+  - first:
+      213: 5882214629762170297
+    second: vfx_frost-dust_sheet__placeholder_15
+  - first:
+      213: 2235536672431260798
+    second: vfx_frost-dust_sheet__placeholder_16
+  - first:
+      213: 4801060411764195999
+    second: vfx_frost-dust_sheet__placeholder_17
+  - first:
+      213: 5586749390309599829
+    second: vfx_frost-dust_sheet__placeholder_18
+  - first:
+      213: -8167539087326597726
+    second: vfx_frost-dust_sheet__placeholder_19
+  - first:
+      213: 6021337519127897878
+    second: vfx_frost-dust_sheet__placeholder_20
+  - first:
+      213: -3941957233253783573
+    second: vfx_frost-dust_sheet__placeholder_21
+  - first:
+      213: -5016412471079703436
+    second: vfx_frost-dust_sheet__placeholder_22
+  - first:
+      213: 7450536499099502242
+    second: vfx_frost-dust_sheet__placeholder_23
+  - first:
+      213: 6096420521614731346
+    second: vfx_frost-dust_sheet__placeholder_24
+  - first:
+      213: 7064393111208777510
+    second: vfx_frost-dust_sheet__placeholder_25
+  - first:
+      213: 1096191645631225741
+    second: vfx_frost-dust_sheet__placeholder_26
+  - first:
+      213: 7297193871692624321
+    second: vfx_frost-dust_sheet__placeholder_27
+  - first:
+      213: -4286855567132470061
+    second: vfx_frost-dust_sheet__placeholder_28
+  - first:
+      213: -4613496047307722410
+    second: vfx_frost-dust_sheet__placeholder_29
+  - first:
+      213: -8964227068202373003
+    second: vfx_frost-dust_sheet__placeholder_30
+  - first:
+      213: 6521570723944280606
+    second: vfx_frost-dust_sheet__placeholder_31
+  - first:
+      213: -4023206011431941248
+    second: vfx_frost-dust_sheet__placeholder_32
+  - first:
+      213: 282549625924327132
+    second: vfx_frost-dust_sheet__placeholder_33
+  - first:
+      213: -4945932894642103291
+    second: vfx_frost-dust_sheet__placeholder_34
+  - first:
+      213: -8505017500961978755
+    second: vfx_frost-dust_sheet__placeholder_35
+  - first:
+      213: -3169216248628469110
+    second: vfx_frost-dust_sheet__placeholder_36
+  - first:
+      213: -7417944114693157976
+    second: vfx_frost-dust_sheet__placeholder_37
+  - first:
+      213: 1652679099033925890
+    second: vfx_frost-dust_sheet__placeholder_38
+  - first:
+      213: -866366663648540529
+    second: vfx_frost-dust_sheet__placeholder_39
+  - first:
+      213: -5223004342591830632
+    second: vfx_frost-dust_sheet__placeholder_40
+  - first:
+      213: 8040470182470128307
+    second: vfx_frost-dust_sheet__placeholder_41
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 16384
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: vfx_frost-dust_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5760728ca3fa9e34ab18fce9e8c06379
+      internalID: 512619647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_frost-dust_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fcf20c03bbdff18449940c7d687d2816
+      internalID: -1012564774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_frost-dust_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 752e4bf49d0cf204da85efa4dea9ca87
+      internalID: -49244266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_frost-dust_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d882174b856614d48a3284a62a95013f
+      internalID: -1477969101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_frost-dust_4
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 644b84fccbfcd284eb68ac1972b1ce3b
+      internalID: 912926083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_frost-dust_5
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f472b9a08336d4439f9a933e150703c
+      internalID: 2117369094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 4fffd4cb5a0d4a641ab6c6447ff731fb
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      vfx_frost-dust_0: 512619647
+      vfx_frost-dust_1: -1012564774
+      vfx_frost-dust_2: -49244266
+      vfx_frost-dust_3: -1477969101
+      vfx_frost-dust_4: 912926083
+      vfx_frost-dust_5: 2117369094
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

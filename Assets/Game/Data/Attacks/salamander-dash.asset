@@ -32,6 +32,10 @@ MonoBehaviour:
   cuts: 0
   hitboxOffset: {x: 0.9, y: 0.9}
   hitboxSize: {x: 1.6, y: 1.4}
+  shot: 0
+  flatten: 0
+  wets: 0
+  chill: 0
   lungeDistance: 0.3
   lungeMs: 120
   magnetRange: 1.8

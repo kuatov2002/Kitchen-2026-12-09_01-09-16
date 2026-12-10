@@ -86,14 +86,14 @@ namespace Kitchen
         {
             input ??= new GameInput();
             if (fx == null) { fx = new SpriteFx(spriteRenderer); anim = new FramePlayer(spriteRenderer); }
-            body.size = bodySize;
+            body.size = bodySize; body.corner = 0.3f;
             body.pos = pos; body.vel = Vector2.zero;
             body.grounded = false; body.ground = null; body.ignore = null;   // a teleport is not standing anywhere until the first step
             hp = MaxHp; snacks = Game.Run != null ? Game.Run.snacks : F.snackCharges; portions = 0; Footing = 1f; _counterUntil = -99f;
             state = State.Move; stateT = 0f; facing = 1;
             _jumpT = _attackT = _rollT = _snackT = _specialT = -99f;
             GraterUntil = -99f; Held = false; _coldT = -99f; _water = null; fx.tint = Color.white; Glaze = 0f; _crust = null; _empty = false; _thrownT = -99f;
-            _spat = false; _invulnUntil = -99f; _rollCdUntil = -99f; _rollStartT = -99f; _lastGroundedT = -99f; _wasGrounded = true; _airRollUsed = false;
+            _spat = false; _invulnUntil = _trailSafe = -99f; _rollCdUntil = -99f; _rollStartT = -99f; _lastGroundedT = -99f; _wasGrounded = true; _airRollUsed = false;
             _knockT = _knockTime = 0f; _bongToggleOn = false; comboIndex = 0;
             fx.alpha = 1f; fx.squash = fx.hold = Vector2.one; fx.facing = 1;
             Combat.Player = this;
@@ -143,12 +143,16 @@ namespace Kitchen
 
         bool DownHeld => input.Move.y < -0.5f;
         bool UpHeld => input.Move.y > 0.5f;
+        float _trailSafe = -99f;
+        float _useT = -99f;      // B pressed a few steps short of a thing
 
         void ReadInput()
         {
             float now = GameTime.Now;
             // B beside something to use is not a roll
             bool used = input.interact.WasPressedThisFrame() && state == State.Move && body.grounded && Stage.I != null && Stage.I.Interact(this);
+            if (!used && input.interact.WasPressedThisFrame() && state is State.Move or State.Attack && Stage.I != null && Stage.I.UseAhead(this)) { _useT = now; used = true; }
+            else if (!used && now - _useT < 0.55f && state == State.Move && body.grounded && Stage.I != null && Stage.I.Interact(this)) _useT = -99f;
             if (used) { _rollT = -99f; _rollDenied = false; }
             int ix = InputX();
             if (ix != 0) { _tiltX = ix; _tiltT = now; if (ix != _lastIx) _tiltStartT = now; }
@@ -401,6 +405,17 @@ namespace Kitchen
                 {
                     body.pos.y = body.wallSolid.Top + 0.001f;
                     body.pos.x += pushDir * 0.2f;
+                    body.vel.y = 0f;
+                    Arena.I.Move(body, new Vector2(0f, -0.01f));
+                    Log("ledge_grab");
+                }
+            }
+            else if (pushDir != 0 && !body.grounded && !DownHeld && body.vel.y < 1.5f)
+            {
+                var s = Arena.I.ShelfEdge(body, pushDir, F.shelfAssistHeight);
+                if (s != null)
+                {
+                    body.pos = new Vector2(pushDir > 0 ? Mathf.Max(body.pos.x, s.rect.xMin + 0.05f) : Mathf.Min(body.pos.x, s.rect.xMax - 0.05f), s.Top + 0.001f);
                     body.vel.y = 0f;
                     Arena.I.Move(body, new Vector2(0f, -0.01f));
                     Log("ledge_grab");
@@ -1005,9 +1020,10 @@ namespace Kitchen
             if (state == State.Dead) return HitResult.Ignored;
             float ax = hit.source is Enemy en ? en.body.pos.x : hit.point.x - hit.dir;
             if (hit.blockable && BlocksFrom(ax)) { Blocked(hit, ax); Defended(hit.source, false); return HitResult.Blocked; }
+            if (hit.source is "fire" or "frost" && GameTime.Now < _trailSafe) return HitResult.Ignored;      // the trail of the beast he has just gone through
             if (Invulnerable)
             {
-                if (state == State.Roll && !_dodgedThisRoll && GameTime.Now - _rollStartT < F.rollInvuln) { _dodgedThisRoll = true; Defended(hit.source, true); }
+                if (state == State.Roll && !_dodgedThisRoll && GameTime.Now - _rollStartT < F.rollInvuln) { _dodgedThisRoll = true; Defended(hit.source, true); _trailSafe = GameTime.Now + F.rollDuration - stateT + 0.25f; }
                 return HitResult.Ignored;
             }
             if (state == State.Bong && !hit.blockable) { Tossed(hit); return HitResult.Blocked; }

@@ -215,6 +215,13 @@ namespace Kitchen
                     r.spawns.Add(new Spawn { id = m.id + i * PackId, pos = new Vector2(x, m.at.y), data = data, elite = m.c == 'E' && i == 0, wave = wave });
                 }
             }
+            if (arena && r.spawns.Count > 0)
+            {
+                // two, then three or four, then the garnished one with company
+                var first = r.spawns.Where(s => s.wave < 2).GroupBy(s => s.id % PackId).Select(g => g.First()).ToList();
+                for (int i = 0; i < first.Count && i < 3; i++)
+                    r.spawns.Add(new Spawn { id = first[i].id + 4 * PackId, pos = new Vector2(2f * r.rect.center.x - first[i].pos.x, first[i].pos.y), data = first[i].data, wave = i == 0 ? 1 : 2 });
+            }
             foreach (var (d, to) in n.doors)
                 if (to.hidden && to.parent == n) things.Add(new CrackedWall(this, r, 90000 + to.id, Through(n, d)));
             if (n.type == RoomType.Key) foreach (var (d, to) in n.doors) if (to == n.parent) things.Add(new FireWall(this, r, 92000 + n.id, DoorWorld(n, d)));

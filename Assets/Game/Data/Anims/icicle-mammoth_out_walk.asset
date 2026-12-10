@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: icicle-mammoth_out_walk
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: icicle-mammoth_out_walk
+  frames:
+  - {fileID: -824696929, guid: 6bf2066a52526c34dbc2cfe0392bacfd, type: 3}
+  - {fileID: 1177696147, guid: 6bf2066a52526c34dbc2cfe0392bacfd, type: 3}
+  - {fileID: -1140204838, guid: 6bf2066a52526c34dbc2cfe0392bacfd, type: 3}
+  - {fileID: -1966382072, guid: 6bf2066a52526c34dbc2cfe0392bacfd, type: 3}
+  frameMs: 6e0000006e0000006e0000006e000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0625}
+  worldScale: 2
+  tops:
+  - {x: 0.48499998, y: 2.81}
+  - {x: 0.555, y: 2.87}
+  - {x: 0.625, y: 2.78}
+  - {x: 0.555, y: 2.87}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/bosses/icicle-mammoth/icicle-mammoth_out_walk__placeholder.json

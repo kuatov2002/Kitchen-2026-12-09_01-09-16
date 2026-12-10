@@ -70,6 +70,19 @@ namespace Kitchen
             return true;
         }
 
+        public bool UseAhead(Player p)
+        {
+            if (Combat.Threat || Tavern.Supper || Mathf.Abs(p.body.vel.x) < 0.5f) return false;
+            int dir = p.body.vel.x > 0f ? 1 : -1;
+            foreach (var t in things)
+            {
+                if (t.gone || !t.Usable || Mathf.Abs(t.pos.y - p.body.pos.y) > 1.6f) continue;
+                float dx = (t.pos.x - p.body.pos.x) * dir;
+                if (dx > -t.reach && dx < t.reach + 3f) return true;
+            }
+            return false;
+        }
+
         public bool Struck(Rect hb, AttackData a, int dir)
         {
             bool any = false;

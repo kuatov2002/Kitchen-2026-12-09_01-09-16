@@ -1,0 +1,28 @@
+{
+ "name": "eel_idle",
+ "frame_ms": [
+  130,
+  130,
+  130,
+  130,
+  130,
+  130
+ ],
+ "fps": 8,
+ "loop": true,
+ "hit_frame": null,
+ "cell_size": [
+  768,
+  768
+ ],
+ "sheet": "eel_idle_sheet__placeholder.png",
+ "sheet_layout": "1 row, Grid by Cell Size",
+ "pivot": {
+  "x_px": 384,
+  "y_px_from_top": 400,
+  "x_norm": 0.5,
+  "y_norm_from_bottom": 0.4792
+ },
+ "world_scale": 1.0,
+ "placeholder": true
+}
