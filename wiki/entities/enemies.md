@@ -49,10 +49,10 @@ tier: supporting
 
 | Биом | Ярус | Дичь | Деликатесы |
 | --- | --- | --- | --- |
-| [[world/mushroom-cellar\|Грибной погреб]] | 1 | [[entities/truffle-slime\|трюфельные слизни]], [[entities/spore-toad\|споровые жабы]] (облачко спор — телеграф), [[entities/moss-mole\|моховые кроты]] (подкоп), вариант — [[entities/honey-slime\|медовый слизень]] | Трюфели, грибной мёд |
-| [[world/flooded-fish-mine\|Затопленная рыбная шахта]] | 2 | [[entities/crayfish-miner\|раки-кирочники]] (щит-клешня), [[entities/lantern-eel\|угри-фонарщики]] (электрический рывок), [[entities/miner-anglerfish\|удильщики]] (светят своей приманкой) | Фонарная икра, рачьи шейки |
+| [[world/mushroom-cellar\|Грибной погреб]] | 1 | [[entities/truffle-slime\|трюфельные слизни]], [[entities/spore-toad\|споровые жабы]] (облачко спор — телеграф), [[entities/moss-mole\|моховые кроты]] (подкоп), варианты — [[entities/honey-slime\|медовый слизень]], [[entities/puffball-mouse\|грибная мышь]] | Трюфели, грибной мёд |
+| [[world/flooded-fish-mine\|Затопленная рыбная шахта]] | 2 | [[entities/crayfish-miner\|раки-кирочники]] (щит-клешня), [[entities/lantern-eel\|угри-фонарщики]] (электрический рывок), [[entities/miner-anglerfish\|удильщики]] (светят своей приманкой), вариант — [[entities/bog-toad\|болотная жаба]] | Фонарная икра, рачьи шейки |
 | [[world/abandoned-bakeries\|Брошенные пекарни]] | 2 | [[entities/oven-salamander\|печные саламандры]], [[entities/ash-mouse\|пепельные мыши]] стаей, [[entities/fire-hen\|жар-куры]] (огненный налёт сверху), вариант — [[entities/dough-toad\|тестяная жаба]] | Жар-яйца, саламандровый перец |
-| [[world/ice-pantry\|Ледяная кладовая]] | 3 | [[entities/horned-snow-rabbit\|рогатые снежные кролики]], [[entities/ice-shrimp\|ледяные креветки-рикошетчики]], [[entities/fur-moth\|моль-шубоед]] | Ледяные креветки, вечная соль |
+| [[world/ice-pantry\|Ледяная кладовая]] | 3 | [[entities/horned-snow-rabbit\|рогатые снежные кролики]], [[entities/ice-shrimp\|ледяные креветки-рикошетчики]], [[entities/fur-moth\|моль-шубоед]], варианты — [[entities/frost-slime\|ледяной слизень]], [[entities/snow-mole\|снежный крот]] | Ледяные креветки, вечная соль |
 | [[world/carnivorous-garden\|Сад хищных растений]] (к 1.0) | 3 | [[entities/flytrap\|мухоловки-ловушки]], [[entities/pepper-bee\|перечные осы]], [[entities/pumpkin-spider\|тыквенные пауки]] | Перечный мёд, нектар росянки |
 | [[world/glutton-king-kitchen\|Кухня Короля-Обжоры]] (к 1.0) | Финал | Элитные версии всей дичи и личная дичь Короля — откормленные варианты дичи прошлых биомов | Королевские пряности |
 
