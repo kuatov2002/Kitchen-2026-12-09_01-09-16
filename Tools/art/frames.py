@@ -213,7 +213,7 @@ def contact(items, side=420, cols=4):
     d = ImageDraw.Draw(sheet)
     for i, (name, im) in enumerate(items):
         x, y = 20 + i % cols * (side + 20), 10 + i // cols * (side + 50)
-        d.text((x, y), name, fill=(255, 255, 255, 255), font_size=24)
+        d.text((x, y), name, fill=(255, 255, 255, 255), font_size=24 if side > 300 else 15)
         k = min(side / im.width, side / im.height)
         t = im.convert('RGBa').resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS).convert('RGBA')
         sheet.alpha_composite(t, (x + (side - t.width) // 2, y + 32 + (side - t.height) // 2))

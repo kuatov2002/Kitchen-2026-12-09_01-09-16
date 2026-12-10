@@ -81,6 +81,7 @@ namespace Kitchen
             if (dish.rarity == 2) Ui.Img(frame.transform, Content.Spr("ui_shine"), new Vector2(0f, h * 0.17f), new Vector2(w * 0.86f, w * 0.86f));
             Ui.Img(frame.transform, d.icon, new Vector2(0f, h * 0.17f), new Vector2(w * 0.66f, w * 0.66f));
             var sign = Ui.Img(frame.transform, Content.Spr("ui_badge"), new Vector2(0f, h * 0.5f - 10f), new Vector2(w * 0.36f, w * 0.28f), Ui.CuisineColor[(int)d.cuisine]);
+            Ui.Img(sign.transform, Content.Spr("ui_badge"), Vector2.zero, new Vector2(w * 0.29f, w * 0.215f));      // a cream middle: the pepper must not sink into its own red
             if (d.fusion)
             {
                 Ui.Img(sign.transform, Content.Spr(Ui.CuisineIcon[(int)d.cuisine]), new Vector2(-w * 0.065f, 0f), new Vector2(w * 0.13f, w * 0.13f));

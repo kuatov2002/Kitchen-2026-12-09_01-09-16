@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Clear cloche-and-star notice on a well-proportioned wooden post with warm saturation and coloured outlines.",
- "frame": "All assets match Tim's scale and keep characters and the magenta danger bar readable in colour and greyscale, aside from the visible proportion mismatch between the two notice board states.",
- "attempt": 1,
- "sheet": "signs_1.png"
+ "notes": "Clean, bold silhouette with warm saturated wood tones, dark brown outlines, and a clearly readable cloche-and-star parchment at game scale.",
+ "frame": "Both notice boards match Tim's scale and stand out clearly from the dark dungeon background in both colour and greyscale.",
+ "attempt": 6,
+ "sheet": "signs_6.png"
 }

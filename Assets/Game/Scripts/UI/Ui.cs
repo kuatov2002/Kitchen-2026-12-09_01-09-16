@@ -90,7 +90,7 @@ namespace Kitchen
             var rt = Ui.Fill(Ui.Root, typeof(T).Name);
             var m = rt.gameObject.AddComponent<T>();
             m.root = rt;
-            if (Top) Top.OnCovered(true);
+            if (Top) Top.OnCovered(true); else CombatLog.Add("ui", "open " + typeof(T).Name);
             Stack.Add(m);
             m._openedFrame = Time.frameCount;
             if (TimeManager.I) TimeManager.I.Paused = true;
@@ -112,12 +112,12 @@ namespace Kitchen
             if (!Stack.Remove(this)) return;
             if (sound) Sfx.I?.Play("ui_close", 0.6f, 1f, 0f);
             if (Top) { Top.OnCovered(false); Top._openedFrame = Time.frameCount; }
-            else if (TimeManager.I) TimeManager.I.Paused = false;
+            else { if (TimeManager.I) TimeManager.I.Paused = false; CombatLog.Add("ui", "close"); }
             Destroy(gameObject);
             OnClosed();
         }
 
-        public static void CloseAll() { while (Stack.Count > 0) { var m = Stack[^1]; Stack.RemoveAt(Stack.Count - 1); if (m) Destroy(m.gameObject); } if (TimeManager.I) TimeManager.I.Paused = false; }
+        public static void CloseAll() { if (Stack.Count > 0) CombatLog.Add("ui", "close"); while (Stack.Count > 0) { var m = Stack[^1]; Stack.RemoveAt(Stack.Count - 1); if (m) Destroy(m.gameObject); } if (TimeManager.I) TimeManager.I.Paused = false; }
         public static void ResetStatics() => Stack.Clear();
 
         void Update()

@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 9,
- "notes": "Strong, charming silhouette with appetizing golden amber tones, crisp cel highlights, and no loose VFX around the jar.",
- "frame": "All five props sit at a believable scale next to Tim and separate cleanly from the darker background and the magenta danger bar in both color and greyscale.",
- "attempt": 1,
- "sheet": "jars_1.png"
+ "score": 7,
+ "notes": "Matches description and style guide with warm flat colors, dark brown outlines, and a clean golden rim.",
+ "frame": "The jar scales properly against Tim and pops clearly against the dark background in both color and greyscale.",
+ "attempt": 3,
+ "sheet": "jars_3.png"
 }

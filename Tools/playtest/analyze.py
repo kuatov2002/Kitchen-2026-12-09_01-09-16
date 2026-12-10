@@ -52,12 +52,14 @@ def session_digest(d):
     last_hit_by = None
     swings = landed = rolls = blocks = snacks = pauses = 0
     waves = []
+    menu = []
+    rooms = 0
     tim_states = []
     for r in ev:
         if len(r) < 4:
             continue
         f, typ, det = int(r[0]), r[2], r[3]
-        if typ.endswith(("slime", "toad", "mole")) and det.startswith("hit_tim Hit") or (det.startswith("hit_tim Killed")):
+        if det.startswith(("hit_tim Hit", "hit_tim Killed")):
             hits_taken[typ] += 1
             last_hit_by = typ
         if typ == "tim":
@@ -73,8 +75,12 @@ def session_digest(d):
                 deaths.append((round(f / 60, 2), last_hit_by))
         if typ == "hit" and det.startswith("pan-"):
             landed += 1
-        if typ == "room" and det.startswith(("wave ", "wave_cleared", "restart")):
-            waves.append(f"{f / 60:.1f}s {det}")
+        if typ == "run" and not det.startswith(("room ", "offer ", "utensil ")):
+            waves.append(f"{f / 60:.0f}s {det.strip()}")
+        if typ == "run" and det.startswith("room "):
+            rooms += 1
+        if typ == "ui":
+            menu.append((f, det.startswith("open")))
         if typ == "tim_state":
             tim_states.append((f, det))
     # eaten presses: an attack/roll press with no attack/roll starting within the buffer (0.25 s), Tim not hurt/dead/paused
@@ -90,13 +96,20 @@ def session_digest(d):
                 break
             s = det
         return s
+    def in_menu(f):
+        on = True                       # the title opens the session
+        for ff, det in menu:
+            if ff > f:
+                break
+            on = det
+        return on
     eaten = {}
     for b in ("X", "RT"):
         n = 0
         lst = []
         fs = presses.get(b, [])
         for k, f in enumerate(fs):
-            if state_at(f) in blocked_states:
+            if state_at(f) in blocked_states or in_menu(f):
                 continue
             nxt = fs[k + 1] if k + 1 < len(fs) else 10 ** 9
             # eaten: nothing started within the buffer (0.25 s; 0.36 s covers the slowest assist speed) and no later
@@ -120,7 +133,7 @@ def session_digest(d):
             use = json.load(f)
     return {"turns": st.get("turns"), "game_s": round(end / 60, 1), "deaths": deaths, "hits_taken": dict(hits_taken),
             "swings": swings, "hits_landed": landed, "rolls": rolls, "blocks": blocks, "snacks": snacks, "pauses": pauses,
-            "eaten_presses": eaten, "waves": waves, "notes": len(notes), "want": rep.get("want_to_keep_playing"),
+            "eaten_presses": eaten, "rooms": rooms, "story": waves, "notes": len(notes), "want": rep.get("want_to_keep_playing"), "controls": rep.get("controls"),
             "over": st.get("over"), "usage": use}
 
 
@@ -128,7 +141,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--round", required=True)
     a = ap.parse_args()
-    rd = os.path.join(stand.REC, a.round)
+    rd = os.path.join(stand.ROOT, "Recordings", "game", *a.round.split("/"))
     out = {}
     for p in sorted(os.listdir(rd)):
         d = os.path.join(rd, p)
@@ -136,15 +149,19 @@ def main():
             out[p] = session_digest(d)
     with open(os.path.join(rd, "digest.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
-    lines = ["| персона | ходов | игра, с | смерти | урон по Тиму | взмахов/попаданий | перекатов | блоков | перекусов | пауз | съедено X | съедено RT | хочу дальше | $ |",
+    lines = ["| персона | ходов | игра, с | смерти | урон по Тиму | взмахов/попаданий | перекатов | блоков | перекусов | комнат | съедено X | съедено RT | хочу дальше | управление |",
              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for p, s in out.items():
         lines.append(f"| {p} | {s['turns']} | {s['game_s']} | {len(s['deaths'])} {s['deaths']} | {s['hits_taken']} | {s['swings']}/{s['hits_landed']} | "
-                     f"{s['rolls']} | {s['blocks']} | {s['snacks']} | {s['pauses']} | {s['eaten_presses']['X']['count']}/{s['eaten_presses']['X']['of']} | "
-                     f"{s['eaten_presses']['RT']['count']}/{s['eaten_presses']['RT']['of']} | {s['want']} | {s['usage'].get('cost_usd')} |")
+                     f"{s['rolls']} | {s['blocks']} | {s['snacks']} | {s['rooms']} | {s['eaten_presses']['X']['count']}/{s['eaten_presses']['X']['of']} | "
+                     f"{s['eaten_presses']['RT']['count']}/{s['eaten_presses']['RT']['of']} | {s['want']} | {s['controls'] or ''} |")
     with open(os.path.join(rd, "digest.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines))
+    for p, s in out.items():
+        print(f"\n{p}: " + "; ".join(s["story"])[:1800])
+    v = [s["want"] for s in out.values() if isinstance(s["want"], (int, float))]
+    print("\nхочу играть дальше, среднее:", round(sum(v) / len(v), 2) if v else None)
 
 
 if __name__ == "__main__":

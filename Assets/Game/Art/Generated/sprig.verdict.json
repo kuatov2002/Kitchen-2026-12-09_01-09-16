@@ -6,5 +6,6 @@
  "notes": "Clean silhouette, dark green colored outline, and cel-shaded fills match the reference icons and read clearly even at small corner size.",
  "frame": "All icons sit cleanly in the mock frame at proper scale, maintaining strong contrast and readability in both color and greyscale.",
  "attempt": 1,
- "sheet": "cuisines_1.png"
+ "sheet": "cuisines_1.png",
+ "second_look": "later looks refused it: soft shading, double outline; three redraws were refused too, the first passed picture stays"
 }

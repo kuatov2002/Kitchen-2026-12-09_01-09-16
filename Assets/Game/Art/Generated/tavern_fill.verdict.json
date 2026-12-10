@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Clean, low-contrast cel-shaded stone pattern that tiles seamlessly in both directions without visible seams or distracting focal points. The muted violet-brown palette matches the approved reference foundation closely.",
- "frame": "The stone foundation sits naturally beneath the floor at an appropriate scale relative to Tim, keeping low contrast in both color and greyscale so gameplay elements remain clearly readable.",
+ "notes": "Clean, flat-shaded stone texture with a single cel-shadow tone that matches the approved reference palette and tiles seamlessly in all directions without visible joints.",
+ "frame": "The stone foundation sits naturally beneath the wooden floor at a good scale relative to Tim, keeping low contrast so the playable layer stays readable in both color and greyscale.",
  "attempt": 1,
  "sheet": "tavern_fill_1.png"
 }

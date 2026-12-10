@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Consistent with vip_board, showing the exact same wooden post and pin with clean cel-shaded planks and proper colored outlines.",
- "frame": "All six assets sit cleanly at their intended scales relative to Tim, popping nicely against the dark background with strong value contrast in both color and greyscale without interfering with the magenta danger bar.",
- "attempt": 1,
- "sheet": "signs_1.png"
+ "notes": "Matches the silhouette, plank notches, post cracks, highlights, and yellow pin of vip_board while cleanly revealing the wood grain behind the removed parchment.",
+ "frame": "Both notice boards match Tim's scale and stand out clearly from the dark dungeon background in both colour and greyscale.",
+ "attempt": 6,
+ "sheet": "signs_6.png"
 }

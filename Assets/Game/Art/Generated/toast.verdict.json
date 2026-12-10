@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 8,
- "notes": "Simple, readable silhouette with warm golden tones, a dark brown outline, and a glossy highlight that pops well at its small in-game scale.",
- "frame": "All six play-layer props sit at an appropriate scale next to Tim, stand out clearly against the dark background and stone floor in both color and greyscale, and keep the magenta danger bar readable.",
+ "notes": "Clean, appetizing silhouette with warm golden saturation, a rich dark-brown outline, and a crisp highlight that reads clearly at game size. The center shading is slightly soft up close, but at play scale it holds up well alongside the approved food icons.",
+ "frame": "The toast sits at the right scale next to Tim and pops clearly against the dark dungeon background in both color and greyscale.",
  "attempt": 1,
  "sheet": "kitchenware_1.png"
 }

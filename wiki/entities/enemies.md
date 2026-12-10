@@ -49,7 +49,7 @@ tier: supporting
 
 | Биом | Ярус | Дичь | Деликатесы |
 | --- | --- | --- | --- |
-| [[world/mushroom-cellar\|Грибной погреб]] | 1 | [[entities/truffle-slime\|трюфельные слизни]], [[entities/spore-toad\|споровые жабы]] (облачко спор — телеграф), [[entities/moss-mole\|моховые кроты]] (подкоп) | Трюфели, грибной мёд |
+| [[world/mushroom-cellar\|Грибной погреб]] | 1 | [[entities/truffle-slime\|трюфельные слизни]], [[entities/spore-toad\|споровые жабы]] (облачко спор — телеграф), [[entities/moss-mole\|моховые кроты]] (подкоп), вариант — [[entities/honey-slime\|медовый слизень]] | Трюфели, грибной мёд |
 | [[world/flooded-fish-mine\|Затопленная рыбная шахта]] | 2 | [[entities/crayfish-miner\|раки-кирочники]] (щит-клешня), [[entities/lantern-eel\|угри-фонарщики]] (электрический рывок), [[entities/miner-anglerfish\|удильщики]] (светят своей приманкой) | Фонарная икра, рачьи шейки |
 | [[world/abandoned-bakeries\|Брошенные пекарни]] | 2 | [[entities/oven-salamander\|печные саламандры]], [[entities/ash-mouse\|пепельные мыши]] стаей, [[entities/fire-hen\|жар-куры]] (огненный налёт сверху) | Жар-яйца, саламандровый перец |
 | [[world/ice-pantry\|Ледяная кладовая]] | 3 | [[entities/horned-snow-rabbit\|рогатые снежные кролики]], [[entities/ice-shrimp\|ледяные креветки-рикошетчики]], [[entities/fur-moth\|моль-шубоед]] | Ледяные креветки, вечная соль |

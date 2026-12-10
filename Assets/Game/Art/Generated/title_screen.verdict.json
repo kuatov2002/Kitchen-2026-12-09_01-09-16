@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 9,
- "notes": "Clean, on-model title illustration matching the dark plum and warm amber palette, colored outlines, and strict side-view staging while keeping the entire left half clear for the menu.",
- "frame": "No gameplay mock frame is included for this full-screen title illustration, and its 16:9 composition and clear left-side menu space read cleanly on their own.",
- "attempt": 5,
- "sheet": "title_5.png"
+ "score": 7,
+ "notes": "Matches the character model, palette, and strict side-view staging while leaving clean space on the left for the menu.",
+ "frame": "The full-screen illustration maintains proper scale, clear contrast, and clean composition.",
+ "attempt": 6,
+ "sheet": "title_6.png"
 }

@@ -1,7 +1,7 @@
 """Video reviewers for an agent playtest round, through the LiteLLM proxy (based on Tools/combat-review/review.py).
 
-  python Tools/playtest/review.py --round round-1 [--personas novice,master]
-  python Tools/playtest/review.py --round round-1 --summary
+  python Tools/playtest/review.py --round slice/round-1 --stage "This build is the vertical slice: …" [--personas novice,master]
+  python Tools/playtest/review.py --round slice/round-1 --summary
 
 Gemini 4 Carbon (the only model on the proxy that takes video) watches the session video with sound, cut into pieces
 of at most two minutes (and ~14 MB) with an overlap, and gets the player's notes and report. It says how the combat feels (the criteria of the earlier
@@ -19,33 +19,33 @@ import stand  # noqa: E402
 import review as old  # noqa: E402  (call, parse_json, video_part, image_part, run, duration)
 
 MODELS = {"gemini": "gemini-4-carbon"}
-CRITERIA = old.CRITERIA
-CHUNK_S, OVERLAP_S, MAX_MB = 120.0, 10.0, 14.0
+CRITERIA = ["responsiveness", "control_joy", "combat_feel", "fairness", "clarity", "level_design", "cooking_and_builds", "characters_and_humor", "pacing", "wish_to_continue"]
+CHUNK_S, OVERLAP_S, MAX_MB = 120.0, 6.0, 14.0
+GAME = os.path.join(stand.ROOT, "Recordings", "game")
 
-PROMPT = """You review a recorded play session of a 2D side-view action roguelite combat prototype: a deadpan cook,
-Tim, fights dungeon fauna with a frying pan in one locked room (four waves of slimes, a spore toad, moles). The player
-is an AI agent playing like a specific kind of human ({persona}); its notes and final report are below. The game
-paused while the player thought, so the recording plays in real game time without pauses. Part of the art is
-placeholder flat shapes and all sounds are synthesized placeholders: judge timing, motion, feedback, readability
-and fairness, not drawing quality.
+PROMPT = """You review a recorded play session of "Dungeon Kitchen", a 2D side-view action roguelite (rooms like Dead Cells, a hub and
+guests like Hades): a deadpan cook, Tim, hunts pantry fauna with a frying pan, cooks what he catches into power-ups at campfires, and
+returns to his tavern, where monster guests wait for supper. {stage}
+The player is an AI agent playing like a specific kind of human ({persona}); its notes and final report are below (in Russian). The game
+paused while the player thought, so the recording plays in real game time without pauses; now and then the player stands still because a
+turn ended: that is not the game's fault. Text in the game is Russian.
 
-Fixed design rules. Do not propose breaking them; if you think one hurts the feel, say so under rule_concerns.
-- No parry. A dodge roll gives 0.35 s of invulnerability.
-- Enemy windups last at least 0.5 s.
-- Danger is shown only by flat magenta shapes (outline of the attacking part, a stripe along the platform edge, a
-  vertical column) plus a warning sound.
-- No damage numbers, button prompts or text tutorials; the HUD is only a soup ladle (health) and snack baskets.
-- No vignette, depth of field, chromatic aberration or colour grading.
-- Screen shake and flashes can be turned off.
+PLACEHOLDERS, do not judge them: the drawing and frame-by-frame animation of Tim, the enemies and effects (flat stand-ins), and every
+sound (synthesized; there is no music yet). Judge what the game does: timing, response, weight, clarity, fairness, choices, rooms, humour.
 
+Fixed design rules, do not propose breaking them (if one hurts, say so under rule_concerns): no parry, a dodge roll with 0.35 s of
+invulnerability; enemy windups at least 0.5 s (0.8 s for garnished elites); danger is shown only by flat magenta shapes plus a warning
+sound; no button prompts, no text tutorials, no minimap, no numbers on the HUD (health is the soup in the ladle, lives of snack are the
+baskets, gadgets bottom left); after death a scene in the tavern instead of statistics; no vignette, light rays or colour grading.
+{extra}
 Your three tasks:
-1. Score the feel of the combat you see (and hear, if you get sound) from 1 to 10 on each criterion: {criteria}.
-   10 is as satisfying as the best moments of Dead Cells or Hades, 7 a solid indie game, 5 works but feels flat.
-   Do not inflate: every score below 9 needs a concrete fix.
-2. For every player complaint (each note and each "disliked" item of the report that falls in your material): is it
-   visible in the recording, do you agree, and why. Some complaints are the player's own mistake (misread the
-   picture, pressed late): say so.
-3. Find what the player did not notice: bugs, unfair or unreadable moments, flat feedback, things that look broken.
+1. Score what this part shows, 1 to 10, on each criterion: {criteria}. Anchors: 10 = the best moments of Dead Cells or Hades, 8 = a game
+   you would gladly recommend, 7 = a solid indie game, 5 = works but flat. Use null for a criterion this part does not show (for example
+   combat_feel in a part spent in the tavern). Every score below 9 needs a concrete fix in "why".
+   control_joy is the pleasure of simply moving and hitting as Tim; responsiveness is whether he answers presses at once.
+2. For every player complaint (notes and "disliked" items) that falls in this part: is it visible, do you agree, why. Some are the
+   player's own mistake (misread the picture, pressed late, planned badly): say so.
+3. Find what the player did not notice: bugs, unfair or unreadable moments, flat feedback, dead ends, things that look broken.
 
 Return JSON only:
 {{"scores": {{"<criterion>": {{"score": 0, "why": ""}}}},
@@ -53,6 +53,10 @@ Return JSON only:
  "missed": [{{"severity": "blocker|must|should|could", "t": "", "observation": "", "fix": ""}}],
  "best_moments": [{{"t": "", "what": ""}}],
  "rule_concerns": [""]}}"""
+
+MASTER = """
+This player is the judge of the controls. Look especially at Tim's response: every press that visibly did nothing or came late, cancels
+(a roll out of a swing, a jump out of a roll), the length of the freezes, how he accelerates, lands and turns."""
 
 
 def read_jsonl(p):
@@ -95,7 +99,25 @@ def chunks(video):
     return out
 
 
-def review_session(rnd_dir, persona, only=None):
+def pick(parts, d, limit):
+    """Long sessions: the first part, the last one and those where the player wrote most; the master is watched whole."""
+    if len(parts) <= limit:
+        return parts
+    notes = [stand_time(n["time"]) for n in read_jsonl(os.path.join(d, "notes.jsonl"))]
+    score = [sum(a <= t < b for t in notes) for a, b, _ in parts]
+    best = {0, len(parts) - 1} | set(sorted(range(len(parts)), key=lambda i: -score[i])[:limit - 2])
+    for i in range(len(parts)):
+        if len(best) >= limit:
+            break
+        best.add(i)
+    return [parts[i] for i in sorted(best)]
+
+
+def stand_time(t):
+    return float(str(t).split()[0].replace(",", "."))
+
+
+def review_session(rnd_dir, persona, only=None, stage="", limit=6):
     d = os.path.join(rnd_dir, persona)
     video = os.path.join(d, "session.mp4")
     if not os.path.exists(video):
@@ -111,9 +133,9 @@ def review_session(rnd_dir, persona, only=None):
         if os.path.exists(path):
             print("exists", path)
             continue
-        base = PROMPT.format(persona=persona, criteria=", ".join(CRITERIA))
+        base = PROMPT.format(persona=persona, criteria=", ".join(CRITERIA), stage=stage, extra=MASTER if persona == "master" else "")
         results = []
-        for i, (a0, b0, clip) in enumerate(chunks(video)):
+        for i, (a0, b0, clip) in enumerate(pick(chunks(video), d, 14 if persona == "master" else limit)):
             content = [{"type": "text", "text": base},
                        {"type": "text", "text": ptxt},
                        {"type": "text", "text": f"This video is the part of the session from {a0:.1f} s to {b0:.1f} s of game time "
@@ -146,13 +168,13 @@ def merge(results):
     """Chunks of one session: scores averaged, lists joined."""
     scores = {}
     for k in CRITERIA:
-        vals = [r.get("scores", {}).get(k, {}).get("score") for r in results]
+        vals = [(r.get("scores", {}).get(k) or {}).get("score") for r in results]
         vals = [v for v in vals if isinstance(v, (int, float))]
-        why = " | ".join(r.get("scores", {}).get(k, {}).get("why", "") for r in results)
+        why = " | ".join((r.get("scores", {}).get(k) or {}).get("why") or "" for r in results)
         scores[k] = {"score": round(sum(vals) / len(vals), 1) if vals else None, "why": why}
     m = {"scores": scores}
     for key in ("complaints", "missed", "best_moments", "rule_concerns"):
-        m[key] = [x for r in results for x in r.get(key, [])]
+        m[key] = [x for r in results for x in (r.get(key) or [])]
     return m
 
 
@@ -171,9 +193,18 @@ def summary(rnd_dir):
         print(f"| {n} | " + " | ".join(str(r[k]) for k in CRITERIA) + " |")
     means = {}
     for mk in MODELS:
-        vals = [v for n, r in rows.items() if n.endswith("_" + mk) for k, v in r.items() if isinstance(v, (int, float))]
-        means[mk] = round(sum(vals) / len(vals), 2) if vals else None
-    print("mean per model:", means)
+        per = []
+        for n, r in rows.items():                      # every video weighs the same, however long
+            v = [x for x in r.values() if isinstance(x, (int, float))]
+            if n.endswith("_" + mk) and v:
+                per.append(sum(v) / len(v))
+        means[mk] = round(sum(per) / len(per), 2) if per else None
+    print("mean of all videos:", means)
+    m = rows.get("master_gemini", {})
+    print("master: responsiveness", m.get("responsiveness"), "control_joy", m.get("control_joy"))
+    for k in CRITERIA:
+        v = [r[k] for r in rows.values() if isinstance(r[k], (int, float))]
+        print(f"  {k}: {sum(v) / len(v):.1f}" if v else f"  {k}: -")
     with open(os.path.join(rnd_dir, "reviews", "summary.json"), "w", encoding="utf-8") as f:
         json.dump({"rows": rows, "means": means}, f, indent=1)
 
@@ -183,13 +214,16 @@ if __name__ == "__main__":
     ap.add_argument("--round", required=True)
     ap.add_argument("--only", choices=list(MODELS))
     ap.add_argument("--personas", default="")
+    ap.add_argument("--stage", default="")
+    ap.add_argument("--limit", type=int, default=6)
     ap.add_argument("--summary", action="store_true")
     a = ap.parse_args()
-    rd = os.path.join(stand.REC, a.round)
+    rd = os.path.join(GAME, *a.round.split("/"))
     if a.summary:
         summary(rd)
     else:
         ps = [p for p in a.personas.split(",") if p] or sorted(x for x in os.listdir(rd) if os.path.isdir(os.path.join(rd, x, "frames")))
-        for p in ps:
-            review_session(rd, p, a.only)
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(4) as ex:
+            list(ex.map(lambda p: review_session(rd, p, a.only, a.stage, a.limit), ps))
         summary(rd)

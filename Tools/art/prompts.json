@@ -77,6 +77,7 @@
   {"id": "prologue3", "names": ["prologue_3"], "layer": "screen", "opaque": true, "size": "2560x1440", "refs": ["tim_ingame-sheet__approved.png"]}
  ],
  "items": {
+  "sprig": {"text": "a fresh sprig of parsley with three curly leaves: flat fresh green with one darker green cel-shadow tone, a few thin dark veins, one single crisp dark green outline, no soft spots, no gradients, no second border"},
   "cellar_bg_barrels": {"grade": {"sat": 0.75, "val": 0.85}},
   "cuisine_ice": {"text": "a pale blue six-pointed snowflake with short thick branches, one flat light tone and one blue shadow tone, one single dark brown outline like every other icon of the set, no second border"},
   "goods_mushroom_honey": {"text": "a small round jar of amber honey whose lid is a tiny brown mushroom cap, with a thin clean golden rim all around the silhouette outside the dark outline, a delicacy; crisp flat shadows"},

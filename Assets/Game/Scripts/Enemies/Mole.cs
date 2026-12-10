@@ -117,7 +117,7 @@ namespace Kitchen
                 Fx.I?.Spawn("vfx_dust", body.pos, 0, 0.5f, -facing, 17);
                 Sfx.I?.Play("mole_dig", 0.35f, 0.8f, x: body.pos.x);   // the mound is heard as well as seen
             }
-            bool atEnd = body.pos.x < FloorMin + body.size.x * 0.5f + 0.06f || body.pos.x > FloorMax - body.size.x * 0.5f - 0.06f;
+            bool atEnd = body.pos.x < FloorMin + body.size.x * 0.5f + 0.15f || body.pos.x > FloorMax - body.size.x * 0.5f - 0.15f;
             float slack = body.wallDir == facing || atEnd ? 0.6f : 0f;   // Tim pressed against a wall: the mound cannot get fully under him, close is enough
             if (_cooldown <= 0f && Mathf.Abs(ddx) < 0.15f + slack && TimOnFloor && Mathf.Abs(dx) < 0.3f + slack && Combat.CanStartWindup(this, WindupTime, 0.9f)) StartWindup();   // both burst from under Tim: one at a time
         }
