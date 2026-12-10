@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Strong three-mushroom silhouette with flat, low-contrast dull purple fills and no outlines, matching the approved reference background props closely.",
- "frame": "All three background props sit at the proper scale relative to Tim and push cleanly behind the characters, platforms, and danger bar in both colour and greyscale.",
+ "notes": "The three-mushroom cluster reads clearly at game scale while staying flat, dark, and desaturated with no outlines. Tones sit comfortably in the far-wall palette without competing with play objects.",
+ "frame": "All three background props match the scale relative to Tim and blend seamlessly with the existing cellar shelves while keeping the foreground characters and danger bar clearly readable.",
  "attempt": 1,
  "sheet": "bg_mushrooms_1.png"
 }

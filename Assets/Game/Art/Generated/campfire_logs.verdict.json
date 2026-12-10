@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 8,
- "notes": "Strict side-view campfire with grey stones and charred logs, using dark warm grey-brown outlines and flat cel-shading without flames or smoke.",
- "frame": "All six assets sit cleanly at their intended scales relative to Tim, popping nicely against the dark background with strong value contrast in both color and greyscale without interfering with the magenta danger bar.",
+ "notes": "Strict side-view stone ring and charred crossed logs with no flames or smoke, matching the layer's outline and shading rules.",
+ "frame": "All assets match Tim's scale and keep characters and the magenta danger bar readable in colour and greyscale, aside from the visible proportion mismatch between the two notice board states.",
  "attempt": 1,
  "sheet": "signs_1.png"
 }

@@ -34,7 +34,7 @@ namespace Kitchen
         /// <summary>A shelf or a hanging plank. Its drawn top is the surface Tim stands on.</summary>
         public static void Shelf(Transform root, Rect r, bool hanging, BiomeData b, Level level)
         {
-            string name = b.id + (hanging ? "_plank" : "_shelf");
+            string name = b.Skin + (hanging ? "_plank" : "_shelf");
             var s = Content.Spr(name);
             float h = s ? s.bounds.size.y : 0.4f;
             Stretch(root, name, new Rect(r.x - 0.06f, r.yMax + 0.05f - h, r.width + 0.12f, h), 2);
@@ -42,8 +42,8 @@ namespace Kitchen
             foreach (float x in new[] { r.xMin + 0.3f, r.xMax - 0.3f })
             {
                 int cx = Mathf.FloorToInt(x), y = Mathf.FloorToInt(r.yMax);
-                if (hanging) { int top = y; while (top < y + 30 && !level.Solid(cx, top)) top++; Tile(root, b.id + "_rope", x, r.yMax - 0.1f, top + 0.1f, -3); }
-                else { int bottom = y - 1; while (bottom > y - 30 && !level.Solid(cx, bottom)) bottom--; Tile(root, b.id + "_post", x, bottom + 0.95f, r.yMax - 0.1f, -3); }
+                if (hanging) { int top = y; while (top < y + 30 && !level.Solid(cx, top)) top++; Tile(root, b.Skin + "_rope", x, r.yMax - 0.1f, top + 0.1f, -3); }
+                else { int bottom = y - 1; while (bottom > y - 30 && !level.Solid(cx, bottom) && !level.ShelfAt(cx, bottom)) bottom--; Tile(root, b.Skin + "_post", x, bottom + 0.95f, r.yMax - 0.1f, -3); }
             }
         }
 
@@ -52,6 +52,7 @@ namespace Kitchen
             var s = Content.Spr(sprite);
             if (!s || y1 - y0 < 0.1f) return;
             var sr = Put(root, sprite, new Vector2(x, (y0 + y1) * 0.5f), order);
+            sr.color = new Color(0.5f, 0.44f, 0.5f);      // supports belong to the back wall: only the board itself is a foothold
             sr.drawMode = SpriteDrawMode.Tiled; sr.size = new Vector2(s.bounds.size.x, y1 - y0);
         }
 
@@ -71,15 +72,10 @@ namespace Kitchen
         {
             var t = r.node.template; var rng = new System.Random(level.Layout.seed ^ (r.node.id * 104729 + 5));
             var p = r.node.pos;
-            var back = Content.Spr(b.id + "_wall");
-            if (back)
-            {
-                // the wall itself: one picture tiled behind the room, its joints hidden under the stone
-                var sr = Put(root, b.id + "_wall", r.rect.center, -20);
-                sr.drawMode = SpriteDrawMode.Tiled; sr.size = r.rect.size; sr.tileMode = SpriteTileMode.Continuous;
-            }
+            // a place drawn whole (the tavern): one picture standing on the floor
+            if (Put(root, b.id + "_room", new Vector2(r.rect.center.x, r.rect.yMin + 2f), -20)) return;
             var floor = new List<string>(); var wall = new List<string>();
-            foreach (var s in Content.I.sprites) { if (!s) continue; if (s.name.StartsWith(b.id + "_bg_")) floor.Add(s.name); else if (s.name.StartsWith(b.id + "_hang_")) wall.Add(s.name); }
+            foreach (var s in Content.I.sprites) { if (!s) continue; foreach (var pre in b.backdrop.Length > 0 ? b.backdrop : new[] { b.id }) { if (s.name.StartsWith(pre + "_bg_")) floor.Add(s.name); else if (s.name.StartsWith(pre + "_hang_")) wall.Add(s.name); } }
             if (floor.Count > 0)
             {
                 float x = p.x + 2f + (float)rng.NextDouble() * 3f;
@@ -87,7 +83,7 @@ namespace Kitchen
                 while (x < p.x + t.w - 2)
                 {
                     string name = floor[rng.Next(floor.Count)];
-                    if (name == last) name = floor[rng.Next(floor.Count)];
+                    for (int k = 0; k < 4 && name == last; k++) name = floor[rng.Next(floor.Count)];
                     last = name;
                     var s = Content.Spr(name);
                     float half = s.bounds.size.x * 0.5f;
@@ -121,7 +117,7 @@ namespace Kitchen
         /// <summary>Far layers: flat dark silhouettes tiled across the biome, lagging behind the camera.</summary>
         public static void Far(Transform root, BiomeData b, RectInt bounds)
         {
-            var s = Content.Spr(b.id + "_far");
+            var s = Content.Spr(b.Skin + "_far");
             if (!s) return;
             var go = new GameObject("far");
             go.transform.SetParent(root, false);

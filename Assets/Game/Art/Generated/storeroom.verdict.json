@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the palette, colored outline rules, strict side-view shelves, and appetizing food proportions.",
+ "frame": "All three props match Tim's scale and remain readable in both color and greyscale, though the perspective tops on hatch and stove break the flat floor line.",
+ "attempt": 1,
+ "sheet": "tavern_1.png"
+}

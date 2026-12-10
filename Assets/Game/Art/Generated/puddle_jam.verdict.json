@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Clean strict side-view jam puddle with an appetizing glossy finish, dark wine outline, and crisp cel-shaded prune and cherry-red tones that match the food style guide.",
- "frame": "The jam puddle sits cleanly on the floor at the right scale relative to Tim and reads well against the stone tiles and dark background in both colour and greyscale.",
+ "notes": "Clean strict side-view jam puddle with rich prune and cherry reds, cream glossy highlights, and a dark wine outline. Matches the play-layer cel style and reads clearly without drifting into pink or magenta.",
+ "frame": "All three puddles sit naturally flush on the floor at accurate scale against Tim, separating cleanly from the background in both color and greyscale while leaving the magenta danger bar readable.",
  "attempt": 4,
  "sheet": "puddles_4.png"
 }

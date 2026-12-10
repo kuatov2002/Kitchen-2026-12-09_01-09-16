@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 9,
- "notes": "Matches the description and style guide with warm dark-brown outlines, clean cel-shading, and crisp highlights that keep the sharp prongs readable even at small game size.",
- "frame": "The spikes sit cleanly on the floor at the proper scale relative to Tim and remain clearly readable against the background in both colour and greyscale without obscuring the danger bar.",
+ "score": 8,
+ "notes": "Matches the skewer-and-fork hazard description in strict side view with bright tip highlights that keep the thin silhouettes readable.",
+ "frame": "All assets match Tim's scale and keep characters and the magenta danger bar readable in colour and greyscale, aside from the visible proportion mismatch between the two notice board states.",
  "attempt": 5,
  "sheet": "signs_5.png"
 }

@@ -17,6 +17,9 @@ namespace Kitchen
         public string[] goods = Array.Empty<string>(); // its delicacies
         public string[] next = Array.Empty<string>();  // biomes behind its ways out
         public string boss = "";
+        public string skin = "";                       // whose stone, shelves and far arches it wears (its own by default)
+        public string[] backdrop = Array.Empty<string>(); // name prefixes of the things against the back wall
+        public string Skin => skin != "" ? skin : id;
         public float timedDoor = 150f;                 // "while it is hot": seconds from the start of the biome
         public Color dark = new(0.16f, 0.09f, 0.18f);  // what fills the world behind everything
     }

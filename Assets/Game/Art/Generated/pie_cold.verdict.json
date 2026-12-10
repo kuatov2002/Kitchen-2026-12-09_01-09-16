@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the hot pie's shelf and tin accurately while reading clearly as cold and sunken at game scale.",
+ "frame": "All new play-layer objects sit at the proper scale next to Tim and pop clearly from the darker dungeon background in both colour and greyscale, keeping the magenta danger bar unobstructed.",
+ "attempt": 8,
+ "sheet": "kitchenware_8.png"
+}

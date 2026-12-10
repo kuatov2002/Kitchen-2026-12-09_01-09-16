@@ -28,13 +28,15 @@ namespace Kitchen
         float _hungryT, _chip = 1f, _chipT;
         readonly float[] _pop = new float[8];
 
+        CanvasGroup _group;
         public float ShownFill => _shown;
 
-        void Start() { _ladleBase = ladle.anchoredPosition; _ladleScale = ladle.localScale; _lastHp = tim ? tim.hp : -1f; }
+        void Start() { if (body && !(_group = GetComponent<CanvasGroup>())) _group = gameObject.AddComponent<CanvasGroup>(); _ladleBase = ladle.anchoredPosition; _ladleScale = ladle.localScale; _lastHp = tim ? tim.hp : -1f; }
 
         void Update()
         {
             if (!tim || FeelSettings.I == null) return;
+            if (_group) _group.alpha = Modal.Top && !(Modal.Top is CampfireScreen) ? 0f : 1f;      // a menu has the screen to itself
             float target = Mathf.Clamp01(tim.hp / tim.MaxHp);
             if (hpText) { hpText.enabled = GameSettings.HpNumbers; if (hpText.enabled) hpText.text = Mathf.CeilToInt(tim.hp) + "/" + Mathf.RoundToInt(tim.MaxHp); }
             if (_lastHp >= 0f && tim.hp < _lastHp - 0.01f) { _shakeT = 0.3f; _flashT = 0.2f; }

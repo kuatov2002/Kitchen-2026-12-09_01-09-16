@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 8,
- "notes": "Bright saturated orange fill, clear cork silhouette, and colored outlines read cleanly at small size and match the reference props.",
- "frame": "All five props sit at a believable scale next to Tim and separate cleanly from the darker background and the magenta danger bar in both color and greyscale.",
+ "notes": "Readable corked glass jar with vibrant orange spice, clean dark brown outlines, and compact staging that holds up in the mock frame.",
+ "frame": "All items sit at appropriate scales relative to Tim, pop cleanly from the darker background in both color and greyscale, and leave the magenta danger bar unobstructed.",
  "attempt": 1,
  "sheet": "jars_1.png"
 }

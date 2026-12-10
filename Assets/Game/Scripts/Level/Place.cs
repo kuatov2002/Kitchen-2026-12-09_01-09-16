@@ -22,7 +22,7 @@ namespace Kitchen
 
         public virtual void Tick(float dt)
         {
-            for (int i = things.Count - 1; i >= 0; i--) if (i < things.Count) things[i].Tick(dt);
+            for (int i = things.Count - 1; i >= 0; i--) if (i < things.Count && !things[i].gone) things[i].Tick(dt);
             things.RemoveAll(t => t.gone);
             FindFocus();
         }

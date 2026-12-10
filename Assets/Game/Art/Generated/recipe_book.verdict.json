@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Clean silhouette, proper warm wood tones, and clear text-free page icons that fit the style guide.",
+ "frame": "All props match Tim's scale and remain distinct against the dark background in both colour and greyscale.",
+ "attempt": 2,
+ "sheet": "tavern_2.png"
+}

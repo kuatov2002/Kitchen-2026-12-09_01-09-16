@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 7,
- "notes": "Clean steel cooker with red handles and whistle valve, using dark colored outlines and crisp highlights without extra effects. Fits the approved reference style well.",
- "frame": "Both props sit at appropriate scale relative to Tim and maintain clear value separation from the background and danger bar in both color and greyscale.",
+ "score": 9,
+ "notes": "Clean metallic cel-shading, saturated red handles, and dark coloured outlines read clearly against the dungeon background.",
+ "frame": "All new play-layer objects sit at the proper scale next to Tim and pop clearly from the darker dungeon background in both colour and greyscale, keeping the magenta danger bar unobstructed.",
  "attempt": 4,
  "sheet": "kitchenware_4.png"
 }

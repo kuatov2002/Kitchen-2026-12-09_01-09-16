@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: pressure_cooker
   m_EditorClassIdentifier: Kitchen.Game::Kitchen.UtensilData
   id: pressure_cooker
-  icon: {fileID: 21300000, guid: e4d97cd2bc4052e46b819b32a0af118c, type: 3}
+  icon: {fileID: 21300000, guid: dc8493841e1b63c47939c3fcf75ee8ba, type: 3}
   cooldown: 12
   damage: 42
   time: 1

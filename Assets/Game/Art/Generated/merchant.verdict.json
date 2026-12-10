@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 7,
- "notes": "Matches the description, warm cel-shaded style, and colored outline rules while reading clearly at game size.",
- "frame": "Both assets match Tim's scale and maintain clear silhouette separation in both color and greyscale.",
+ "score": 9,
+ "notes": "Charming hedgehog merchant matching the prompt, with colored dark outlines, crisp cel-shading, appetizing spices, and clear readability at game size.",
+ "frame": "All three assets scale appropriately against Tim and separate cleanly from the darker background and the magenta floor bar in both color and greyscale.",
  "attempt": 2,
  "sheet": "bigs_2.png"
 }

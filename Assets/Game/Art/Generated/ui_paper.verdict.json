@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Clean cream parchment with notched corners, warm brown outlines, and a plain center that nine-slices cleanly and matches the reference UI style.",
- "frame": "Both UI elements scale accurately, tint cleanly, and stand out clearly against the dimmed dungeon background in both color and greyscale.",
+ "notes": "Matches the parchment specification and style guide well, with crisp notched corners, dark brown outer ink, a thinner warm brown inner border, and a flat cream fill.",
+ "frame": "Both UI elements layer cleanly together at proper scale, tint well across all card variations, and maintain strong contrast and readability in both color and greyscale.",
  "attempt": 1,
  "sheet": "frames_1.png"
 }

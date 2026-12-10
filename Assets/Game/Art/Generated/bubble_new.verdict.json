@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Crisp cream speech bubble with a thick dark brown outline, subtle cel-shading, glossy highlight, and high readability at small size.",
- "frame": "All six assets sit cleanly at their intended scales relative to Tim, popping nicely against the dark background with strong value contrast in both color and greyscale without interfering with the magenta danger bar.",
+ "notes": "Simple, high-contrast cream speech bubble with a dark brown outline that stands out cleanly in both colour and greyscale.",
+ "frame": "All assets match Tim's scale and keep characters and the magenta danger bar readable in colour and greyscale, aside from the visible proportion mismatch between the two notice board states.",
  "attempt": 1,
  "sheet": "signs_1.png"
 }

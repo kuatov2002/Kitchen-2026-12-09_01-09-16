@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Reads clearly as a bricked-up stone archway in strict front-on side view, with well-controlled dark violet tones and subtle dull-ochre mushrooms at the base.",
- "frame": "All three background props sit at the proper scale relative to Tim and push cleanly behind the characters, platforms, and danger bar in both colour and greyscale.",
+ "notes": "Flat elevation, dark violet masonry tones, and subtle dull-ochre mushrooms at the base follow the brief and layer palette accurately. Low internal contrast keeps it firmly in the background plane.",
+ "frame": "All three background props match the scale relative to Tim and blend seamlessly with the existing cellar shelves while keeping the foreground characters and danger bar clearly readable.",
  "attempt": 1,
  "sheet": "bg_mushrooms_1.png"
 }

@@ -340,7 +340,7 @@ namespace Kitchen
             {
                 var rng = new System.Random(Run.seed + 77 + Run.route.Count * 13);
                 var dish = Cookbook.Offer(Run, Content.I.dishes, Meta.recipes, rng, 1).FirstOrDefault();
-                Run.shop = $"spice:12|snack:18|{(Loot.Gadget(rng) is { Length: > 0 } g ? $"gadget.{g}:25" : "spice:12")}" + (dish != null ? $"|dish.{dish.id}.{dish.rarity}:{22 + 10 * dish.rarity}" : "");
+                Run.shop = $"spice:12|snack:18|{(Loot.Gadget(rng) is { Length: > 0 } g ? $"gadget.{g}:25" : "food:15")}" + (dish != null ? $"|dish.{dish.id}.{dish.rarity}:{22 + 10 * dish.rarity}" : "");
             }
             float k = Stars.On("empty_purse") ? 1.5f : 1f;
             Modal.Open<ListScreen>(s =>
@@ -354,9 +354,9 @@ namespace Kitchen
                     {
                         var p = item.Split(':'); var id = p[0].Split('.'); int price = Mathf.RoundToInt(int.Parse(p[1]) * k);
                         bool sold = p.Length > 2;
-                        string name = id[0] switch { "spice" => Loc.T("shop.spice"), "snack" => Loc.T("shop.snack"), "gadget" => Content.Utensil(id[1]).Name, _ => Content.Dish(id[1]).Name };
-                        string note = id[0] switch { "spice" => Loc.T("shop.spice.note"), "snack" => Loc.T("shop.snack.note"), "gadget" => Content.Utensil(id[1]).Desc, _ => Cookbook.Describe(Content.Dish(id[1]), int.Parse(id[2])) };
-                        string icon = id[0] switch { "spice" => "spice", "snack" => "basket", "gadget" => "gadget_" + id[1], _ => "dish_" + id[1] };
+                        string name = id[0] switch { "spice" => Loc.T("shop.spice"), "snack" => Loc.T("shop.snack"), "food" => Loc.T("shop.food"), "gadget" => Content.Utensil(id[1]).Name, _ => Content.Dish(id[1]).Name };
+                        string note = id[0] switch { "spice" => Loc.T("shop.spice.note"), "snack" => Loc.T("shop.snack.note"), "food" => Loc.T("shop.food.note"), "gadget" => Content.Utensil(id[1]).Desc, _ => Cookbook.Describe(Content.Dish(id[1]), int.Parse(id[2])) };
+                        string icon = id[0] switch { "spice" => "spice", "snack" => "basket", "food" => "bundle", "gadget" => "gadget_" + id[1], _ => "dish_" + id[1] };
                         s.Add(() => sold ? Loc.T("shop.sold") : name, sold ? null : () =>
                         {
                             if (Run.coins < price || id[0] == "snack" && tim.snacks >= Run.snackMax) { Sfx.I?.Play("ui_refuse", 0.7f, 1f, 0f); return; }
@@ -367,6 +367,7 @@ namespace Kitchen
                             {
                                 case "spice": Run.spice++; break;
                                 case "snack": tim.snacks++; break;
+                                case "food": Run.provision += 8; break;
                                 case "dish": Cook(new RunDish { id = id[1], rarity = int.Parse(id[2]) }); break;
                                 case "gadget": int slot = Run.utensils[0] == "" ? 0 : Run.utensils[1] == "" ? 1 : -1; if (slot >= 0) { Run.utensils[slot] = id[1]; Utensils.Ready[slot] = -1f; } else Level.things.Add(new GadgetStand(who.pos + new Vector2(-1.8f, 0f), id[1])); break;
                             }

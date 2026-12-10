@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Clean cel-shaded wood and iron gate with clear fork-tine bars that fit the dungeon-kitchen theme and read well at game scale. Outlines, warm wood palette, and flat side-view construction match the approved references.",
- "frame": "Scale and contrast work well alongside Tim and the hazards in both colour and greyscale, though the horizontal end-lines on the tiled posts stand out immediately in the scene.",
+ "notes": "Charming fork-tine iron bars inside a warm wooden frame with coloured dark outlines and crisp cel shading that reads clearly at game scale.",
+ "frame": "All new play-layer props sit cleanly against the dark cellar background with appropriate scale relative to Tim and clear value separation in both colour and greyscale.",
  "attempt": 1,
  "sheet": "uprights_1.png"
 }

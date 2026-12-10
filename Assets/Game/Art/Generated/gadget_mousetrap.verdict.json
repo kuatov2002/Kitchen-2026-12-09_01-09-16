@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 7,
- "notes": "Matches the side-view requirement, style guide, and colored outline rules cleanly.",
- "frame": "Both traps sit at an appropriate scale next to Tim and maintain clear readability against the background and danger bar in both color and greyscale.",
+ "score": 9,
+ "notes": "Strict side view on the wooden base with clear silhouette, coloured outlines, and crisp cel-shaded steel and cheese.",
+ "frame": "All new play-layer objects sit at the proper scale next to Tim and pop clearly from the darker dungeon background in both colour and greyscale, keeping the magenta danger bar unobstructed.",
  "attempt": 3,
  "sheet": "kitchenware_3.png"
 }

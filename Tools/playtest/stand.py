@@ -153,10 +153,10 @@ def save_state(s, st):
 
 
 # ---------------------------------------------------------------- the game copy
-def send(port, cmd, timeout=600):
+def send(port, cmd, timeout=600, tries=300):
     """One command to a game copy: a line of JSON in, a line of JSON out."""
     last = None
-    for _ in range(300):
+    for _ in range(tries):
         try:
             c = socket.create_connection(("127.0.0.1", port), timeout=timeout)
             break

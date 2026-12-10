@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 7,
- "notes": "Matches all prompt constraints with clean vertical lines, dark brown outlines, seamless tiling, and warm flat wood colors.",
- "frame": "The post integrates well into the mock frame at the proper scale while maintaining clear readability for characters and hazards in both color and greyscale.",
+ "score": 9,
+ "notes": "Rich amber wood tones, dark brown outlines and uniform vertical grain lines repeat cleanly with no visible joints or shading drift.",
+ "frame": "All new play-layer props sit cleanly against the dark cellar background with appropriate scale relative to Tim and clear value separation in both colour and greyscale.",
  "attempt": 5,
  "sheet": "uprights_5.png"
 }

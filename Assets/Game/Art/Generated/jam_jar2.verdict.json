@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Rich cherry reds and dark wine outlines match the approved food style well without drifting into magenta, and the squat silhouette reads immediately.",
- "frame": "All five props sit at a believable scale next to Tim and separate cleanly from the darker background and the magenta danger bar in both color and greyscale.",
+ "notes": "Squat cherry jam jar with a clear checkered lid and appetizing glossy red cherries that match the reference palette well.",
+ "frame": "All items sit at appropriate scales relative to Tim, pop cleanly from the darker background in both color and greyscale, and leave the magenta danger bar unobstructed.",
  "attempt": 1,
  "sheet": "jars_1.png"
 }

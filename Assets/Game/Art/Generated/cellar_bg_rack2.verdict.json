@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Clean lineless flat shapes in the correct muted dusty-plum, dull olive, and ochre palette with strict side-view perspective and low internal contrast.",
- "frame": "The low rack sits comfortably behind Tim at an accurate scale, keeping the character silhouette clearly readable in both colour and greyscale.",
+ "notes": "Matches the layer palette and style rules well, combining desaturated violet-brown, dull olive, and muted ochre in low-contrast flat shapes without outlines.",
+ "frame": "The two racks sit cleanly behind the characters at the right scale, whereas the barrel-and-sack pile is too warm and bright on the floor line, hurting greyscale separation against the danger bar.",
  "attempt": 5,
  "sheet": "bg_racks_5.png"
 }

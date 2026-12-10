@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 9,
- "notes": "Cleanly matches the cellar masonry palette and cel-shaded style, with prominent dark cracks and tilted loose stones that clearly telegraph breakability at game scale.",
- "frame": "Both patches match the existing dungeon floor palette and scale well against Tim, remaining clearly distinguishable as breakable blocks in both color and greyscale without overpowering the characters or danger bar.",
+ "score": 7,
+ "notes": "Matches the cellar stone palette, flat cel-shading, and breakable masonry description cleanly.",
+ "frame": "Both pieces match the existing floor masonry in scale, value, and palette while keeping characters readable.",
  "attempt": 1,
  "sheet": "cracks_1.png"
 }

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean full-screen illustration matching the cel-shaded style, dark plum and warm amber palette, strict side-view staging, and Tim's exact character design and deadpan expression with the small smoke wisp.",
+ "frame": "No gameplay mock frame is included for this full-screen prologue illustration, and the 16:9 composition reads clearly with strong foreground-background separation.",
+ "attempt": 2,
+ "sheet": "prologue1_2.png"
+}

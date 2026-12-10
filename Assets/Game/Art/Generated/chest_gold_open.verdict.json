@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 8,
- "notes": "Reads immediately as the open empty state of the same chest with consistent colours and line weights, though the single central clasp gem from the closed state duplicates onto both rims.",
- "frame": "Both chests match Tim's scale and pop clearly against the dark dungeon background in both colour and greyscale without competing with the magenta danger bar.",
+ "notes": "Matches the closed royal cloche chest well, clearly showing the empty interior while keeping crisp silhouettes and warm saturation.",
+ "frame": "All six chests sit at the proper scale next to Tim and pop clearly from the darker background and floor in both color and greyscale without interfering with the magenta danger bar.",
  "attempt": 1,
  "sheet": "chests_1.png"
 }

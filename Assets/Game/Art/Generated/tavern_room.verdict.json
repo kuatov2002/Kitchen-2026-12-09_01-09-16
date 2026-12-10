@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Flat lineless shapes, low-contrast plum palette, and strict front elevation match the background layer rules well. Minor count swap between posts and lanterns does not hurt in-game use.",
+ "frame": "The background sits cleanly behind the foreground elements at proper scale, keeping Tim and the platforms readable in both color and greyscale.",
+ "attempt": 8,
+ "sheet": "tavern_room_8.png"
+}

@@ -106,7 +106,7 @@ namespace Kitchen
             if (_awayT > 1.4f && _cooldown <= 0f && clod && Combat.CanStartWindup(this, clod.Windup)) { StartAim(); return; }
             float dx = TimDx;
             // the mound only crawls along the stone floor; if Tim is up on a shelf it waits under him
-            float tx = Mathf.Clamp(Tim.body.pos.x, FloorMin + 1f, FloorMax - 1f);
+            float tx = Mathf.Clamp(Tim.body.pos.x, FloorMin + body.size.x * 0.5f, FloorMax - body.size.x * 0.5f);
             float ddx = tx - body.pos.x;
             facing = ddx >= 0 ? 1 : -1;
             body.vel.x = Mathf.Abs(ddx) < 0.12f ? 0f : facing * Mathf.Min(data.moveSpeed, Mathf.Abs(ddx) / Mathf.Max(dt, 0.001f));
@@ -117,7 +117,8 @@ namespace Kitchen
                 Fx.I?.Spawn("vfx_dust", body.pos, 0, 0.5f, -facing, 17);
                 Sfx.I?.Play("mole_dig", 0.35f, 0.8f, x: body.pos.x);   // the mound is heard as well as seen
             }
-            float slack = body.wallDir == facing ? 0.6f : 0f;   // Tim pressed against a wall: the mound cannot get fully under him, close is enough
+            bool atEnd = body.pos.x < FloorMin + body.size.x * 0.5f + 0.06f || body.pos.x > FloorMax - body.size.x * 0.5f - 0.06f;
+            float slack = body.wallDir == facing || atEnd ? 0.6f : 0f;   // Tim pressed against a wall: the mound cannot get fully under him, close is enough
             if (_cooldown <= 0f && Mathf.Abs(ddx) < 0.15f + slack && TimOnFloor && Mathf.Abs(dx) < 0.3f + slack && Combat.CanStartWindup(this, WindupTime, 0.9f)) StartWindup();   // both burst from under Tim: one at a time
         }
 

@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Matches the style guide well with warm saturated wood tones, dark brown outlines, and a clean text-free parchment drawing that reads clearly in the mock frame.",
- "frame": "All six assets sit cleanly at their intended scales relative to Tim, popping nicely against the dark background with strong value contrast in both color and greyscale without interfering with the magenta danger bar.",
+ "notes": "Clear cloche-and-star notice on a well-proportioned wooden post with warm saturation and coloured outlines.",
+ "frame": "All assets match Tim's scale and keep characters and the magenta danger bar readable in colour and greyscale, aside from the visible proportion mismatch between the two notice board states.",
  "attempt": 1,
  "sheet": "signs_1.png"
 }

@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 8,
- "notes": "Warm copper palette, dark brown outlines, and bold cel-shaded forms read immediately at game size while fitting the dungeon kitchen style.",
- "frame": "All six play-layer props sit at an appropriate scale next to Tim, stand out clearly against the dark background and stone floor in both color and greyscale, and keep the magenta danger bar readable.",
+ "notes": "Warm copper palette, crisp glossy highlights, and readable two-slot silhouette fit the play layer style well.",
+ "frame": "All new play-layer objects sit at the proper scale next to Tim and pop clearly from the darker dungeon background in both colour and greyscale, keeping the magenta danger bar unobstructed.",
  "attempt": 1,
  "sheet": "kitchenware_1.png"
 }

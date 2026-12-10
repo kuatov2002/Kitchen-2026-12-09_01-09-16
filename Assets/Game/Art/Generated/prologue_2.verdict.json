@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Clear staging, expressive poses, strict side-view planes, and warm cel-shaded palette match the approved style guide well.",
+ "frame": "No mock frame is provided for this full-screen illustration, and the composition reads clearly within the 16:9 frame.",
+ "attempt": 1,
+ "sheet": "prologue2_1.png"
+}

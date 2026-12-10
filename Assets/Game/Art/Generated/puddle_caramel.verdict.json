@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 7,
- "notes": "Consistent cel-shaded caramel colors, dark brown outline, and glossy highlights read well from a strict side view.",
- "frame": "Both puddles sit cleanly on the floor at accurate scale against Tim while keeping good contrast in color and greyscale.",
+ "score": 8,
+ "notes": "Warm light-brown caramel puddle with clean dark-brown outlines, flat cel shading, and glossy highlights. Distinct enough from the honey in hue and width while fitting the play-layer rules.",
+ "frame": "All three puddles sit naturally flush on the floor at accurate scale against Tim, separating cleanly from the background in both color and greyscale while leaving the magenta danger bar readable.",
  "attempt": 1,
  "sheet": "puddles_1.png"
 }

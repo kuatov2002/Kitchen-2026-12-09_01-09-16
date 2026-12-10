@@ -67,6 +67,7 @@ namespace Kitchen
 
         char Cell(int x, int y) { x -= _origin.x; y -= _origin.y; return x < 0 || y < 0 || x >= _w || y >= _h ? '#' : _grid[y * _w + x]; }
         void Set(int x, int y, char c) { x -= _origin.x; y -= _origin.y; if (x >= 0 && y >= 0 && x < _w && y < _h) _grid[y * _w + x] = c; }
+        public bool ShelfAt(int x, int y) => RoomTemplate.IsShelf(Cell(x, y));
         public bool Solid(int x, int y) => RoomTemplate.IsSolid(Cell(x, y));
 
         void Stamp(RoomNode n)
@@ -95,7 +96,7 @@ namespace Kitchen
             {
                 if (d.side == Side.Top) foreach (int y in t.Ladder(d.at)) for (int i = 0; i < RoomDoor.Size; i++) if (t[d.at + i, y] == '.') Set(n.pos.x + d.at + i, n.pos.y + y, '-');
                 // a hole that only leads aside is boarded over: walking on does not drop Tim into it, down + jump does
-                if (d.side == Side.Bottom && !(n.main && to.main))
+                if (d.side == Side.Bottom && !(n.main && to.main) && !(to.hidden && to.parent == n))
                 {
                     int top = 0; while (top < 3 && RoomTemplate.IsSolid(t[d.at, top + 1])) top++;
                     for (int i = 0; i < RoomDoor.Size; i++) { Set(n.pos.x + d.at + i, n.pos.y + top, '-'); if (top > 0) Set(n.pos.x + d.at + i, n.pos.y + top - 1, '-'); }
@@ -187,7 +188,7 @@ namespace Kitchen
                 r.spawns.Add(new Spawn { id = m.id, pos = m.at, data = data, elite = m.c == 'E', wave = arena ? (m.c == 'E' ? 2 : k++ / 2) : 0 });
             }
             foreach (var (d, to) in n.doors)
-                if (to.hidden && to.parent == n) things.Add(new CrackedWall(this, r, 90000 + to.id, DoorWorld(n, d)));
+                if (to.hidden && to.parent == n) things.Add(new CrackedWall(this, r, 90000 + to.id, Through(n, d)));
             if (n.type == RoomType.Timed) foreach (var (d, to) in n.doors) if (to == n.parent) things.Add(new TimedGate(this, r, 91000 + n.id, DoorWorld(n, d)));
         }
 
@@ -201,6 +202,14 @@ namespace Kitchen
             float total = can.Sum(b => b.frequency), v = (float)rng.NextDouble() * total;
             foreach (var b in can) { v -= b.frequency; if (v <= 0f) return b; }
             return can[^1];
+        }
+
+        /// <summary>The whole plug of a hidden door: for a hole in the floor it reaches up to the surface.</summary>
+        static Rect Through(RoomNode n, RoomDoor d)
+        {
+            var r = DoorWorld(n, d);
+            if (d.side == Side.Bottom) { int top = 0; while (top < 3 && RoomTemplate.IsSolid(n.template[d.at, top + 1])) top++; r.yMax += top; }
+            return r;
         }
 
         /// <summary>The hole of a door in the world, both border walls included when it lies to the side of this room.</summary>

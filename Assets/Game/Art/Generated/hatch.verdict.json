@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean flat front elevation with warm amber and reddish-brown fills, crisp cel shading, dark brown outlines, and zero visible top planes. Although the three inner step bars widen slightly toward the bottom instead of narrowing downward, the hatch still reads clearly and matches the tavern style well enough to ship.",
+ "frame": "The hatch sits at the proper scale relative to Tim and maintains clear value separation and readability against the floor and dark background in both colour and greyscale.",
+ "attempt": 3,
+ "sheet": "tavern_3.png"
+}

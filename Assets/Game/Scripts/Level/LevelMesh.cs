@@ -56,10 +56,10 @@ namespace Kitchen
                 if (!Stone(x + 1, y)) side.AddTurned(X + 1 - 0.36f, Y, X + 1 + Trim * 0.4f, Y + 1, Y / TexUnits, (Y + 1) / TexUnits, false);
                 if (!Stone(x - 1, y)) side.AddTurned(X - Trim * 0.4f, Y, X + 0.36f, Y + 1, Y / TexUnits, (Y + 1) / TexUnits, true);
             }
-            fill.Make(root, "stone", Mat(shader, biome.id + "_fill", biome.dark), -2);
-            side.Make(root, "stone_side", Mat(shader, biome.id + "_side", Color.clear), -1);
-            under.Make(root, "stone_under", Mat(shader, biome.id + "_under", Color.clear), -1);
-            top.Make(root, "stone_top", Mat(shader, biome.id + "_top", Color.clear), 1);
+            fill.Make(root, "stone", Mat(shader, biome.Skin + "_fill", biome.dark), -2);
+            side.Make(root, "stone_side", Mat(shader, biome.Skin + "_side", Color.clear), -1);
+            under.Make(root, "stone_under", Mat(shader, biome.Skin + "_under", Color.clear), -1);
+            top.Make(root, "stone_top", Mat(shader, biome.Skin + "_top", Color.clear), 1);
         }
 
         static Material Mat(Shader shader, string tex, Color fallback)

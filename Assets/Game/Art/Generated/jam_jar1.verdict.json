@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Warm, appetizing orange palette with a clean dark brown outline and crisp glossy highlights that read clearly at game scale.",
- "frame": "All five props sit at a believable scale next to Tim and separate cleanly from the darker background and the magenta danger bar in both color and greyscale.",
+ "notes": "Warm, appetizing apricot jam with clean cel-shading, dark brown outlines, and a readable silhouette at thumbnail size.",
+ "frame": "All items sit at appropriate scales relative to Tim, pop cleanly from the darker background in both color and greyscale, and leave the magenta danger bar unobstructed.",
  "attempt": 1,
  "sheet": "jars_1.png"
 }

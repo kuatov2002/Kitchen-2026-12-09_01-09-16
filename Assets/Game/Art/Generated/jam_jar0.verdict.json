@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Rich wine and plum tones, dark colored outlines, and crisp glossy highlights match the approved jar references and read clearly at game size.",
- "frame": "Both items sit at the proper scale next to Tim and remain clearly readable against the dark background and floor hazard bar in both colour and greyscale.",
+ "notes": "Rich wine-colored plum tones without any hot pink, crisp dark wine outlines, and glossy highlights that read clearly even at game scale.",
+ "frame": "All items sit at appropriate scales relative to Tim, pop cleanly from the darker background in both color and greyscale, and leave the magenta danger bar unobstructed.",
  "attempt": 2,
  "sheet": "jars_2.png"
 }

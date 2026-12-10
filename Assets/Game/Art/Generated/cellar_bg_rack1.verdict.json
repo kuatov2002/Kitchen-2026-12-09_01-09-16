@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 8,
- "notes": "Clean lineless silhouette, strict side view, and muted plum and dull ochre tones match the cellar background palette well. Internal contrast on the jar lids is slightly higher than the reference background jars, but remains muted enough not to hurt foreground readability.",
- "frame": "The pantry rack sits naturally at scale behind the play layer, keeping Tim and the foreground enemies clearly readable in both color and greyscale.",
+ "notes": "Reads clearly as a large background pantry rack with varied jam jars in a strict side view, with no outlines and proper dark dusty-plum and dull-ochre tones that stay behind Tim.",
+ "frame": "The two racks sit cleanly behind the characters at the right scale, whereas the barrel-and-sack pile is too warm and bright on the floor line, hurting greyscale separation against the danger bar.",
  "attempt": 2,
  "sheet": "bg_racks_2.png"
 }

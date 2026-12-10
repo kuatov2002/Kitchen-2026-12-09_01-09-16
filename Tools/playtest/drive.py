@@ -50,7 +50,7 @@ def main():
             print(a, "->", stand.send(PORT, {"cmd": "dev", "arg": a}).get("ok"))
     elif cmd == "stop":
         try:
-            stand.send(PORT, {"cmd": "finish"}, timeout=120)
+            stand.send(PORT, {"cmd": "finish"}, timeout=120, tries=2)
         except (ConnectionError, OSError) as e:
             print(e)
 

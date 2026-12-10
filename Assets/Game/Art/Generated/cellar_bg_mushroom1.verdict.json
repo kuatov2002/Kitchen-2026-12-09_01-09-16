@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 8,
- "notes": "Clean lineless silhouette and desaturated dusty-plum and ochre tones match the cellar background layer well. Keep an eye on the lighter stem blotches behind dark character parts in greyscale, though Tim remains readable.",
- "frame": "All three background props sit at the proper scale relative to Tim and push cleanly behind the characters, platforms, and danger bar in both colour and greyscale.",
+ "notes": "Clean unoutlined silhouette and muted plum-brown palette match the background layer rules and approved reference mushrooms well. Internal contrast is appropriately low so foreground characters stay readable over it.",
+ "frame": "All three background props match the scale relative to Tim and blend seamlessly with the existing cellar shelves while keeping the foreground characters and danger bar clearly readable.",
  "attempt": 1,
  "sheet": "bg_mushrooms_1.png"
 }

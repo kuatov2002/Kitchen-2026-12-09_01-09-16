@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Clean, bold cloche-chest silhouette with warm saturated gold and crimson cel-shading, crisp highlights, and a dark brown outline that matches the play-layer references.",
- "frame": "Both chests match Tim's scale and pop clearly against the dark dungeon background in both colour and greyscale without competing with the magenta danger bar.",
+ "notes": "Distinctive cloche silhouette with saturated gold and crimson tones, colored dark outlines, and strong readability.",
+ "frame": "All six chests sit at the proper scale next to Tim and pop clearly from the darker background and floor in both color and greyscale without interfering with the magenta danger bar.",
  "attempt": 1,
  "sheet": "chests_1.png"
 }

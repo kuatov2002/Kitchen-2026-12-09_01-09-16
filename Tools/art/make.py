@@ -316,6 +316,10 @@ def finish(row, raw):
     tile = c.get('tile', '')
     if 'band' in c:
         im = band(im, c['band'])
+    if 'crop' in c:                     # the canvas cannot be that long: cut the plain rims off, this share of it below
+        h = round(im.width * row['h'] / row['w'])
+        below = round((im.height - h) * c['crop'])
+        im = im.crop((0, im.height - h - below, im.width, im.height - below))
     if tile == 'x' and im.width > 1.3 * im.height * row['w'] / row['h']:       # too long a strip: a shorter piece of it, not a squashed one
         im = im.crop((0, 0, int(1.2 * im.height * row['w'] / row['h']), im.height))
     if 'flat' in c:
@@ -388,7 +392,7 @@ def prompt_for(job, part, notes):
         for i, row in enumerate(part):
             k = 0.76 * min(cw / row['w'], ch / row['h'])
             p.append(f'Row {i // cols + 1}, column {i % cols + 1}: {describe(row)}. Its width to height is {row["w"] / row["h"]:.2f} to 1'
-                     + ('.' if job.get('full') else f': about {round(k * row["w"])} px wide and {round(k * row["h"])} px high.'))
+                     + (f': about {round(cw * row["h"] / row["w"])} px high.' if job.get('full') else f': about {round(k * row["w"])} px wide and {round(k * row["h"])} px high.'))
     if job.get('refs'):
         p.append('The attached sheets are for design only: take the line, the shading and the look of the named characters from them, not their layout, background or objects.')
     for name, n in notes.items():
@@ -412,7 +416,7 @@ def judge(job, done):
         images += [('The new pictures inside a mock game frame, 1920x1080, real scale. Where the things stand is chosen by a script only to show them: do not judge '
                     'the arrangement, overlaps or emptiness.', shot),
                    ('The same frame in greyscale:', shot.convert('L').convert('RGB'))]
-    lines = '\n'.join(f"- {r['name']}: {describe(r)} (size in the game {r['w']} x {r['h']} units, Tim is 1.8 units tall)" for r, _ in done)
+    lines = '\n'.join(f"- {r['name']}: {describe(r)}" + ('' if layer == 'screen' else f" (size in the game {r['w']} x {r['h']} units, Tim is 1.8 units tall)") for r, _ in done)
     d = ask(CONF['judge'].replace('{style}', style()).replace('{layer}', CONF['rules'][layer]).replace('{items}', lines), images)
     return d.get('items', {}), d.get('frame', '')
 

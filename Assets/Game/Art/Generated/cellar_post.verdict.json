@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Clean, readable vertical wood post that matches the exact specification, tiles seamlessly without visible joints, and uses the proper warm palette and dark brown outlines.",
- "frame": "The wooden posts integrate naturally with the existing horizontal beam and play-layer palette while maintaining clear contrast against the background and characters in both colour and greyscale.",
+ "notes": "Clean flat fills, dark brown outlines and strictly straight vertical stripes tile seamlessly with zero joints and match the cellar wood palette.",
+ "frame": "All new play-layer props sit cleanly against the dark cellar background with appropriate scale relative to Tim and clear value separation in both colour and greyscale.",
  "attempt": 4,
  "sheet": "uprights_4.png"
 }

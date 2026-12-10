@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Crisp white tintable border with subtle cel shading at the bottom edge, dark brown outlines, and a plain pale cream center that matches the spec and references.",
- "frame": "Both UI elements scale accurately, tint cleanly, and stand out clearly against the dimmed dungeon background in both color and greyscale.",
+ "notes": "Clean rounded card with a dark brown outline, flat white border with subtle bottom cel-shading that tints cleanly in-game, and a plain pale cream center.",
+ "frame": "Both UI elements layer cleanly together at proper scale, tint well across all card variations, and maintain strong contrast and readability in both color and greyscale.",
  "attempt": 1,
  "sheet": "frames_1.png"
 }

@@ -53,6 +53,8 @@ shop.title;Торговец специями
 shop.sold;Продано
 shop.spice;Баночка пряности
 shop.spice.note;Меняет блюда на костре
+shop.food;Мешок провизии
+shop.food.note;Восемь порций для костра
 shop.snack;Корзинка перекуса
 shop.snack.note;Один перекус прямо сейчас
 lift.title;Отправить провизию домой

@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Consistent with the closed state in proportions, palette, and line weight, clearly showing the raised lid and dark green slime inside without extraneous floating details.",
- "frame": "Both chests sit cleanly on the floor plane at the proper scale next to Tim and maintain strong value contrast against the dark background in both colour and greyscale.",
+ "notes": "Matches the closed spoiled chest with one lock plate on the body and a readable pool of dark green slime inside.",
+ "frame": "All six chests sit at the proper scale next to Tim and pop clearly from the darker background and floor in both color and greyscale without interfering with the magenta danger bar.",
  "attempt": 4,
  "sheet": "chests_4.png"
 }

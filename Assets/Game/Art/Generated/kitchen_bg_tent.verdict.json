@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Well-proportioned side-view awning and cookware with flat low-contrast plum and dull ochre fills that match the cellar background layer rules.",
- "frame": "Both background props sit cleanly behind the play layer at believable scale relative to Tim, keeping the characters and floor danger bar clearly readable in both colour and greyscale.",
+ "notes": "Matches the background plum and dull ochre palette, strict side view, and low internal contrast, keeping Tim and enemies clearly readable right in front of it.",
+ "frame": "All three background props sit at believable scales relative to Tim and push cleanly behind characters, platforms, and the magenta danger bar in both colour and greyscale.",
  "attempt": 2,
  "sheet": "bg_hang_2.png"
 }

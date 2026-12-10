@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 7,
- "notes": "Warm amber tones, colored outline, and crisp highlights match the play layer style and read clearly at game scale.",
- "frame": "Both puddles sit cleanly on the floor at accurate scale against Tim while keeping good contrast in color and greyscale.",
+ "score": 9,
+ "notes": "Appetizing, bright amber honey puddle in strict side view with crisp cel shading, glossy highlights, and a warm dark-brown outline. Reads cleanly at game scale.",
+ "frame": "All three puddles sit naturally flush on the floor at accurate scale against Tim, separating cleanly from the background in both color and greyscale while leaving the magenta danger bar readable.",
  "attempt": 1,
  "sheet": "puddles_1.png"
 }

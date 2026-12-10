@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Matches the style guide and approved reference well, with crisp flat cel shading, proper olive-brown tones, and a clean seamless repeat.",
- "frame": "The stone trim matches Tim's scale and the reference palette while keeping the characters and floor line clear without competing for attention.",
+ "notes": "Clean strict side-view masonry edge with flat cel shading, proper colored outlines, and an invisible horizontal repeat.",
+ "frame": "The floor trim sits naturally at game scale beneath Tim and the creatures, integrating smoothly with the cellar stonework while keeping the characters clearly readable.",
  "attempt": 1,
  "sheet": "strips_1.png"
 }

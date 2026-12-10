@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 8,
- "notes": "Clean cel-shaded iron lantern with dark warm-grey outlines; it looks appropriately dim while remaining readable against the dungeon backdrop.",
- "frame": "Proportions work well next to Tim and keep the characters and magenta danger bar readable, except for the dark truffle exterior losing its silhouette against the dark cave background.",
+ "notes": "Clean unlit iron lantern with dark brown-grey outlines and muted tones that clearly convey its dim state while staying readable against the dark background.",
+ "frame": "All items sit at appropriate scales relative to Tim, pop cleanly from the darker background in both color and greyscale, and leave the magenta danger bar unobstructed.",
  "attempt": 1,
  "sheet": "jars_1.png"
 }

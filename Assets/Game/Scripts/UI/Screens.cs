@@ -28,9 +28,9 @@ namespace Kitchen
         {
             Dim(0.62f);
             _top = Ui.Box(root, "top", Vector2.zero, Vector2.zero);
-            _cardRoot = Ui.Box(root, "cards", new Vector2(0f, 70f), Vector2.zero);
-            _buttonRoot = Ui.Box(root, "buttons", new Vector2(0f, -330f), Vector2.zero);
-            _line = Ui.Text(root, "", new Vector2(0f, -440f), new Vector2(1300f, 60f), 32, Ui.Cream, TextAnchor.MiddleCenter, true);
+            _cardRoot = Ui.Box(root, "cards", new Vector2(0f, 95f), Vector2.zero);
+            _buttonRoot = Ui.Box(root, "buttons", new Vector2(0f, -385f), Vector2.zero);
+            _line = Ui.Text(root, "", new Vector2(0f, -485f), new Vector2(1300f, 60f), 32, Ui.Cream, TextAnchor.MiddleCenter, true);
             _sel = 1;
             Draw();
             Sfx.I?.Play("fire_open", 0.8f, 1f, 0f);
@@ -42,9 +42,9 @@ namespace Kitchen
         void Draw()
         {
             Ui.Clear(_cardRoot); Ui.Clear(_buttonRoot); Ui.Clear(_top); _cards.Clear(); _buttons.Clear();
-            if (!gift) { Ui.Tally(_top, "provision", Run.provision.ToString(), new Vector2(-90f, 455f), 64f); Ui.Tally(_top, "spice", Run.spice.ToString(), new Vector2(90f, 455f), 64f); }
+            if (!gift) { Ui.Tally(_top, "provision", Run.provision.ToString(), new Vector2(-90f, 490f), 60f); Ui.Tally(_top, "spice", Run.spice.ToString(), new Vector2(90f, 490f), 60f); }
             var list = _second ? Run.dishes.Where(d => d.level < Cookbook.MaxLevel).Take(5).ToList() : offer;
-            float w = list.Count > 3 ? 330f : 400f, gap = list.Count > 3 ? 16f : 40f;
+            float w = list.Count > 3 ? 320f : 380f, gap = list.Count > 3 ? 16f : 40f;
             for (int i = 0; i < list.Count; i++)
             {
                 var shown = _second ? new RunDish { id = list[i].id, rarity = list[i].rarity, level = list[i].level + 1 } : list[i];
@@ -88,8 +88,8 @@ namespace Kitchen
             }
             else Ui.Img(sign.transform, Content.Spr(Ui.CuisineIcon[(int)d.cuisine]), Vector2.zero, new Vector2(w * 0.17f, w * 0.17f));
             for (int i = 0; i < dish.rarity; i++) Ui.Img(frame.transform, Content.Spr("sprig"), new Vector2(w * 0.5f - 46f - i * 34f, h * 0.5f - 60f), new Vector2(44f, 44f));
-            Ui.Text(frame.transform, d.Name, new Vector2(0f, -h * 0.095f), new Vector2(w - 70f, 70f), w > 360f ? 31 : 26, Ui.Ink);
-            Ui.Text(frame.transform, Cookbook.Describe(d, dish.rarity, dish.level), new Vector2(0f, -h * 0.25f), new Vector2(w - 76f, h * 0.25f), w > 360f ? 25 : 22, Ui.Ink);
+            Ui.Text(frame.transform, d.Name, new Vector2(0f, -h * 0.095f), new Vector2(w - 80f, 70f), w > 360f ? 30 : w > 300f ? 25 : 20, Ui.Ink);
+            Ui.Text(frame.transform, Cookbook.Describe(d, dish.rarity, dish.level), new Vector2(0f, -h * 0.25f), new Vector2(w - 100f, h * 0.25f), w > 360f ? 24 : w > 300f ? 21 : 18, Ui.Ink);
             string slot = Loc.T("slot." + d.slot);
             var old = from == 0 ? Cookbook.InSlot(run, d.slot, Content.I.dishes) : null;
             if (old != null) slot += " · " + Loc.T("card.replaces", old.Name);
@@ -209,7 +209,7 @@ namespace Kitchen
         {
             Dim(0.86f);
             var run = Game.Run;
-            Ui.Text(root, Loc.T("run.title"), new Vector2(0f, 455f), new Vector2(1600f, 70f), 40, Ui.Gold, TextAnchor.MiddleLeft, true);
+            Ui.Text(root, Loc.T("run.title"), new Vector2(0f, 480f), new Vector2(1600f, 70f), 40, Ui.Gold, TextAnchor.MiddleLeft, true);
             var list = run.dishes;
             float w = list.Count <= 4 ? 330f : list.Count <= 6 ? 260f : 215f;
             for (int i = 0; i < list.Count; i++) CampfireScreen.DrawCard(root, list[i], new Vector2((i - (list.Count - 1) * 0.5f) * (w + 18f), 120f), w, 0, 0, new RunSave { dishes = new List<RunDish>() });

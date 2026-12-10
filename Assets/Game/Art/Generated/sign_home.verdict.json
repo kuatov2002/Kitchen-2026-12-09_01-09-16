@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Clean, bold dark-brown ink outlines, warm cel-shaded colors, and crisp painted icons that match the brief and read clearly even at small game size.",
- "frame": "Both signs sit cleanly in the play layer at the proper scale relative to Tim, separating clearly from the darker background in both color and greyscale without interfering with characters or the magenta hazard bar.",
+ "notes": "Clean cel-shaded wood and warm tavern painting with dark brown outlines that read clearly at game scale.",
+ "frame": "All assets match Tim's scale and keep characters and the magenta danger bar readable in colour and greyscale, aside from the visible proportion mismatch between the two notice board states.",
  "attempt": 4,
  "sheet": "signs_4.png"
 }

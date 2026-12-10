@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, charming plump fish icon with a bold dark brown outline and simple cel shading that matches the UI style guide. It reads clearly at 48 pixels without clutter or artifacts.",
+ "frame": "The icon sits cleanly inside the teal card header at proper scale and remains clearly readable against its backing in both color and greyscale.",
+ "attempt": 7,
+ "sheet": "cuisines_7.png"
+}
