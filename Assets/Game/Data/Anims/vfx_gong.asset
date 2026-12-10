@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: vfx_gong
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: vfx_gong
+  frames:
+  - {fileID: -1281949424, guid: e51d6b895a4776a4994750d2ae3aac9c, type: 3}
+  - {fileID: 875397527, guid: e51d6b895a4776a4994750d2ae3aac9c, type: 3}
+  - {fileID: 780178751, guid: e51d6b895a4776a4994750d2ae3aac9c, type: 3}
+  - {fileID: 1983189681, guid: e51d6b895a4776a4994750d2ae3aac9c, type: 3}
+  frameMs: 3c0000003c0000003c0000003c000000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.5}
+  worldScale: 1
+  tops:
+  - {x: -0.0025, y: 0.175}
+  - {x: 0.048571426, y: 0.325}
+  - {x: 0.04642857, y: 0.31}
+  - {x: -0.041666664, y: 0.33499998}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/vfx/vfx_gong__placeholder.json

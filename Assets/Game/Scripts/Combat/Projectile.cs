@@ -46,6 +46,10 @@ namespace Kitchen
             return p;
         }
 
+        System.Action<Vector2> _landed;
+        /// <summary>Another look and another end for a lobbed thing: an egg cracks, a gob of fire flares up.</summary>
+        public void Dress(Sprite look, float scale, System.Action<Vector2> landed) { if (look) _sr.sprite = look; _go.transform.localScale = Vector3.one * scale; _landed = landed; }
+
         static readonly int OutlineId = Shader.PropertyToID("_Outline"), WidthId = Shader.PropertyToID("_OutlineWidth");
         static MaterialPropertyBlock _mpb;
         void Outline(float v)
@@ -73,7 +77,7 @@ namespace Kitchen
         public static Projectile Fire(Vector2 at, Vector2 velocity, AttackData atk)
         {
             var p = Free.Count > 0 ? Free.Pop() : Create();
-            p.pos = at; p.vel = velocity; p.team = Team.Enemy; p._life = 4f; p.attack = atk; p.gravity = 0f; p.thrower = null; p._damage = 15f; p._mine = false; p._honey = false;
+            p.pos = at; p.vel = velocity; p.team = Team.Enemy; p._life = 4f; p.attack = atk; p.gravity = 0f; p.thrower = null; p._damage = 15f; p._mine = false; p._honey = false; p._landed = null;
             p._sr.sprite = sprite; p._go.transform.localScale = Vector3.one * 0.34f; p.Outline(0f);
             p._go.SetActive(true);
             p._go.transform.position = at;
@@ -113,7 +117,7 @@ namespace Kitchen
                 if (p.gravity > 0f && p.vel.y < 0f)
                 {
                     var under = Arena.I.SurfaceBelow(p.pos.x, p.pos.y + 0.3f);
-                    if (under != null && p.pos.y <= under.Top + 0.1f) { kill = true; if (p._honey) { Patch.Put(Patch.Kind.Honey, new Vector2(p.pos.x, under.Top), 2.4f, 5f); Sfx.I?.Play("slime_land", 0.7f, 0.8f, x: p.pos.x); } else Fx.I?.Spawn("vfx_dirt", new Vector2(p.pos.x, under.Top), 0, 0.7f, 1, 17); }
+                    if (under != null && p.pos.y <= under.Top + 0.1f) { kill = true; if (p._honey) { Patch.Put(Patch.Kind.Honey, new Vector2(p.pos.x, under.Top), 2.4f, 5f); Sfx.I?.Play("slime_land", 0.7f, 0.8f, x: p.pos.x); } else if (p._landed != null) p._landed(new Vector2(p.pos.x, under.Top)); else Fx.I?.Spawn("vfx_dirt", new Vector2(p.pos.x, under.Top), 0, 0.7f, 1, 17); }
                 }
                 // sent back at a mole under the floor: it is knocked out of the ground
                 if (!kill && p.team == Team.Player && p.thrower is Mole m && m.Underground && (m.body.pos + new Vector2(0f, 0.3f) - p.pos).sqrMagnitude < 0.6f)

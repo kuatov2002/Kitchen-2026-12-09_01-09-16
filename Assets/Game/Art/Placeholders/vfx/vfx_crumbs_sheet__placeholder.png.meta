@@ -1,0 +1,336 @@
+fileFormatVersion: 2
+guid: a451f61c73a6df14b9056f7c37b481b3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6157082246827219649
+    second: vfx_crumbs_sheet__placeholder_0
+  - first:
+      213: -3320776385824415431
+    second: vfx_crumbs_sheet__placeholder_1
+  - first:
+      213: -1527466787832235443
+    second: vfx_crumbs_sheet__placeholder_2
+  - first:
+      213: -9184294965948613481
+    second: vfx_crumbs_sheet__placeholder_3
+  - first:
+      213: 8790775204486232577
+    second: vfx_crumbs_sheet__placeholder_4
+  - first:
+      213: 2847082570236944717
+    second: vfx_crumbs_sheet__placeholder_5
+  - first:
+      213: 356981181647527408
+    second: vfx_crumbs_sheet__placeholder_6
+  - first:
+      213: 2723865299971153501
+    second: vfx_crumbs_sheet__placeholder_7
+  - first:
+      213: -3351088602676727973
+    second: vfx_crumbs_sheet__placeholder_8
+  - first:
+      213: -6387288136332084490
+    second: vfx_crumbs_sheet__placeholder_9
+  - first:
+      213: -1151066408386761881
+    second: vfx_crumbs_sheet__placeholder_10
+  - first:
+      213: 2771962848124996325
+    second: vfx_crumbs_sheet__placeholder_11
+  - first:
+      213: -9118840184044518150
+    second: vfx_crumbs_sheet__placeholder_12
+  - first:
+      213: 1432399602319763147
+    second: vfx_crumbs_sheet__placeholder_13
+  - first:
+      213: -7143126076485263222
+    second: vfx_crumbs_sheet__placeholder_14
+  - first:
+      213: 7946332515959899074
+    second: vfx_crumbs_sheet__placeholder_15
+  - first:
+      213: 6033276658191942993
+    second: vfx_crumbs_sheet__placeholder_16
+  - first:
+      213: 5243472174868396197
+    second: vfx_crumbs_sheet__placeholder_17
+  - first:
+      213: -1604485235595951218
+    second: vfx_crumbs_sheet__placeholder_18
+  - first:
+      213: 6266924400298004418
+    second: vfx_crumbs_sheet__placeholder_19
+  - first:
+      213: 5795900999905330827
+    second: vfx_crumbs_sheet__placeholder_20
+  - first:
+      213: -5684447312196576851
+    second: vfx_crumbs_sheet__placeholder_21
+  - first:
+      213: 8327283490551448304
+    second: vfx_crumbs_sheet__placeholder_22
+  - first:
+      213: -704156911646588540
+    second: vfx_crumbs_sheet__placeholder_23
+  - first:
+      213: -6740666713624298593
+    second: vfx_crumbs_sheet__placeholder_24
+  - first:
+      213: -4368933762839246946
+    second: vfx_crumbs_sheet__placeholder_25
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 16384
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: vfx_crumbs_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 854d6dca1d66ac846b75b97c70fd4cf8
+      internalID: 873541824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_crumbs_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ad08a40637488249a9425445e8fba2c
+      internalID: -1347741650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_crumbs_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 401d53db3ae91f04ab97e7d9dc821978
+      internalID: 75708944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_crumbs_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f40e871fac158b4a9a5c2cfacba8648
+      internalID: -1065808270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_crumbs_4
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57f48bdfef1647244b6e802093b529a6
+      internalID: -784484430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: cff6d03d73585a24da3e0e9282dc736a
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      vfx_crumbs_0: 873541824
+      vfx_crumbs_1: -1347741650
+      vfx_crumbs_2: 75708944
+      vfx_crumbs_3: -1065808270
+      vfx_crumbs_4: -784484430
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

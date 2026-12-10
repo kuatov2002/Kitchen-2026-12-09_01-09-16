@@ -37,7 +37,7 @@ namespace Kitchen
         public int CleanStreak { get; private set; }
         public float Time { get => Run.biomeTime; private set => Run.biomeTime = value; }
 
-        public const int ClearedId = 100000;
+        public const int ClearedId = 100000, PackId = 1000000;      // a pack's second and third beast: the mark's id + 1, 2 million
         char[] _grid; int _w, _h; Vector2Int _origin;
         Vector2 _safe; float _safeT;
         Transform _root;
@@ -148,7 +148,8 @@ namespace Kitchen
                 while (x < _w && _grid[y * _w + x] == c) x++;
                 var rect = new Rect(_origin.x + x0, _origin.y + y + 0.8f, x - x0, 0.2f);
                 a.Add(rect, true, false, c == '-' ? "shelf" : "plank").hatch = InFloor(_origin.x + x0, _origin.y + y);
-                LevelDecor.Shelf(_root, rect, c == '=', Biome, this);
+                if (c is '>' or '<') { Arena.I.solids[^1].belt = c == '>' ? 1.6f : -1.6f; things.Add(new Belt(this, rect, c == '>' ? 1.6f : -1.6f)); }
+                else LevelDecor.Shelf(_root, rect, c == '=', Biome, this);
             }
         }
 
@@ -171,7 +172,7 @@ namespace Kitchen
                 if (c == '.' || RoomTemplate.IsSolid(c) || RoomTemplate.IsShelf(c) || c == 'l') continue;
                 int id = n.id * 100 + serial++;
                 var at = new Vector2(n.pos.x + x + 0.5f, n.pos.y + y);
-                if (char.IsLetter(c) && (char.IsLower(c) && c is not ('p' or 'j' or 'h') || c == 'E')) { marks.Add((c, at, id)); continue; }
+                if (char.IsLetter(c) && (char.IsLower(c) && c is not ('p' or 'j' or 'h' or 'a' or 'b') || c == 'E')) { marks.Add((c, at, id)); continue; }
                 if (c == '^') { if (x > 0 && t[x - 1, y] == '^') continue; int x1 = x; while (t[x1, y] == '^') x1++; things.Add(new Spikes(this, r, id, at, x1 - x)); continue; }
                 var thing = Thing.Make(c, this, r, id, at, rng);
                 if (thing != null) things.Add(thing);
@@ -190,7 +191,13 @@ namespace Kitchen
             {
                 var data = Pick(m.c, progress, rng);
                 if (!data) continue;
-                r.spawns.Add(new Spawn { id = m.id, pos = m.at, data = data, elite = m.c == 'E', wave = arena ? (m.c == 'E' ? 2 : k++ / 2) : 0 });
+                int wave = arena ? (m.c == 'E' ? 2 : k++ / 2) : 0;
+                for (int i = 0; i < Mathf.Max(1, data.pack); i++)
+                {
+                    float x = m.at.x + (i == 0 ? 0f : i == 1 ? 1.1f : -1.1f);
+                    if (i > 0 && RoomTemplate.IsSolid(Cell(Mathf.FloorToInt(x), Mathf.FloorToInt(m.at.y)))) x = m.at.x;
+                    r.spawns.Add(new Spawn { id = m.id + i * PackId, pos = new Vector2(x, m.at.y), data = data, elite = m.c == 'E' && i == 0, wave = wave });
+                }
             }
             foreach (var (d, to) in n.doors)
                 if (to.hidden && to.parent == n) things.Add(new CrackedWall(this, r, 90000 + to.id, Through(n, d)));
@@ -262,7 +269,12 @@ namespace Kitchen
             var f = r.rect; float pad = 1.5f, low = Biome.id == "tavern" ? -1.1f : pad;      // the tavern's cellar stones need not fill the screen
             LevelCamera.I.frame = new Rect(f.x - pad, f.y - low, f.width + pad * 2f, f.height + pad + low);
             foreach (var other in rooms) if (!other.awake && Close(other)) Wake(other);
-            if (r.node.type == RoomType.Arena && !r.cleared) { /* locks once Tim is well inside: Tick */ }
+            if (r.node.type == RoomType.Boss)
+            {
+                // the whole arena is in the frame, whatever happens in it
+                LevelCamera.I.still = true; LevelCamera.I.wantSize = Mathf.Max(LevelCamera.Size, Mathf.Max(f.height * 0.5f, f.width * 0.5f / Mathf.Max(1.2f, Camera.main.aspect)));
+                LevelCamera.I.frame = f;
+            }
             if (save) SaveRun();
         }
 
@@ -324,13 +336,20 @@ namespace Kitchen
             Game.I?.OnKill(e);
             if (e.spawnId >= 0) Run.done.Add(e.spawnId);
             if (Run.curse > 0 && --Run.curse == 0) { Sfx.I?.Play("snack_done", 0.8f, 0.9f); Fx.I?.Spawn("vfx_pop-cloud", Tim.Center, 0, 0.8f, 1, 42); }
-            Coins.Drop(e.Center, e.elite ? 5 : 1);
+            Coins.Drop(e.Center, e.IsBoss ? 30 : e.elite ? 5 : 1);
+            if (e.IsBoss) Loot.BossReward(this, e);
             if (e.elite) Loot.EliteBonus(this, e);
             Vip.Killed(this, e);
             var r = rooms.Find(x => x.alive.Contains(e));
             if (r == null) return;
             r.alive.Remove(e);
             foreach (var o in r.alive) o.Alert();          // the pop wakes the rest of the room
+            if (e.data.pack > 1)
+            {
+                // the last of a pack leaves the portion; the others stand up in fright and give whoever is quick an opening
+                if (!r.alive.Any(o => o.data == e.data && o.spawnId % PackId == e.spawnId % PackId)) Provision.Spawn(e.Center + new Vector2(0f, 0.2f));
+                foreach (var o in r.alive) if (o is Mouse m && (o.body.pos - e.body.pos).sqrMagnitude < 16f) m.Scare(0.7f, false);
+            }
             if (r.alive.Count > 0) return;
             if (r.node.type == RoomType.Arena) { _waveT = 0.9f; return; }
             TimeManager.I?.SlowMo(FeelSettings.I.lastEnemySlowScale, FeelSettings.I.lastEnemySlowTime);

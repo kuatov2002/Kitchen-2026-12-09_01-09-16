@@ -63,7 +63,7 @@ namespace Kitchen
         }
         float _nextHuff;
         /// <summary>The last hit did not stop the attack that is coming.</summary>
-        public bool Bounced { get; private set; }
+        public bool Bounced { get; protected set; }
         public bool Armoured => elite || data.weight == Weight.Heavy;
         public int Portions => elite ? 5 : data.provision;
         /// <summary>This enemy's windup: data x assist, never under 0.8 s for an elite.</summary>
@@ -252,6 +252,7 @@ namespace Kitchen
             if (dead || !Targetable) return HitResult.Ignored;
             // the string bounces off a boiling enemy: waiting the attack out is faster than hammering through it
             float dealt = h.damage * (FedUp && InWindup && h.power < 2 ? 0.4f : 1f) * status.Shatter();
+            if (h.attack && h.attack.cuts > 0) { dealt *= 1f + 0.08f * status.Cuts; status.Cut(h.attack.cuts); }
             if (h.team == Team.Player) dealt = DishEffects.DamageTo(this, dealt);
             hp -= dealt;
             LastDamage = dealt;
@@ -304,11 +305,16 @@ namespace Kitchen
             return HitResult.Hit;
         }
 
+        /// <summary>Takes health off and lets the HUD know.</summary>
+        protected void Wound(float dmg) { hp -= dmg; LastDamage = dmg; Damaged?.Invoke(this, dmg); }
+        public virtual bool IsBoss => false;
+        protected float LastPlanned => _plannedWindup;
+
         public float LastDamage { get; private set; }
         public static event System.Action<Enemy, float> Damaged;   // the HUD's damage numbers (off by default)
 
         /// <summary>Damage over time: no freeze, no flinch, but it can finish the enemy.</summary>
-        public void Scald(float dmg)
+        public virtual void Scald(float dmg)
         {
             if (dead) return;
             dmg = DishEffects.DamageTo(this, dmg);
@@ -318,10 +324,13 @@ namespace Kitchen
         }
 
         /// <summary>A trap has it by the leg.</summary>
-        public void StunFor(float t) { if (dead) return; Interrupt(); body.vel.x = 0f; stunLeft = 0f; Stun(t); }
+        public virtual void StunFor(float t) { if (dead) return; Interrupt(); body.vel.x = 0f; stunLeft = 0f; Stun(t); }
+
+        /// <summary>Flour in the eyes: a windup that has not passed its point of no return falls apart, then it gropes about until the cloud settles.</summary>
+        public virtual void Lose() { if (dead || !InWindup || Committed || FedUp) return; Interrupt(); hitstunLeft = Mathf.Max(hitstunLeft, 0.3f); }
 
         /// <summary>Frozen solid: whatever it was doing is over.</summary>
-        public void Freeze() { if (dead) return; Interrupt(); fx.Flash(2); fx.Squash(0.9f, 1.1f); }
+        public virtual void Freeze() { if (dead) return; Interrupt(); fx.Flash(2); fx.Squash(0.9f, 1.1f); }
 
         void StartKnock(float dir, float dist, float time) { _knockDir = dir; _knockDist = dist; _knockTime = Mathf.Max(0.01f, time); _knockT = 0f; }
 
@@ -386,7 +395,7 @@ namespace Kitchen
         protected virtual float PrePopTime => 0f;
         protected virtual string PrePopAnim => null;
 
-        void Die(in HitInfo h)
+        protected void Die(in HitInfo h)
         {
             dead = true; _deathT = 0f;
             InWindup = false; InPunish = false;

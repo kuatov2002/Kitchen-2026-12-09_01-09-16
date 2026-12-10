@@ -10,6 +10,7 @@ namespace Kitchen
         public bool isFloor;  // the stone floor (moles travel only here)
         public string name;
         public bool hatch;    // boards over a hole between two rooms: Tim may drop through, beasts stay at home
+        public float belt;    // a conveyor: carries whoever stands on it, units per second
         internal int stamp;
         public float Top => rect.yMax;
     }
@@ -91,6 +92,7 @@ namespace Kitchen
             if (b.ignoreTimer > 0f) { b.ignoreTimer -= GameTime.Delta; if (b.ignoreTimer <= 0f) b.ignore = null; }
             b.wallDir = 0; b.wallSolid = null;
             if (!b.collide) { b.pos += delta; return; }
+            if (b.grounded && b.ground != null && b.ground.belt != 0f) delta.x += b.ground.belt * GameTime.Delta;
             // X
             b.pos.x += delta.x;
             float reach = b.size.x * 0.5f + 1f;

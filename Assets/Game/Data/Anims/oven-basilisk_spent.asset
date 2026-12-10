@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: oven-basilisk_spent
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: oven-basilisk_spent
+  frames:
+  - {fileID: 723947649, guid: 11d952256c78b4f4882e6725ebe29d0c, type: 3}
+  - {fileID: 66789756, guid: 11d952256c78b4f4882e6725ebe29d0c, type: 3}
+  frameMs: fa000000fa000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0341}
+  worldScale: 2
+  tops:
+  - {x: -0.885, y: 4.249872}
+  - {x: -0.885, y: 4.329872}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/bosses/oven-basilisk/oven-basilisk_spent__placeholder.json

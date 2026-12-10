@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clear silhouette and readable cucumber and dill inside the pale green brine; cel-shading and colored outlines fit the reference bar.",
+ "frame": "All dishes sit cleanly inside the recipe cards at a consistent angle and scale, maintaining strong contrast and readability in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "dishes_hot_1.png"
+}

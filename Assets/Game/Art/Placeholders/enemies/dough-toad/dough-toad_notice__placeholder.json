@@ -1,0 +1,26 @@
+{
+ "name": "dough-toad_notice",
+ "frame_ms": [
+  100,
+  150,
+  100,
+  100
+ ],
+ "fps": 10,
+ "loop": false,
+ "hit_frame": null,
+ "cell_size": [
+  608,
+  608
+ ],
+ "sheet": "dough-toad_notice_sheet__placeholder.png",
+ "sheet_layout": "1 row, Grid by Cell Size",
+ "pivot": {
+  "x_px": 304.0,
+  "y_px_from_top": 578,
+  "x_norm": 0.5,
+  "y_norm_from_bottom": 0.0493
+ },
+ "world_scale": 1.0,
+ "placeholder": true
+}

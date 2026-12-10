@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "The warm ochre-brown bricks, dark brown outlines, thin upper light rim, and uneven lower contour match the bakery style and repeat seamlessly without visible joints.",
+ "frame": "The floor bricks fit Tim's scale and keep characters and the magenta danger bar readable in colour and greyscale, though bakery_top visibly shows its broken repeat joint along the row.",
+ "attempt": 1,
+ "sheet": "b_strips_1.png"
+}

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: tim_cleaver_run
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: tim_cleaver_run
+  frames:
+  - {fileID: -866998345, guid: d4fb5599f96cf5d4288a0ce9041a90fc, type: 3}
+  - {fileID: 1602090013, guid: d4fb5599f96cf5d4288a0ce9041a90fc, type: 3}
+  - {fileID: 2011445347, guid: d4fb5599f96cf5d4288a0ce9041a90fc, type: 3}
+  - {fileID: 962084719, guid: d4fb5599f96cf5d4288a0ce9041a90fc, type: 3}
+  - {fileID: -694833119, guid: d4fb5599f96cf5d4288a0ce9041a90fc, type: 3}
+  - {fileID: -954287657, guid: d4fb5599f96cf5d4288a0ce9041a90fc, type: 3}
+  - {fileID: 1026198314, guid: d4fb5599f96cf5d4288a0ce9041a90fc, type: 3}
+  - {fileID: -747817501, guid: d4fb5599f96cf5d4288a0ce9041a90fc, type: 3}
+  frameMs: 5300000053000000530000005300000053000000530000005300000053000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0234}
+  worldScale: 1
+  tops:
+  - {x: 0.1375, y: 1.770096}
+  - {x: 0.1375, y: 1.620096}
+  - {x: 0.14, y: 1.6800959}
+  - {x: 0.14, y: 1.6800959}
+  - {x: 0.14, y: 1.7800959}
+  - {x: 0.14, y: 1.6600959}
+  - {x: 0.14, y: 1.6850959}
+  - {x: 0.14, y: 1.6700959}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/tim/cleaver/tim_cleaver_run__placeholder.json

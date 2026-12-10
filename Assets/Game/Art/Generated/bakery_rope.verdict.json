@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Cleanly drawn iron chain with a warm dark slate-brown outline, crisp cel shading, and a completely seamless vertical repeat that reads clearly even at narrow game scale.",
+ "frame": "The chain matches the scale and warm iron palette of the existing pipes while keeping characters and the danger bar clearly readable in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "b_uprights_1.png"
+}

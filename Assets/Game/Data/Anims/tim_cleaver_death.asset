@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: tim_cleaver_death
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: tim_cleaver_death
+  frames:
+  - {fileID: 240667797, guid: c646db52f5323654e8642da9ed19d319, type: 3}
+  - {fileID: 1878762953, guid: c646db52f5323654e8642da9ed19d319, type: 3}
+  - {fileID: 699473465, guid: c646db52f5323654e8642da9ed19d319, type: 3}
+  - {fileID: 800801453, guid: c646db52f5323654e8642da9ed19d319, type: 3}
+  - {fileID: -96704497, guid: c646db52f5323654e8642da9ed19d319, type: 3}
+  - {fileID: 510277644, guid: c646db52f5323654e8642da9ed19d319, type: 3}
+  frameMs: 530000005300000053000000530000005300000053000000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0234}
+  worldScale: 1
+  tops:
+  - {x: -0.3475, y: 2.215096}
+  - {x: -0.4975, y: 2.1050959}
+  - {x: -1.095, y: 1.220096}
+  - {x: -0.555, y: 0.730096}
+  - {x: -0.56, y: 0.68509597}
+  - {x: -0.56, y: 0.68509597}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/tim/cleaver/tim_cleaver_death__placeholder.json

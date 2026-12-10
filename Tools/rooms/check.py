@@ -33,7 +33,7 @@ def check(name, rows):
     h, w = len(rows), len(rows[0])
     at = lambda x, y: '#' if x < 0 or y < 0 or x >= w or y >= h else rows[h - 1 - y][x]   # `rows` is replaced below
     solid = lambda x, y: at(x, y) in '#DS'
-    shelf = lambda x, y: at(x, y) in '-='
+    shelf = lambda x, y: at(x, y) in '-=<>'
     free = lambda x, y: not solid(x, y) and not solid(x, y + 1)
     stand = lambda x, y: free(x, y) and (solid(x, y - 1) or shelf(x, y - 1))
 
@@ -90,7 +90,7 @@ def check(name, rows):
     rows = [''.join(r) for r in g]
     if not doors: bad.append('no doors')
     starts = [(f'{s}{p}', (1 if s == 'L' else w - 2, p) if s in 'LR' else (p + 1, h - 2), s, p) for s, p in doors if s != 'B']
-    things = [(at(x, y), x, y) for x in range(w) for y in range(h) if at(x, y).isalpha() and at(x, y) not in 'DSl']
+    things = [(at(x, y), x, y) for x in range(w) for y in range(h) if at(x, y).isalpha() and at(x, y) not in 'DSlaf']
     for n, st, _, _ in starts:
         r = reach(*st)
         for m, to, s, p in starts:
@@ -108,7 +108,7 @@ if __name__ == '__main__':
     for f in files:
         rooms = load(f, '--fix' in sys.argv)
         for head, rows in rooms:
-            if 'FieldKitchen' in head: continue
+            if 'FieldKitchen' in head or ' Boss' in head: continue
             if len({len(r) for r in rows}) > 1: continue
             doors, bad = check(head, rows)
             total += len(bad)

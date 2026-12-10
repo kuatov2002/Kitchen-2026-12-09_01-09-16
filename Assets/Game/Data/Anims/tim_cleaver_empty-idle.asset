@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: tim_cleaver_empty-idle
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: tim_cleaver_empty-idle
+  frames:
+  - {fileID: 2105025077, guid: 894d9739f9f357448b9942b7f63c495b, type: 3}
+  - {fileID: -228902003, guid: 894d9739f9f357448b9942b7f63c495b, type: 3}
+  - {fileID: -625148460, guid: 894d9739f9f357448b9942b7f63c495b, type: 3}
+  - {fileID: -117998496, guid: 894d9739f9f357448b9942b7f63c495b, type: 3}
+  - {fileID: 1540590409, guid: 894d9739f9f357448b9942b7f63c495b, type: 3}
+  - {fileID: 990731359, guid: 894d9739f9f357448b9942b7f63c495b, type: 3}
+  frameMs: 7d0000007d0000007d0000007d0000007d0000007d000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0234}
+  worldScale: 1
+  tops:
+  - {x: 0.067499995, y: 1.8300959}
+  - {x: 0.089999996, y: 1.8250959}
+  - {x: 0.089999996, y: 1.8250959}
+  - {x: 0.067499995, y: 1.8300959}
+  - {x: 0.044999998, y: 1.8300959}
+  - {x: 0.044999998, y: 1.8300959}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/tim/cleaver/tim_cleaver_empty-idle__placeholder.json

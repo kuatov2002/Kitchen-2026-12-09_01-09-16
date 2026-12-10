@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: oven-basilisk_react
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: oven-basilisk_react
+  frames:
+  - {fileID: 997385510, guid: ea1b69a82378df64aaac73a4c6d539f6, type: 3}
+  - {fileID: 1654351295, guid: ea1b69a82378df64aaac73a4c6d539f6, type: 3}
+  - {fileID: -467858995, guid: ea1b69a82378df64aaac73a4c6d539f6, type: 3}
+  - {fileID: -2051185657, guid: ea1b69a82378df64aaac73a4c6d539f6, type: 3}
+  frameMs: 96000000fa000000fa00000096000000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0341}
+  worldScale: 2
+  tops:
+  - {x: -1.24, y: 4.719872}
+  - {x: -1.185, y: 5.009872}
+  - {x: -1.135, y: 5.049872}
+  - {x: -1.185, y: 4.909872}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/bosses/oven-basilisk/oven-basilisk_react__placeholder.json

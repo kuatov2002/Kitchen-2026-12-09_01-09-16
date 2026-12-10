@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Expressive overflowing starter with great bubbly texture, lifted checkered cloth, and wheat ears, reading cleanly at card scale.",
+ "frame": "All dishes sit cleanly inside the recipe cards at a consistent angle and scale, maintaining strong contrast and readability in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "dishes_hot_1.png"
+}

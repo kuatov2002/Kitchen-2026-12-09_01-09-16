@@ -18,6 +18,7 @@ namespace Kitchen
         public AttackData attack2;       // a variant's or a garnished enemy's own attack
         public string likes = "e";       // the room marker this species prefers (RoomTemplate)
         public bool flies;
+        public int pack = 1;             // how many come at one mark
         [Tooltip("How far into its biome it first appears, 0..1")] public float minDepth;
         public float frequency = 1f;
         public int provision = 1;

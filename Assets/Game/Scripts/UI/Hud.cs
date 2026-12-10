@@ -12,6 +12,11 @@ namespace Kitchen
         public Image soupFill;
         public Image[] baskets;
         public Image filling;
+        public static Hud I { get; private set; }
+        public RectTransform bossBar; public Image bossFill;
+        [System.NonSerialized] public Boss boss; float _bossShown = 1f, _bossIn;
+        void Awake() => I = this;
+        void OnDestroy() { if (I == this) I = null; }
         public Image chip;                        // pale soup just lost: stays a moment, then drains after the real level
         public Sprite basketFull, basketEmpty;
         public HudGadget[] gadgets = System.Array.Empty<HudGadget>();
@@ -35,9 +40,23 @@ namespace Kitchen
 
         void Start() { if (body && !(_group = GetComponent<CanvasGroup>())) _group = gameObject.AddComponent<CanvasGroup>(); _ladleBase = ladle.anchoredPosition; _ladleScale = ladle.localScale; _lastHp = tim ? tim.hp : -1f; }
 
+        /// <summary>The wooden board at the bottom: rises when the fight begins, sinks when the boss has popped.</summary>
+        void BossBar()
+        {
+            if (!bossBar) return;
+            bool on = boss && boss.gameObject.activeSelf && boss.Awake0 && !boss.dead;
+            _bossIn = Mathf.MoveTowards(_bossIn, on ? 1f : 0f, GameTime.RealDelta * 3f);
+            bossBar.gameObject.SetActive(_bossIn > 0f);
+            if (_bossIn <= 0f) { _bossShown = 1f; return; }
+            bossBar.anchoredPosition = new Vector2(bossBar.anchoredPosition.x, Mathf.Lerp(-90f, 62f, 1f - (1f - _bossIn) * (1f - _bossIn)));
+            _bossShown = Mathf.MoveTowards(_bossShown, boss ? Mathf.Clamp01(boss.hp / boss.MaxHp) : 0f, GameTime.RealDelta * 0.6f);
+            bossFill.fillAmount = _bossShown;
+        }
+
         void Update()
         {
             if (!tim || FeelSettings.I == null) return;
+            BossBar();
             if (_group) _group.alpha = Modal.Top && !(Modal.Top is CampfireScreen) ? 0f : 1f;      // a menu has the screen to itself
             float target = Mathf.Clamp01(tim.hp / tim.MaxHp);
             if (hpText) { hpText.enabled = GameSettings.HpNumbers; if (hpText.enabled) hpText.text = Mathf.CeilToInt(tim.hp) + "/" + Mathf.RoundToInt(tim.MaxHp); }

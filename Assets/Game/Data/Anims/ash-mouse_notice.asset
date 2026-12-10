@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: ash-mouse_notice
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: ash-mouse_notice
+  frames:
+  - {fileID: 1315726781, guid: ccef688edd655b74ca1fcd3d200838f2, type: 3}
+  - {fileID: 529698792, guid: ccef688edd655b74ca1fcd3d200838f2, type: 3}
+  frameMs: 6400000096000000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0885}
+  worldScale: 1
+  tops:
+  - {x: 0.0725, y: 0.74508}
+  - {x: 0.07763158, y: 0.64008003}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/ash-mouse/ash-mouse_notice__placeholder.json

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: tim_cleaver_attack-3
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: tim_cleaver_attack-3
+  frames:
+  - {fileID: 477446294, guid: da315ec504cf40c418ba9a049ca348c1, type: 3}
+  - {fileID: 226554712, guid: da315ec504cf40c418ba9a049ca348c1, type: 3}
+  - {fileID: -734965589, guid: da315ec504cf40c418ba9a049ca348c1, type: 3}
+  - {fileID: -1929419474, guid: da315ec504cf40c418ba9a049ca348c1, type: 3}
+  - {fileID: 767608398, guid: da315ec504cf40c418ba9a049ca348c1, type: 3}
+  frameMs: 4300000032000000320000004200000043000000
+  loop: 0
+  hitFrame: 1
+  pivotNorm: {x: 0.5, y: 0.0234}
+  worldScale: 1
+  tops:
+  - {x: -0.01, y: 1.8300959}
+  - {x: 0.06, y: 1.755096}
+  - {x: 0.08, y: 1.750096}
+  - {x: 0.08, y: 1.755096}
+  - {x: 0.0875, y: 1.8250959}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/tim/cleaver/tim_cleaver_attack-3__placeholder.json

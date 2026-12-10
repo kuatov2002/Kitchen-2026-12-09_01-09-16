@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: vfx_crumbs
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: vfx_crumbs
+  frames:
+  - {fileID: 873541824, guid: a451f61c73a6df14b9056f7c37b481b3, type: 3}
+  - {fileID: -1347741650, guid: a451f61c73a6df14b9056f7c37b481b3, type: 3}
+  - {fileID: 75708944, guid: a451f61c73a6df14b9056f7c37b481b3, type: 3}
+  - {fileID: -1065808270, guid: a451f61c73a6df14b9056f7c37b481b3, type: 3}
+  - {fileID: -784484430, guid: a451f61c73a6df14b9056f7c37b481b3, type: 3}
+  frameMs: 3c0000003c0000003c0000003c0000003c000000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.5}
+  worldScale: 1
+  tops:
+  - {x: -0.0175, y: 0.185}
+  - {x: -0.098749995, y: 0.19999999}
+  - {x: -0.11266666, y: 0.19}
+  - {x: -0.1575, y: 0.16}
+  - {x: -0.1875, y: 0.099999994}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/vfx/vfx_crumbs__placeholder.json

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the character reference, layer palette, and required pose with clean dark brown outlines and flat cel shading.",
+ "frame": "The skeleton guest scales properly next to Tim and maintains strong value contrast against the background in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "skeleton_1.png"
+}

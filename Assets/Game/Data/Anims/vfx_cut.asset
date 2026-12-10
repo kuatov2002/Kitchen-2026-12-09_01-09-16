@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: vfx_cut
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: vfx_cut
+  frames:
+  - {fileID: 320457048, guid: a98504b79656a814a8b57f61ae6826c8, type: 3}
+  - {fileID: -806120755, guid: a98504b79656a814a8b57f61ae6826c8, type: 3}
+  - {fileID: -2087409494, guid: a98504b79656a814a8b57f61ae6826c8, type: 3}
+  frameMs: 320000003200000032000000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.5}
+  worldScale: 1
+  tops:
+  - {x: -0.08, y: 0.21}
+  - {x: 0.015, y: 0.36499998}
+  - {x: 0.024999999, y: 0.38}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/vfx/vfx_cut__placeholder.json

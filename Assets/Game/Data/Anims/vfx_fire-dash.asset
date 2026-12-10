@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: vfx_fire-dash
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: vfx_fire-dash
+  frames:
+  - {fileID: 1707916309, guid: 4765cc16f7e550949a1f8ec870da255e, type: 3}
+  - {fileID: 1766621668, guid: 4765cc16f7e550949a1f8ec870da255e, type: 3}
+  - {fileID: -1050257199, guid: 4765cc16f7e550949a1f8ec870da255e, type: 3}
+  - {fileID: -1723868862, guid: 4765cc16f7e550949a1f8ec870da255e, type: 3}
+  frameMs: 50000000500000005000000050000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0781}
+  worldScale: 1
+  tops:
+  - {x: -0.22999999, y: 0.535032}
+  - {x: -0.2825, y: 0.61003196}
+  - {x: -0.19, y: 0.550032}
+  - {x: -0.1375, y: 0.475032}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/vfx/vfx_fire-dash__placeholder.json

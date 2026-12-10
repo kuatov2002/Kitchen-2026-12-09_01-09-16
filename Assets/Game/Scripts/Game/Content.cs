@@ -46,6 +46,7 @@ namespace Kitchen
         public static Content I;
         public List<DishData> dishes = new();
         public List<UtensilData> utensils = new();
+        public List<WeaponData> weapons = new();
         public List<EnemyData> enemies = new();
         public List<BiomeData> biomes = new();
         public List<UpgradeData> upgrades = new();
@@ -64,7 +65,7 @@ namespace Kitchen
         {
             if (!I || string.IsNullOrEmpty(name)) return null;
             if (I._sprites == null || I._sprites.Count == 0) { I._sprites = new(); foreach (var s in I.sprites) if (s) I._sprites[s.name] = s; }
-            return I._sprites.TryGetValue(name, out var r) ? r : null;
+            return I._sprites.TryGetValue(name, out var r) ? r : name.StartsWith("goods_trophy_") ? Spr(name.Substring(6)) : null;
         }
 
         public static Texture2D Tex(string name)
@@ -76,6 +77,7 @@ namespace Kitchen
 
         public static DishData Dish(string id) => I.dishes.Find(d => d.id == id);
         public static UtensilData Utensil(string id) => I.utensils.Find(d => d.id == id);
+        public static WeaponData Weapon(string id) => I.weapons.Find(d => d.id == id) ?? (I.weapons.Count > 0 ? I.weapons[0] : null);
         public static EnemyData Enemy(string id) => I.enemies.Find(d => d.id == id);
         public static BiomeData Biome(string id) => I.biomes.Find(d => d.id == id);
         public static UpgradeData Upgrade(string id) => I.upgrades.Find(d => d.id == id);

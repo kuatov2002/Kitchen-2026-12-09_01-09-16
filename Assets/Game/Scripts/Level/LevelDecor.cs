@@ -22,7 +22,7 @@ namespace Kitchen
             return r;
         }
 
-        static SpriteRenderer Stretch(Transform root, string sprite, Rect r, int order)
+        public static SpriteRenderer Stretch(Transform root, string sprite, Rect r, int order)
         {
             var sr = Put(root, sprite, r.center, order);
             if (!sr) return null;

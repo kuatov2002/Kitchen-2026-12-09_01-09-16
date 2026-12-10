@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: oven-basilisk_closed
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: oven-basilisk_closed
+  frames:
+  - {fileID: 1060421844, guid: 6da8a8afe190fd644916d08c13401126, type: 3}
+  - {fileID: -1628994053, guid: 6da8a8afe190fd644916d08c13401126, type: 3}
+  frameMs: c8000000c8000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0341}
+  worldScale: 2
+  tops:
+  - {x: -1.185, y: 3.369872}
+  - {x: -1.185, y: 3.409872}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/bosses/oven-basilisk/oven-basilisk_closed__placeholder.json

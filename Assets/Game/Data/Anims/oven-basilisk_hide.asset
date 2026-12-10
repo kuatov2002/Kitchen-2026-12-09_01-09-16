@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: oven-basilisk_hide
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: oven-basilisk_hide
+  frames:
+  - {fileID: -397600267, guid: e2633c9e5e12b834291c75a37053f2c1, type: 3}
+  - {fileID: -1408061166, guid: e2633c9e5e12b834291c75a37053f2c1, type: 3}
+  - {fileID: -1789066013, guid: e2633c9e5e12b834291c75a37053f2c1, type: 3}
+  frameMs: 780000007800000078000000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0341}
+  worldScale: 2
+  tops:
+  - {x: -1.185, y: 4.389872}
+  - {x: -1.185, y: 3.889872}
+  - {x: -1.185, y: 3.509872}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/bosses/oven-basilisk/oven-basilisk_hide__placeholder.json

@@ -1,0 +1,26 @@
+{
+ "name": "oven-salamander_idle",
+ "frame_ms": [
+  150,
+  150,
+  150,
+  150
+ ],
+ "fps": 7,
+ "loop": true,
+ "hit_frame": null,
+ "cell_size": [
+  704,
+  704
+ ],
+ "sheet": "oven-salamander_idle_sheet__placeholder.png",
+ "sheet_layout": "1 row, Grid by Cell Size",
+ "pivot": {
+  "x_px": 352,
+  "y_px_from_top": 650,
+  "x_norm": 0.5,
+  "y_norm_from_bottom": 0.0767
+ },
+ "world_scale": 1.0,
+ "placeholder": true
+}

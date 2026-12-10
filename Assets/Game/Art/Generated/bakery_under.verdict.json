@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Cleanly matches the bakery brick style and dark ochre-brown palette with no top highlight rim, strict side view, and seamless horizontal tiling. The soot drips and tufts read clearly without competing with foreground elements.",
+ "frame": "The ceiling strip is omitted or placed off-screen by the test layout script, while the characters and magenta danger bar remain clear in colour and greyscale.",
+ "attempt": 4,
+ "sheet": "b_strips_4.png"
+}

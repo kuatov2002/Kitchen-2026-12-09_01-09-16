@@ -31,6 +31,7 @@ namespace Kitchen
         [Tooltip("0 light, 1 heavy, 2 plop, 3 the answer. After a windup's point of no return a light enemy needs 1, an armoured one 2.")] public int power;
         [Tooltip("Upward speed given to light enemies")] public float launch;
         [Tooltip("A light enemy thrown by this hit knocks over whoever it flies into")] public bool bowls;
+        [Tooltip("Notches of the cleaver this blow leaves on the body: each one makes the next cleaver blow 8% stronger")] public int cuts;
         public Vector2 hitboxOffset = new(0.9f, 0.9f);
         public Vector2 hitboxSize = new(1.6f, 1.4f);
 

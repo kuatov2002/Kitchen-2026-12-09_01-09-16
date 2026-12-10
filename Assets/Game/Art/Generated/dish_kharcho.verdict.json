@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Appetizing soup with clear beef, rice, walnuts, and herbs, matching the thick dark brown outline and warm cel-shaded palette.",
+ "frame": "All dishes sit cleanly inside the recipe cards at a consistent angle and scale, maintaining strong contrast and readability in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "dishes_hot_1.png"
+}

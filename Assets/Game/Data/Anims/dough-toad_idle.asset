@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: dough-toad_idle
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: dough-toad_idle
+  frames:
+  - {fileID: -1419836459, guid: d5eac4f48f08b9d46a4c373ecc25a827, type: 3}
+  - {fileID: -108024441, guid: d5eac4f48f08b9d46a4c373ecc25a827, type: 3}
+  - {fileID: 1033670976, guid: d5eac4f48f08b9d46a4c373ecc25a827, type: 3}
+  - {fileID: -533672677, guid: d5eac4f48f08b9d46a4c373ecc25a827, type: 3}
+  - {fileID: -2115410155, guid: d5eac4f48f08b9d46a4c373ecc25a827, type: 3}
+  - {fileID: 268686788, guid: d5eac4f48f08b9d46a4c373ecc25a827, type: 3}
+  frameMs: 7d0000007d0000007d0000007d0000007d0000007d000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0493}
+  worldScale: 1
+  tops:
+  - {x: -0.14, y: 1.495128}
+  - {x: -0.125, y: 1.515128}
+  - {x: -0.341875, y: 1.6051279}
+  - {x: -0.1525, y: 1.510128}
+  - {x: -0.2225, y: 1.485128}
+  - {x: -0.205, y: 1.4801279}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/dough-toad/dough-toad_idle__placeholder.json

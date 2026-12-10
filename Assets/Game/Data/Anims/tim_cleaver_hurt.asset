@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: tim_cleaver_hurt
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: tim_cleaver_hurt
+  frames:
+  - {fileID: -308066581, guid: 6d069956105d00541acb2d043d3b1d8e, type: 3}
+  - {fileID: 940101993, guid: 6d069956105d00541acb2d043d3b1d8e, type: 3}
+  - {fileID: -1578040786, guid: 6d069956105d00541acb2d043d3b1d8e, type: 3}
+  - {fileID: 697503255, guid: 6d069956105d00541acb2d043d3b1d8e, type: 3}
+  frameMs: 53000000530000005300000053000000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0234}
+  worldScale: 1
+  tops:
+  - {x: -0.2825, y: 2.205096}
+  - {x: -0.195, y: 2.215096}
+  - {x: -0.13, y: 1.8200959}
+  - {x: -0.01, y: 1.8350959}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/tim/cleaver/tim_cleaver_hurt__placeholder.json

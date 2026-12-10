@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Vibrant yellow mustard, thick glossy drip, and three cute flames on the rim match the description and approved icon style seamlessly.",
+ "frame": "All dishes sit cleanly inside the recipe cards at a consistent angle and scale, maintaining strong contrast and readability in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "dishes_hot_1.png"
+}

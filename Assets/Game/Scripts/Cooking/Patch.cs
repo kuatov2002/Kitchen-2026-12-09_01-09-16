@@ -7,7 +7,7 @@ namespace Kitchen
     /// broken jam. Tim's own work on enemies; jam and honey stick to everyone, Tim included (slower, never hurt).</summary>
     public class Patch
     {
-        public enum Kind { Fire, Ferment, Caramel, Jam, Honey, Flour, Frost, Oil }
+        public enum Kind { Fire, Ferment, Caramel, Jam, Honey, Flour, Frost, Oil, Dough }
 
         static readonly Stack<Patch> Free = new();
         public static readonly List<Patch> Active = new();
@@ -23,7 +23,7 @@ namespace Kitchen
 
         Rect Area => new(pos.x - width * 0.5f, pos.y - 0.1f, width, height);
 
-        static readonly string[] Puddle = { null, null, "puddle_caramel", "puddle_jam", "puddle_honey", null, "puddle_frost", "puddle_oil" };
+        static readonly string[] Puddle = { null, null, "puddle_caramel", "puddle_jam", "puddle_honey", null, "puddle_frost", "puddle_oil", "puddle_dough" };
 
         public static Patch Put(Kind kind, Vector2 at, float width, float life, float power = 1f, float height = -1f)
         {
@@ -61,7 +61,8 @@ namespace Kitchen
         public static void Burst(Enemy source, Vector2 at, float power)
         {
             var under = Arena.I.SurfaceBelow(at.x, at.y + 0.2f);
-            Put(Kind.Ferment, new Vector2(at.x, under != null && at.y - under.Top < 2.5f ? under.Top : at.y - 0.8f), 3.4f, 1.4f, power * 0.5f);
+            float wide = DishEffects.Has("starter") ? 1.33f : 1f; int infect = wide > 1f ? 2 : 1;
+            Put(Kind.Ferment, new Vector2(at.x, under != null && at.y - under.Top < 2.5f ? under.Top : at.y - 0.8f), 3.4f * wide, 1.4f, power * 0.5f);
             Fx.I?.Shake(0.25f, Vector2.up);
             Sfx.I?.Play("ferment_pop", 0.95f, x: at.x);
             if (CombatLog.Enabled) CombatLog.Add("dish", "ferment_burst");
@@ -70,9 +71,9 @@ namespace Kitchen
             {
                 if (i >= Combat.Enemies.Count) continue;
                 var e = Combat.Enemies[i];
-                if (e == source || e.dead || !e.Targetable || (e.Center - at).sqrMagnitude > 2.3f * 2.3f) continue;
+                if (e == source || e.dead || !e.Targetable || (e.Center - at).sqrMagnitude > 2.3f * 2.3f * wide * wide) continue;
                 e.TakeHit(new HitInfo { team = Team.Player, damage = 10f * power, point = e.Center, dir = e.Center.x >= at.x ? 1 : -1, knockDistance = 0.5f, knockTime = 0.15f, stun = 0.25f, power = 1, hitstopFrames = 2, source = "ferment" });
-                if (!e.dead) e.status.AddFerment(1, power);
+                if (!e.dead) e.status.AddFerment(infect, power * (wide > 1f ? Cookbook.Power("starter") : 1f));
             }
             if (DishEffects.Has("kimchi_bomb")) Put(Kind.Fire, new Vector2(at.x, under != null ? under.Top : at.y), 2.8f, 2f, Cookbook.Power("kimchi_bomb") * 8f);
             if (DishEffects.Has("caramel_kvass") && under != null) Put(Kind.Caramel, new Vector2(at.x, under.Top), 3f, 4f);
@@ -91,7 +92,7 @@ namespace Kitchen
                 if (p._sr && p._go.activeSelf) { var c = p._sr.color; c.a = Mathf.Clamp01((p.life - p._t) / 0.4f) * Mathf.Clamp01(p._t / 0.08f + 0.3f); p._sr.color = c; }
                 if (p._t >= p.life) { Active.RemoveAt(i); p.Drop(); continue; }
                 var area = p.Area;
-                if (tim && tim.Grounded && p.kind is Kind.Jam or Kind.Honey && area.Overlaps(tim.Hurtbox)) tim.Footing = Mathf.Min(tim.Footing, p.kind == Kind.Honey ? 0.5f : 0.6f);
+                if (tim && tim.Grounded && (p.kind is Kind.Jam or Kind.Honey or Kind.Dough) && area.Overlaps(tim.Hurtbox)) tim.Footing = Mathf.Min(tim.Footing, p.kind == Kind.Jam ? 0.6f : 0.5f);
                 if (p._tick > 0f) continue;
                 p._tick = 0.25f;
                 for (int k = Combat.Enemies.Count - 1; k >= 0; k--)
@@ -106,6 +107,7 @@ namespace Kitchen
                         case Kind.Caramel: e.status.Caramelize(1f); break;
                         case Kind.Jam: e.status.Slow(0.4f, 0.6f); break;
                         case Kind.Honey: if (e.data.id != "honey-slime") e.status.Slow(0.4f, 0.5f); break;
+                        case Kind.Dough: if (e.data.id != "dough-toad") e.status.Slow(0.4f, 0.5f); break;
                         case Kind.Flour: e.status.Blinded(0.5f); break;
                         case Kind.Frost: e.status.Chill(p.power); break;
                         case Kind.Oil: e.status.Wetten(1f); break;

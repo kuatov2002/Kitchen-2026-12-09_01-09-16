@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Crisp shapes, golden tips, and caramel drip match the prompt and approved food references.",
+ "frame": "All icons fit the recipe cards at proper scale and remain clearly readable in both color and greyscale without interfering with characters or UI.",
+ "attempt": 1,
+ "sheet": "dishes_sweet_1.png"
+}

@@ -18,8 +18,37 @@ namespace Kitchen
         public bool Sticky => _caramelT > 0f;
         public bool Frozen => _frozenT > 0f;
         public int Ferment => _ferm;
-        public bool Blind => _blindT > 0f;       // flour in the eyes: it has lost Tim
+        public bool Blind => _blindT > 0f && !_e.IsBoss;       // flour in the eyes: it has lost Tim
         public bool Any => Burning || Wet || Sticky || Frozen || _ferm > 0 || _frost > 0f;
+
+        public const int CutsMax = 5;
+        public int Cuts { get; private set; }
+        float _cutT; readonly SpriteRenderer[] _notches = new SpriteRenderer[CutsMax];
+        /// <summary>A notch of the cleaver, drawn on the body as a cream stroke; three seconds without a new one and they close.</summary>
+        public void Cut(int n)
+        {
+            if (_e.dead) return;
+            Cuts = Mathf.Min(CutsMax, Cuts + n); _cutT = 3f;
+            Notches();
+        }
+        void Notches()
+        {
+            for (int i = 0; i < CutsMax; i++)
+            {
+                if (i >= Cuts) { if (_notches[i]) _notches[i].enabled = false; continue; }
+                if (!_notches[i])
+                {
+                    var go = new GameObject("notch"); go.transform.SetParent(_e.transform, false);
+                    _notches[i] = go.AddComponent<SpriteRenderer>(); _notches[i].sprite = CombatWorld.I.projectileSprite; _notches[i].sharedMaterial = _e.spriteRenderer.sharedMaterial;
+                    _notches[i].color = new Color(1f, 0.957f, 0.878f);
+                }
+                var s = _notches[i]; var b = s.sprite.bounds.size;
+                s.enabled = true; s.sortingOrder = _e.spriteRenderer.sortingOrder + 1;
+                s.transform.localPosition = new Vector3((i - 2f) * 0.14f * _e.body.size.x, _e.body.size.y * (0.45f + (i % 2 == 0 ? 0.07f : -0.05f)), 0f);
+                s.transform.localRotation = Quaternion.Euler(0f, 0f, 62f);
+                s.transform.localScale = new Vector3(0.34f / b.x, 0.055f / b.y, 1f);
+            }
+        }
 
         float _cloudT = -99f;
         /// <summary>A cloud ferments a body in steps of half a second.</summary>
@@ -33,18 +62,19 @@ namespace Kitchen
         {
             get
             {
-                if (Frozen) return 0f;
+                if (Frozen && !_e.IsBoss) return 0f;
                 float p = 1f;
                 if (Sticky) p = Mathf.Min(p, _caramelK);
                 if (_slowT > 0f) p = Mathf.Min(p, _slowK);
                 if (_frost > 0f) p = Mathf.Min(p, 1f - 0.35f * _frost / FrostMax);
-                return p;
+                return _e.IsBoss ? Mathf.Max(p, 0.8f) : p;       // nothing holds a boss, it only drags its feet a little
             }
         }
 
         public void Reset()
         {
             _burnT = _wetT = _caramelT = _fermT = _frost = _frozenT = _slowT = _blindT = 0f; _ferm = 0;
+            Cuts = 0; Notches();
             DropLoop();
         }
 
@@ -103,7 +133,8 @@ namespace Kitchen
 
         public void Tick(float dt)
         {
-            if (_e.dead) { DropLoop(); return; }
+            if (_e.dead) { if (Cuts > 0) { Cuts = 0; Notches(); } DropLoop(); return; }
+            if (Cuts > 0 && (_cutT -= dt) <= 0f) { Cuts = 0; Notches(); }
             _wetT -= dt; _caramelT -= dt; _slowT -= dt; _blindT -= dt;
             if (_frozenT > 0f) _frozenT -= dt;
             if (_frostT > 0f) _frostT -= dt; else _frost = Mathf.Max(0f, _frost - 30f * dt);

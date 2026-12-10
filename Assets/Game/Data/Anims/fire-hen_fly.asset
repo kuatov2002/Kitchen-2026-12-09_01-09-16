@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: fire-hen_fly
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: fire-hen_fly
+  frames:
+  - {fileID: 1020242041, guid: b464b7837f095874db13829345fe2cf7, type: 3}
+  - {fileID: 477811381, guid: b464b7837f095874db13829345fe2cf7, type: 3}
+  - {fileID: -1417425484, guid: b464b7837f095874db13829345fe2cf7, type: 3}
+  - {fileID: -1249216470, guid: b464b7837f095874db13829345fe2cf7, type: 3}
+  frameMs: 46000000460000004600000046000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0972}
+  worldScale: 1
+  tops:
+  - {x: 0.25, y: 1.250064}
+  - {x: 0.2025, y: 1.2150639}
+  - {x: 0.1775, y: 1.250064}
+  - {x: 0.1475, y: 1.265064}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/fire-hen/fire-hen_fly__placeholder.json

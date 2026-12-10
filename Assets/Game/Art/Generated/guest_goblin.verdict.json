@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the approved character sheet and style guide with clean dark-brown outlines, flat cel shading, and an expressive readable silhouette at game size.",
+ "frame": "The goblin sits cleanly on the floor plane at the proper scale relative to Tim and reads clearly against the dark background in both colour and greyscale.",
+ "attempt": 2,
+ "sheet": "goblin_2.png"
+}

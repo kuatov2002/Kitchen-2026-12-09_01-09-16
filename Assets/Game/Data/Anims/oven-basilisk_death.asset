@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: oven-basilisk_death
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: oven-basilisk_death
+  frames:
+  - {fileID: -1775850147, guid: b2936bfc7560f2349960a668a7c44339, type: 3}
+  - {fileID: 556957641, guid: b2936bfc7560f2349960a668a7c44339, type: 3}
+  - {fileID: -224765135, guid: b2936bfc7560f2349960a668a7c44339, type: 3}
+  - {fileID: 2045926992, guid: b2936bfc7560f2349960a668a7c44339, type: 3}
+  - {fileID: 703922958, guid: b2936bfc7560f2349960a668a7c44339, type: 3}
+  frameMs: 96000000c8000000fa0000002c01000058020000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0341}
+  worldScale: 2
+  tops:
+  - {x: -1.16, y: 4.719872}
+  - {x: -1.13, y: 4.579872}
+  - {x: 0.65999997, y: 4.519872}
+  - {x: -0.35999998, y: 3.639872}
+  - {x: 0.69, y: 2.8198721}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/bosses/oven-basilisk/oven-basilisk_death__placeholder.json

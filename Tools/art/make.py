@@ -4,12 +4,13 @@
   python Tools/art/make.py --only coin,spice     # these names (a pair such as chest + chest_open is drawn together)
   python Tools/art/make.py --only coin --force   # draw again even if it is already there
   python Tools/art/make.py --only coin --recut   # cut and judge the last drawn sheet again, no new drawing (--recut 2: sheet number 2)
-  python Tools/art/make.py --sheet               # only the contact sheet Recordings/game/slice/art.png
+  python Tools/art/make.py --sheet               # only the contact sheet Recordings/game/<stage>/art.png
   python Tools/art/make.py --test                # self-check of the cutting code, no requests
 
 Drawing: gpt-6.2-astra through LiteLLM (Responses API, image_generation). Judge: gemini-4-carbon, sees the pictures, approved
 references and a game frame built here at 74 px per unit. LITELLM_BASE_URL and LITELLM_API_KEY come from the environment.
-Passed: Assets/Game/Art/Generated/<name>.png + <name>.verdict.json. Drafts, prompts, frames: Recordings/game/slice/art/.
+Passed: Assets/Game/Art/Generated/<name>.png + <name>.verdict.json. Drafts, prompts, frames: Recordings/game/<stage>/art/;
+the stage and its first row of the table are named at the top of prompts.json.
 Sheets, references and clearer descriptions live in Tools/art/prompts.json; a row with no sheet there gets one by its group.
 """
 import argparse
@@ -29,7 +30,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 
 import frames
-from common import CONF, OUT, REFS, ROOT, TABLE, WORK, final_path, fit, hsv, rows
+from common import CONF, OUT, REFS, ROOT, STAGE, TABLE, WORK, final_path, fit, hsv, rows
 
 DRAW, JUDGE = 'gpt-6.2-astra', 'gemini-4-carbon'
 LOCK = threading.Lock()
@@ -215,21 +216,23 @@ def seam_ratio(im, axis):
     return float(joint / max(np.percentile(inner, 90), 0.5)) if joint > 4 else 0.0
 
 
-def make_tile(im, mode, as_drawn=False, trim=0):
+def make_tile(im, mode, as_drawn=None, trim=0):
+    """as_drawn: True or the names of the axes along which the drawing already repeats; None: decide by its edges; False: always look for the period."""
     a = np.array(im).astype(np.float32)
     a[..., :3] *= a[..., 3:] / 255
     for axis, n in ((1, 'x'), (0, 'y')):
         if n in mode:
+            drawn = as_drawn is True or bool(as_drawn) and n in as_drawn
             cover = (a[..., 3] > 128).sum(1 - axis)
             full = np.where(cover > cover.max() * 0.5)[0]
-            edge = 4 + int(trim * len(full))            # the outermost lines are often dirty, a post has an outlined end
+            edge = (0 if drawn else 4) + int(trim * len(full))            # the outermost lines are often dirty, a post has an outlined end
             a = np.take(a, range(full[0] + edge, full[-1] + 1 - edge), axis)
             first, last = np.take(a, [0], axis), np.take(a, [-1], axis)
-            if as_drawn or np.abs(first - last).mean() < (3 if mode == 'y' else 10):        # the model drew it repeating: only even out the tone at the joint
+            if drawn or as_drawn is None and np.abs(first - last).mean() < (3 if mode == 'y' else 10):        # the model drew it repeating: only even out the tone at the joint
                 n, shape = a.shape[axis], [1, 1, 1]
                 shape[axis] = n
                 k = np.clip(1 - np.minimum(np.arange(n), np.arange(n)[::-1]) / (n / 70), 0, 1) / 2 * np.where(np.arange(n) < n / 2, -1, 1)
-                if as_drawn:
+                if drawn:
                     continue
                 step = ndimage.gaussian_filter1d(first - last, min(40, a.shape[1 - axis] / 50), axis=1 - axis, mode='wrap')     # smooth, or it leaves streaks
                 a = np.clip(a + step * k.reshape(shape), 0, 255)
@@ -237,6 +240,19 @@ def make_tile(im, mode, as_drawn=False, trim=0):
                 a = wrap(a, axis)
     a[..., :3] = a[..., :3] * 255 / np.maximum(a[..., 3:], 1)
     return Image.fromarray(np.clip(a + 0.5, 0, 255).astype(np.uint8))
+
+
+def between_bricks(im, want):
+    """The piece of a brick strip from the middle of one upright joint to the middle of another, as near as possible to this width to height."""
+    a = np.array(im).astype(float)
+    dark = 255 - a[..., :3].mean(2) * a[..., 3] / 255 - (255 - a[..., 3])           # empty pixels are no joint
+    line = ndimage.gaussian_filter1d((np.where(a[..., 3] > 128, dark, 0)).sum(0) / np.maximum((a[..., 3] > 128).sum(0), 1), 2)
+    at = [x for x in range(3, len(line) - 3) if line[x] == line[x - 3:x + 4].max() and line[x] > np.median(line) + 0.5 * (line.max() - np.median(line))]
+    pairs = [(abs(np.log((q - p) / im.height / want)) + np.abs(a[:, p] - a[:, q]).mean() / 60, p, q) for p in at for q in at if q - p > im.height]
+    if not pairs:
+        return im
+    _, p, q = min(pairs)
+    return im.crop((p, 0, q, im.height))
 
 
 def band(im, which):
@@ -320,7 +336,9 @@ def finish(row, raw):
         h = round(im.width * row['h'] / row['w'])
         below = round((im.height - h) * c['crop'])
         im = im.crop((0, im.height - h - below, im.width, im.height - below))
-    if tile == 'x' and im.width > 1.3 * im.height * row['w'] / row['h']:       # too long a strip: a shorter piece of it, not a squashed one
+    if c.get('bricks'):
+        im = between_bricks(im, row['w'] / row['h'])
+    elif tile == 'x' and im.width > 1.3 * im.height * row['w'] / row['h']:       # too long a strip: a shorter piece of it, not a squashed one
         im = im.crop((0, 0, int(1.2 * im.height * row['w'] / row['h']), im.height))
     if 'flat' in c:
         im = flat(im, c['flat'])
@@ -340,7 +358,7 @@ def finish(row, raw):
         return im, f'{share:.0%} of it is magenta or hot pink, which is forbidden: use plum, brick red or orange instead'
     im = snap_magenta(im)
     for axis, n in ((1, 'x'), (0, 'y')):
-        if n in tile and not c.get('as_drawn') and seam_ratio(im, axis) > 2.5:
+        if n in tile and not (c.get('as_drawn') is True or n in (c.get('as_drawn') or '')) and seam_ratio(im, axis) > 2.5:
             return im, f'a visible joint when repeated along {n} ({seam_ratio(im, axis):.1f})'
     return im, None
 
@@ -561,7 +579,7 @@ def main():
                     failed.update({n: str(e) for n in mine})
         for n, why in failed.items():
             print(f'NOT DONE {n}: {why}')
-    frames.overview(os.path.join(ROOT, 'Recordings', 'game', 'slice', 'art.png'))
+    frames.overview(os.path.join(STAGE, 'art.png'))
 
 
 if __name__ == '__main__':

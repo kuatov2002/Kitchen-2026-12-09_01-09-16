@@ -112,10 +112,12 @@ namespace Kitchen
         {
             Clean();
             string id = Run.place == "kitchen" ? "kitchen" : Run.biome;
+            tim.Equip(Content.Weapon(Run.weapon));
             Where = Run.place;
+            Meta.SetFlag("been:" + Run.biome);
             Build(id, Run, Meta.runs == 1 && Run.place == "biome" && Run.route.Count == 1);
             hud.Show(true);
-            Sfx.I?.Ambient("ambient_" + (Run.place == "kitchen" ? "kitchen" : Run.biome), 0.5f);
+            Sfx.I?.Ambient("ambient_" + (Run.place == "kitchen" ? "kitchen" : Content.Biome(Run.biome).Skin), 0.5f);
             if (save) SaveSystem.Save(Run);
         }
 
@@ -136,6 +138,7 @@ namespace Kitchen
             if (Run == null) { if (next == "run") StartRun(); return; }
             Provision.CollectAll();
             if (Run.place == "kitchen") next = Run.nextBiome;
+            if (Run.place == "biome" && next == "home" && Content.Biome(Run.biome).boss != "") { EndRun("win"); return; }      // past the last boss the lift is right there
             if (Run.place == "biome")
             {
                 Telemetry.Log("biome_done", Run.biome, Mathf.RoundToInt(Run.biomeTime).ToString());
@@ -183,7 +186,7 @@ namespace Kitchen
         {
             Clean();
             Where = "tavern"; Run = null;
-            hud.Show(false);
+            hud.Show(false); tim.Equip(Content.Weapon(Meta.weapon));
             Build("tavern", new RunSave { biome = "tavern", seed = 7 }, false);
             Sfx.I?.Ambient("ambient_tavern", 0.5f);
             Tavern.Arrive(Level);
@@ -208,7 +211,7 @@ namespace Kitchen
         {
             if (Level) { Level.gameObject.SetActive(false); Destroy(Level.gameObject); Level = null; }
             EnemyPool.I?.ClearAll();
-            Telegraphs.I?.ClearAll(); Provision.ClearAll(); Projectile.ClearAll(); Patch.ClearAll(); Utensils.Reset(); DishEffects.Reset();
+            Telegraphs.I?.ClearAll(); Provision.ClearAll(); Projectile.ClearAll(); Patch.ClearAll(); Utensils.Reset(); Boomerang.ClearAll(); Blaze.ClearAll(); DishEffects.Reset();
             Fx.I?.ClearAll();
             TimeManager.I?.ClearAll();
             Arena.I?.Clear();
@@ -249,6 +252,7 @@ namespace Kitchen
             List<RunDish> Roll()
             {
                 var o = Cookbook.Offer(Run, Content.I.dishes, Meta.recipes, new System.Random(Run.seed + fire.id * 101 + Run.rerolls * 7919), cards, seen);
+                if (Run.fires == 0 && Meta.Upgrade("scale_pot") > 0) foreach (var d in o) d.rarity = Mathf.Max(d.rarity, 1);
                 return o;
             }
             var offer = Roll();

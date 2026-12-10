@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the iron palette, layer outline rules, and description, and repeats vertically without visible seams.",
+ "frame": "Scale matches Tim well, and characters and the danger bar remain clear against both assets in color and greyscale.",
+ "attempt": 1,
+ "sheet": "b_uprights_1.png"
+}

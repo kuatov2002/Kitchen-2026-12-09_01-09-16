@@ -19,6 +19,23 @@ def default_pose():
                 pan=('shoulder', 160), eyes='half', mouth='flat', smear=None, head=0, stretch=1.0)
 
 
+def draw_pan(cv, hand, ang):
+    L = C['line']
+    tip = pol(hand, PAN_HANDLE, ang)
+    ctr = pol(hand, PAN_HANDLE + PAN_R, ang)
+    hm = cv.new_mask(); cv.capsule(hm, pol(hand, -10, ang), tip, 7, 8)
+    cv.part(hm, C['pan_dk'], L, 4)
+    dm = cv.new_mask(); cv.ellipse(dm, ctr, PAN_R, PAN_R)
+    cv.part(dm, C['pan_rim'], L, 4)
+    im = cv.new_mask(); cv.ellipse(im, ctr, PAN_R - 8, PAN_R - 8)
+    cv.part(im, C['pan_dk'], None, 0)
+    gm = cv.new_mask(); cv.ellipse(gm, (ctr[0] + 8, ctr[1] - 8), PAN_R - 22, PAN_R - 22)
+    cv.part(gm, C['pan'], None, 0)
+
+
+WEAPON = draw_pan   # painter(cv, hand, ang, ...) of the weapon in the frames; demo_anims.py swaps in the cleaver
+
+
 def draw(p):
     cv = Canvas(512, 512)
     L = C['line']
@@ -58,28 +75,15 @@ def draw(p):
         cv.part(cm, C['shirt'], L, 3)
         return hand
 
-    def pan(hand, ang):
-        tip = pol(hand, PAN_HANDLE, ang)
-        ctr = pol(hand, PAN_HANDLE + PAN_R, ang)
-        hm = cv.new_mask(); cv.capsule(hm, pol(hand, -10, ang), tip, 7, 8)
-        cv.part(hm, C['pan_dk'], L, 4)
-        dm = cv.new_mask(); cv.ellipse(dm, ctr, PAN_R, PAN_R)
-        cv.part(dm, C['pan_rim'], L, 4)
-        im = cv.new_mask(); cv.ellipse(im, ctr, PAN_R - 8, PAN_R - 8)
-        cv.part(im, C['pan_dk'], None, 0)
-        gm = cv.new_mask(); cv.ellipse(gm, (ctr[0] + 8, ctr[1] - 8), PAN_R - 22, PAN_R - 22)
-        cv.part(gm, C['pan'], None, 0)
-        return ctr
-
-    pan_mode, pan_ang = p['pan']
+    pan_mode, *pan_args = p['pan']
     # back layers
     hand_b = pol(pol(sh_b, UPPER, p['armB'][0]), FORE, p['armB'][1])
     if pan_mode == 'shoulder':
         hand_f_pre = pol(pol(sh_f, UPPER, p['armF'][0]), FORE, p['armF'][1])
-        pan(hand_f_pre, pan_ang)
+        WEAPON(cv, hand_f_pre, *pan_args)
     arm(sh_b, p['armB'], False)
     if pan_mode == 'back_hand':
-        pan(hand_b, pan_ang)
+        WEAPON(cv, hand_b, *pan_args)
     leg((hip[0] - 6, hip[1]), p['legB'], C['pants_dk'], False)
     # torso
     tm = cv.new_mask()
@@ -148,7 +152,7 @@ def draw(p):
     # front arm + pan in hand
     hand_f = arm(sh_f, p['armF'], True) if pan_mode != 'chest' else None
     if pan_mode == 'hand':
-        pan(hand_f, pan_ang)
+        WEAPON(cv, hand_f, *pan_args)
         hm2 = cv.new_mask(); cv.ellipse(hm2, hand_f, 12, 12); cv.part(hm2, C['skin'], L, 3)
     if p.get('food'):
         fdm = cv.new_mask(); cv.ellipse(fdm, p['food'], 15, 11)
@@ -275,14 +279,17 @@ def draw_ball(angle):
     def rot(dx, dy):
         a = math.radians(angle)
         return (c[0] + dx * math.cos(a) - dy * math.sin(a), c[1] + dx * math.sin(a) + dy * math.cos(a))
-    pm = cv.new_mask(); cv.ellipse(pm, rot(-46, -30), 36, 36); cv.part(pm, C['pan_rim'], L, 4)
-    pi = cv.new_mask(); cv.ellipse(pi, rot(-46, -30), 28, 28); cv.part(pi, C['pan_dk'])
+    if WEAPON is draw_pan:
+        pm = cv.new_mask(); cv.ellipse(pm, rot(-46, -30), 36, 36); cv.part(pm, C['pan_rim'], L, 4)
+        pi = cv.new_mask(); cv.ellipse(pi, rot(-46, -30), 28, 28); cv.part(pi, C['pan_dk'])
     b = cv.new_mask(); cv.ellipse(b, c, R, R); cv.part(b, C['apron'], L, 4)
     lg = cv.new_mask(); cv.capsule(lg, rot(-10, 30), rot(34, 26), 18); cv.part(lg, C['pants'], L, 4)
     bt = cv.new_mask(); cv.ellipse(bt, rot(40, 18), 16, 14); cv.part(bt, shade(C['hair'], 0.95), L, 4)
     sh = cv.new_mask(); cv.ellipse(sh, rot(-6, -24), 30, 22); cv.part(sh, C['shirt'], L, 4)
     hd = cv.new_mask(); cv.ellipse(hd, rot(24, -32), 26, 26); cv.part(hd, C['skin'], L, 4)
     bd = cv.new_mask(); cv.ellipse(bd, rot(18, -44), 26, 16); cv.part(bd, C['band'], L, 4)
+    if WEAPON is not draw_pan:
+        WEAPON(cv, rot(40, 6), 170 - angle)   # hugged: a long blade on the back would dig into the floor
     ar = cv.new_mask(); cv.capsule(ar, rot(0, -6), rot(30, 4), 11); cv.part(ar, C['skin'], L, 3)
     cv.outline(L, 7)
     return cv.image()

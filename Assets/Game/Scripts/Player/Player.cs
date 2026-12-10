@@ -6,7 +6,7 @@ namespace Kitchen
     /// <summary>Tim with the frying pan. Ticked by <see cref="CombatWorld"/> in a fixed order each frame.</summary>
     public class Player : MonoBehaviour, IHittable
     {
-        public enum State { Move, Attack, PlopDive, PlopLand, Bong, Snack, Roll, Hurt, Dead }
+        public enum State { Move, Attack, PlopDive, PlopLand, Bong, Snack, Roll, Hurt, Dead, Throw }
 
         [Header("Data")]
         public AnimLibrary lib;
@@ -14,6 +14,7 @@ namespace Kitchen
         public AttackData plop;
         public AttackData counter;   // X right after a defended attack (rolled through or blocked)
         public AttackData toss;      // stick up + X: throws a light enemy into the air
+        public WeaponData weapon;    // null: the prototype's pan
         public SpriteRenderer spriteRenderer;
         public Vector2 bodySize = new(0.6f, 1.6f);
 
@@ -91,6 +92,7 @@ namespace Kitchen
             hp = MaxHp; snacks = Game.Run != null ? Game.Run.snacks : F.snackCharges; portions = 0; Footing = 1f; _counterUntil = -99f;
             state = State.Move; stateT = 0f; facing = 1;
             _jumpT = _attackT = _rollT = _snackT = _specialT = -99f;
+            Glaze = 0f; _crust = null; _empty = false; _thrownT = -99f;
             _spat = false; _invulnUntil = -99f; _rollCdUntil = -99f; _rollStartT = -99f; _lastGroundedT = -99f; _wasGrounded = true; _airRollUsed = false;
             _knockT = _knockTime = 0f; _bongToggleOn = false; comboIndex = 0;
             fx.alpha = 1f; fx.squash = fx.hold = Vector2.one; fx.facing = 1;
@@ -108,8 +110,26 @@ namespace Kitchen
             input?.Dispose();
         }
 
+        /// <summary>Takes a weapon in hand: its string, answer, toss and plop, its own sheets.</summary>
+        public void Equip(WeaponData w)
+        {
+            weapon = w; _empty = false;
+            if (!w) return;
+            combo = w.combo; counter = w.counter; toss = w.toss; plop = w.plop;
+        }
+        bool Throws => weapon && weapon.special == "throw";
+        bool _empty;                 // the weapon is in the air: nothing to swing with until it comes back
+        public bool EmptyHanded => _empty;
+
+        string Sheet(string n)
+        {
+            if (!weapon || weapon.prefix == "tim_" || n.StartsWith(weapon.prefix)) return n;
+            if (_empty && (n == "tim_idle" || n == "tim_run")) return weapon.prefix + "empty-" + n.Substring(4);
+            return weapon.prefix + n.Substring(4);
+        }
+
         // the approved run cycle keeps its stride: a faster run plays the same steps faster
-        void PlayAnim(string n, bool restart = true) => anim.Play(lib.Get(n), restart, n == "tim_run" ? F.runSpeed / F.runStrideSpeed : 1f);
+        void PlayAnim(string n, bool restart = true) => anim.Play(lib.Get(Sheet(n)), restart, n == "tim_run" ? F.runSpeed / F.runStrideSpeed : 1f);
 
         bool Buffered(float t, float window) => GameTime.Now - t <= window;
 
@@ -165,7 +185,7 @@ namespace Kitchen
         }
         public event System.Action<int> GadgetRefused;
 
-        bool BongWanted => GameSettings.BongToggle ? _bongToggleOn : input.special.IsPressed();
+        bool BongWanted => !Throws && (GameSettings.BongToggle ? _bongToggleOn : input.special.IsPressed());
 
         /// <summary>A press that turns into a roll, Bong or jump once time runs again (mirrors TryDefend).
         /// Death and the plop keep their whole freeze: they commit.</summary>
@@ -174,7 +194,7 @@ namespace Kitchen
             if (state == State.Dead || state == State.PlopDive || state == State.PlopLand) return false;
             if (input.roll.WasPressedThisFrame() && GameTime.Now >= _rollCdUntil - F.rollBuffer) return true;
             if (state == State.Hurt || state == State.Snack) return false;
-            return (input.special.WasPressedThisFrame() && body.grounded) || (input.jump.WasPressedThisFrame() && !DownHeld && CanJumpNow);
+            return (input.special.WasPressedThisFrame() && body.grounded && !Throws) || (input.jump.WasPressedThisFrame() && !DownHeld && CanJumpNow);
         }
 
         /// <summary>A roll pressed too early in the cooldown (before the buffer can hold it) is not silently lost:
@@ -243,6 +263,7 @@ namespace Kitchen
             RollReadyCue();
             CurseCue();
             CounterCue();
+            if (Glaze > 0f && GameTime.Now > _glazeUntil) { Glaze = 0f; if (_crust != null && _crust.active) Fx.I?.Release(_crust); _crust = null; }
             if (dt > 0f)
             {
                 stateT += dt;
@@ -257,6 +278,7 @@ namespace Kitchen
                     case State.Roll: TickRoll(dt); break;
                     case State.Hurt: TickHurt(dt); break;
                     case State.Dead: TickDead(dt); break;
+                    case State.Throw: TickThrow(dt); break;
                 }
                 anim.Tick(dt);
             }
@@ -304,7 +326,9 @@ namespace Kitchen
         {
             TryGadget();
             if (Buffered(_rollT, F.rollBuffer) && CanRoll()) { StartRoll(); return true; }
-            if (Buffered(_attackT, F.attackBuffer))
+            if (TryThrow()) return true;
+            if (_empty && _attackT > _thrownT) _attackT = GameTime.Now;      // a swing pressed while the weapon flies goes off the moment it is caught
+            if (Buffered(_attackT, F.attackBuffer) && !_empty)
             {
                 if (!body.grounded && DownHeld && HeightAboveGround() >= F.plopMinHeight) StartPlop();
                 else StartAttack(0);
@@ -418,9 +442,9 @@ namespace Kitchen
             _pressUp = false;
             if (answer)
             {
-                _atk = counter; i = 2; _damageMult = _counterMult; _counterUntil = -99f; CounterCount++;
+                _atk = counter; i = combo.Length - 1; _damageMult = _counterMult; _counterUntil = -99f; CounterCount++;
             }
-            else if (up) { _atk = toss; i = 1; }   // the string goes on with the heavy: toss, then bat it into the others
+            else if (up) { _atk = toss; i = combo.Length - 2; }   // the string goes on with the heavy: toss, then bat it into the others
             state = State.Attack; stateT = 0f; comboIndex = i; _attackFromAir = !body.grounded; _contactReal = -1f;
             anim.Play(lib.Get(answer && _answerHigh ? toss.anim : _atk.anim));   // a mole overhead is answered with the low-to-high swing
             _hitThisSwing.Clear(); _anyHit = false; _missChecked = false;
@@ -450,7 +474,7 @@ namespace Kitchen
             _lungeEnd = _atk.lungeMs / 1000f;
             body.vel.x = 0f;
             if (body.vel.y > 0f) body.vel.y *= 0.5f;
-            Sfx.I?.Play(i == 2 ? "swing_heavy" : "swing", 0.7f);
+            Sfx.I?.Play(i == combo.Length - 1 ? "swing_heavy" : _atk.swingSfx, 0.7f);
             fx.Squash(1.08f, 0.94f);
             LastAttackStartFrame = Time.frameCount;
             LastAttackStartGameTime = GameTime.Now;
@@ -506,7 +530,7 @@ namespace Kitchen
             if (afterContact && x != 0 && _tiltStartT > LastAttackPressGameTime + 0.1f) { _nextSwingQueued = false; _attackT = -99f; }
             // the room is clear and the slow-motion has stretched the wait: a swing at nobody a second later only feels like lag
             if (Combat.Near == 0 && GameTime.RealNow - _attackPressReal > GameTime.Now - LastAttackPressGameTime + 0.25f) { _nextSwingQueued = false; _attackT = -99f; }
-            if ((_nextSwingQueued || Buffered(_attackT, F.attackBuffer)) && stateT >= comboFrom) { StartAttack(comboIndex < 2 ? comboIndex + 1 : 0); return; }
+            if ((_nextSwingQueued || Buffered(_attackT, F.attackBuffer)) && stateT >= comboFrom) { StartAttack(comboIndex < combo.Length - 1 ? comboIndex + 1 : 0); return; }
             // the recovery gives way to a snack too: after the last kill the slow-motion outlives the snack's buffer
             if (afterContact && !_nextSwingQueued && TrySnack()) return;
             // stick against the swing after the active window: turn and run at once (holding forward keeps the follow-through)
@@ -530,6 +554,7 @@ namespace Kitchen
         bool TryDefend()
         {
             if (Buffered(_rollT, F.rollBuffer) && CanRoll()) { _bongToggleOn = false; StartRoll(); return true; }
+            if (TryThrow()) return true;
             // X with Y still held is a swing out of the guard: only a new press of Y cancels it back
             _bongHeldIntoSwing &= state == State.Attack && BongWanted;
             if (BongWanted && !_bongHeldIntoSwing && body.grounded && state != State.Bong) { StartBong(); return true; }
@@ -655,7 +680,51 @@ namespace Kitchen
             if (anim.Finished) { state = State.Move; stateT = 0f; PlayAnim("tim_idle"); }
             else if (Buffered(_rollT, F.rollBuffer) && stateT > 0f && CanRoll()) StartRoll();   // as soon as the landing freeze ends
             else if (stateT >= F.plopCancelFrom && TryDefend()) { }
-            else if (Buffered(_attackT, F.attackBuffer) && stateT >= F.plopCancelFrom) StartAttack(0);
+            else if (!_empty && Buffered(_attackT, F.attackBuffer) && stateT >= F.plopCancelFrom) StartAttack(0);
+        }
+
+        // ------------------------------------------------------------------ the throw (cleaver)
+        float _thrownT = -99f; bool _released;
+        /// <summary>The weapon leaves the hand 6 units ahead and comes back by itself. Tim keeps running, jumping and rolling; only swinging waits.</summary>
+        bool TryThrow()
+        {
+            if (!Throws || _empty || !Buffered(_specialT, F.attackBuffer)) return false;
+            _specialT = -99f;
+            int x = InputX(); if (x != 0) facing = x; else if (GameSettings.AutoAim && NearestInFront(7f) == null) { facing = -facing; if (NearestInFront(7f) == null) facing = -facing; }
+            state = State.Throw; stateT = 0f; _released = false;
+            PlayAnim("tim_throw");
+            Sfx.I?.Play("swing", 0.7f, 0.9f);
+            fx.Squash(1.1f, 0.92f);
+            Log("throw");
+            return true;
+        }
+
+        void TickThrow(float dt)
+        {
+            int x = InputX();
+            body.vel.x = x * F.runSpeed * 0.7f * Footing;
+            Gravity(dt, body.grounded ? 1f : 0.6f);
+            Step(dt, 0);
+            if (!_released && stateT + dt * 0.5f >= (anim.Anim ? anim.Anim.HitTime : 0.1f))
+            {
+                _released = true; _empty = true; _thrownT = GameTime.Now;
+                Boomerang.Throw(Center + new Vector2(facing * 0.5f, 0.1f), facing, 6f, 0.8f, weapon.throwing, Content.Spr("cleaver"), 1f, 99, 0.6f, true, Caught);
+                Sfx.I?.Play("cleaver_throw", 0.8f);
+                DishEffects.Special(this);
+            }
+            if (Buffered(_rollT, F.rollBuffer) && CanRoll()) { StartRoll(); return; }
+            if (_released && Buffered(_jumpT, F.jumpBuffer) && CanJumpNow) { state = State.Move; stateT = 0f; Jump(); PlayAnim("tim_jump-rise"); return; }
+            if (anim.Finished || stateT > 0.35f) { state = State.Move; stateT = 0f; PlayAnim("tim_idle"); }
+        }
+
+        void Caught()
+        {
+            _empty = false;
+            if (state == State.Dead) return;
+            Sfx.I?.Play("cleaver_catch", 0.7f);
+            fx.Squash(0.94f, 1.06f);
+            if (state == State.Move && body.grounded && Mathf.Abs(body.vel.x) < 0.1f) { PlayAnim("tim_catch"); _bite = GameTime.RealNow + 0.12f; }
+            Log("caught");
         }
 
         // ------------------------------------------------------------------ bong
@@ -682,7 +751,7 @@ namespace Kitchen
             if (GameSettings.BongToggle && x != 0 && GameTime.Now - _tiltStartT >= F.bongWalkOut && stateT >= F.bongWalkOut) _bongToggleOn = false;
             bool wanted = BongWanted || stateT < F.bongMinHold;   // a quick tap still shows a block, not a flicker
             if (!wanted || !body.grounded) { state = State.Move; stateT = 0f; PlayAnim("tim_idle"); }
-            else if (anim.Anim && anim.Anim.animName == "tim_bong-hit" && anim.Finished) PlayAnim("tim_bong");
+            else if (anim.Anim && anim.Anim.animName.EndsWith("bong-hit") && anim.Finished) PlayAnim("tim_bong");
         }
 
         bool BlocksFrom(float attackerX) => state == State.Bong && Mathf.Sign(attackerX - body.pos.x) == facing;
@@ -824,7 +893,8 @@ namespace Kitchen
             if (!body.grounded && stateT < 0.25f) body.vel.y = Mathf.Max(body.vel.y, -1f);
             else Gravity(dt, 1f);
             Step(dt, 0);
-            if (stateT >= F.rollAttackCancelFrom && Buffered(_attackT, F.attackBuffer))
+            if (_empty && _attackT > _thrownT) _attackT = GameTime.Now;
+            if (stateT >= F.rollAttackCancelFrom && !_empty && Buffered(_attackT, F.attackBuffer))
             {
                 EndRoll();
                 if (!body.grounded && DownHeld && HeightAboveGround() >= F.plopMinHeight) StartPlop(); else StartAttack(0);
@@ -859,6 +929,14 @@ namespace Kitchen
             }
             if (state == State.Bong && !hit.blockable) { Tossed(hit); return HitResult.Blocked; }
             float dmg = DishEffects.DamageTaken(GameSettings.IncomingDamage(hit.damage));
+            if (hit.source is "fire" && Game.Run != null && Game.Meta.Upgrade("helmet") > 0) dmg *= 0.7f;
+            if (Glaze > 0f)
+            {
+                // the sugar crust takes the blow first: whatever it holds never reaches the soup
+                float held = Mathf.Min(Glaze, dmg); dmg -= held; Glaze -= held;
+                if (Glaze <= 0.01f) CrackGlaze(); else { Sfx.I?.Play("glaze_hit", 0.8f); fx.Squash(0.92f, 1.06f); }
+                if (dmg <= 0.01f) { _invulnUntil = _noBlinkUntil = GameTime.Now + 0.45f; TimeManager.I?.HitStop(4); Log("glaze_held"); return HitResult.Hit; }
+            }
             hp -= dmg; HurtCount++; LastHurtBy = hit.source; _counterUntil = -99f;
             bool interruptedSnack = state == State.Snack;
             _attackT = _jumpT = _rollT = _snackT = -99f; _nextSwingQueued = false;
@@ -886,10 +964,30 @@ namespace Kitchen
             return HitResult.Hit;
         }
 
+        public float Glaze { get; private set; }
+        float _glazeUntil = -99f; Effect _crust;
+        /// <summary>A crust of sugar: takes this much damage for this long.</summary>
+        public void Sugar(float amount, float time)
+        {
+            Glaze = Mathf.Max(Glaze, amount); _glazeUntil = Mathf.Max(_glazeUntil, GameTime.Now + time);
+            if (_crust == null || !_crust.active) { _crust = Fx.I?.Spawn("vfx_glaze", body.pos, 0f, 1f, facing, 21); if (_crust != null) _crust.follow = transform; }
+            if (_crust != null) _crust.life = _crust.t + time;
+            Sfx.I?.Play("glaze_on", 0.7f);
+            Log("glaze");
+        }
+        void CrackGlaze()
+        {
+            Glaze = 0f; _glazeUntil = -99f;
+            if (_crust != null && _crust.active) Fx.I?.Release(_crust);
+            _crust = null;
+            Fx.I?.Spawn("vfx_glaze-break", Center, 0f, 1.2f, facing, 43);
+            Sfx.I?.Play("glaze_break", 0.9f);
+        }
+
         public object LastHurtBy { get; private set; }
 
         bool _spat;
-        static readonly string[] SpatPose = { "tim_death", "tim_hurt", "tim_plop-land", "tim_roll", "tim_plop-dive", "tim_bong-hit" };
+        static readonly string[] SpatPose = { "tim_death", "tim_hurt", "tim_plop-land", "tim_roll", "tim_plop-dive" };
         /// <summary>The tavern's lift throws Tim out: another pose each time.</summary>
         public void Spat(int n, bool proud)
         {

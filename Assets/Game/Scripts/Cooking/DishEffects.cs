@@ -8,9 +8,10 @@ namespace Kitchen
     public static class DishEffects
     {
         static RunSave Run => Game.Run;
+        static float _hotUntil = -99f;
         static readonly Dictionary<string, float> _next = new();   // internal cooldowns, game time
 
-        public static void Reset() { _next.Clear(); _firePt = new Vector2(-999f, 0f); }
+        public static void Reset() { _next.Clear(); _hotUntil = -99f; _rolled.Clear(); _firePt = new Vector2(-999f, 0f); }
 
         public static bool Has(string id) => Run != null && Run.Dish(id) != null;
 
@@ -33,6 +34,8 @@ namespace Kitchen
             if (Run == null) return dmg;
             float m = 1f;
             if (e.status.Burning && Has("fiery_wings")) m += A("fiery_wings") / 100f;
+            m += 0.05f * Game.Meta.Upgrade("whetstone");
+            if (GameTime.Now < _hotUntil && _hotUntil - GameTime.Now < 60f) m += B("kharcho") / 100f;
             return dmg * m;
         }
 
@@ -44,6 +47,7 @@ namespace Kitchen
             if (Run == null || e == null || r == HitResult.Killed) return;
             if (a.power >= 1 && Has("pepper_steak")) { e.status.Burn(A("pepper_steak"), 3f); Proc("pepper_steak"); }
             if (Has("sauerkraut")) { e.status.AddFerment(a.power >= 1 ? 2 : 1, A("sauerkraut") / 10f); Proc("sauerkraut"); }
+            if (a.power >= 1 && Has("caramel_apple")) { e.status.Caramelize(A("caramel_apple"), 0.5f); Proc("caramel_apple"); }
         }
 
         // ------------------------------------------------------------------ Special
@@ -69,6 +73,7 @@ namespace Kitchen
                 Patch.Put(Patch.Kind.Ferment, Feet(p) + new Vector2(p.facing * 1.6f, 0f), 2.8f, 1.7f, A("kvass") / 10f);
                 Sfx.I?.Play("bubble", 0.7f, 0.8f);
             }
+            if (Has("lollipop") && Ready("lollipop", 6f)) { p.Sugar(A("lollipop"), B("lollipop")); Proc("lollipop"); }
         }
 
         /// <summary>A blow that does not come from the pan itself: light, no freeze of its own beyond a frame or two.</summary>
@@ -94,24 +99,48 @@ namespace Kitchen
         static Vector2 _firePt = new(-999f, 0f);
         public static void RollTick(Player p)
         {
-            if (!Has("hot_roll")) return;
+            if (Has("brine"))
+            {
+                // once per roll for every body Tim goes through
+                if (_rollId != p.RollCount) { _rollId = p.RollCount; _rolled.Clear(); }
+                for (int i = Combat.Enemies.Count - 1; i >= 0; i--)
+                {
+                    if (i >= Combat.Enemies.Count) continue;
+                    var e = Combat.Enemies[i];
+                    if (e.dead || !e.Targetable || _rolled.Contains(e) || !e.Hurtbox.Overlaps(p.Hurtbox)) continue;
+                    _rolled.Add(e); e.status.AddFerment(1, A("brine") / 10f); Proc("brine");
+                }
+            }
+            bool fire = Has("hot_roll"), sweet = Has("taffy");
+            if (!fire && !sweet) return;
             var at = Feet(p);
             if (Mathf.Abs(p.body.pos.y - at.y) > 1.2f || (at - _firePt).sqrMagnitude < 0.7f * 0.7f) return;
             _firePt = at;
-            Patch.Put(Patch.Kind.Fire, at, 1.1f, B("hot_roll"), A("hot_roll"));
-            Proc("hot_roll");
+            if (fire) { Patch.Put(Patch.Kind.Fire, at, 1.1f, B("hot_roll"), A("hot_roll")); Proc("hot_roll"); }
+            else { Patch.Put(Patch.Kind.Caramel, at, 1.3f, A("taffy")); Proc("taffy"); }
         }
+        static int _rollId = -1; static readonly HashSet<Enemy> _rolled = new();
 
         // ------------------------------------------------------------------ Snack, gadgets
-        public static float SnackBonus() => Has("kombucha") ? A("kombucha") : 0f;
+        public static float SnackBonus() => (Has("kombucha") ? A("kombucha") : 0f) + (Has("donut") ? A("donut") : 0f);
         public static void Snack(Player p)
         {
             if (Has("kombucha")) { Patch.Put(Patch.Kind.Ferment, Feet(p), 4.2f, 1.6f, 1f); Proc("kombucha"); }
+            if (Has("donut")) { p.Sugar(B("donut") * Cookbook.Power("donut"), 8f); Proc("donut"); }
+            if (Has("kharcho"))
+            {
+                _hotUntil = GameTime.Now + Content.Dish("kharcho").c;
+                Utensils.Blast(p.Center, 3f, 0f, 0f, 0, e => e.status.Burn(A("kharcho"), 3f));
+                for (int i = -1; i <= 1; i++) { var f = Fx.I?.Spawn("vfx_flame", p.body.pos + new Vector2(i * 1.1f, 0.6f), 0f, 1.2f, 1, 42); if (f != null) { f.life = 0.5f; f.fadeFrom = 0.3f; f.velocity = new Vector2(i * 2.2f, 0.4f); } }
+                Sfx.I?.Play("fire_breath", 0.7f, 1.1f); Proc("kharcho");
+            }
         }
 
         public static void UtensilUsed(Vector2 at)
         {
             if (Has("pickled_utensil")) { Patch.Put(Patch.Kind.Ferment, at, 3.2f, 2f, A("pickled_utensil") / 10f); Proc("pickled_utensil"); }
+            if (Has("mustard")) { Patch.Put(Patch.Kind.Fire, at, 3f, B("mustard"), A("mustard")); Proc("mustard"); }
+            if (Has("cotton_candy")) { Utensils.Blast(at + new Vector2(0f, 0.5f), 3f, 0f, 0f, 0, e => e.status.Caramelize(A("cotton_candy"), 0.5f)); var f = Fx.I?.Spawn("vfx_caramel", at + new Vector2(0f, 0.6f), 0f, 2.4f, 1, 24); if (f != null) f.life = 0.6f; Proc("cotton_candy"); }
         }
 
         // ------------------------------------------------------------------ kills and statuses
@@ -125,6 +154,7 @@ namespace Kitchen
                     if (o != e && !o.dead && (o.Center - e.Center).sqrMagnitude < 9f) { o.status.Burn(5f, 2.5f); any = true; }
                 if (any) { Proc("fiery_wings"); var f = Fx.I?.Spawn("vfx_flame", e.Center, 0, 1.8f, 1, 41); if (f != null) { f.life = 0.4f; f.fadeFrom = 0.2f; } }
             }
+            if (e.status.Sticky && Has("meringue") && Combat.Player) { var t = Combat.Player; t.hp = Mathf.Min(t.MaxHp, t.hp + A("meringue")); Proc("meringue"); }
             if (e.status.Ferment > 0) e.status.Burst();
         }
 

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the description, strict side view, and warm bakery palette with clean colored outlines.",
+ "frame": "Scale and contrast work well against the dark background and characters in both color and greyscale, though the conveyor's squashed rollers remain noticeable at game size.",
+ "attempt": 1,
+ "sheet": "b_planks_1.png"
+}

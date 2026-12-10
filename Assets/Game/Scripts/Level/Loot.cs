@@ -33,6 +33,17 @@ namespace Kitchen
             else Provision.Spawn(e.Center, Provision.Kind.Spice);
         }
 
+        /// <summary>Both delicacies of the biome before it and the trophy for the storeroom.</summary>
+        public static void BossReward(Level l, Enemy e)
+        {
+            string name = l.Biome.boss;
+            foreach (var g in l.Biome.goods) Provision.Spawn(e.Center, Provision.Kind.Goods, g);
+            Provision.Spawn(e.Center, Provision.Kind.Goods, "trophy_" + name);
+            if (!l.Run.bosses.Contains(name)) l.Run.bosses.Add(name);
+            Game.Meta.SetFlag("boss:" + name); Game.Meta.SetFlag("lastboss:" + name);
+            Telemetry.Log("boss", name, Mathf.RoundToInt(l.Time).ToString());
+        }
+
         public static string Gadget(System.Random rng, ICollection<string> except = null)
         {
             var can = Game.Meta.utensils.Where(u => Content.Utensil(u) && !Game.Run.utensils.Contains(u) && (except == null || !except.Contains(u))).ToList();

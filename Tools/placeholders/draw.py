@@ -103,7 +103,12 @@ def dilate(mask, r):
     if r <= 0:
         return mask
     k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
-    return cv2.dilate(mask, k)
+    x, y, w, h = cv2.boundingRect(mask)   # only the box of the shape: boss cells are 1408 px
+    x0, y0, x1, y1 = max(0, x - r), max(0, y - r), x + w + r, y + h + r
+    out = np.zeros_like(mask)
+    if w:
+        out[y0:y1, x0:x1] = cv2.dilate(mask[y0:y1, x0:x1], k)
+    return out
 
 
 def pol(origin, length, ang_deg):

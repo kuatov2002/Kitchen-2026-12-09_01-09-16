@@ -62,7 +62,7 @@ namespace Kitchen
             bool used = l.Run.done.Contains(id);
             switch (c)
             {
-                case 'H' or 'O' or 'R' or 'B' or 'L' or (>= '1' and <= '9'): return Tavern.Make(c, l, r, id, at);
+                case 'H' or 'O' or 'R' or 'B' or 'L' or 'W' or 'M' or (>= '1' and <= '9'): return Tavern.Make(c, l, r, id, at);
                 case 'p': return used ? null : new Morsel(l, r, id, at, 1);
                 case 'P': return used ? null : new Morsel(l, r, id, at, 5);
                 case 'j': return used ? null : new Jar(l, r, id, at);
@@ -74,6 +74,9 @@ namespace Kitchen
                 case 'V': return new VipNote(l, r, id, at);
                 case 'X': return new WayOut(l, r, id, at, 0);
                 case 'Y': return new WayOut(l, r, id, at, 1);
+                case 'h': return new Oven(l, r, id, at);
+                case 'a': return new AlarmBell(l, r, id, at);
+                case 'b': return used ? null : new FlourSack(l, r, id, at);
                 default: return null;
             }
         }
@@ -359,7 +362,7 @@ namespace Kitchen
         {
             _which = which; Look("exit_arch", 2);
             string next = l.Biome.id == "kitchen" ? l.Run.nextBiome : l.Biome.next.Length > which ? l.Biome.next[which] : "home";
-            LevelDecor.Put(l.transform, "sign_" + next, at + new Vector2(0f, 3.4f), 3);
+            LevelDecor.Put(l.transform, Content.Biome(next)?.boss is { Length: > 0 } ? "sign_boss" : "sign_" + next, at + new Vector2(0f, 3.4f), 3);
         }
         public override void Tick(float dt)
         {

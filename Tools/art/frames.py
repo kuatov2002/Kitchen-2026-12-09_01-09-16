@@ -65,9 +65,9 @@ class Frame:
 
     def ground(self, biome, x0, x1, y, depth):
         u = self.unit
-        self.tile(biome + '_fill', (x0, y, x1, min(H, y + depth)), (95, 85, 64, 255) if biome == 'cellar' else (94, 54, 70, 255))
-        if y + depth < H and biome == 'cellar':
-            self.tile('cellar_under', (x0, y + depth - 0.5 * u, x1, y + depth + 0.14 * u), size=(5.12 * u, 0.64 * u))
+        self.tile(biome + '_fill', (x0, y, x1, min(H, y + depth)), {'cellar': (95, 85, 64, 255), 'bakery': (134, 78, 54, 255)}.get(biome, (94, 54, 70, 255)))
+        if y + depth < H and biome != 'tavern':
+            self.tile(biome + '_under', (x0, y + depth - 0.5 * u, x1, y + depth + 0.14 * u), size=(5.12 * u, 0.64 * u))
         self.tile(biome + '_top', (x0, y - 0.07 * u, x1, y + 0.57 * u), size=(5.12 * u, 0.64 * u))
 
     def sliced(self, name, cx, y, units):
@@ -93,11 +93,11 @@ class Frame:
         ImageDraw.Draw(self.im).rectangle((x0, y - 4, x1, y + 3), fill=DANGER)
 
 
-def cellar(new):
+def biome(name, new):
     f = Frame(74, new)
     u, floor, ledge = f.unit, 860, 430
-    f.tile('cellar_far', (0, 0, W, H))
-    backs = [n for n, r in f.table.items() if r['group'] == 'cellar_bg' and f.get(n) is not None]
+    f.tile(name + '_far', (0, 0, W, H))
+    backs = [n for n, r in f.table.items() if r['group'] == name + '_bg' and f.get(n) is not None]
     backs.sort(key=lambda n: n not in new)                  # the judged ones first, the rest fills what is left
     x = 0.4 * u
     for n in [n for n in backs if f.table[n]['pivot'] == 'b']:
@@ -107,18 +107,18 @@ def cellar(new):
             x += w + 0.5 * u
     for i, n in enumerate([n for n in backs if f.table[n]['pivot'] == 't']):
         f.paste(f.scaled(n), (9 + 6 * i) * u, 0, 't')
-    things = [n for n in new if f.table[n]['group'] in ('cellar', 'common', 'gadget') and not f.table[n]['border'] and n not in ('cellar_rope', 'cellar_post')]
+    things = [n for n in new if f.table[n]['group'] in (name, 'common', 'gadget') and not f.table[n]['border'] and n not in (name + '_rope', name + '_post')]
     two = sum(f.table[n]['w'] + 0.4 for n in things) > 16
-    f.ground('cellar', 0, W, floor, H)
+    f.ground(name, 0, W, floor, H)
     if two:
-        f.ground('cellar', 0, W * 0.62, ledge, 1.5 * u)
+        f.ground(name, 0, W * 0.62, ledge, 1.5 * u)
     else:
         for x in (1.5, 5.5):
-            f.tile('cellar_post', ((x - 0.18) * u, ledge, (x + 0.18) * u, floor), (112, 62, 67, 255))
+            f.tile(name + '_post', ((x - 0.18) * u, ledge, (x + 0.18) * u, floor), (112, 62, 67, 255))
         for x in (19.2, 23.2):
-            f.tile('cellar_rope', ((x - 0.08) * u, 0, (x + 0.08) * u, ledge), (210, 153, 88, 255))
-        f.sliced('cellar_shelf', 3.5 * u, ledge, 5)
-        f.sliced('cellar_plank', 21.2 * u, ledge, 5)
+            f.tile(name + '_rope', ((x - 0.08) * u, 0, (x + 0.08) * u, ledge), (210, 153, 88, 255))
+        f.sliced(name + '_shelf', 3.5 * u, ledge, 5)
+        f.sliced('conveyor' if 'conveyor' in new else name + '_plank', 21.2 * u, ledge, 5)
     f.danger(W * 0.3, W * 0.45, floor)
     f.actors(floor)
     x, y = 8 * u, floor
@@ -127,7 +127,17 @@ def cellar(new):
         if x + r['w'] * u > W:
             x, y = 0.4 * u, ledge
         x += f.paste(f.scaled(n), x + r['w'] * u / 2, y if r['pivot'] == 'b' else y - 1.2 * u - (r['h'] * u / 2 if r['h'] > 2 else 0), r['pivot'] if r['pivot'] == 'b' else 'c') + 0.4 * u
+    if 'hud_boss' in new:
+        f.paste(f.scaled('hud_boss', 700), W / 2, 1010, 'c')
     return f.im
+
+
+def cellar(new):
+    return biome('cellar', new)
+
+
+def bakery(new):
+    return biome('bakery', new)
 
 
 def tavern(new):
@@ -201,7 +211,7 @@ def campfire(new):
 
 
 def shot(layer, new):
-    return {'game': cellar, 'wall': cellar, 'tex': cellar, 'tavern': tavern, 'tavern_wall': tavern, 'ui': campfire, 'dish': campfire}.get(layer, lambda _: None)(new)
+    return {'bakery': bakery, 'bakery_wall': bakery, 'bakery_tex': bakery, 'hud': bakery, 'game': cellar, 'wall': cellar, 'tex': cellar, 'tavern': tavern, 'tavern_wall': tavern, 'ui': campfire, 'dish': campfire}.get(layer, lambda _: None)(new)
 
 
 def contact(items, side=420, cols=4):
@@ -240,8 +250,10 @@ def tiled(items):
 
 
 def overview(path):
-    """Contact sheet of everything that passed."""
-    items = [(n, Image.open(final_path(n)).convert('RGBA')) for n in rows() if os.path.exists(final_path(n))]
+    """Contact sheet of everything of this stage that passed."""
+    names = list(rows())
+    names = names[names.index(CONF['stage']['from']):]
+    items = [(n, Image.open(final_path(n)).convert('RGBA')) for n in names if os.path.exists(final_path(n))]
     if items:
         contact(items, side=230, cols=12).save(path, optimize=True)
-        print(f'{len(items)} of {len(rows())} passed, {path}')
+        print(f'{len(items)} of {len(names)} passed, {path}')

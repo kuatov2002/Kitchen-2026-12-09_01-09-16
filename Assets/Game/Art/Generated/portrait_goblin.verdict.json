@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the approved goblin firefighter design, palette, and cel-shaded style with warm dark-brown outlines and expressive nervous posing. Cleanly cut straight along the chest with no background or floating marks.",
+ "frame": "The UI portrait is not placed in the tavern play-space mock frame, while the existing scene elements remain clean and readable in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "goblin_1.png"
+}

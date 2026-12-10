@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: oven-salamander_walk
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: oven-salamander_walk
+  frames:
+  - {fileID: -2105785060, guid: fe8f1281de782b24cb5abf48b242d880, type: 3}
+  - {fileID: 1262509925, guid: fe8f1281de782b24cb5abf48b242d880, type: 3}
+  - {fileID: -1547717615, guid: fe8f1281de782b24cb5abf48b242d880, type: 3}
+  - {fileID: -1219930454, guid: fe8f1281de782b24cb5abf48b242d880, type: 3}
+  frameMs: 5a0000005a0000005a0000005a000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0767}
+  worldScale: 1
+  tops:
+  - {x: 0.6275, y: 0.645016}
+  - {x: 0.6175, y: 0.670016}
+  - {x: 0.6275, y: 0.645016}
+  - {x: 0.6325, y: 0.665016}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/oven-salamander/oven-salamander_walk__placeholder.json

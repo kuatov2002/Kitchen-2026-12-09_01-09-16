@@ -11,6 +11,8 @@ namespace Kitchen
         static readonly (string id, Func<MetaSave, bool> when)[] Who =
         {
             ("mimic", m => m.runs >= 1),
+            ("skeleton", m => m.runs >= 2),
+            ("goblin", m => m.runs >= 3 && m.Flag("been:bakery")),
         };
 
         public static IEnumerable<string> Present(MetaSave m) => m.guests.Select(g => g.id);
@@ -19,7 +21,7 @@ namespace Kitchen
         public static void Arrivals(MetaSave m)
         {
             foreach (var (id, when) in Who)
-                if (m.Guest(id) == null && Content.I.guests.Contains(id) && when(m)) { m.guests.Add(new GuestSave { id = id, arrivedRun = m.runs }); Telemetry.Log("guest", id); return; }
+                if (m.Guest(id) == null && Content.I.guests.Contains(id) && when(m)) { m.guests.Add(new GuestSave { id = id, arrivedRun = m.runs }); if (id == "skeleton" && !m.weapons.Contains("cleaver")) m.weapons.Add("cleaver"); Telemetry.Log("guest", id); return; }
         }
 
         public static Cuisine CuisineOf(string guest) => guest switch { "mimic" => Cuisine.Ferment, "skeleton" or "vampire" => Cuisine.Sweet, "troll" or "yeti" => Cuisine.Ice, "ghost" or "goblin" => Cuisine.Spicy, _ => Cuisine.Sea };
@@ -38,7 +40,7 @@ namespace Kitchen
                 var g = i < Content.I.guests.Count ? M?.Guest(Content.I.guests[i]) : null;
                 return g == null ? null : new Guest(l, r, id, at, g.id);
             }
-            return c switch { 'H' => new Hatch(l, r, id, at), 'O' => new Stove(l, r, id, at), 'R' => l.Biome.id == "tavern" ? new Storeroom(l, r, id, at) : new Larder(l, r, id, at), 'B' => new Book(l, r, id, at), 'L' => l.Biome.id == "tavern" ? Decor(l, at) : new HomeLift(l, r, id, at), _ => null };
+            return c switch { 'W' => M.weapons.Count > 1 ? new WeaponRack(l, r, id, at) : null, 'M' => M.weapons.Count > 1 ? new Dummy(l, r, id, at) : null, 'H' => new Hatch(l, r, id, at), 'O' => new Stove(l, r, id, at), 'R' => l.Biome.id == "tavern" ? new Storeroom(l, r, id, at) : new Larder(l, r, id, at), 'B' => new Book(l, r, id, at), 'L' => l.Biome.id == "tavern" ? Decor(l, at) : new HomeLift(l, r, id, at), _ => null };
         }
 
         static Thing Decor(Level l, Vector2 at) { LevelDecor.Put(l.transform, "lift", at, 3); return null; }
@@ -155,6 +157,22 @@ namespace Kitchen
         static string UpDesc(UpgradeData u) => u.kind switch { "recipe" => Cookbook.Describe(Content.Dish(u.gives)), "utensil" => Content.Utensil(u.gives).Desc, _ => Loc.T($"up.{u.id}.desc") };
         static string UpIcon(UpgradeData u) => u.kind switch { "recipe" => "dish_" + u.gives, "utensil" => "gadget_" + u.gives, _ => u.icon };
 
+        // ------------------------------------------------------------------ the weapon rack
+        public static void OpenRack() => Modal.Open<ListScreen>(s =>
+        {
+            s.title = Loc.T("rack.title"); s.width = 1100f;
+            foreach (var w in Content.I.weapons)
+            {
+                var weapon = w; bool own = M.weapons.Contains(w.id);
+                s.Add(() => own ? weapon.Name : Loc.T("rack.unknown"), () =>
+                {
+                    if (!own) { Sfx.I?.Play("ui_refuse", 0.7f, 1f, 0f); return; }
+                    M.weapon = weapon.id; Combat.Player.Equip(weapon); SaveSystem.Save(M); Telemetry.Log("weapon", weapon.id);
+                    Sfx.I?.Play("gadget_get", 0.9f); s.Close(); Combat.Player.fx.Squash(1.15f, 0.88f);
+                }, note: () => own ? weapon.Desc : Loc.T("rack.how"), icon: () => own ? weapon.Icon : "icon_lock", price: () => new List<(string, int, bool)>(), dim: () => own && M.weapon == weapon.id);
+            }
+        });
+
         // ------------------------------------------------------------------ the recipe book
         public static void OpenBook() => Modal.Open<ListScreen>(s =>
         {
@@ -237,6 +255,46 @@ namespace Kitchen
         public override bool Usable => true;
         public override void Use(Player p) => Tavern.OpenStoreroom();
         public override void Tick(float dt) { base.Tick(dt); if (!focus) fx.hold = Vector2.one * (Tavern.AnyAffordable() ? 1f + 0.025f * Mathf.Max(0f, Mathf.Sin(t * 5f)) : 1f); }
+    }
+
+    /// <summary>The weapons that are open, on their pegs. The one in Tim's hands is missing from it.</summary>
+    public class WeaponRack : Thing
+    {
+        readonly List<(string id, SpriteRenderer pic)> _pegs = new();
+        public WeaponRack(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at)
+        {
+            teach = "rack"; reach = 1.5f; Look("weapon_rack", 4);
+            int i = 0;
+            foreach (var w in Game.Meta.weapons) { var p = LevelDecor.Put(l.transform, "weapon_" + w, at + new Vector2(i % 2 == 0 ? -0.5f : 0.5f, 1.75f - 0.55f * (i / 2)), 5); if (p) _pegs.Add((w, p)); i++; }
+        }
+        public override bool Usable => true;
+        public override void Use(Player p) => Tavern.OpenRack();
+        public override void Tick(float dt) { base.Tick(dt); foreach (var (w, pic) in _pegs) pic.enabled = Game.Meta.weapon != w; }
+    }
+
+    /// <summary>A sack on a post with a pot for a head: every blow rocks it, nothing hurts it.</summary>
+    public class Dummy : Thing
+    {
+        float _rock, _v; int _swing = -1;
+        public Dummy(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { Look("dummy", 8); }
+        public override bool Struck(Rect hb, AttackData a, int dir)
+        {
+            if (!hb.Overlaps(new Rect(pos.x - 0.45f, pos.y, 0.9f, 1.7f))) return false;
+            bool flying = Tim.state != Player.State.Attack && Tim.state != Player.State.PlopLand;
+            if (flying ? _v * dir > 40f : _swing == Tim.LastAttackStartFrame) return true;
+            _swing = Tim.LastAttackStartFrame; _v = dir * (a.stunsHeavy ? 420f : 220f); fx.Flash(2); fx.Squash(0.9f, 1.08f);
+            TimeManager.I?.HitStop(a.hitstopFrames); Fx.I?.Shake(a.shake, new Vector2(dir, -0.2f)); Fx.I?.Rumble(a.rumbleLow, a.rumbleHigh, a.rumbleTime);
+            Fx.I?.Spawn("vfx_impact", new Vector2(pos.x - dir * 0.2f, pos.y + 1f), dir > 0 ? 0f : 180f, a.stunsHeavy ? 1.1f : 0.8f, 1, 45);
+            Sfx.I?.Play(a.hitSfx, 0.9f, x: pos.x); Sfx.I?.Play(a.bodySfx, 0.7f, x: pos.x);
+            return true;
+        }
+        public override void Tick(float dt)
+        {
+            base.Tick(dt);
+            if (dt <= 0f) return;
+            _v += (-_rock * 160f - _v * 5f) * dt; _rock += _v * dt;       // a spring with a little give
+            go.transform.rotation = Quaternion.Euler(0f, 0f, -Mathf.Clamp(_rock, -32f, 32f));
+        }
     }
 
     public class Book : Thing

@@ -9,8 +9,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 TABLE = os.path.join(ROOT, 'Tools', 'art', 'sprites.csv')
 OUT = os.path.join(ROOT, 'Assets', 'Game', 'Art', 'Generated')
 REFS = os.path.join(ROOT, 'wiki', '_attachments', 'refs')
-WORK = os.path.join(ROOT, 'Recordings', 'game', 'slice', 'art')
 CONF = json.load(open(os.path.join(ROOT, 'Tools', 'art', 'prompts.json'), encoding='utf-8'))
+STAGE = os.path.join(ROOT, 'Recordings', 'game', CONF['stage']['name'])
+WORK = os.path.join(STAGE, 'art')
 
 
 def rows():

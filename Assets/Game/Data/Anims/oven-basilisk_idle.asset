@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: oven-basilisk_idle
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: oven-basilisk_idle
+  frames:
+  - {fileID: 1109494222, guid: d8590e58f13fbfd49bf6c35282d74d19, type: 3}
+  - {fileID: -677359967, guid: d8590e58f13fbfd49bf6c35282d74d19, type: 3}
+  - {fileID: -1513544586, guid: d8590e58f13fbfd49bf6c35282d74d19, type: 3}
+  - {fileID: 2132856892, guid: d8590e58f13fbfd49bf6c35282d74d19, type: 3}
+  - {fileID: -740422283, guid: d8590e58f13fbfd49bf6c35282d74d19, type: 3}
+  - {fileID: 1507109916, guid: d8590e58f13fbfd49bf6c35282d74d19, type: 3}
+  frameMs: 8c0000008c0000008c0000008c0000008c0000008c000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0341}
+  worldScale: 2
+  tops:
+  - {x: -1.185, y: 4.909872}
+  - {x: -1.185, y: 4.9598722}
+  - {x: -1.185, y: 4.9598722}
+  - {x: -1.185, y: 4.909872}
+  - {x: -1.185, y: 4.869872}
+  - {x: -1.185, y: 4.869872}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/bosses/oven-basilisk/oven-basilisk_idle__placeholder.json

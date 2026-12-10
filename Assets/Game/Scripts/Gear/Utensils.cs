@@ -38,9 +38,19 @@ namespace Kitchen
             if (u == null || GameTime.Now < Ready[slot]) return false;
             Ready[slot] = GameTime.Now + u.cooldown;
             Used++;
-            var g = Free.Count > 0 ? Free.Pop() : new Gadget();
-            g.Start(u, p);
-            Active.Add(g);
+            if (u.id == "whisk")
+            {
+                // the whisk never lands: it flies out, grinds whoever it meets and comes back
+                Boomerang.Throw(p.Center + new Vector2(p.facing * 0.5f, 0f), p.facing, 7f, u.time, u.blow, Content.Spr("gadget_whisk") ?? u.icon, 1f, 6, 0.14f, false);
+                Sfx.I?.Play("whisk", 0.8f); p.fx.Squash(1.1f, 0.92f);
+                DishEffects.UtensilUsed(p.body.pos + new Vector2(p.facing * 2.5f, 0f));
+            }
+            else
+            {
+                var g = Free.Count > 0 ? Free.Pop() : new Gadget();
+                g.Start(u, p);
+                Active.Add(g);
+            }
             Telemetry.Log("utensil", u.id);
             return true;
         }
@@ -146,6 +156,8 @@ namespace Kitchen
                     case "mousetrap": Mousetrap(); break;
                     case "pressure_cooker": PressureCooker(); break;
                     case "toaster": Toaster(); break;
+                    case "flour_bag": FlourBag(); break;
+                    case "gong": Gong(); break;
                     default: done = true; break;
                 }
             }
@@ -183,6 +195,28 @@ namespace Kitchen
                 Sfx.I?.Play("cooker_boom", 1f, x: _pos.x);
                 TimeManager.I?.HitStop(6);
                 Blast(Mid, 2.8f, _u.damage, 0.8f, 2);
+            }
+
+            void FlourBag()
+            {
+                done = true;
+                Patch.Put(Patch.Kind.Flour, _pos, 4.4f, _u.time);
+                Fx.I?.Spawn("vfx_pop-cloud", Mid, 0, 1.4f, 1, 42);
+                Sfx.I?.Play("flour_poof", 0.9f, x: _pos.x); Fx.I?.Shake(0.15f, Vector2.up);
+                Blast(Mid, 2.2f, 0f, 0f, 0, e => e.Lose());
+            }
+
+            void Gong()
+            {
+                if (_stage == 0)
+                {
+                    _stage = 1;
+                    Sfx.I?.Play("gong", 1f, x: _pos.x); Fx.I?.Shake(0.5f, Vector2.right); Fx.I?.Rumble(0.5f, 0.7f, 0.25f); TimeManager.I?.HitStop(5);
+                    Fx.I?.Spawn("vfx_gong", Mid, 0, 2.6f, 1, 42);
+                    Blast(Mid, 3f, _u.damage, _u.time, 2, e => e.StunFor(_u.time), 0.3f);
+                }
+                _fx.offset = new Vector2(Mathf.Sin(_t * 80f) * 0.07f * Mathf.Max(0f, 1f - _t * 1.4f), 0f);
+                if (_t > 0.9f) { done = true; _fx.offset = Vector2.zero; Fx.I?.Spawn("vfx_pop-cloud", Mid, 0, 0.6f, 1, 42); }
             }
 
             void Toaster()

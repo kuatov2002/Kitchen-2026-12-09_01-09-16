@@ -99,6 +99,15 @@ namespace Kitchen.EditorTools
                 g.full.type = Image.Type.Filled; g.full.fillMethod = Image.FillMethod.Vertical; g.full.fillOrigin = (int)Image.OriginVertical.Bottom;
                 hud.gadgets[i] = g;
             }
+            // the boss's wooden board, bottom middle: the fill lies behind the frame
+            var bar = new GameObject("BossBar", typeof(RectTransform)).GetComponent<RectTransform>();
+            bar.SetParent(hudRt, false); bar.anchorMin = bar.anchorMax = new Vector2(0.5f, 0f); bar.pivot = new Vector2(0.5f, 0.5f); bar.sizeDelta = new Vector2(980f, 84f); bar.anchoredPosition = new Vector2(0f, -90f);
+            Image Layer(string n, Color col, Vector2 sz, Sprite sp) { var i = Picture(bar, col); i.name = n; i.enabled = true; i.preserveAspect = false; i.sprite = sp; i.rectTransform.anchorMin = i.rectTransform.anchorMax = new Vector2(0.5f, 0.5f); i.rectTransform.sizeDelta = sz; i.rectTransform.anchoredPosition = Vector2.zero; return i; }
+            Layer("back", SceneBuilder.Hex("#24100e"), new Vector2(850f, 34f), SceneBuilder.Spr("props/white", 8f));
+            hud.bossFill = Layer("fill", SceneBuilder.Hex("#d9562b"), new Vector2(850f, 34f), SceneBuilder.Spr("props/white", 8f));
+            hud.bossFill.type = Image.Type.Filled; hud.bossFill.fillMethod = Image.FillMethod.Horizontal;
+            Layer("frame", Color.white, new Vector2(980f, 84f), Pic("hud_boss"));
+            hud.bossBar = bar; bar.gameObject.SetActive(false);
             var num = new GameObject("DamageNumbers", typeof(RectTransform)); num.transform.SetParent(ui.transform, false);
             SceneBuilder.Stretch((RectTransform)num.transform); num.transform.SetAsFirstSibling(); num.AddComponent<DamageNumbers>();
 
@@ -106,7 +115,7 @@ namespace Kitchen.EditorTools
             var world = sys.AddComponent<CombatWorld>();
             world.feel = d.feel; world.tim = tim; world.spriteMaterial = mats.sprite; world.loadPlayerSettings = false;
             var provision = SceneBuilder.Spr("props/provision");
-            content.sprites.Add(provision); EditorUtility.SetDirty(content);
+            content.sprites.Add(provision); content.sprites.Add(SceneBuilder.Spr("props/cleaver")); EditorUtility.SetDirty(content);
             world.provisionSprite = provision; world.glowSprite = SceneBuilder.Spr("props/glow"); world.projectileSprite = SceneBuilder.Spr("props/white", 8f); world.clodSprite = SceneBuilder.Spr("props/clod");
             var game = sys.AddComponent<Game>();
             game.content = content; game.tim = tim; game.fader = fader; game.canvas = ui.GetComponent<Canvas>(); game.hud = hud;
@@ -134,6 +143,15 @@ namespace Kitchen.EditorTools
                 case "moss-mole":
                     var m = SceneBuilder.MakeEnemy<Mole>(root, e.id, e, lib, mat, 10); m.clod = d.moleClod;
                     return m;
+                case "ash-mouse": return SceneBuilder.MakeEnemy<Mouse>(root, e.id, e, lib, mat, 13);
+                case "oven-salamander": return SceneBuilder.MakeEnemy<Salamander>(root, e.id, e, lib, mat, 12);
+                case "fire-hen": return SceneBuilder.MakeEnemy<Hen>(root, e.id, e, lib, mat, 14);
+                case "dough-toad": return SceneBuilder.MakeEnemy<DoughToad>(root, e.id, e, lib, mat, 11);
+                case "oven-basilisk":
+                    var b = SceneBuilder.MakeEnemy<Basilisk>(root, e.id, e, lib, mat, 10);
+                    AttackData A(string n) => AssetDatabase.LoadAssetAtPath<AttackData>($"Assets/Game/Data/Attacks/{n}.asset");
+                    b.tail = A("basilisk-tail"); b.breath = A("basilisk-heat"); b.gaze = A("basilisk-gaze");
+                    return b;
                 default: throw new System.Exception("no class for " + e.id);
             }
         }

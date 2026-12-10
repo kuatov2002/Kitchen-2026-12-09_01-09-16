@@ -11,6 +11,7 @@ namespace Kitchen
         public float cooldown = 10f;
         public float damage = 20f;
         public float time = 2f;
+        public AttackData blow;          // for what flies and hits (the whisk)
         public bool starter;
         public string Name => Loc.T($"utensil.{id}.name");
         public string Desc => Loc.T($"utensil.{id}.desc");
