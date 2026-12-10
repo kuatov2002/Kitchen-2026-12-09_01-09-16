@@ -54,7 +54,7 @@ namespace Kitchen
             Wound(dealt);
             fx.Flash(F.impactFlashFrames); fx.Squash(1.03f, 0.97f);
             if (hp <= 0f) { Die(h); return HitResult.Killed; }
-            if (InPunish && h.power >= 2) { openFor = Mathf.Max(openFor, stateT + 0.6f); Play(data.id + "_hurt"); fx.Squash(1.1f, 0.88f); }
+            if (InPunish && h.power >= 2) { openFor = Mathf.Max(openFor, stateT + 0.6f); fx.Squash(1.1f, 0.88f); }
             NextPhase();
             return HitResult.Hit;
         }

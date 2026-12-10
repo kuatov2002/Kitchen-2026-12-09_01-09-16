@@ -103,7 +103,8 @@ namespace Kitchen
             _cooldown -= dt;
             if (!TimAlive) { body.vel.x = 0f; return; }
             _awayT = TimOnFloor || !Tim.Grounded && _awayT <= 0f ? 0f : _awayT + dt;
-            if (_awayT > 1.4f && _cooldown <= 0f && clod && Combat.CanStartWindup(this, clod.Windup)) { StartAim(); return; }
+            if (_awayT > 1.4f && _cooldown <= 0f && Clod && Combat.CanStartWindup(this, Clod.Windup)) { StartAim(); return; }
+            if (data.attack2 && _cooldown <= 0f && Mathf.Abs(TimDx) is > 4f and < 10f && Combat.CanStartWindup(this, ClodWindup)) { StartAim(); return; }
             float dx = TimDx;
             // the mound only crawls along the stone floor; if Tim is up on a shelf it waits under him
             float tx = Mathf.Clamp(Tim.body.pos.x, FloorMin + body.size.x * 0.5f, FloorMax - body.size.x * 0.5f);
@@ -145,7 +146,8 @@ namespace Kitchen
         }
 
         // ------------------------------------------------------------------ the clod: no place in the room is out of reach
-        float ClodWindup => elite ? Mathf.Max(EliteWindup, clod.windup) * GameSettings.TelegraphMult : clod.Windup;
+        AttackData Clod => data.attack2 ? data.attack2 : clod; int _balls;
+        float ClodWindup => elite ? Mathf.Max(EliteWindup, Clod.windup) * GameSettings.TelegraphMult : Clod.Windup;
         void StartAim()
         {
             SetState("aim");
@@ -168,10 +170,12 @@ namespace Kitchen
             var to = Tim.body.pos + new Vector2(0f, 0.8f);
             float up = Mathf.Sqrt(2f * ClodGravity * (Mathf.Max(0f, to.y - from.y) + 1.2f));
             float fly = up / ClodGravity + Mathf.Sqrt(2f * Mathf.Max(0.1f, from.y + up * up / (2f * ClodGravity) - to.y) / ClodGravity);
-            Projectile.Lob(from, new Vector2((to.x - from.x) / fly, up), ClodGravity, clod, this);
+            var p = Projectile.Lob(from, new Vector2((to.x - from.x) / fly, up), ClodGravity, Clod, this);
+            if (data.attack2) p.Dress(Content.Spr("snowball"), 1.2f, at => { Fx.I?.Spawn("vfx_drops", at, 0f, 1f, 1, 24); Sfx.I?.Play("snow_poof", 0.6f, x: at.x); });
             Fx.I?.Spawn("vfx_dirt", body.pos, 0, 1f, facing, 17);
             Sfx.I?.Play("toad_lick", 0.8f, 0.5f, x: body.pos.x);
             _cooldown = 1.6f; _awayT = 0.6f;
+            if (data.attack2 && elite && ++_balls % 3 != 0) _cooldown = 0.15f;
             SetState("under"); Play(data.id + "_mound");
         }
 

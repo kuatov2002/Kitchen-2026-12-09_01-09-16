@@ -66,6 +66,7 @@ namespace Kitchen
             _go.transform.Rotate(0f, 0f, -_dir * 1500f * dt);
             var box = new Rect(_pos.x - 0.55f, _pos.y - 0.45f, 1.1f, 0.9f);
             if (_bats) Projectile.HitByPlayer(box, _dir);
+            Bubble.Struck(box);
             Stage.I?.Struck(box, _atk, _back ? -_dir : _dir);
             for (int i = Combat.Enemies.Count - 1; i >= 0; i--)
             {

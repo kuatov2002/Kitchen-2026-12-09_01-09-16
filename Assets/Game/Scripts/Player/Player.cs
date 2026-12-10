@@ -92,7 +92,7 @@ namespace Kitchen
             hp = MaxHp; snacks = Game.Run != null ? Game.Run.snacks : F.snackCharges; portions = 0; Footing = 1f; _counterUntil = -99f;
             state = State.Move; stateT = 0f; facing = 1;
             _jumpT = _attackT = _rollT = _snackT = _specialT = -99f;
-            Glaze = 0f; _crust = null; _empty = false; _thrownT = -99f;
+            Held = false; _coldT = -99f; _water = null; fx.tint = Color.white; Glaze = 0f; _crust = null; _empty = false; _thrownT = -99f;
             _spat = false; _invulnUntil = -99f; _rollCdUntil = -99f; _rollStartT = -99f; _lastGroundedT = -99f; _wasGrounded = true; _airRollUsed = false;
             _knockT = _knockTime = 0f; _bongToggleOn = false; comboIndex = 0;
             fx.alpha = 1f; fx.squash = fx.hold = Vector2.one; fx.facing = 1;
@@ -264,6 +264,7 @@ namespace Kitchen
             RollReadyCue();
             CurseCue();
             CounterCue();
+            if (_coldT > 0f && GameTime.Now >= _coldT) { _coldT = -99f; fx.tint = Color.white; }
             if (Glaze > 0f && GameTime.Now > _glazeUntil) { Glaze = 0f; if (_crust != null && _crust.active) Fx.I?.Release(_crust); _crust = null; }
             if (dt > 0f)
             {
@@ -297,8 +298,15 @@ namespace Kitchen
         {
             int x = InputX();
             if (x != 0) facing = x;
-            body.vel.x = x * F.runSpeed * Footing;
+            float want = x * F.runSpeed * Footing * Cold;
+            _water = Water.At(body.pos + new Vector2(0f, 0.5f));
+            if (_water != null) want = want * 0.7f + _water.current;
+            // ice is the only floor with inertia: half a second to get going, to stop and to turn round
+            bool slides = body.grounded && Stage.I != null && Stage.I.Slippery(body.pos);
+            if (Held) { if (TryActions()) return; body.vel.x = 0f; Step(dt, 0); PlayAnim("tim_jump-rise", false); return; }
+            body.vel.x = slides ? Mathf.MoveTowards(body.vel.x, want, F.runSpeed / 0.5f * dt) : want;
             if (body.grounded) { _lastGroundedT = GameTime.Now; _airRollUsed = false; }
+            else if (_water != null && GameTime.Now - _strokeT > 0.28f) { _lastGroundedT = GameTime.Now; _airRollUsed = false; }      // afloat: every press is a stroke up
 
             if (Buffered(_jumpT, F.jumpBuffer))
             {
@@ -341,9 +349,16 @@ namespace Kitchen
             return false;
         }
 
+        public bool Held;             // inside a bubble: hangs, but a swing or a roll gets him out
+        Water _water; float _strokeT = -99f, _coldT = -99f;
+        float Cold => GameTime.Now < _coldT ? 0.65f : 1f;
+        /// <summary>Frost in the boots: a third slower for a while, pale to look at.</summary>
+        public void Chill(float time) { _coldT = Mathf.Max(_coldT, GameTime.Now + time); fx.tint = new Color(0.72f, 0.88f, 1f); Sfx.I?.Play("freeze", 0.4f, 1.2f); }
+        public bool Chilled => GameTime.Now < _coldT;
+
         void Jump()
         {
-            _jumpT = -99f; _lastGroundedT = -99f;
+            _jumpT = -99f; _lastGroundedT = -99f; _strokeT = GameTime.Now;
             body.vel.y = 2f * F.jumpHeight / F.jumpRiseTime;
             body.grounded = false;
             _jumpCut = false;
@@ -366,6 +381,7 @@ namespace Kitchen
             float g = 2f * F.jumpHeight / (F.jumpRiseTime * F.jumpRiseTime);
             if (body.vel.y > 0f && !input.jump.IsPressed() && !_jumpCut) { body.vel.y *= F.jumpCutMult; _jumpCut = true; }
             float maxFall = F.maxFallSpeed;
+            if (_water != null) { mult *= 0.5f; maxFall = 3.5f; }      // water holds
             if (body.vel.y <= 0f) g *= F.fallGravityMult;
             if (!body.grounded && DownHeld && state == State.Move) { g *= F.fastFallGravityMult; maxFall = F.fastFallMaxSpeed; }
             body.vel.y = Mathf.Max(body.vel.y - g * mult * dt, -maxFall);
@@ -620,7 +636,7 @@ namespace Kitchen
             }
             if (Stage.I != null && Stage.I.Struck(hb, a, facing)) { _anyHit = true; _missChecked = true; }
             // reflected projectiles can be batted too
-            Projectile.HitByPlayer(hb, facing);
+            Projectile.HitByPlayer(hb, facing); Bubble.Struck(hb);
             if (frameHits > 0 && !body.grounded) body.vel.y = Mathf.Max(body.vel.y, F.airHitHang);   // a hit in the air keeps Tim up for the next swing
             if (frameHits > 1 && a != plop) TimeManager.I?.AddHitStop(Mathf.Min(frameHits - 1, 2));   // more victims, a little more crunch
         }
@@ -939,6 +955,7 @@ namespace Kitchen
                 if (Glaze <= 0.01f) CrackGlaze(); else { Sfx.I?.Play("glaze_hit", 0.8f); fx.Squash(0.92f, 1.06f); }
                 if (dmg <= 0.01f) { _invulnUntil = _noBlinkUntil = GameTime.Now + 0.45f; TimeManager.I?.HitStop(4); Log("glaze_held"); return HitResult.Hit; }
             }
+            if (hit.attack && hit.attack.chill > 0f) Chill(hit.attack.chill);
             hp -= dmg; HurtCount++; LastHurtBy = hit.source; _counterUntil = -99f;
             bool interruptedSnack = state == State.Snack;
             _attackT = _jumpT = _rollT = _snackT = -99f; _nextSwingQueued = false;

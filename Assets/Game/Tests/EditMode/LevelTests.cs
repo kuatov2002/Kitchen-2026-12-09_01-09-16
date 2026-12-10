@@ -19,8 +19,9 @@ public class LevelTests
     {
         bool Solid(int x, int y) => x < 0 || y < 0 || x >= w || y >= h || RoomTemplate.IsSolid(at(x, y));
         bool Shelf(int x, int y) => x >= 0 && y >= 0 && x < w && y < h && RoomTemplate.IsShelf(at(x, y));
+        bool Wet(int x, int y) => x >= 0 && y >= 0 && x < w && y < h && RoomTemplate.IsWater(at(x, y));
         bool Free(int x, int y) => !Solid(x, y) && !Solid(x, y + 1);
-        bool Stand(int x, int y) => Free(x, y) && (Solid(x, y - 1) || Shelf(x, y - 1));
+        bool Stand(int x, int y) => Free(x, y) && (Solid(x, y - 1) || Shelf(x, y - 1) || Wet(x, y));
         var seen = new HashSet<Vector2Int>(); var q = new Queue<Vector2Int>();
         void Land(int x, int y) { while (y > 0 && !Stand(x, y)) { if (Solid(x, y)) return; y--; } var p = new Vector2Int(x, y); if (Stand(x, y) && seen.Add(p)) q.Enqueue(p); }
         foreach (var f in from) Land(f.x, f.y);
@@ -88,7 +89,7 @@ public class LevelTests
                 var s = Reach((x, y) => g[x, y], t.w, t.h, new[] { a.at });
                 foreach (var b in starts) if (b.n != a.n && !b.hit(s)) bad.Add($"{t.name}: {a.n} -> {b.n}");
                 for (int x = 0; x < t.w; x++) for (int y = 0; y < t.h; y++)
-                    if (char.IsLetter(t[x, y]) && t[x, y] is not ('D' or 'S' or 'l' or 'f' or 'a') && !s.Any(c => Mathf.Abs(c.x - x) <= 1 && c.y - y is >= -1 and <= 1)) bad.Add($"{t.name}: {a.n} -> '{t[x, y]}' at {x},{y}");
+                    if (char.IsLetter(t[x, y]) && t[x, y] is not ('D' or 'S' or 'l' or 'f' or 'a' or 'v' or 'u' or 'w') && !s.Any(c => Mathf.Abs(c.x - x) <= 1 && c.y - y is >= -1 and <= 1)) bad.Add($"{t.name}: {a.n} -> '{t[x, y]}' at {x},{y}");
             }
         }
         Assert.IsEmpty(bad, string.Join("\n", bad.Take(40)));

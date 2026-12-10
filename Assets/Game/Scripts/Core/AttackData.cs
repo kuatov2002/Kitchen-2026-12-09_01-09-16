@@ -35,6 +35,8 @@ namespace Kitchen
         public Vector2 hitboxOffset = new(0.9f, 0.9f);
         public Vector2 hitboxSize = new(1.6f, 1.4f);
 
+        [Tooltip("Seconds of frost in Tim's boots when it lands")] public float chill;
+
         [Header("Step forward")]
         public float lungeDistance = 0.3f;
         public float lungeMs = 120f;

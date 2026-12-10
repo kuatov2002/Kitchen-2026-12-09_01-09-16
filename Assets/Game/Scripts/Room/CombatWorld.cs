@@ -40,7 +40,7 @@ namespace Kitchen
 #endif
             Patch.ResetStatics(); Patch.material = spriteMaterial; Patch.root = transform;
             Utensils.ResetStatics(); Utensils.material = spriteMaterial; Utensils.root = transform;
-            Blaze.ResetStatics(); Boomerang.ResetStatics(); Boomerang.material = spriteMaterial; Boomerang.root = transform;
+            Bubble.ResetStatics(); Bubble.material = spriteMaterial; Bubble.root = transform; Puff.ClearAll(); Blaze.ResetStatics(); Boomerang.ResetStatics(); Boomerang.material = spriteMaterial; Boomerang.root = transform;
             if (director) RoomLayout.Build(Arena.I ? Arena.I : FindFirstObjectByType<Arena>());
         }
 
@@ -68,7 +68,7 @@ namespace Kitchen
             Patch.TickAll(dt);
             Utensils.TickAll(dt);
             Boomerang.TickAll(dt);
-            Blaze.TickAll(dt);
+            Blaze.TickAll(dt); Bubble.TickAll(dt); Puff.TickAll(dt);
             Stage.I?.Tick(dt);
         }
     }

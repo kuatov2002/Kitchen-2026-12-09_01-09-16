@@ -32,10 +32,11 @@ def load(path, fix=False):
 def check(name, rows):
     h, w = len(rows), len(rows[0])
     at = lambda x, y: '#' if x < 0 or y < 0 or x >= w or y >= h else rows[h - 1 - y][x]   # `rows` is replaced below
-    solid = lambda x, y: at(x, y) in '#DS'
-    shelf = lambda x, y: at(x, y) in '-=<>'
+    solid = lambda x, y: at(x, y) in '#DS*'
+    shelf = lambda x, y: at(x, y) in '-=<>_%'
+    water = lambda x, y: at(x, y) in '~{}'
     free = lambda x, y: not solid(x, y) and not solid(x, y + 1)
-    stand = lambda x, y: free(x, y) and (solid(x, y - 1) or shelf(x, y - 1))
+    stand = lambda x, y: free(x, y) and (solid(x, y - 1) or shelf(x, y - 1) or water(x, y))
 
     def ladder(at0):
         out, y = [], h - 2
@@ -90,7 +91,7 @@ def check(name, rows):
     rows = [''.join(r) for r in g]
     if not doors: bad.append('no doors')
     starts = [(f'{s}{p}', (1 if s == 'L' else w - 2, p) if s in 'LR' else (p + 1, h - 2), s, p) for s, p in doors if s != 'B']
-    things = [(at(x, y), x, y) for x in range(w) for y in range(h) if at(x, y).isalpha() and at(x, y) not in 'DSlaf']
+    things = [(at(x, y), x, y) for x in range(w) for y in range(h) if at(x, y).isalpha() and at(x, y) not in 'DSlafvuw']
     for n, st, _, _ in starts:
         r = reach(*st)
         for m, to, s, p in starts:

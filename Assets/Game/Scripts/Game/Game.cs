@@ -216,7 +216,7 @@ namespace Kitchen
             Tavern.Supper = false;
             if (Level) { Level.gameObject.SetActive(false); Destroy(Level.gameObject); Level = null; }
             EnemyPool.I?.ClearAll();
-            Telegraphs.I?.ClearAll(); Provision.ClearAll(); Projectile.ClearAll(); Patch.ClearAll(); Utensils.Reset(); Boomerang.ClearAll(); Blaze.ClearAll(); DishEffects.Reset();
+            Telegraphs.I?.ClearAll(); Provision.ClearAll(); Projectile.ClearAll(); Patch.ClearAll(); Utensils.Reset(); Boomerang.ClearAll(); Blaze.ClearAll(); Bubble.ClearAll(); Puff.ClearAll(); DishEffects.Reset();
             Fx.I?.ClearAll();
             TimeManager.I?.ClearAll();
             Arena.I?.Clear();

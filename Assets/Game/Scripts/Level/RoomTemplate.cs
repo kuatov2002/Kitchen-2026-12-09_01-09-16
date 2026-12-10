@@ -21,7 +21,8 @@ namespace Kitchen
     /// # stone   - wooden shelf (one-way)   = hanging plank (one-way)   D a door (3 cells in the border)   ^ spikes
     /// e enemy (s t m… a species' own place)   E elite or a tougher enemy   j jam jar   C campfire   T chest   K cursed chest
     /// U utensil   p portion   P bundle of provision   L kitchen lift   N spice merchant   V event   X way out   Y second way out
-    /// @ Tim   S cracked wall   h hazard of the biome (an oven)   a fire alarm bell   b flour sack   > < conveyor belts   everything else is air.</summary>
+    /// @ Tim   S cracked wall   h hazard of the biome (an oven)   a fire alarm bell   b flour sack   > < conveyor belts
+    /// ~ water by the clock   { } a chute of water running left, right   % rotten board   * ice stone   _ ice shelf   v icicle   c mine cart   everything else is air.</summary>
     public class RoomTemplate
     {
         public string name, biome;
@@ -32,8 +33,9 @@ namespace Kitchen
         public readonly HashSet<string> tags = new();
 
         public char this[int x, int y] => x < 0 || y < 0 || x >= w || y >= h ? '#' : cells[y * w + x];
-        public static bool IsSolid(char c) => c == '#' || c == 'D' || c == 'S';
-        public static bool IsShelf(char c) => c is '-' or '=' or '>' or '<';
+        public static bool IsSolid(char c) => c is '#' or 'D' or 'S' or '*';
+        public static bool IsShelf(char c) => c is '-' or '=' or '>' or '<' or '_' or '%';
+        public static bool IsWater(char c) => c is '~' or '{' or '}';
 
         /// <summary>Rows of the little shelves that hang under a hole in the ceiling: every second row, from the hole down to the first
         /// surface the room itself has there. They appear only when the door is used.</summary>
@@ -56,7 +58,7 @@ namespace Kitchen
         {
             var m = new RoomTemplate { name = name + "~", biome = biome, type = type, w = w, h = h, cells = new char[w * h] };
             foreach (var t in tags) m.tags.Add(t);
-            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) m.cells[y * w + x] = cells[y * w + (w - 1 - x)] switch { '>' => '<', '<' => '>', var c => c };
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) m.cells[y * w + x] = cells[y * w + (w - 1 - x)] switch { '>' => '<', '<' => '>', '{' => '}', '}' => '{', var c => c };
             m.FindDoors();
             return m;
         }

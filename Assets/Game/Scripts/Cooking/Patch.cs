@@ -7,7 +7,7 @@ namespace Kitchen
     /// broken jam. Tim's own work on enemies; jam and honey stick to everyone, Tim included (slower, never hurt).</summary>
     public class Patch
     {
-        public enum Kind { Fire, Ferment, Caramel, Jam, Honey, Flour, Frost, Oil, Dough }
+        public enum Kind { Fire, Ferment, Caramel, Jam, Honey, Flour, Frost, Oil, Dough, Ice }
 
         static readonly Stack<Patch> Free = new();
         public static readonly List<Patch> Active = new();
@@ -23,7 +23,7 @@ namespace Kitchen
 
         Rect Area => new(pos.x - width * 0.5f, pos.y - 0.1f, width, height);
 
-        static readonly string[] Puddle = { null, null, "puddle_caramel", "puddle_jam", "puddle_honey", null, "puddle_frost", "puddle_oil", "puddle_dough" };
+        static readonly string[] Puddle = { null, null, "puddle_caramel", "puddle_jam", "puddle_honey", null, "puddle_frost", "puddle_oil", "puddle_dough", "puddle_ice" };
 
         public static Patch Put(Kind kind, Vector2 at, float width, float life, float power = 1f, float height = -1f)
         {

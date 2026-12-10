@@ -18,6 +18,8 @@ namespace Kitchen
         public string[] next = Array.Empty<string>();  // biomes behind its ways out
         public string boss = "";
         public string skin = "";                       // whose stone, shelves and far arches it wears (its own by default)
+        public string breakable = "flour_sack";         // what stands about to be broken: flour, an ore barrel, a snowdrift
+        public bool cold;                                 // its ovens are freezers
         public string[] backdrop = Array.Empty<string>(); // name prefixes of the things against the back wall
         public string Skin => skin != "" ? skin : id;
         public float timedDoor = 150f;                 // "while it is hot": seconds from the start of the biome

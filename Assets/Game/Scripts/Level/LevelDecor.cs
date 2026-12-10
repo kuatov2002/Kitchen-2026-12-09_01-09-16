@@ -47,6 +47,9 @@ namespace Kitchen
             }
         }
 
+        /// <summary>A crust of ice over the top of a floor or a shelf.</summary>
+        public static void Ice(Transform root, Rect r) { var s = Stretch(root, "ice_top", new Rect(r.x, r.yMax - 0.3f, r.width, 0.42f), 3); if (s) s.drawMode = SpriteDrawMode.Tiled; }
+
         static void Tile(Transform root, string sprite, float x, float y0, float y1, int order)
         {
             var s = Content.Spr(sprite);
@@ -99,6 +102,13 @@ namespace Kitchen
                     while (y > 0 && RoomTemplate.IsSolid(t[cx, y])) y--;
                     if (y > 5) Put(root, wall[rng.Next(wall.Count)], new Vector2(x, p.y + y + 1.25f), -9, 1f, rng.Next(2) == 0);
                 }
+            // ice lies on every floor built of ice stone
+            for (int y = 0; y < t.h - 1; y++) for (int cx = 0; cx < t.w; cx++)
+            {
+                if (t[cx, y] != '*' || t[cx, y + 1] == '*') continue;
+                int x0 = cx; while (cx < t.w && t[cx, y] == '*' && t[cx, y + 1] != '*') cx++;
+                Ice(root, new Rect(p.x + x0, p.y + y, cx - x0, 1f));
+            }
             // a lit lantern over every door of the main path that leads on: the way out is never a guess
             foreach (var (d, to) in r.node.doors)
             {

@@ -10,16 +10,16 @@ namespace Kitchen
         static readonly List<Blaze> Active = new();
         static readonly Stack<Blaze> Free = new();
 
-        public float x0, x1, top, height, life, damage; public bool beastsToo;
+        public float x0, x1, top, height, life, damage; public bool beastsToo, cold;
         float _t; DangerShape _stripe; Solid _on;
         readonly List<Effect> _flames = new();
         readonly HashSet<int> _lit = new();
 
-        public static Blaze Put(float x0, float x1, float top, float life, float damage, Solid on = null, float height = 0.75f, bool beastsToo = false)
+        public static Blaze Put(float x0, float x1, float top, float life, float damage, Solid on = null, float height = 0.75f, bool beastsToo = false, bool cold = false)
         {
             var b = Free.Count > 0 ? Free.Pop() : new Blaze();
             Telegraphs.Clip(ref x0, ref x1, on);
-            b.x0 = x0; b.x1 = x1; b.top = top; b.life = life; b.damage = damage; b.height = height; b.beastsToo = beastsToo; b._t = 0f; b._on = on;
+            b.x0 = x0; b.x1 = x1; b.top = top; b.life = life; b.damage = damage; b.height = height; b.beastsToo = beastsToo; b.cold = cold; b._t = 0f; b._on = on;
             b._stripe = Telegraphs.I?.Stripe(x0, x1, top, on);
             b.Flames();
             Active.Add(b);
@@ -41,7 +41,7 @@ namespace Kitchen
             for (float x = x0 + edge; x <= x1 - edge + 0.01f; x += 1f)
             {
                 if (!_lit.Add(Mathf.FloorToInt(x))) continue;
-                var f = Fx.I?.Spawn("vfx_fire-floor", new Vector2(x, top), 0f, big, _lit.Count % 2 == 0 ? 1 : -1, 22);
+                var f = Fx.I?.Spawn(cold ? "vfx_frost-floor" : "vfx_fire-floor", new Vector2(x, top), 0f, big, _lit.Count % 2 == 0 ? 1 : -1, 22);
                 if (f != null) { f.life = 60f; _flames.Add(f); }
             }
         }
@@ -58,10 +58,13 @@ namespace Kitchen
                 if (b._t >= b.life) { b.Drop(); Active.RemoveAt(i); Free.Push(b); continue; }
                 // the hurting part is a little narrower than the stripe, as everywhere
                 var r = new Rect(b.x0 + 0.2f, b.top, Mathf.Max(0.1f, b.x1 - b.x0 - 0.4f), b.height);
-                if (tim && r.Overlaps(tim.Hurtbox))
-                    tim.TakeHit(new HitInfo { team = Team.Enemy, damage = b.damage, point = tim.body.pos, dir = -tim.facing, knockDistance = 0.4f, knockTime = 0.15f, hitstopFrames = 5, blockable = false, source = "fire" });
+                if (tim && r.Overlaps(tim.Hurtbox) && (!b.cold || !tim.Invulnerable))
+                {
+                    if (b.cold) tim.Chill(2f);
+                    tim.TakeHit(new HitInfo { team = Team.Enemy, damage = b.damage, point = tim.body.pos, dir = -tim.facing, knockDistance = 0.4f, knockTime = 0.15f, hitstopFrames = 5, blockable = false, source = b.cold ? "frost" : "fire" });
+                }
                 if (!b.beastsToo) continue;
-                foreach (var e in Combat.Enemies) if (!e.dead && !e.IsBoss && e.data.id != "oven-salamander" && r.Overlaps(e.Hurtbox)) e.status.Burn(8f, 1.5f);
+                foreach (var e in Combat.Enemies) if (!e.dead && !e.IsBoss && e.data.id != "oven-salamander" && r.Overlaps(e.Hurtbox)) { if (b.cold) e.status.Chill(Status.FrostMax); else e.status.Burn(8f, 1.5f); }
             }
         }
 

@@ -27,6 +27,8 @@ namespace Kitchen
         void MarkLimits(float x0, float x1, out float lo, out float hi);
         /// <summary>A swing or plop through the furniture: jars, cracked walls. True when something was struck.</summary>
         bool Struck(Rect hitbox, AttackData a, int dir) => false;
+        /// <summary>Is the ground under these feet ice?</summary>
+        bool Slippery(Vector2 feet) => false;
         /// <summary>B beside a campfire, a chest, a guest. True when the press was used, so it does not roll.</summary>
         bool Interact(Player p) => false;
     }

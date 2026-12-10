@@ -75,8 +75,10 @@ namespace Kitchen
                 case 'X': return new WayOut(l, r, id, at, 0);
                 case 'Y': return new WayOut(l, r, id, at, 1);
                 case 'h': return new Oven(l, r, id, at);
+                case 'v': return used ? null : new Icicle(l, r, id, at + new Vector2(0f, 1f));
+                case 'c': return new MineCart(l, r, id, at);
                 case 'a': return new AlarmBell(l, r, id, at);
-                case 'b': return used ? null : new FlourSack(l, r, id, at);
+                case 'b': return used ? null : new FlourSack(l, r, id, at, l.Biome.breakable);
                 default: return null;
             }
         }

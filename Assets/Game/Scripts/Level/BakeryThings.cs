@@ -33,6 +33,7 @@ namespace Kitchen
     /// Beasts burn in it as well as Tim.</summary>
     public class Oven : Thing
     {
+        readonly bool _cold;
         const float Rest = 2.6f, Warn = 0.9f, Fire = 0.75f, Damage = 12f;
         readonly int _dir; readonly float _reach; readonly Solid _on; DangerShape _stripe; Blaze _blaze; SpriteRenderer _glow; bool _warned; float _silent;
 
@@ -42,7 +43,7 @@ namespace Kitchen
             float Open(int d) { float s = 0.5f; while (s < 5.2f && !Arena.I.Blocked(at + new Vector2(d * (s + 0.5f), 0.5f)) && Arena.I.SurfaceBelow(at.x + d * s, at.y + 0.1f) is { } u && u.Top > at.y - 0.3f) s += 0.5f; return s; }
             float right = Open(1), left = Open(-1);
             _dir = right >= left ? 1 : -1; _reach = Mathf.Max(right, left);
-            Look("oven", 3); fx.facing = _dir;
+            _cold = l.Biome.cold; Look(_cold ? "freezer" : "oven", 3); fx.facing = _dir;
             _glow = LevelDecor.Put(l.transform, "oven_glow", at, 4); if (_glow) _glow.enabled = false;
             _on = Arena.I.SurfaceBelow(at.x, at.y + 0.1f);
             t = (id % 5) * 0.8f;      // neighbours do not breathe together
@@ -68,7 +69,7 @@ namespace Kitchen
                 float k = (c - Rest) / warn;
                 if (!_warned)
                 {
-                    _warned = true; Sfx.I?.Play("warn_oven", 0.7f, x: pos.x);
+                    _warned = true; Sfx.I?.Play(_cold ? "warn_freezer" : "warn_oven", 0.7f, x: pos.x);
                     _stripe = Telegraphs.I?.Stripe(Mathf.Min(X0, X1), Mathf.Max(X0, X1), _on != null ? _on.Top : pos.y, _on);
                     fx.outlineRect = new Vector4(-0.2f, 0.2f, 1.6f, 1.7f); fx.outlineWidth = 24f;
                 }
@@ -78,17 +79,18 @@ namespace Kitchen
             }
             if (_blaze != null || !_warned) return;
             if (_stripe != null) { Telegraphs.I.Release(_stripe); _stripe = null; }
-            _blaze = Blaze.Put(Mathf.Min(X0, X1), Mathf.Max(X0, X1), _on != null ? _on.Top : pos.y, Fire, Damage, _on, 1.15f, true);
+            _blaze = Blaze.Put(Mathf.Min(X0, X1), Mathf.Max(X0, X1), _on != null ? _on.Top : pos.y, Fire, _cold ? 6f : Damage, _on, 1.15f, true, _cold);
             fx.Squash(1.15f, 0.9f); fx.outline = 0f;
-            Sfx.I?.Play("fire_breath", 0.7f, 0.8f, x: pos.x);
-            for (int i = 0; i < 3; i++) { var f = Fx.I?.Spawn("vfx_flame", pos + new Vector2(_dir * (1f + i * 0.7f), 0.6f), 0f, 1.1f, _dir, 23); if (f != null) { f.life = 0.4f; f.fadeFrom = 0.2f; f.velocity = new Vector2(_dir * 5f, 0f); } }
+            Sfx.I?.Play(_cold ? "frost_breath" : "fire_breath", 0.7f, 0.8f, x: pos.x);
+            for (int i = 0; i < 3; i++) { var f = Fx.I?.Spawn(_cold ? "vfx_ice" : "vfx_flame", pos + new Vector2(_dir * (1f + i * 0.7f), 0.6f), 0f, 1.1f, _dir, 23); if (f != null) { f.life = 0.4f; f.fadeFrom = 0.2f; f.velocity = new Vector2(_dir * 5f, 0f); } }
         }
     }
 
     /// <summary>A sack of flour: any blow opens it, and for a while nobody in the cloud sees anybody.</summary>
     public class FlourSack : Thing
     {
-        public FlourSack(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { Look("flour_sack", 7); }
+        readonly string _kind;
+        public FlourSack(Level l, Level.Room r, int id, Vector2 at, string kind) : base(l, r, id, at) { _kind = kind; Look(kind, 7); }
         Rect Box => new(pos.x - 0.45f, pos.y, 0.9f, 1.1f);
         public override bool Struck(Rect hb, AttackData a, int dir) { if (!hb.Overlaps(Box)) return false; Break(); return true; }
         public override void Tick(float dt)
@@ -101,9 +103,9 @@ namespace Kitchen
         {
             if (gone) return;
             Done = true; Remove();
-            Patch.Put(Patch.Kind.Flour, pos, 3.6f, 3f);
-            Fx.I?.Spawn("vfx_pop-cloud", pos + new Vector2(0f, 0.6f), 0f, 1.1f, 1, 24);
-            Sfx.I?.Play("flour_poof", 0.8f, x: pos.x); Fx.I?.Shake(0.1f, Vector2.down);
+            if (_kind == "flour_sack") Patch.Put(Patch.Kind.Flour, pos, 3.6f, 3f);
+            Fx.I?.Spawn(_kind == "snowdrift" ? "vfx_ice" : "vfx_pop-cloud", pos + new Vector2(0f, 0.6f), 0f, 1.1f, 1, 24);
+            Sfx.I?.Play(_kind == "flour_sack" ? "flour_poof" : _kind == "snowdrift" ? "snow_poof" : "wall_crack", 0.8f, x: pos.x); Fx.I?.Shake(0.1f, Vector2.down);
             if (id % 4 == 0) Provision.Spawn(pos + new Vector2(0f, 0.5f)); else if (id % 4 == 1) Coins.Drop(pos + new Vector2(0f, 0.5f), 2);
         }
     }

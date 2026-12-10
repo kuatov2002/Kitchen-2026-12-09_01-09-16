@@ -45,7 +45,7 @@ namespace Kitchen
         // ------------------------------------------------------------------ building
         public void Build(RunSave run, BiomeData biome, bool firstRun)
         {
-            I = this; Enter();
+            I = this; Enter(); Water.Forget();
             Run = run; Biome = biome;
             _root = new GameObject("Biome").transform; _root.SetParent(transform, false);
             var graphs = firstRun && !string.IsNullOrEmpty(biome.firstGraph) ? new[] { biome.firstGraph } : biome.graphs;
@@ -78,7 +78,7 @@ namespace Kitchen
             for (int x = 0; x < t.w; x++)
             {
                 char c = t[x, y];
-                if (RoomTemplate.IsSolid(c)) c = '#';
+                if (RoomTemplate.IsSolid(c) && c != '*') c = '#';
                 Set(n.pos.x + x, n.pos.y + y, c);
             }
             // the doors that are used: cut through the border and, under a hole in the floor, through the whole floor
@@ -154,9 +154,10 @@ namespace Kitchen
                 int x0 = x;
                 while (x < _w && _grid[y * _w + x] == c) x++;
                 var rect = new Rect(_origin.x + x0, _origin.y + y + 0.8f, x - x0, 0.2f);
+                if (c == '%') { for (int k = x0; k < x; k += 3) things.Add(new RottenBoard(this, null, -1, new Rect(_origin.x + k, rect.y, Mathf.Min(3, x - k), 0.2f))); continue; }
                 a.Add(rect, true, false, c == '-' ? "shelf" : "plank").hatch = InFloor(_origin.x + x0, _origin.y + y);
                 if (c is '>' or '<') { Arena.I.solids[^1].belt = c == '>' ? 1.6f : -1.6f; things.Add(new Belt(this, rect, c == '>' ? 1.6f : -1.6f)); }
-                else LevelDecor.Shelf(_root, rect, c == '=', Biome, this);
+                else { LevelDecor.Shelf(_root, rect, c == '=', Biome, this); if (c == '_') LevelDecor.Ice(_root, rect); }
             }
         }
 
@@ -176,16 +177,17 @@ namespace Kitchen
             for (int x = 0; x < t.w; x++)
             {
                 char c = t[x, y];
-                if (c == '.' || RoomTemplate.IsSolid(c) || RoomTemplate.IsShelf(c) || c == 'l') continue;
+                if (c == '.' || RoomTemplate.IsSolid(c) || RoomTemplate.IsShelf(c) || RoomTemplate.IsWater(c) || c == 'l') continue;
                 int id = n.id * 100 + serial++;
                 var at = new Vector2(n.pos.x + x + 0.5f, n.pos.y + y);
-                if (char.IsLetter(c) && (char.IsLower(c) && c is not ('p' or 'j' or 'h' or 'a' or 'b') || c == 'E')) { marks.Add((c, at, id)); continue; }
+                if (char.IsLetter(c) && (char.IsLower(c) && c is not ('p' or 'j' or 'h' or 'a' or 'b' or 'v' or 'c') || c == 'E')) { marks.Add((c, at, id)); continue; }
                 if (c == '^') { if (x > 0 && t[x - 1, y] == '^') continue; int x1 = x; while (t[x1, y] == '^') x1++; things.Add(new Spikes(this, r, id, at, x1 - x)); continue; }
                 // a jar or a sack whose floor was cut away for a door stands beside the hole
                 if (c is 'j' or 'b') { if (Arena.I.SurfaceBelow(at.x, at.y + 0.1f) is not { } fl || fl.Top < at.y - 0.3f) { if (Arena.I.SurfaceBelow(at.x - 3f, at.y + 0.1f) is { } le && le.Top > at.y - 0.3f) at.x -= 3f; else if (Arena.I.SurfaceBelow(at.x + 3f, at.y + 0.1f) is { } ri && ri.Top > at.y - 0.3f) at.x += 3f; else continue; } }
                 var thing = Thing.Make(c, this, r, id, at, rng);
                 if (thing != null) things.Add(thing);
             }
+            Pools(r, n, t);
             r.reward = new Vector2(r.rect.center.x, r.rect.yMin + 2f);
             r.cleared = Run.done.Contains(ClearedId + n.id);
             if (n.type == RoomType.Arena && r.cleared) things.Add(new Chest(this, r, n.id * 100 + 99, r.reward, Chest.Kind.Arena));   // won before the reload, maybe not opened
@@ -213,6 +215,30 @@ namespace Kitchen
             foreach (var (d, to) in n.doors)
                 if (to.hidden && to.parent == n) things.Add(new CrackedWall(this, r, 90000 + to.id, Through(n, d)));
             if (n.type == RoomType.Timed) foreach (var (d, to) in n.doors) if (to == n.parent) things.Add(new TimedGate(this, r, 91000 + n.id, DoorWorld(n, d)));
+        }
+
+        /// <summary>Water cells join into pits: one rectangle per run of equal columns.</summary>
+        void Pools(Room r, RoomNode n, RoomTemplate t)
+        {
+            int serial = 60;
+            for (int x = 0; x < t.w;)
+            {
+                (int y0, int y1, char c) Col(int cx) { int a = -1, b = -1; char k = '.'; for (int y = 0; y < t.h; y++) if (RoomTemplate.IsWater(t[cx, y])) { if (a < 0) a = y; b = y; k = t[cx, y]; } return (a, b, k); }
+                var first = Col(x);
+                if (first.y0 < 0) { x++; continue; }
+                int x0 = x; while (x < t.w && Col(x) == first) x++;
+                things.Add(new Water(this, r, n.id * 100 + serial++, new Rect(n.pos.x + x0, n.pos.y + first.y0, x - x0, first.y1 - first.y0 + 1), first.c == '}' ? 2f : first.c == '{' ? -2f : 0f));
+            }
+        }
+
+        /// <summary>Ice underfoot: a floor of ice stone, an ice shelf, or the crust a frost slime left.</summary>
+        public Rect IcedOver;      // an arena that has turned to ice
+        public bool Slippery(Vector2 feet)
+        {
+            if (IcedOver.Contains(feet)) return true;
+            if (Cell(Mathf.FloorToInt(feet.x), Mathf.FloorToInt(feet.y - 0.3f)) is '*' or '_') return true;
+            foreach (var p in Patch.Active) if (p.kind == Patch.Kind.Ice && Mathf.Abs(p.pos.x - feet.x) < p.width * 0.5f && Mathf.Abs(p.pos.y - feet.y) < 0.3f) return true;
+            return false;
         }
 
         EnemyData Pick(char mark, float progress, System.Random rng)
