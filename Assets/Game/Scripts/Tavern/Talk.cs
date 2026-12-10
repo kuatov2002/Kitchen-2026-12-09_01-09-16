@@ -77,8 +77,8 @@ namespace Kitchen
             Dim(0.25f);
             var p = Ui.Panel(root, "ui_bubble", new Vector2(150f, -350f), new Vector2(1180f, 260f));
             _face = Ui.Img(root, null, new Vector2(-620f, -300f), new Vector2(380f, 380f));
-            _name = Ui.Text(p.transform, "", new Vector2(0f, 92f), new Vector2(1060f, 44f), 28, new Color(0.6f, 0.34f, 0.22f), TextAnchor.MiddleLeft);
-            _text = Ui.Text(p.transform, "", new Vector2(0f, -18f), new Vector2(1060f, 160f), Mathf.RoundToInt(34 * GameSettings.TextScale), Ui.Ink, TextAnchor.UpperLeft);
+            _name = Ui.Text(p.transform, "", new Vector2(30f, 86f), new Vector2(1060f, 44f), 28, new Color(0.6f, 0.34f, 0.22f), TextAnchor.MiddleLeft);
+            _text = Ui.Text(p.transform, "", new Vector2(30f, -22f), new Vector2(1020f, 160f), Mathf.RoundToInt(34 * GameSettings.TextScale), Ui.Ink, TextAnchor.UpperLeft);
             _parts = line.text.Split(new[] { " | " }, StringSplitOptions.RemoveEmptyEntries);
             if (!Game.Meta.said.Contains(line.id)) Game.Meta.said.Add(line.id);
             Show();

@@ -19,10 +19,11 @@ namespace Kitchen
         static Sprite Get(Shape s, Color c) { string k = s + ColorUtility.ToHtmlStringRGB(c); if (!Cache.TryGetValue(k, out var v) || !v) Cache[k] = v = Make(s, c); return v; }
 
         /// <summary>The pad button an action sits on now, as a short name ("A", "RT", "UP"…).</summary>
-        public static string KeyOf(UnityEngine.InputSystem.InputAction a)
+        public static string KeyOf(UnityEngine.InputSystem.InputAction a, bool keys = false)
         {
-            var b = a.bindings[GameInput.PadBinding(a)];
+            var b = a.bindings[keys ? GameInput.KeyBinding(a) : GameInput.PadBinding(a)];
             string p = b.effectivePath; p = p.Substring(p.IndexOf('/') + 1);
+            if (keys) return p switch { "leftButton" => "ЛКМ", "rightButton" => "ПКМ", "middleButton" => "СКМ", "space" => "Пробел", "leftShift" => "Shift", "tab" => "Tab", "leftCtrl" => "Ctrl", "leftAlt" => "Alt", _ => p.Length <= 3 ? p.ToUpperInvariant() : char.ToUpperInvariant(p[0]) + p.Substring(1) };
             return p switch
             {
                 "buttonSouth" => "A", "buttonEast" => "B", "buttonWest" => "X", "buttonNorth" => "Y", "leftShoulder" => "LB", "rightShoulder" => "RB", "leftTrigger" => "LT", "rightTrigger" => "RT",
@@ -30,9 +31,16 @@ namespace Kitchen
             };
         }
 
-        /// <summary>One drawn button: Xbox colours on the face buttons, letters in ink.</summary>
-        public static void Draw(Transform parent, string key, Vector2 pos, float size)
+        /// <summary>One drawn button: Xbox colours on the face buttons, letters in ink; a key is a plain cap with its name. Returns its width.</summary>
+        public static float Draw(Transform parent, string key, Vector2 pos, float size, bool keys = false)
         {
+            if (keys)
+            {
+                float w = key.Length <= 2 ? size : size * 0.5f + key.Length * size * 0.3f;
+                var cap = Ui.Panel(parent, "ui_map_room", pos + new Vector2((w - size) * 0.5f, 0f), new Vector2(w, size), Cream);
+                Ui.Text(cap.transform, key, Vector2.zero, new Vector2(w, size), Mathf.RoundToInt(size * 0.44f), Ink);
+                return w;
+            }
             var (shape, ring, letter) = key switch
             {
                 "A" => (Shape.Face, Green, "A"), "B" => (Shape.Face, Red, "B"), "X" => (Shape.Face, Blue, "X"), "Y" => (Shape.Face, Yellow, "Y"),
@@ -41,6 +49,7 @@ namespace Kitchen
             };
             var i = Ui.Img(parent, Get(shape, ring), pos, new Vector2(size, size));
             if (letter != "") Ui.Text(i.transform, letter, Vector2.zero, new Vector2(size, size), Mathf.RoundToInt(size * (letter.Length > 1 ? 0.36f : 0.48f)), Ink);
+            return size;
         }
 
         const int S = 128;

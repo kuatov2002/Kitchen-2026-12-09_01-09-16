@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 9,
- "notes": "Matches the approved jar construction closely while clearly showing cucumber-green pickles and fermentation bubbles.",
- "frame": "All icons sit cleanly in the mock frame at proper scale, maintaining strong contrast and readability in both color and greyscale.",
+ "score": 8,
+ "notes": "Appetizing cucumber-green pickle jar with bubbles, parchment lid cover, flat cel-shading, and a dark brown outline consistent with the reference jars. Remains recognizable at icon scale in both color and greyscale.",
+ "frame": "The icons sit at appropriate UI scale without obstructing Tim, the creatures, or the magenta floor bar in colour or greyscale, though cuisine_ice lacks the dark brown outline needed to match the card headers and sprig looks soft against the crisp card linework.",
  "attempt": 1,
  "sheet": "cuisines_1.png"
 }

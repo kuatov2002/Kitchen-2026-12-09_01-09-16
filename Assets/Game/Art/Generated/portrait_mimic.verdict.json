@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 7,
- "notes": "Matches the approved mimic design, warm tavern palette, dark brown outlines, and cel-shaded fills cleanly without extra background marks.",
- "frame": "The portrait is omitted from the mock scene, leaving Tim and the environment clearly readable in both color and greyscale.",
+ "score": 9,
+ "notes": "Matches the approved reference portrait cleanly, with bold dark brown outlines, flat cel-shaded tones, and no unwanted background or burst lines. Note that the tongue color is properly warm coral-red rather than hot pink.",
+ "frame": "The guest_mimic scales nicely next to Tim and pops clearly against the dark tavern background in both full color and greyscale.",
  "attempt": 1,
  "sheet": "mimic_1.png"
 }

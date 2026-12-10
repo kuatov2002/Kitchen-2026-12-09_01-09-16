@@ -254,8 +254,8 @@ namespace Kitchen
             if (r.hurtMark == -1) r.hurtMark = Tim.HurtCount;
             Run.room = r.node.id;
             if (!Run.seen.Contains(r.node.id)) { Run.seen.Add(r.node.id); Telemetry.Log("room", r.node.type.ToString(), r.node.template.name); }
-            var f = r.rect; float pad = 1.5f;
-            LevelCamera.I.frame = new Rect(f.x - pad, f.y - pad, f.width + pad * 2f, f.height + pad * 2f);
+            var f = r.rect; float pad = 1.5f, low = Biome.id == "tavern" ? -1.1f : pad;      // the tavern's cellar stones need not fill the screen
+            LevelCamera.I.frame = new Rect(f.x - pad, f.y - low, f.width + pad * 2f, f.height + pad + low);
             foreach (var other in rooms) if (!other.awake && Close(other)) Wake(other);
             if (r.node.type == RoomType.Arena && !r.cleared) { /* locks once Tim is well inside: Tick */ }
             if (save) SaveRun();
@@ -293,7 +293,7 @@ namespace Kitchen
         {
             var e = EnemyPool.I.Take(s.data);
             if (!e) return null;
-            e.zone = r.inner; e.spawnId = s.id; e.elite = elite; e.facing = s.pos.x > r.rect.center.x ? -1 : 1;
+            e.zone = r.inner; e.spawnId = s.id; e.patience = r.node.want == "toad" ? 1.8f : 1f; e.elite = elite; e.facing = s.pos.x > r.rect.center.x ? -1 : 1;
             var at = s.pos;
             if (!s.data.flies) { var under = Arena.I.SurfaceBelow(at.x, at.y + 0.2f); if (under != null) at.y = under.Top; }
             e.Init(at);

@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 9,
- "notes": "The pickled whisk and fork read immediately inside the glossy jar, matching the line weight, angle, and cel-shading of the approved jar icons.",
- "frame": "The dish icons sit at the right scale inside the recipe cards relative to Tim and read clearly in both colour and greyscale while leaving the characters and floor danger bar unobstructed.",
+ "score": 8,
+ "notes": "The whisk, fork, pickles, and dill inside the bail-lid jar read clearly with clean glass highlights and coloured outlines.",
+ "frame": "The dish icons sit at the proper scale inside the recipe cards and remain crisp, appetising, and well-separated in value in both colour and greyscale.",
  "attempt": 1,
  "sheet": "dishes_1.png"
 }

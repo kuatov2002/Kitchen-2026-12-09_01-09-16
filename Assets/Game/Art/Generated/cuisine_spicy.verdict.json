@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Vibrant red chili with a dark maroon outline, glossy highlights, and warm accent marks that match the approved reference sheet.",
- "frame": "All icons sit cleanly in the mock frame at proper scale, maintaining strong contrast and readability in both color and greyscale.",
+ "notes": "Clean, appetizing red chili with crisp flat cel-shading, glossy highlights, and a warm dark brown outline that matches the approved reference. Reads immediately at game size.",
+ "frame": "The icons sit at appropriate UI scale without obstructing Tim, the creatures, or the magenta floor bar in colour or greyscale, though cuisine_ice lacks the dark brown outline needed to match the card headers and sprig looks soft against the crisp card linework.",
  "attempt": 1,
  "sheet": "cuisines_1.png"
 }

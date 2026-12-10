@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 7,
- "notes": "Matches the strict front elevation, warm tavern palette, and dark brown outline rules while reading clearly at game scale.",
- "frame": "All props match Tim's scale and remain distinct against the dark background in both colour and greyscale.",
+ "notes": "Strict side view with warm cel-shaded bricks, copper pot, cream steam, and deep brown outlines that read clearly at game size.",
+ "frame": "All four props match Tim's scale and remain clearly separated from the dark background in both color and greyscale.",
  "attempt": 2,
  "sheet": "tavern_2.png"
 }

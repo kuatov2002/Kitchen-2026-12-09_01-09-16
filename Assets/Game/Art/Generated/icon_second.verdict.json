@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 7,
- "notes": "Appetizing warm stew colors, clean cel shading, and clear readability at icon size.",
- "frame": "All icons sit cleanly inside their UI medallions at an appropriate scale relative to Tim, maintaining clear contrast in both color and greyscale.",
+ "score": 9,
+ "notes": "Appetizing warm stew, clear pouring action, and crisp cel shading hold up well at small icon size.",
+ "frame": "All icons sit naturally inside the circular HUD buttons at proper scale, matching the warm parchment-and-gold UI palette and maintaining strong value contrast in both color and greyscale.",
  "attempt": 1,
  "sheet": "icons_1.png"
 }

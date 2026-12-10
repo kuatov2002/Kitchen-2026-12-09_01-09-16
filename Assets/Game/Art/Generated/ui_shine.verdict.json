@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 7,
- "notes": "Matches the 16-ray sunburst specification with clean edges, flat gold fill, and no unwanted outlines or shading.",
- "frame": "The sunburst sits cleanly behind the food icon on the parchment card and maintains good contrast in both color and greyscale.",
+ "notes": "Sixteen alternating flat gold rays around a central disc with crisp edges and no outlines or gradients.",
+ "frame": "All interface elements sit cleanly at their intended scale against the dark dungeon backdrop and maintain strong contrast in both color and greyscale.",
  "attempt": 5,
  "sheet": "plates_5.png"
 }

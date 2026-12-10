@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 7,
- "notes": "Clear staging, expressive poses, strict side-view planes, and warm cel-shaded palette match the approved style guide well.",
- "frame": "No mock frame is provided for this full-screen illustration, and the composition reads clearly within the 16:9 frame.",
+ "notes": "Matches the prompt, Tim's model sheet, strict side-view rules, and the cel-shaded palette cleanly.",
+ "frame": "The full-screen composition maintains clear foreground silhouettes and proper scale contrast against the muted background.",
  "attempt": 1,
  "sheet": "prologue2_1.png"
 }

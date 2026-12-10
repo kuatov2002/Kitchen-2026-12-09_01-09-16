@@ -418,6 +418,7 @@ namespace Kitchen
             if (Run != null) s.Add(() => Loc.T("pause.run"), () => Modal.Open<RunScreen>());
             if (Where == "biome") s.Add(() => Loc.T("pause.map"), () => Modal.Open<MapScreen>());
             s.Add(() => Loc.T("pause.controls"), () => Modal.Open<ControlsScreen>());
+            s.Add(() => Loc.T("pause.keys"), () => Modal.Open<ControlsScreen>(c => c.keys = true));
             s.Add(() => Loc.T("pause.settings"), () => Settings.Open());
             if (Run != null) s.Add(() => Loc.T("pause.home"), () => Modal.Open<AskScreen>(a =>
             {

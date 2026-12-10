@@ -43,7 +43,7 @@ namespace Kitchen
             {
                 int cx = Mathf.FloorToInt(x), y = Mathf.FloorToInt(r.yMax);
                 if (hanging) { int top = y; while (top < y + 30 && !level.Solid(cx, top)) top++; Tile(root, b.Skin + "_rope", x, r.yMax - 0.1f, top + 0.1f, -3); }
-                else { int bottom = y - 1; while (bottom > y - 30 && !level.Solid(cx, bottom) && !level.ShelfAt(cx, bottom)) bottom--; Tile(root, b.Skin + "_post", x, bottom + 0.95f, r.yMax - 0.1f, -3); }
+                else { int bottom = y - 2; while (bottom > y - 30 && !level.Solid(cx, bottom) && !level.ShelfAt(cx, bottom)) bottom--; Tile(root, b.Skin + "_post", x, bottom + 0.95f, r.yMax - 0.1f, -3); }
             }
         }
 

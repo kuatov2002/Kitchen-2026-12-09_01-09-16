@@ -239,15 +239,16 @@ namespace Kitchen
     {
         readonly List<(InputRow row, Image bg, Text text)> _rows = new();
         class InputRow { public string key, icons; public UnityEngine.InputSystem.InputAction action; }
+        public bool keys;                     // keyboard and mouse instead of the pad
         int _sel; bool _waiting; Text _note; UnityEngine.InputSystem.InputActionRebindingExtensions.RebindingOperation _op;
 
         protected override void Build()
         {
             var bg = Ui.Fill(root, "bg").gameObject.AddComponent<Image>(); bg.color = new Color(0.12f, 0.07f, 0.13f, 1f);
-            Ui.Text(root, Loc.T("controls.title"), new Vector2(0f, 470f), new Vector2(1160f, 60f), 40, Ui.Gold, TextAnchor.MiddleLeft, true);
+            Ui.Text(root, Loc.T(keys ? "controls.title.keys" : "controls.title"), new Vector2(0f, 470f), new Vector2(1160f, 60f), 40, Ui.Gold, TextAnchor.MiddleLeft, true);
             var i = Inp;
             void Row(string key, UnityEngine.InputSystem.InputAction a = null, string icons = "") => _rows.Add((new InputRow { key = key, action = a, icons = icons }, null, null));
-            Row("run", null, "L"); Row("jump", i.jump); Row("drop", null, "down+jump"); Row("attack", i.attack); Row("toss", null, "up+attack"); Row("plop", null, "down+attack"); Row("answer", null, "attack");
+            Row("run", null, keys ? "A+D" : "L"); Row("jump", i.jump); Row("drop", null, "down+jump"); Row("attack", i.attack); Row("toss", null, "up+attack"); Row("plop", null, "down+attack"); Row("answer", null, "attack");
             Row("special", i.special); Row("roll", i.roll); Row("gadget1", i.utensil1); Row("gadget2", i.utensil2); Row("snack", i.snack); Row("use", i.interact); Row("map", i.mapView); Row("pause", null, "pause");
             _note = Ui.Text(root, "", new Vector2(0f, -500f), new Vector2(1300f, 50f), 26, Ui.Cream, TextAnchor.MiddleCenter, true);
             Draw();
@@ -263,16 +264,16 @@ namespace Kitchen
                 var r = _rows[k].row; float y = 405f - k * 59f;
                 var bg = Ui.Panel(_list, "ui_row", new Vector2(0f, y), new Vector2(1240f, 54f), k == _sel ? new Color(0.72f, 0.45f, 0.3f) : new Color(0.3f, 0.19f, 0.27f, k % 2 == 0 ? 0.7f : 0.4f));
                 float x = -570f;
-                foreach (var part in (r.action != null ? PadIcons.KeyOf(r.action) : r.icons).Split('+'))
+                foreach (var part in (r.action != null ? PadIcons.KeyOf(r.action, keys) : r.icons).Split('+'))
                 {
-                    string p = part switch { "jump" => PadIcons.KeyOf(Inp.jump), "attack" => PadIcons.KeyOf(Inp.attack), "pause" => "MENU", _ => part };
-                    PadIcons.Draw(bg.transform, p, new Vector2(x, 0f), 46f); x += 62f;
+                    string p = part switch { "jump" => PadIcons.KeyOf(Inp.jump, keys), "attack" => PadIcons.KeyOf(Inp.attack, keys), "pause" => keys ? "Esc" : "MENU", "down" when keys => "S", "up" when keys => "W", _ => part };
+                    x += PadIcons.Draw(bg.transform, p, new Vector2(x, 0f), 46f, keys) + 16f;
                 }
                 string key = "controls." + r.key + (r.key == "special" ? "." + (Game.Run != null ? Game.Run.weapon : Game.Meta != null ? Game.Meta.weapon : "pan") + (GameSettings.BongToggle && (Game.Run == null || Game.Run.weapon == "pan") ? ".toggle" : "") : "");
                 Ui.Text(bg.transform, Loc.T(key), new Vector2(90f, 0f), new Vector2(1000f, 54f), 27, Ui.Cream, TextAnchor.MiddleLeft, true);
                 _rows[k] = (r, bg, null);
             }
-            _note.text = _waiting ? Loc.T("controls.press") : _rows[_sel].row.action != null ? Loc.T("controls.rebind") : "";
+            _note.text = _waiting ? Loc.T("controls.press") : _rows[_sel].row.action != null ? Loc.T(keys ? "controls.rebind.keys" : "controls.rebind") : "";
         }
 
         protected override void OnInput()
@@ -286,15 +287,15 @@ namespace Kitchen
             var a = _rows[_sel].row.action;
             _waiting = true; Draw(); Click();
             Inp.map.Disable();
-            _op = UnityEngine.InputSystem.InputActionRebindingExtensions.PerformInteractiveRebinding(a, GameInput.PadBinding(a)).WithControlsHavingToMatchPath("<Gamepad>")
-                .WithControlsExcluding("<Gamepad>/leftStick").WithControlsExcluding("<Gamepad>/rightStick").WithControlsExcluding("<Gamepad>/start").WithExpectedControlType("Button")
+            _op = UnityEngine.InputSystem.InputActionRebindingExtensions.PerformInteractiveRebinding(a, keys ? GameInput.KeyBinding(a) : GameInput.PadBinding(a)).WithExpectedControlType("Button")
+                .WithControlsExcluding(keys ? "<Gamepad>" : "<Keyboard>").WithControlsExcluding(keys ? "<Keyboard>/escape" : "<Mouse>").WithControlsExcluding("<Gamepad>/leftStick").WithControlsExcluding("<Gamepad>/rightStick").WithControlsExcluding("<Gamepad>/start")
                 .WithTimeout(5f).OnMatchWaitForAnother(0.05f).OnComplete(_ => Done(a)).OnCancel(_ => Done(null)).Start();
         }
 
         void Done(UnityEngine.InputSystem.InputAction a)
         {
             _op?.Dispose(); _op = null;
-            if (a != null) Inp.Swap(a);         // the button moves here; whoever had it gets the old one
+            if (a != null) Inp.Swap(a, keys);         // the button moves here; whoever had it gets the old one
             Inp.map.Enable(); Inp.SaveBindings();
             _waiting = false; Draw();
         }

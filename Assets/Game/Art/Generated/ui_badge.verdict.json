@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 9,
- "notes": "Matches the six-lobed cloud silhouette, white inner ring, pale cream center, and dark brown outline with a pleasant hand-drawn feel.",
- "frame": "All passing UI pieces sit at the proper scale relative to Tim and maintain strong contrast against the dungeon background in both colour and greyscale, whereas ui_shine leaves a muddy grey halo on the parchment card.",
+ "score": 7,
+ "notes": "Clean six-lobed cloud badge with white ring, pale cream fill, and dark brown outline that tints cleanly in the mock frame.",
+ "frame": "All interface elements sit cleanly at their intended scale against the dark dungeon backdrop and maintain strong contrast in both color and greyscale.",
  "attempt": 1,
  "sheet": "plates_1.png"
 }

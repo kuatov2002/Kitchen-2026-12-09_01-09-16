@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Clean full-screen illustration matching the cel-shaded style, dark plum and warm amber palette, strict side-view staging, and Tim's exact character design and deadpan expression with the small smoke wisp.",
- "frame": "No gameplay mock frame is included for this full-screen prologue illustration, and the 16:9 composition reads clearly with strong foreground-background separation.",
+ "notes": "Nails the prompt, staging, and style guide with warm amber lighting, dark plum shadows, colored outlines, and an on-model stoic Tim. The strict side-view composition and flat cartoon cel-shading read clearly and match the approved reference.",
+ "frame": "As a full-screen prologue illustration, no mock gameplay frame was provided, and the full-bleed composition fills its aspect ratio cleanly with clear staging and strong value separation.",
  "attempt": 2,
  "sheet": "prologue1_2.png"
 }

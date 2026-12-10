@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 7,
- "notes": "Cozy design fits the palette and remains recognizable inside the UI button at game resolution.",
- "frame": "All icons sit cleanly inside their UI medallions at an appropriate scale relative to Tim, maintaining clear contrast in both color and greyscale.",
+ "score": 8,
+ "notes": "Cozy silhouette with warm glowing windows and rising smoke; slightly detailed for 48 pixels, but main shapes still read clearly in the HUD.",
+ "frame": "All icons sit naturally inside the circular HUD buttons at proper scale, matching the warm parchment-and-gold UI palette and maintaining strong value contrast in both color and greyscale.",
  "attempt": 1,
  "sheet": "icons_1.png"
 }

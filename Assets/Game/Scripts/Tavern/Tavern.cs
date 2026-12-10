@@ -273,6 +273,7 @@ namespace Kitchen
             });
             Add("title.settings", () => Settings.Open());
             Add("title.controls", () => Open<ControlsScreen>());
+            Add("title.keys", () => Open<ControlsScreen>(c => c.keys = true));
             Add("title.quit", Application.Quit);
             Paint();
         }

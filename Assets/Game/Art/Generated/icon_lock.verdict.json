@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Clean, bold hand-drawn scroll icon with warm cream, gold, and red cel-shaded fills and dark brown outlines that match the approved UI style. The silhouette and pot-stamped wax seal read clearly even at small button size.",
- "frame": "The icon sits cleanly inside the circular UI button with strong contrast and clear readability in both color and greyscale.",
+ "notes": "Rolled parchment, gold ribbon, and red wax seal fit the UI palette and layer rules with crisp, readable shapes.",
+ "frame": "All icons sit naturally inside the circular HUD buttons at proper scale, matching the warm parchment-and-gold UI palette and maintaining strong value contrast in both color and greyscale.",
  "attempt": 1,
  "sheet": "icons_1.png"
 }

@@ -23,6 +23,7 @@ namespace Kitchen
         public bool dead;
         public bool dummy;          // tests: a passive target that never acts
         public bool elite;          // "with garnish": bigger, tougher, armoured, one new attack (set before Init)
+        public float patience = 1f;  // >1: the first toad of the game winds up slowly enough to be read
         public Sprite garnishSprite;
         SpriteRenderer _garnish;
         public Rect zone = new(-1000f, -1000f, 2000f, 2000f);   // the room it lives in: it never leaves it
@@ -66,7 +67,7 @@ namespace Kitchen
         public bool Armoured => elite || data.weight == Weight.Heavy;
         public int Portions => elite ? 5 : data.provision;
         /// <summary>This enemy's windup: data x assist, never under 0.8 s for an elite.</summary>
-        protected float WindupTime => elite ? Mathf.Max(EliteWindup, data.attack.windup) * GameSettings.TelegraphMult : data.attack.Windup;
+        protected float WindupTime => patience * (elite ? Mathf.Max(EliteWindup, data.attack.windup) * GameSettings.TelegraphMult : data.attack.Windup);
 
         // telegraph bookkeeping (measured by tests and the review table)
         public float LastWindupStart { get; protected set; } = -1f;

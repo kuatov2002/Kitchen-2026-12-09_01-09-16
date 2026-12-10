@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Matches the approved mug reference seamlessly with rich dark kvass, chunky cel-shaded foam, rye crust details, and clean alpha edges.",
- "frame": "The dish icons sit at the right scale inside the recipe cards relative to Tim and read clearly in both colour and greyscale while leaving the characters and floor danger bar unobstructed.",
+ "notes": "Rich dark kvass with thick creamy foam, bubbles, and rye bread crust aligns seamlessly with the reference mug.",
+ "frame": "The dish icons sit at the proper scale inside the recipe cards and remain crisp, appetising, and well-separated in value in both colour and greyscale.",
  "attempt": 1,
  "sheet": "dishes_1.png"
 }

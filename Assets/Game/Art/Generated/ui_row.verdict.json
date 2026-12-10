@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 9,
- "notes": "Clean rounded pill shape with the requested warm light grey fill and dark brown outline, reading crisply and tinting cleanly in the mock frame.",
- "frame": "All passing UI pieces sit at the proper scale relative to Tim and maintain strong contrast against the dungeon background in both colour and greyscale, whereas ui_shine leaves a muddy grey halo on the parchment card.",
+ "score": 7,
+ "notes": "Simple warm light-grey rounded plate with a thin dark brown outline, matching the specification and tinting cleanly in-game.",
+ "frame": "All interface elements sit cleanly at their intended scale against the dark dungeon backdrop and maintain strong contrast in both color and greyscale.",
  "attempt": 1,
  "sheet": "plates_1.png"
 }

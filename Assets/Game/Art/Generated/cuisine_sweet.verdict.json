@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Warm golden palette, dark brown outline, and crisp striped shading read immediately at interface scale.",
- "frame": "All icons sit cleanly in the mock frame at proper scale, maintaining strong contrast and readability in both color and greyscale.",
+ "notes": "Warm golden-yellow wrapped candy with bold dark brown linework and crisp flat cel-shading matching the approved UI icons. Silhouette and stripes read effortlessly at 48 pixels.",
+ "frame": "The icons sit at appropriate UI scale without obstructing Tim, the creatures, or the magenta floor bar in colour or greyscale, though cuisine_ice lacks the dark brown outline needed to match the card headers and sprig looks soft against the crisp card linework.",
  "attempt": 1,
  "sheet": "cuisines_1.png"
 }

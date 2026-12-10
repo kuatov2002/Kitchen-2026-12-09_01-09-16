@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Consistent with the approved basket style, with a clear red checkered napkin, warm brown outlines, and appetizing food inside.",
- "frame": "All icons sit cleanly in the mock frame at proper scale, maintaining strong contrast and readability in both color and greyscale.",
+ "notes": "Crisp dark brown outlines, flat cel-shaded weave, red checkered napkin, and appetizing picnic food matching the approved reference basket. Reads clearly inside the circular UI button in both color and greyscale.",
+ "frame": "The icons sit at appropriate UI scale without obstructing Tim, the creatures, or the magenta floor bar in colour or greyscale, though cuisine_ice lacks the dark brown outline needed to match the card headers and sprig looks soft against the crisp card linework.",
  "attempt": 1,
  "sheet": "cuisines_1.png"
 }

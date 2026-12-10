@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 7,
- "notes": "Matches the palette, colored outline rules, strict side-view shelves, and appetizing food proportions.",
- "frame": "All three props match Tim's scale and remain readable in both color and greyscale, though the perspective tops on hatch and stove break the flat floor line.",
+ "notes": "Flat-front shelves hold appetizing, warm-toned food props and a text-free ledger with proper dark brown outlines.",
+ "frame": "All four props match Tim's scale and remain clearly separated from the dark background in both color and greyscale.",
  "attempt": 1,
  "sheet": "tavern_1.png"
 }

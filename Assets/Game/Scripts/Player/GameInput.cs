@@ -8,7 +8,7 @@ namespace Kitchen
     public class GameInput
     {
         public readonly InputActionMap map;
-        public readonly InputAction move, menuDpad, jump, attack, special, roll, utensil1, utensil2, snack, interact, mapView, pause;
+        public readonly InputAction move, menuDpad, jump, attack, special, roll, utensil1, utensil2, snack, interact, mapView, pause, yes, no;
 
         public GameInput()
         {
@@ -32,6 +32,9 @@ namespace Kitchen
             interact = Button("Interact", "<Gamepad>/buttonEast", "<Keyboard>/e");
             mapView = Button("Map", "<Gamepad>/select", "<Keyboard>/tab");
             pause = Button("Pause", "<Gamepad>/start", "<Keyboard>/escape");
+            // menus answer to the same buttons whatever the fight's buttons were changed to
+            yes = Button("Yes", "<Gamepad>/buttonSouth", "<Keyboard>/space"); yes.AddBinding("<Keyboard>/enter");
+            no = Button("No", "<Gamepad>/buttonEast", "<Keyboard>/e"); no.AddBinding("<Keyboard>/backspace");
             LoadBindings();
             map.Enable();
         }
@@ -42,21 +45,24 @@ namespace Kitchen
 
         /// <summary>Index of the action's main gamepad binding.</summary>
         public static int PadBinding(InputAction a) { for (int i = 0; i < a.bindings.Count; i++) if (a.bindings[i].path.StartsWith("<Gamepad>")) return i; return 0; }
+        public static int KeyBinding(InputAction a) { for (int i = 0; i < a.bindings.Count; i++) if (!a.bindings[i].path.StartsWith("<Gamepad>")) return i; return 0; }
 
         InputAction[] Rebindable => new[] { jump, attack, special, roll, utensil1, utensil2, snack, interact, mapView };
 
         /// <summary>After a rebind: the action that sat on this button gets the button that was given up. Rolling and using things may share one.</summary>
-        public void Swap(InputAction a)
+        public void Swap(InputAction a, bool keys = false)
         {
-            int i = PadBinding(a); string now = a.bindings[i].effectivePath;
-            if (!Last.TryGetValue(a.name, out string was)) was = a.bindings[i].path;
+            int Of(InputAction x) => keys ? KeyBinding(x) : PadBinding(x);
+            string Tag(InputAction x) => x.name + (keys ? "/k" : "");
+            int i = Of(a); string now = a.bindings[i].effectivePath;
+            if (!Last.TryGetValue(Tag(a), out string was)) was = a.bindings[i].path;
             foreach (var o in Rebindable)
             {
                 if (o == a || a == interact && o == roll || a == roll && o == interact) continue;
-                int k = PadBinding(o);
-                if (o.bindings[k].effectivePath == now) { o.ApplyBindingOverride(k, was); Last[o.name] = was; }
+                int k = Of(o);
+                if (o.bindings[k].effectivePath == now) { o.ApplyBindingOverride(k, was); Last[Tag(o)] = was; }
             }
-            Last[a.name] = now;
+            Last[Tag(a)] = now;
         }
         readonly System.Collections.Generic.Dictionary<string, string> Last = new();
 
@@ -67,7 +73,7 @@ namespace Kitchen
             string j = BotHooks.Active ? _session : PlayerPrefs.GetString(Key, "");
             if (string.IsNullOrEmpty(j)) return;
             map.LoadBindingOverridesFromJson(j);
-            foreach (var a in Rebindable) Last[a.name] = a.bindings[PadBinding(a)].effectivePath;
+            foreach (var a in Rebindable) { Last[a.name] = a.bindings[PadBinding(a)].effectivePath; Last[a.name + "/k"] = a.bindings[KeyBinding(a)].effectivePath; }
         }
 
         InputAction Button(string name, string pad, string kbm)

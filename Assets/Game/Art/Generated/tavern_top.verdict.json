@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Clean, strictly side-view wooden floor beam with warm cel-shaded tones, dark brown outlines, and evenly spaced board joints that tile seamlessly across boundaries.",
- "frame": "The floor beam sits naturally at game scale beneath Tim and the pillars, maintaining strong readability and value separation in both color and greyscale.",
+ "notes": "Clean strict side-view wooden floor beam with warm amber-brown cel fills, dark brown outlines, even plank spacing, and completely invisible horizontal tiling seams. Although it uses two vertical joints per tile instead of three, the resulting plank width scales very naturally in-game and matches the approved tavern reference.",
+ "frame": "The floor beam sits cleanly on the stone foundation at a natural scale for Tim, clearly defining the playable ground plane in both colour and greyscale while keeping the character readable.",
  "attempt": 3,
  "sheet": "tavern_top_3.png"
 }

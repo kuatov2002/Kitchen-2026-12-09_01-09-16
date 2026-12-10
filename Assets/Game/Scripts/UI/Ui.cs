@@ -129,8 +129,8 @@ namespace Kitchen
 
         protected virtual void OnFrame() { }
 
-        protected bool Yes => Inp.jump.WasPressedThisFrame();
-        protected bool No => Inp.interact.WasPressedThisFrame();
+        protected bool Yes => Inp.yes.WasPressedThisFrame();
+        protected bool No => Inp.no.WasPressedThisFrame();
 
         /// <summary>One step of the selection from the stick or the d-pad, with a repeat while it is held.</summary>
         protected Vector2Int Step()

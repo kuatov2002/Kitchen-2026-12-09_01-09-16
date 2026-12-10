@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 7,
- "notes": "Bold shapes and colored outlines fit the reference style and scale properly.",
- "frame": "All icons sit cleanly inside their UI medallions at an appropriate scale relative to Tim, maintaining clear contrast in both color and greyscale.",
+ "score": 9,
+ "notes": "Simple, bold flame and log shapes with warm colored outlines read instantly in both color and greyscale.",
+ "frame": "All icons sit naturally inside the circular HUD buttons at proper scale, matching the warm parchment-and-gold UI palette and maintaining strong value contrast in both color and greyscale.",
  "attempt": 1,
  "sheet": "icons_1.png"
 }

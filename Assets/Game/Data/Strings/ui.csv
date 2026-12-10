@@ -4,12 +4,14 @@ title.continue;Продолжить
 title.new;Новая игра
 title.settings;Настройки
 title.controls;Управление геймпадом
+title.keys;Клавиатура и мышь
 title.quit;Выйти
 pause.title;Пауза
 pause.resume;Вернуться
 pause.run;Блюда и рюкзак
 pause.map;Карта
 pause.controls;Управление геймпадом
+pause.keys;Клавиатура и мышь
 pause.settings;Настройки
 pause.home;Вернуться в таверну
 pause.quit;Сохранить и выйти в меню
@@ -79,6 +81,8 @@ book.unknown;Вырванная страница
 book.how;Этот рецепт откроют в таверне
 book.new;Ещё не готовили.
 controls.title;Управление геймпадом
+controls.title.keys;Клавиатура и мышь
+controls.rebind.keys;Пробел — назначить другую клавишу, F — вернуть как было
 controls.rebind;A — назначить другую кнопку, LT — вернуть как было
 controls.press;Нажми новую кнопку
 controls.run;Бег

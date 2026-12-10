@@ -46,7 +46,7 @@ namespace Kitchen
             for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
             {
-                if (!Stone(x, y) || dist[y * w + x] > 5) continue;
+                if (!Stone(x, y)) continue;
                 float X = x + origin.x, Y = y + origin.y;
                 Color L(int cx, int cy) => Color.Lerp(biome.dark, Color.white, Light(cx, cy));
                 fill.Add(X, Y, X + 1, Y + 1, X / TexUnits, Y / TexUnits, (X + 1) / TexUnits, (Y + 1) / TexUnits, L(x, y), L(x, y + 1), L(x + 1, y + 1), L(x + 1, y));

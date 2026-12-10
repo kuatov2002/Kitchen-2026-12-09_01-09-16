@@ -32,7 +32,7 @@ def fit(im, row, exact):
     """Scales to the size the table asks for, twice that for things listed below 200 px per unit (4K), never over 2048."""
     k = row['ppu'] * (1 if row['ppu'] >= 200 or row['group'] == 'screen' else 2)
     w, h = row['w'] * k, row['h'] * k
-    s = min(1, 2048 / max(w, h))
+    s = 2 if max(w, h) < 256 else min(1, 2048 / max(w, h))          # the smallest things get spare pixels
     w, h = w * s, h * s
     if not exact:                       # keep the drawn shape, lean it at most 8 % toward the wanted one
         ratio = im.height / im.width

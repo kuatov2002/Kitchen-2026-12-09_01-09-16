@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Clean, charming plump fish icon with a bold dark brown outline and simple cel shading that matches the UI style guide. It reads clearly at 48 pixels without clutter or artifacts.",
- "frame": "The icon sits cleanly inside the teal card header at proper scale and remains clearly readable against its backing in both color and greyscale.",
+ "notes": "Plump sky-blue fish in profile with flat cel-shading, pale belly, gill lines, no scales, and a single clean dark brown outline with no outer border or halo. Matches the set style and reads clearly in the mock frame.",
+ "frame": "The icons sit at appropriate UI scale without obstructing Tim, the creatures, or the magenta floor bar in colour or greyscale, though cuisine_ice lacks the dark brown outline needed to match the card headers and sprig looks soft against the crisp card linework.",
  "attempt": 7,
  "sheet": "cuisines_7.png"
 }
