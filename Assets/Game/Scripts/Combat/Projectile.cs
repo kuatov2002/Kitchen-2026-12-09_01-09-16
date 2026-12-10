@@ -60,12 +60,13 @@ namespace Kitchen
             _sr.SetPropertyBlock(_mpb);
         }
 
+        AttackData _blow; bool _pierces; readonly List<Enemy> _through = new();      // a bottle cap has a blow of its own
         float _damage = 15f;
         bool _mine;
         /// <summary>A shot of Tim's own (toast from the toaster, a bottle cap): the first enemy stops it.</summary>
-        public static Projectile Shoot(Vector2 at, Vector2 velocity, float damage, Sprite look, float scale)
+        public static Projectile Shoot(Vector2 at, Vector2 velocity, float damage, Sprite look, float scale, AttackData blow = null, bool pierces = false)
         {
-            var p = Fire(at, velocity, null);
+            var p = Fire(at, velocity, null); p._blow = blow; p._pierces = pierces; p._through.Clear();
             p.team = Team.Player; p._damage = damage; p._mine = true; p._life = 1.5f;
             if (look) p._sr.sprite = look;
             p._sr.color = Color.white;
@@ -77,7 +78,7 @@ namespace Kitchen
         public static Projectile Fire(Vector2 at, Vector2 velocity, AttackData atk)
         {
             var p = Free.Count > 0 ? Free.Pop() : Create();
-            p.pos = at; p.vel = velocity; p.team = Team.Enemy; p._life = 4f; p.attack = atk; p.gravity = 0f; p.thrower = null; p._damage = 15f; p._mine = false; p._honey = false; p._landed = null;
+            p.pos = at; p.vel = velocity; p.team = Team.Enemy; p._life = 4f; p.attack = atk; p.gravity = 0f; p.thrower = null; p._damage = 15f; p._mine = false; p._honey = false; p._landed = null; p._blow = null; p._pierces = false;
             p._sr.sprite = sprite; p._go.transform.localScale = Vector3.one * 0.34f; p.Outline(0f);
             p._go.SetActive(true);
             p._go.transform.position = at;
@@ -143,7 +144,15 @@ namespace Kitchen
                 {
                     foreach (var e in Combat.Enemies)
                     {
-                        if (!e.Targetable || !p.Box.Overlaps(e.Hurtbox)) continue;
+                        if (!e.Targetable || p._through.Contains(e) || !p.Box.Overlaps(e.Hurtbox)) continue;
+                        if (p._blow)
+                        {
+                            var b = p._blow; int d = p.vel.x >= 0f ? 1 : -1;
+                            var hit = e.TakeHit(new HitInfo { team = Team.Player, damage = p._damage, point = p.pos, dir = d, knockDistance = b.knockDistance, knockTime = b.knockTime, stun = b.stun, stunsHeavy = b.stunsHeavy, power = b.power, hitstopFrames = b.hitstopFrames, bowls = b.bowls, source = p, attack = b });
+                            if (hit != HitResult.Ignored) { Combat.PlayerHitFeedback(b, e, hit, p.pos, d); DishEffects.SwingHit(tim, b, e, hit); }
+                            if (p._pierces) p._through.Add(e); else kill = true;
+                            break;
+                        }
                         var info = new HitInfo { team = Team.Player, damage = p._damage, point = p.pos, dir = Mathf.Sign(p.vel.x), knockDistance = p._mine ? 0.35f : 0.6f, knockTime = 0.15f, stun = 0.3f, hitstopFrames = p._mine ? 2 : 4, source = p };
                         e.TakeHit(info);
                         if (p._mine) { Fx.I?.Spawn("vfx_impact", p.pos, 0f, 0.45f, 1, 45); Sfx.I?.Play("body_thud", 0.5f, 1.2f, x: p.pos.x); }

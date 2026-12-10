@@ -150,6 +150,7 @@ namespace Kitchen
                 }
                 else if (dummy) { body.vel.x = 0f; Gravity(dt); Arena.I.Move(body, body.vel * dt); }
                 else Think(dt);
+                if (_flatT > 0f && !dead) { _flatT -= dt; fx.hold = _flatT > 0f && stunLeft > 0f ? new Vector2(1.5f, 0.35f) : Vector2.one; if (stunLeft <= 0f) _flatT = 0f; }
                 KeepHome();
                 anim.Tick(dt);
             }
@@ -304,6 +305,7 @@ namespace Kitchen
                 body.grounded = false;
             }
             if (breaks && calms) FedUp = false; else FedUp |= opened;
+            if (h.attack && h.attack.flatten > 0f && breaks) Flatten(h.attack.flatten);
             if (CombatLog.Enabled) CombatLog.Add(data.id, "hit hp=" + hp.ToString("0"));
             return HitResult.Hit;
         }
@@ -312,6 +314,10 @@ namespace Kitchen
         protected void Wound(float dmg) { hp -= dmg; LastDamage = dmg; Damaged?.Invoke(this, dmg); }
         public virtual bool IsBoss => false;
         protected float LastPlanned => _plannedWindup;
+
+        float _flatT;
+        /// <summary>Rolled out like dough: lies flat and dazed.</summary>
+        public void Flatten(float time) { if (dead || IsBoss) return; StunFor(time); _flatT = time; }
 
         public float LastDamage { get; private set; }
         public static event System.Action<Enemy, float> Damaged;   // the HUD's damage numbers (off by default)
@@ -325,6 +331,9 @@ namespace Kitchen
             fx.Glint(0.06f);
             if (hp <= 0f) Die(new HitInfo { team = Team.Player, dir = facing == 0 ? 1 : -facing, knockDistance = 0.2f, knockTime = 0.1f });
         }
+
+        /// <summary>Shoved aside without a blow: heavy ones barely move.</summary>
+        public void Push(int dir, float dist) { if (dead || IsBoss) return; StartKnock(dir, dist * (data.weight == Weight.Heavy ? 0.35f : 1f), 0.25f); hitstunLeft = Mathf.Max(hitstunLeft, 0.26f); if (!Armoured && !Committed) Interrupt(); }
 
         /// <summary>A trap has it by the leg.</summary>
         public virtual void StunFor(float t) { if (dead) return; Interrupt(); body.vel.x = 0f; stunLeft = 0f; Stun(t); }

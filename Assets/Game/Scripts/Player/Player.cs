@@ -92,7 +92,7 @@ namespace Kitchen
             hp = MaxHp; snacks = Game.Run != null ? Game.Run.snacks : F.snackCharges; portions = 0; Footing = 1f; _counterUntil = -99f;
             state = State.Move; stateT = 0f; facing = 1;
             _jumpT = _attackT = _rollT = _snackT = _specialT = -99f;
-            Held = false; _coldT = -99f; _water = null; fx.tint = Color.white; Glaze = 0f; _crust = null; _empty = false; _thrownT = -99f;
+            GraterUntil = -99f; Held = false; _coldT = -99f; _water = null; fx.tint = Color.white; Glaze = 0f; _crust = null; _empty = false; _thrownT = -99f;
             _spat = false; _invulnUntil = -99f; _rollCdUntil = -99f; _rollStartT = -99f; _lastGroundedT = -99f; _wasGrounded = true; _airRollUsed = false;
             _knockT = _knockTime = 0f; _bongToggleOn = false; comboIndex = 0;
             fx.alpha = 1f; fx.squash = fx.hold = Vector2.one; fx.facing = 1;
@@ -111,13 +111,14 @@ namespace Kitchen
         }
 
         /// <summary>Takes a weapon in hand: its string, answer, toss and plop, its own sheets.</summary>
-        public void Equip(WeaponData w)
+        public WeaponAspect aspect; string Rule => aspect != null ? aspect.rule : ""; float Tempo => aspect != null ? aspect.tempo : 1f;
+        public void Equip(WeaponData w, string style = "")
         {
-            weapon = w; _empty = false;
+            weapon = w; _empty = false; aspect = w ? System.Array.Find(w.aspects, a => a.id == style) : null;
             if (!w) return;
             combo = w.combo; counter = w.counter; toss = w.toss; plop = w.plop;
         }
-        bool Throws => weapon && weapon.special == "throw";
+        bool Throws => weapon && weapon.special != "bong";      // the special is a press, not a guard
         bool _empty;                 // the weapon is in the air: nothing to swing with until it comes back
         public bool EmptyHanded => _empty;
 
@@ -264,6 +265,7 @@ namespace Kitchen
             RollReadyCue();
             CurseCue();
             CounterCue();
+            DishEffects.Tick(this, dt);
             if (_coldT > 0f && GameTime.Now >= _coldT) { _coldT = -99f; fx.tint = Color.white; }
             if (Glaze > 0f && GameTime.Now > _glazeUntil) { Glaze = 0f; if (_crust != null && _crust.active) Fx.I?.Release(_crust); _crust = null; }
             if (dt > 0f)
@@ -464,8 +466,8 @@ namespace Kitchen
             }
             else if (up) { _atk = toss; i = combo.Length - 2; }   // the string goes on with the heavy: toss, then bat it into the others
             state = State.Attack; stateT = 0f; comboIndex = i; _attackFromAir = !body.grounded; _contactReal = -1f;
-            anim.Play(lib.Get(answer && _answerHigh ? toss.anim : _atk.anim));   // a mole overhead is answered with the low-to-high swing
-            _hitThisSwing.Clear(); _anyHit = false; _missChecked = false;
+            anim.Play(lib.Get(answer && _answerHigh ? toss.anim : _atk.anim), true, Tempo);   // a mole overhead is answered with the low-to-high swing
+            _hitThisSwing.Clear(); _anyHit = _shot = false; _missChecked = false;
             // small step forward with a soft pull to the enemy in front
             float dist = _atk.lungeDistance;
             var target = NearestInFront(_atk.magnetRange);
@@ -520,7 +522,7 @@ namespace Kitchen
         void TickAttack(float dt)
         {
             int x = InputX();
-            float hitT = anim.Anim ? anim.Anim.HitTime : 0.134f;
+            float hitT = anim.Anim ? anim.Anim.HitTime / Tempo : 0.134f;
             float activeEnd = hitT + _atk.activeMs / 1000f;
             bool active = stateT + dt * 0.5f >= hitT && stateT < activeEnd;
             // the lock after contact counts real time from the contact, through the freeze: a freeze never adds to it
@@ -529,26 +531,29 @@ namespace Kitchen
             if (!active && !afterContact && _atk != counter && x != 0 && x != facing) { facing = x; Log("turn"); }
             // down + X pressed "together" often reads X a frame or two before the stick: an air swing still becomes a plop
             if (_attackFromAir && !body.grounded && DownHeld && stateT <= F.plopLateDown && HeightAboveGround() >= F.plopMinHeight) { StartPlop(); return; }
-            if (body.grounded) body.vel.x = stateT <= _lungeEnd ? facing * _lungeSpeed : 0f;
+            // the non-stick pan carries him on after the heavy blow: out of reach or on to the next one
+            bool slides = Rule == "slide" && _atk.stunsHeavy && stateT > activeEnd && stateT < activeEnd + 0.3f;
+            if (body.grounded) body.vel.x = stateT <= _lungeEnd ? facing * _lungeSpeed : slides ? facing * 8f : 0f;
             else body.vel.x = Mathf.Lerp(body.vel.x, x * F.runSpeed, 1f - Mathf.Exp(-F.airControlInAttack * dt));
             Gravity(dt, body.grounded ? 1f : 0.35f);
             Step(dt, 0);
             // contact on the frame closest to the hit time
-            if (stateT + dt * 0.5f >= hitT && stateT - dt < activeEnd) ResolveHits(_atk, AttackRect(_atk));
+            if (_atk.shot > 0f) { if (!_shot && stateT + dt * 0.5f >= hitT) { _shot = true; Shoot(); } }
+            else if (stateT + dt * 0.5f >= hitT && stateT - dt < activeEnd) ResolveHits(_atk, AttackRect(_atk));
             if (!_missChecked && stateT >= activeEnd)
             {
                 _missChecked = true;
-                if (!_anyHit) { Sfx.I?.Play(_atk.missSfx, 0.55f); Log("miss"); }
+                if (!_anyHit && _atk.shot <= 0f) { Sfx.I?.Play(_atk.missSfx, 0.55f); Log("miss"); }
             }
             if (afterContact) TryGadget();
             if (!active && TryDefend()) { _nextSwingQueued = false; return; }
             // next swing: earlier after a hit than after a whiff; after the heavy the string loops
-            float comboFrom = _anyHit ? _atk.comboFromMs / 1000f : Mathf.Max(_atk.comboFromMs / 1000f, activeEnd + F.missComboDelay);
+            float comboFrom = _anyHit || _atk.shot > 0f ? _atk.comboFromMs / 1000f / Tempo : Mathf.Max(_atk.comboFromMs / 1000f / Tempo, activeEnd + F.missComboDelay);
             // the latest intent wins: a stick moved clearly after the last X press means "leave", not "one more swing"
             if (afterContact && x != 0 && _tiltStartT > LastAttackPressGameTime + 0.1f) { _nextSwingQueued = false; _attackT = -99f; }
             // the room is clear and the slow-motion has stretched the wait: a swing at nobody a second later only feels like lag
             if (Combat.Near == 0 && GameTime.RealNow - _attackPressReal > GameTime.Now - LastAttackPressGameTime + 0.25f) { _nextSwingQueued = false; _attackT = -99f; }
-            if ((_nextSwingQueued || Buffered(_attackT, F.attackBuffer)) && stateT >= comboFrom) { StartAttack(comboIndex < combo.Length - 1 ? comboIndex + 1 : 0); return; }
+            if ((_nextSwingQueued || Buffered(_attackT, F.attackBuffer)) && stateT >= comboFrom) { StartAttack(NextSwing()); return; }
             // the recovery gives way to a snack too: after the last kill the slow-motion outlives the snack's buffer
             if (afterContact && !_nextSwingQueued && TrySnack()) return;
             // stick against the swing after the active window: turn and run at once (holding forward keeps the follow-through)
@@ -560,7 +565,7 @@ namespace Kitchen
                 Log("turn_out");
                 return;
             }
-            float lastFrame = anim.Anim ? anim.Anim.Duration - anim.Anim.frameMs[anim.Anim.frameMs.Length - 1] / 1000f : 0.4f;
+            float lastFrame = anim.Anim ? (anim.Anim.Duration - anim.Anim.frameMs[anim.Anim.frameMs.Length - 1] / 1000f) / Tempo : 0.4f;
             bool walkOut = x != 0 && stateT >= lastFrame;
             bool landedInRecovery = _attackFromAir && body.grounded && stateT >= activeEnd;
             if (anim.Finished || walkOut || landedInRecovery) { state = State.Move; stateT = 0f; PlayAnim(x != 0 && body.grounded ? "tim_run" : "tim_idle"); }
@@ -622,8 +627,8 @@ namespace Kitchen
                 int dir = state == State.PlopLand ? (e.Center.x >= body.pos.x ? 1 : -1) : facing;
                 var info = new HitInfo
                 {
-                    team = Team.Player, damage = a.damage * (a == _atk ? _damageMult : 1f) * (a == plop && e.Spiked ? 1.5f : 1f), power = a.power, launch = a.launch, bowls = a.bowls, point = point, dir = dir, knockDistance = a.knockDistance,
-                    knockTime = a.knockTime, stun = a.stun, stunsHeavy = a.stunsHeavy, hitstopFrames = a.hitstopFrames,
+                    team = Team.Player, damage = Styled(a, e) * (a == _atk ? _damageMult : 1f) * (a == plop && e.Spiked ? 1.5f : 1f), power = a.power, launch = a.launch, bowls = a.bowls, point = point, dir = dir, knockDistance = a.knockDistance * (aspect?.knock ?? 1f),
+                    knockTime = a.knockTime, stun = a.stun * (aspect?.stun ?? 1f), stunsHeavy = a.stunsHeavy, hitstopFrames = a.hitstopFrames,
                     blockable = true, source = this, attack = a
                 };
                 var r = e.TakeHit(info);
@@ -701,15 +706,49 @@ namespace Kitchen
             else if (!_empty && Buffered(_attackT, F.attackBuffer) && stateT >= F.plopCancelFrom) StartAttack(0);
         }
 
-        // ------------------------------------------------------------------ the throw (cleaver)
+        int _long; bool _shot;
+        /// <summary>The fillet cleaver's string goes round its first two cuts once more before the heavy one.</summary>
+        int NextSwing()
+        {
+            if (Rule == "long" && comboIndex == combo.Length - 2 && _long == 0) { _long = 1; return 0; }
+            if (comboIndex >= combo.Length - 2) _long = 0;
+            return comboIndex < combo.Length - 1 ? comboIndex + 1 : 0;
+        }
+
+        /// <summary>The blow's damage in this style: the butcher's cleaver on a stunned body, the fillet one in the back.</summary>
+        float Styled(AttackData a, Enemy e)
+        {
+            float m = aspect?.damage ?? 1f;
+            if (Rule == "crit" && e.Stunned) m *= 1.6f;
+            if (Rule == "long" && e.facing == facing && !e.IsBoss) m *= 1.35f;
+            return a.damage * m;
+        }
+
+        /// <summary>A bottle cap: flat, or up to 30 degrees up and down toward the nearest beast ahead.</summary>
+        void Shoot()
+        {
+            var from = Center + new Vector2(facing * 0.6f, 0.25f); Vector2 to = new(facing, UpHeld || _pressUp ? 0.5f : DownHeld && !body.grounded ? -0.5f : 0f); float bd = 12f;
+            foreach (var e in Combat.Enemies)
+            {
+                if (!e.Targetable) continue;
+                var d = e.Center - from; if (d.x * facing < 0.2f || d.magnitude > bd || Mathf.Abs(d.y) > Mathf.Abs(d.x) * 0.58f) continue;
+                bd = d.magnitude; to = d;
+            }
+            Projectile.Shoot(from, to.normalized * _atk.shot, _atk.damage * (aspect?.damage ?? 1f) * _damageMult, Content.Spr(_atk.stunsHeavy ? "cap_big" : "cap"), 1f, _atk, Rule == "tonic");
+            Fx.I?.Spawn("vfx_drops", from, 0f, 0.6f, facing, 24); Sfx.I?.Play(_atk.hitSfx, 0.8f);
+            if (!body.grounded) body.vel.y = Mathf.Max(body.vel.y, 1.5f);
+            if (_atk.stunsHeavy) body.pos.x -= facing * 0.12f;
+        }
+
+        // ------------------------------------------------------------------ the throw (cleaver), the jet (siphon), the rolling pin
         float _thrownT = -99f; bool _released;
         /// <summary>The weapon leaves the hand 6 units ahead and comes back by itself. Tim keeps running, jumping and rolling; only swinging waits.</summary>
         bool TryThrow()
         {
-            if (!Throws || _empty || !Buffered(_specialT, F.attackBuffer)) return false;
+            if (!Throws || _empty || !Buffered(_specialT, F.attackBuffer) || GameTime.Now < _jetReady) return false;
             _specialT = -99f;
             int x = InputX(); if (x != 0) facing = x; else if (GameSettings.AutoAim && NearestInFront(7f) == null) { facing = -facing; if (NearestInFront(7f) == null) facing = -facing; }
-            state = State.Throw; stateT = 0f; _released = false;
+            state = State.Throw; stateT = 0f; _released = false; _jetT = 0f;
             PlayAnim("tim_throw");
             Sfx.I?.Play("swing", 0.7f, 0.9f);
             fx.Squash(1.1f, 0.92f);
@@ -725,14 +764,37 @@ namespace Kitchen
             Step(dt, 0);
             if (!_released && stateT + dt * 0.5f >= (anim.Anim ? anim.Anim.HitTime : 0.1f))
             {
-                _released = true; _empty = true; _thrownT = GameTime.Now;
+                _released = true;
+                if (weapon.special == "jet") { Jet(); DishEffects.Special(this); return; }
+                _empty = true; _thrownT = GameTime.Now;
+                if (weapon.special == "roll") { Boomerang.Roll(body.pos + new Vector2(facing * 0.6f, 0f), facing, 9f * (aspect?.reach ?? 1f), weapon.throwing, Content.Spr("rolling_pin"), Caught); Sfx.I?.Play("pin_roll", 0.9f); DishEffects.Special(this); }
+                else
                 Boomerang.Throw(Center + new Vector2(facing * 0.5f, 0.1f), facing, 6f, 0.8f, weapon.throwing, Content.Spr("cleaver"), 1f, 99, 0.6f, true, Caught);
-                Sfx.I?.Play("cleaver_throw", 0.8f);
-                DishEffects.Special(this);
+                if (weapon.special == "throw") { Sfx.I?.Play("cleaver_throw", 0.8f); DishEffects.Special(this); }
             }
             if (Buffered(_rollT, F.rollBuffer) && CanRoll()) { StartRoll(); return; }
             if (_released && Buffered(_jumpT, F.jumpBuffer) && CanJumpNow) { state = State.Move; stateT = 0f; Jump(); PlayAnim("tim_jump-rise"); return; }
-            if (anim.Finished || stateT > 0.35f) { state = State.Move; stateT = 0f; PlayAnim("tim_idle"); }
+            if (_jetT > 0f) { _jetT -= dt; body.vel = new Vector2(-facing * 11f * Mathf.Clamp01(_jetT / 0.3f), Mathf.Max(body.vel.y, 0f)); Step(dt, 0); if (_jetT > 0f) return; }
+            if (anim.Finished || stateT > (weapon.special == "jet" ? 0.9f : 0.35f)) { state = State.Move; stateT = 0f; PlayAnim("tim_idle"); }
+        }
+
+        float _jetT, _jetReady;
+        /// <summary>Shaken and let go: foam 4 units ahead, wet and thrown back, while Tim flies the other way. The way out of a crowd.</summary>
+        void Jet()
+        {
+            _jetT = 0.34f; _jetReady = GameTime.Now + 1.4f; body.grounded = false; bool cola = Rule == "cola";
+            var r = new Rect(facing > 0 ? body.pos.x : body.pos.x - 4.2f, body.pos.y - 0.2f, 4.2f, 2f);
+            for (int i = 0; i < 5; i++) { var e = Fx.I?.Spawn("vfx_foam", Center + new Vector2(facing * (0.8f + i * 0.5f), 0.1f), 0f, 1f + 0.2f * i, facing, 42); if (e != null) { e.velocity = new Vector2(facing * 6f, 0.2f); e.life = 0.4f; e.fadeFrom = 0.2f; if (cola) e.fx.tint = new Color(0.62f, 0.4f, 0.3f); } }
+            Sfx.I?.Play("siphon_jet", 0.9f); Fx.I?.Shake(0.25f, new Vector2(-facing, 0f)); Fx.I?.Rumble(0.3f, 0.6f, 0.2f);
+            Projectile.HitByPlayer(r, facing); Bubble.Struck(r); Stage.I?.Struck(r, weapon.throwing, facing);
+            for (int i = Combat.Enemies.Count - 1; i >= 0; i--)
+            {
+                if (i >= Combat.Enemies.Count) continue;
+                var e = Combat.Enemies[i]; if (!e.Targetable || !r.Overlaps(e.Hurtbox)) continue;
+                var a = weapon.throwing;
+                e.TakeHit(new HitInfo { team = Team.Player, damage = a.damage * (aspect?.damage ?? 1f), point = e.Center, dir = facing, knockDistance = a.knockDistance * (cola ? 2.4f : 1f), knockTime = a.knockTime, stun = a.stun, stunsHeavy = a.stunsHeavy, power = a.power, hitstopFrames = a.hitstopFrames, source = this, attack = a });
+                if (!e.dead) e.status.Wetten(a.wets);
+            }
         }
 
         void Caught()
@@ -772,12 +834,15 @@ namespace Kitchen
             else if (anim.Anim && anim.Anim.animName.EndsWith("bong-hit") && anim.Finished) PlayAnim("tim_bong");
         }
 
-        bool BlocksFrom(float attackerX) => state == State.Bong && Mathf.Sign(attackerX - body.pos.x) == facing;
+        /// <summary>The grater held out in front: whoever strikes from there scrapes himself.</summary>
+        public float GraterUntil = -99f; public float GraterBite;
+        bool Grated => GameTime.Now < GraterUntil;
+        bool BlocksFrom(float attackerX) => (state == State.Bong || Grated) && Mathf.Sign(attackerX - body.pos.x) == facing;
 
         void Blocked(in HitInfo hit, float attackerX)
         {
             BlockCount++;
-            PlayAnim("tim_bong-hit");
+            if (state == State.Bong) PlayAnim("tim_bong-hit");
             var p = new Vector2(body.pos.x + facing * 0.55f, body.pos.y + 1.0f);
             var sp = Fx.I?.Spawn("vfx_impact", p, facing > 0 ? 180f : 0f, 0.75f, 1, 45);
             if (sp != null) sp.unscaled = true;
@@ -788,7 +853,7 @@ namespace Kitchen
             TimeManager.I?.HitStop(F.bongHitstopFrames);
             if (CombatLog.Enabled) CombatLog.Add("tim", "block hitstop=" + F.bongHitstopFrames);
             _knockDir = -facing; _knockDist = F.bongPushTim; _knockTime = 0.15f; _knockT = 0f;
-            if (hit.source is Enemy en) en.BlockPush(facing * F.bongPushAttacker);
+            if (hit.source is Enemy en) { en.BlockPush(facing * F.bongPushAttacker); if (Grated && state != State.Bong) en.Scald(GraterBite); }
             fx.Squash(0.9f, 1.08f);
             Log("block");
         }

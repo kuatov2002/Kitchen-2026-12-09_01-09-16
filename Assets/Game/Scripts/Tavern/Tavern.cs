@@ -129,7 +129,7 @@ namespace Kitchen
         static bool CanPay(UpgradeData u) => M.provision >= Price(u) && u.goods.All(g => SaveSystem.Get(M.goods, g.id) >= g.n);
         static int Price(UpgradeData u) => u.provision * (1 + M.Upgrade(u.id));
 
-        public static bool Offered(UpgradeData u) => M.Guest(u.guest) != null && (u.needs == "" || M.Upgrade(u.needs) > 0 || M.Flag(u.needs));
+        public static bool Offered(UpgradeData u) => M.Guest(u.guest) != null && (u.kind != "aspect" || M.weapons.Contains(u.gives.Split('/')[0])) && (u.needs == "" || M.Upgrade(u.needs) > 0 || M.Flag(u.needs));
         public static bool AnyAffordable() => Content.I.upgrades.Any(u => Offered(u) && M.Upgrade(u.id) < u.max && CanPay(u));
 
         public static void OpenStoreroom() => Modal.Open<ListScreen>(s =>
@@ -147,16 +147,17 @@ namespace Kitchen
                     SaveSystem.Add(M.upgrades, up.id, 1);
                     if (up.kind == "recipe" && !M.recipes.Contains(up.gives)) M.recipes.Add(up.gives);
                     if (up.kind == "utensil" && !M.utensils.Contains(up.gives)) M.utensils.Add(up.gives);
-                    if (up.kind == "weapon" && !M.weapons.Contains(up.gives)) M.weapons.Add(up.gives);
+                    if (up.kind is "weapon" or "aspect" && !M.weapons.Contains(up.gives)) M.weapons.Add(up.gives);
                     Sfx.I?.Play("upgrade", 0.9f, 1f, 0f); Telemetry.Log("upgrade", up.id, M.Upgrade(up.id).ToString());
                     SaveSystem.Save(M);
                 }, note: () => Full() ? Loc.T("store.have") + " " + UpDesc(up) : UpDesc(up), icon: () => UpIcon(up), price: () => Full() ? new List<(string, int, bool)>() : new List<(string, int, bool)> { ("provision", Price(up), M.provision >= Price(up)) }.Concat(up.goods.Select(g => ("goods_" + g.id, g.n, SaveSystem.Get(M.goods, g.id) >= g.n))).ToList(), dim: Full);
             }
         });
 
-        static string UpName(UpgradeData u) => u.kind switch { "recipe" => Loc.T("store.recipe", Content.Dish(u.gives).Name), "utensil" => Loc.T("store.utensil", Content.Utensil(u.gives).Name), _ => Loc.T($"up.{u.id}.name") };
-        static string UpDesc(UpgradeData u) => u.kind switch { "recipe" => Cookbook.Describe(Content.Dish(u.gives)), "utensil" => Content.Utensil(u.gives).Desc, _ => Loc.T($"up.{u.id}.desc") };
-        static string UpIcon(UpgradeData u) => u.kind switch { "recipe" => "dish_" + u.gives, "utensil" => "gadget_" + u.gives, _ => u.icon };
+        static string UpName(UpgradeData u) => u.kind switch { "aspect" => Aspect(u).Name(u.gives.Split('/')[0]), "recipe" => Loc.T("store.recipe", Content.Dish(u.gives).Name), "utensil" => Loc.T("store.utensil", Content.Utensil(u.gives).Name), _ => Loc.T($"up.{u.id}.name") };
+        static WeaponAspect Aspect(UpgradeData u) { var p = u.gives.Split('/'); return Array.Find(Content.Weapon(p[0]).aspects, a => a.id == p[1]); }
+        static string UpDesc(UpgradeData u) => u.kind switch { "aspect" => Aspect(u).Desc(u.gives.Split('/')[0]), "recipe" => Cookbook.Describe(Content.Dish(u.gives)), "utensil" => Content.Utensil(u.gives).Desc, _ => Loc.T($"up.{u.id}.desc") };
+        static string UpIcon(UpgradeData u) => u.kind switch { "aspect" => "weapon_" + u.gives.Split('/')[0], "recipe" => "dish_" + u.gives, "utensil" => "gadget_" + u.gives, _ => u.icon };
 
         // ------------------------------------------------------------------ the weapon rack
         public static void OpenRack() => Modal.Open<ListScreen>(s =>
@@ -168,9 +169,14 @@ namespace Kitchen
                 s.Add(() => own ? weapon.Name : Loc.T("rack.unknown"), () =>
                 {
                     if (!own) { Sfx.I?.Play("ui_refuse", 0.7f, 1f, 0f); return; }
-                    M.weapon = weapon.id; Combat.Player.Equip(weapon); SaveSystem.Save(M); Telemetry.Log("weapon", weapon.id);
+                    M.weapon = weapon.id; M.aspect = ""; Combat.Player.Equip(weapon); SaveSystem.Save(M); Telemetry.Log("weapon", weapon.id);
                     Sfx.I?.Play("gadget_get", 0.9f); s.Close(); Combat.Player.fx.Squash(1.15f, 0.88f);
-                }, note: () => own ? weapon.Desc : Loc.T("rack.how"), icon: () => own ? weapon.Icon : "icon_lock", price: () => new List<(string, int, bool)>(), dim: () => own && M.weapon == weapon.id);
+                }, note: () => own ? weapon.Desc : Loc.T("rack.how"), icon: () => own ? weapon.Icon : "icon_lock", price: () => new List<(string, int, bool)>(), dim: () => own && M.weapon == weapon.id && M.aspect == "");
+                foreach (var a in w.aspects)
+                {
+                    var style = a; if (!M.weapons.Contains(w.id + "/" + a.id)) continue;
+                    s.Add(() => "   " + style.Name(weapon.id), () => { M.weapon = weapon.id; M.aspect = style.id; Combat.Player.Equip(weapon, style.id); SaveSystem.Save(M); Telemetry.Log("weapon", weapon.id, style.id); Sfx.I?.Play("gadget_get", 0.9f); s.Close(); }, note: () => style.Desc(weapon.id), icon: () => weapon.Icon, price: () => new List<(string, int, bool)>(), dim: () => M.weapon == weapon.id && M.aspect == style.id);
+                }
             }
         });
 
@@ -267,7 +273,7 @@ namespace Kitchen
         {
             teach = "rack"; reach = 1.5f; Look("weapon_rack", 4);
             int i = 0;
-            foreach (var w in Game.Meta.weapons) { var p = LevelDecor.Put(l.transform, "weapon_" + w, at + new Vector2(i % 2 == 0 ? -0.5f : 0.5f, 1.75f - 0.55f * (i / 2)), 5); if (p) _pegs.Add((w, p)); i++; }
+            foreach (var w in Game.Meta.weapons.Where(x => !x.Contains('/'))) { var p = LevelDecor.Put(l.transform, "weapon_" + w, at + new Vector2(i % 2 == 0 ? -0.5f : 0.5f, 1.75f - 0.55f * (i / 2)), 5); if (p) _pegs.Add((w, p)); i++; }
         }
         public override bool Usable => true;
         public override void Use(Player p) => Tavern.OpenRack();

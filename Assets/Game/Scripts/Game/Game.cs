@@ -113,7 +113,7 @@ namespace Kitchen
         {
             Clean();
             string id = Run.place == "kitchen" ? "kitchen" : Run.biome;
-            tim.Equip(Content.Weapon(Run.weapon));
+            tim.Equip(Content.Weapon(Run.weapon), Run.aspect);
             Where = Run.place;
             Meta.SetFlag("been:" + Run.biome);
             Build(id, Run, Meta.runs == 1 && Run.place == "biome" && Run.route.Count == 1);
@@ -147,7 +147,7 @@ namespace Kitchen
             }
             else if (next == "home") { EndRun("win"); return; }
             else { Run.place = "biome"; Run.biome = next; Run.route.Add(next); }
-            Run.room = 0; Run.done.Clear(); Run.seen.Clear(); Run.drops.Clear(); Run.biomeTime = 0f; Run.shop = ""; Run.vip = Run.vip != "" ? "" : Run.vip;
+            Run.room = 0; Run.x = Run.y = 0f; Run.done.Clear(); Run.seen.Clear(); Run.drops.Clear(); Run.biomeTime = 0f; Run.shop = ""; Run.vip = Run.vip != "" ? "" : Run.vip;
             StartCoroutine(Go(() => EnterPlace(true)));
         }
 
@@ -190,7 +190,7 @@ namespace Kitchen
         {
             Clean();
             Where = "tavern"; Run = null;
-            hud.Show(false); tim.Equip(Content.Weapon(Meta.weapon));
+            hud.Show(false); tim.Equip(Content.Weapon(Meta.weapon), Meta.aspect);
             Build("tavern", new RunSave { biome = "tavern", seed = 7 }, false);
             Sfx.I?.Ambient("ambient_tavern", 0.5f);
             Tavern.Arrive(Level);
@@ -339,7 +339,7 @@ namespace Kitchen
             string kind = Vip.Kinds[Mathf.Abs(Run.seed + n.id) % Vip.Kinds.Length];
             Modal.Open<AskScreen>(s =>
             {
-                s.icon = "portrait_" + from; s.head = Loc.T("guest." + from); s.text = Loc.T("vip." + kind, Vip.Need(kind));
+                s.icon = "portrait_" + from; s.head = Loc.T("guest." + from); s.text = Loc.T("vip." + kind + "." + from, Vip.Need(kind));
                 s.answers.Add((Loc.T("ask.vip.yes"), () => { Vip.Accept(kind, from); n.Taken(); })); s.answers.Add((Loc.T("ask.no"), null)); s.safe = 1;
             });
         }

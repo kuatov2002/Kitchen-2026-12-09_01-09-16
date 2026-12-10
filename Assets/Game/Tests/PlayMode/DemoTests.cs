@@ -48,8 +48,8 @@ public class DemoTests : GameFixture
         yield return Seconds(0.8f);
         Enemy.Damaged -= Note;
         Assert.AreEqual(5, dealt.Count, "five blows of the string landed: " + string.Join(",", dealt));
-        Assert.AreEqual(6f, dealt[0], 0.01f); Assert.AreEqual(6f * 1.08f, dealt[1], 0.02f);
-        Assert.AreEqual(16f * 1.32f, dealt[4], 0.05f, "the fifth goes through four notches: " + string.Join(",", dealt) + Log());
+        Assert.AreEqual(7f, dealt[0], 0.01f); Assert.AreEqual(7f * 1.08f, dealt[1], 0.02f);
+        Assert.AreEqual(19f * 1.32f, dealt[4], 0.05f, "the fifth goes through four notches: " + string.Join(",", dealt) + Log());
         Assert.AreEqual(5, e.status.Cuts);
         yield return Seconds(3.2f);
         Assert.AreEqual(0, e.status.Cuts, "notches close");

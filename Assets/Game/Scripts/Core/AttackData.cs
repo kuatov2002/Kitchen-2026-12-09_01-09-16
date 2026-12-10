@@ -35,6 +35,9 @@ namespace Kitchen
         public Vector2 hitboxOffset = new(0.9f, 0.9f);
         public Vector2 hitboxSize = new(1.6f, 1.4f);
 
+        [Tooltip("A shot instead of a swing: units per second, 0 for a blow")] public float shot;
+        [Tooltip("The victim is rolled flat for this long")] public float flatten;
+        [Tooltip("Leaves the victim wet for this long")] public float wets;
         [Tooltip("Seconds of frost in Tim's boots when it lands")] public float chill;
 
         [Header("Step forward")]

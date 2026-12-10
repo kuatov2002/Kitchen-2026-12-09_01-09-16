@@ -76,6 +76,7 @@ namespace Kitchen
         public string vip = "", vipFrom = "";          // "elites", "goods", "clean"
         public int vipLeft;
         public int room;                               // where Tim is
+        public float x, y;                             // and where exactly he last stood firmly
         public List<int> done = new();                 // used objects and cleared rooms of this biome
         public List<int> seen = new();                 // rooms on the map
         public List<Drop> drops = new();

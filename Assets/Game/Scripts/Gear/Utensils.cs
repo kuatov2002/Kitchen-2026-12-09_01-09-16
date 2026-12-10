@@ -38,7 +38,13 @@ namespace Kitchen
             if (u == null || GameTime.Now < Ready[slot]) return false;
             Ready[slot] = GameTime.Now + u.cooldown;
             Used++;
-            if (u.id == "whisk")
+            if (u.id == "grater")
+            {
+                // never leaves the hand: a shield in front for three seconds
+                p.GraterUntil = GameTime.Now + u.time; p.GraterBite = u.damage;
+                GraterLook.Show(p, u.time); Sfx.I?.Play("bong_up", 0.8f, 1.3f); DishEffects.UtensilUsed(p.body.pos);
+            }
+            else if (u.id == "whisk")
             {
                 // the whisk never lands: it flies out, grinds whoever it meets and comes back
                 Boomerang.Throw(p.Center + new Vector2(p.facing * 0.5f, 0f), p.facing, 7f, u.time, u.blow, Content.Spr("gadget_whisk") ?? u.icon, 1f, 6, 0.14f, false);
@@ -158,6 +164,11 @@ namespace Kitchen
                     case "toaster": Toaster(); break;
                     case "flour_bag": FlourBag(); break;
                     case "gong": Gong(); break;
+                    case "mixer": Mixer(); break;
+                    case "freezer_box": FreezerBox(); break;
+                    case "skewers": Skewers(); break;
+                    case "mustard_jar": MustardJar(); break;
+                    case "kitchen_timer": KitchenTimer(); break;
                     default: done = true; break;
                 }
             }
@@ -195,6 +206,44 @@ namespace Kitchen
                 Sfx.I?.Play("cooker_boom", 1f, x: _pos.x);
                 TimeManager.I?.HitStop(6);
                 Blast(Mid, 2.8f, _u.damage, 0.8f, 2);
+            }
+
+            // a vortex: drags everyone in and knocks them about while it spins
+            void Mixer()
+            {
+                if (_stage == 0) { _stage = 1; Sfx.I?.Play("whisk", 0.9f, 0.7f, x: _pos.x); }
+                _fx.offset = new Vector2(Mathf.Sin(_t * 60f) * 0.06f, 0f);
+                foreach (var e in Combat.Enemies) if (!e.dead && e.Targetable && !e.IsBoss && Mathf.Abs(e.Center.x - _pos.x) < 4.5f && Mathf.Abs(e.Center.y - Mid.y) < 2f) e.body.pos.x = Mathf.MoveTowards(e.body.pos.x, _pos.x, (e.data.weight == Weight.Heavy ? 1.2f : 3.4f) * GameTime.Delta);
+                if (_t >= _next) { _next = _t + 0.3f; Blast(Mid, 1.3f, _u.damage, 0.2f, 0, null, 0.1f); var f = Fx.I?.Spawn("vfx_dust", _pos + new Vector2(Random.Range(-1.6f, 1.6f), 0.4f), 0f, 1f, Random.value < 0.5f ? 1 : -1, 42); if (f != null) f.velocity = new Vector2((_pos.x - f.go.transform.position.x) * 3f, 1f); }
+                if (_t >= _u.time) { done = true; _fx.offset = Vector2.zero; Fx.I?.Spawn("vfx_pop-cloud", Mid, 0f, 0.7f, 1, 42); }
+            }
+
+            void FreezerBox()
+            {
+                if (_stage == 0) { _stage = 1; Sfx.I?.Play("frost_breath", 0.8f, x: _pos.x); }
+                if (_t >= _next) { _next = _t + 0.5f; Blast(Mid, 2.8f, 0f, 0f, 0, e => e.status.Chill(_u.damage)); Fx.I?.Spawn("vfx_frost-dust", Mid + Random.insideUnitCircle * 1.6f, 0f, 1.1f, 1, 24); }
+                if (_t >= _u.time) { done = true; Fx.I?.Spawn("vfx_ice", Mid, 0f, 1f, 1, 24); Sfx.I?.Play("shatter", 0.5f, x: _pos.x); }
+            }
+
+            // a palisade: whoever runs through it is pricked again and again
+            void Skewers()
+            {
+                if (_t >= _next) { _next = _t + 0.45f; foreach (var e in Combat.Enemies.ToArray()) if (!e.dead && e.Targetable && new Rect(_pos.x - 1.1f, _pos.y, 2.2f, 1f).Overlaps(e.Hurtbox)) { e.TakeHit(new HitInfo { team = Team.Player, damage = _u.damage, point = e.Center, dir = e.Center.x >= _pos.x ? 1 : -1, knockDistance = 0.35f, knockTime = 0.1f, stun = 0.2f, hitstopFrames = 1, source = "utensil" }); _fx.Squash(1.1f, 0.9f); Sfx.I?.Play("cleaver_hit", 0.4f, 1.3f, x: _pos.x); } }
+                if (_t >= _u.time) { done = true; Fx.I?.Spawn("vfx_pop-cloud", Mid, 0f, 0.7f, 1, 42); }
+            }
+
+            void MustardJar()
+            {
+                done = true; Patch.Put(Patch.Kind.Fire, _pos, 3.4f, _u.time, 8f); Blast(Mid, 2.2f, _u.damage, 0.4f, 1, e => e.status.Burn(8f, 3f));
+                for (int i = -1; i <= 1; i++) Fx.I?.Spawn("vfx_impact", Mid + new Vector2(i * 0.9f, 0f), 0f, 1f, 1, 45);
+                Sfx.I?.Play("jar_break", 1f, x: _pos.x); Sfx.I?.Play("fire_land", 0.8f, x: _pos.x); Fx.I?.Shake(0.4f, Vector2.up); TimeManager.I?.HitStop(4);
+            }
+
+            void KitchenTimer()
+            {
+                if ((int)(_t * 4f) != (int)((_t - GameTime.Delta) * 4f)) { Sfx.I?.Play("ui_move", 0.4f, (int)(_t * 4f) % 2 == 0 ? 1f : 1.2f); _fx.Squash(1.06f, 0.95f); }
+                foreach (var e in Combat.Enemies) if (!e.dead && Mathf.Abs(e.Center.x - _pos.x) < 4f && Mathf.Abs(e.Center.y - Mid.y) < 2.6f) e.status.Slow(0.2f, 0.45f);
+                if (_t >= _u.time) { done = true; Sfx.I?.Play("counter_ready", 0.8f, 1.2f); Fx.I?.Spawn("vfx_pop-cloud", Mid, 0f, 0.6f, 1, 42); }
             }
 
             void FlourBag()

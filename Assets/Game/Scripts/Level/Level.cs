@@ -92,6 +92,9 @@ namespace Kitchen
                     };
                     for (int k = 0; k < 4 && RoomTemplate.IsSolid(t[x, y]); k++, x += dx, y += dy) Set(n.pos.x + x, n.pos.y + y, '.');
                 }
+            // a way down stays open, but a one-cell step on its left edge lets whoever wants to climb back out
+            foreach (var (d, to) in n.doors)
+                if (d.side == Side.Bottom && n.main && to.main && to.parent == n) { int top = 0; while (top < 3 && RoomTemplate.IsSolid(t[d.at, top + 1])) top++; Set(n.pos.x + d.at, n.pos.y + Mathf.Max(0, top - 1), '-'); }
             // under a hole in the ceiling hang shelves: the steps up into the room above
             foreach (var (d, to) in n.doors)
             {
@@ -289,7 +292,11 @@ namespace Kitchen
         public void Begin()
         {
             var n = Layout.rooms[Mathf.Clamp(Run.room, 0, Layout.rooms.Count - 1)];
-            Tim.Init(Entry(n));
+            // back where he stood, unless a locked fight is going on there
+            var stood = new Vector2(Run.x, Run.y);
+            bool back = stood != Vector2.zero && rooms[n.id].inner.Contains(stood) && (n.type is not (RoomType.Arena or RoomType.Boss) || Run.done.Contains(ClearedId + n.id));
+            Tim.Init(back ? stood : Entry(n));
+            if (back) Tim.SetInvulnUntil(GameTime.Now + 1f);
             Tim.hp = Run.hp; Tim.snacks = Run.snacks;
             _safe = Tim.body.pos;
             Enter(rooms[n.id], false);
@@ -320,7 +327,7 @@ namespace Kitchen
         public void SaveRun()
         {
             if (Tim.state == Player.State.Dead || Run != Game.Run) return;   // the tavern is not part of a run
-            Run.hp = Tim.hp; Run.snacks = Tim.snacks;
+            Run.hp = Tim.hp; Run.snacks = Tim.snacks; Run.x = _safe.x; Run.y = _safe.y;
             SaveSystem.Save(Run);
         }
 

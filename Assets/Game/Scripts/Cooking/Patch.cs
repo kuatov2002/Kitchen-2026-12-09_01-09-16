@@ -75,6 +75,7 @@ namespace Kitchen
                 e.TakeHit(new HitInfo { team = Team.Player, damage = 10f * power, point = e.Center, dir = e.Center.x >= at.x ? 1 : -1, knockDistance = 0.5f, knockTime = 0.15f, stun = 0.25f, power = 1, hitstopFrames = 2, source = "ferment" });
                 if (!e.dead) e.status.AddFerment(infect, power * (wide > 1f ? Cookbook.Power("starter") : 1f));
             }
+            DishEffects.Popped(at);
             if (DishEffects.Has("kimchi_bomb")) Put(Kind.Fire, new Vector2(at.x, under != null ? under.Top : at.y), 2.8f, 2f, Cookbook.Power("kimchi_bomb") * 8f);
             if (DishEffects.Has("caramel_kvass") && under != null) Put(Kind.Caramel, new Vector2(at.x, under.Top), 3f, 4f);
         }

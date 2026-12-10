@@ -83,9 +83,11 @@ namespace Kitchen
             if (_e.dead) return;
             if (!Burning) Sfx.I?.Play("burn", 0.45f, x: _e.body.pos.x);
             _burnDps = Mathf.Max(dps, Burning ? _burnDps : 0f); _burnT = Mathf.Max(_burnT, time);
+            if (Wet) { _wetT = 0f; DishEffects.Steam(_e); }
         }
 
-        public void Wetten(float time) { if (_e.dead) return; _wetT = Mathf.Max(_wetT, time); }
+        public void Wetten(float time) { if (_e.dead) return; _wetT = Mathf.Max(_wetT, time); if (Burning && DishEffects.Has("fire_ukha")) { _burnT = 0f; _wetT = 0f; DishEffects.Steam(_e); } }
+        public bool Chilled => _frost > 0f;
 
         public void Caramelize(float time, float pace = 0.55f) { if (_e.dead) return; _caramelK = Sticky ? Mathf.Min(_caramelK, pace) : pace; _caramelT = Mathf.Max(_caramelT, time); }
 
@@ -116,8 +118,8 @@ namespace Kitchen
             if (Wet && DishEffects.Has("stroganina")) amount = FrostMax;
             _frost = Mathf.Min(FrostMax, _frost + amount * (_e.Armoured ? 0.6f : 1f)); _frostT = 3f;
             if (_frost < FrostMax) return;
-            _frost = 0f; _frozenT = _e.Armoured ? 1.3f : 2.2f;
-            _e.Freeze();
+            _frost = 0f; _frozenT = (_e.Armoured ? 1.3f : 2.2f) * DishEffects.FrozenTime;
+            _e.Freeze(); DishEffects.Frozen(_e);
             Sfx.I?.Play("freeze", 0.8f, x: _e.body.pos.x);
         }
 
@@ -127,7 +129,7 @@ namespace Kitchen
             if (!Frozen) return 1f;
             _frozenT = 0f; _frost = 0f;
             Fx.I?.Spawn("vfx_ice", _e.Center, 0, 1.2f, 1, 45);
-            Sfx.I?.Play("shatter", 0.9f, x: _e.body.pos.x);
+            Sfx.I?.Play("shatter", 0.9f, x: _e.body.pos.x); DishEffects.Shattered(_e);
             return Burning && DishEffects.Has("pepper_ice_cream") ? 3f : 2f;
         }
 

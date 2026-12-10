@@ -97,8 +97,8 @@ namespace Kitchen.EditorTools
             cl.id = "cleaver"; cl.prefix = "tim_cleaver_"; cl.special = "throw";
             cl.combo = new[]
             {
-                Cut("cleaver-1", "tim_cleaver_attack-1", 6f, 2, 0.2f), Cut("cleaver-2", "tim_cleaver_attack-2", 6f, 2, 0.2f), Cut("cleaver-3", "tim_cleaver_attack-3", 7f, 3, 0.25f), Cut("cleaver-4", "tim_cleaver_attack-4", 7f, 3, 0.25f),
-                Cut("cleaver-5", "tim_cleaver_attack-5", 16f, 6, 1.1f, a => { Heavy(a); a.power = 1; a.stun = 0.7f; a.knockTime = 0.22f; a.comboFromMs = 9999; a.lungeDistance = 0.35f; a.hitboxSize = new Vector2(2f, 1.9f); }),
+                Cut("cleaver-1", "tim_cleaver_attack-1", 7f, 2, 0.2f), Cut("cleaver-2", "tim_cleaver_attack-2", 7f, 2, 0.2f), Cut("cleaver-3", "tim_cleaver_attack-3", 8f, 3, 0.25f), Cut("cleaver-4", "tim_cleaver_attack-4", 8f, 3, 0.25f),
+                Cut("cleaver-5", "tim_cleaver_attack-5", 19f, 6, 1.1f, a => { Heavy(a); a.power = 1; a.stun = 0.7f; a.knockTime = 0.22f; a.comboFromMs = 9999; a.lungeDistance = 0.35f; a.hitboxSize = new Vector2(2f, 1.9f); }),
             };
             cl.counter = Cut("cleaver-counter", "tim_cleaver_attack-4", 24f, 7, 1.2f, a => { Heavy(a); a.power = 3; a.stun = 1f; a.knockTime = 0.24f; a.comboFromMs = 260; a.lungeDistance = 0.5f; a.magnetRange = 3f; a.hitboxOffset = new Vector2(1.05f, 0.9f); a.hitboxSize = new Vector2(2.1f, 1.9f); });
             cl.toss = Cut("cleaver-toss", "tim_cleaver_attack-2", 8f, 4, 0.12f, a => { a.power = 1; a.launch = 11.5f; a.stun = 0.75f; a.knockTime = 0.2f; a.hitboxOffset = new Vector2(0.9f, 1.2f); a.hitboxSize = new Vector2(1.8f, 2.4f); });

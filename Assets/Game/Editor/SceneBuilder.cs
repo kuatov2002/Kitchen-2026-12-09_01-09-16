@@ -244,7 +244,7 @@ namespace Kitchen.EditorTools
             var ladle = new GameObject("Ladle", typeof(RectTransform)).GetComponent<RectTransform>();
             ladle.SetParent(hudRt, false);
             ladle.anchorMin = ladle.anchorMax = ladle.pivot = new Vector2(0, 1);
-            ladle.sizeDelta = new Vector2(520, 120); ladle.localScale = Vector3.one * 0.62f;
+            ladle.sizeDelta = new Vector2(520, 120); ladle.localScale = Vector3.one * 0.78f;
             var spBack = GameReadyImporter.ImportSingle($"{P}/hud/ladle_back.png", 100, true);
             var spFill = GameReadyImporter.ImportSingle($"{P}/hud/soup_fill.png", 100, true);
             var spFrame = GameReadyImporter.ImportSingle($"{P}/hud/ladle_frame.png", 100, true);
@@ -262,7 +262,7 @@ namespace Kitchen.EditorTools
             hud.baskets = new Image[wholeGame ? 6 : 3];   // two to start with, more are earned
             for (int i = 0; i < hud.baskets.Length; i++)
             {
-                var b = Img(hudRt, "basket" + i, hud.basketFull, new Vector2(340 + i * 74, -2), new Vector2(72, 72));
+                var b = Img(hudRt, "basket" + i, hud.basketFull, new Vector2(425 + i * 74, -8), new Vector2(72, 72));
                 b.rectTransform.pivot = new Vector2(0.5f, 0.5f);
                 b.rectTransform.anchoredPosition += new Vector2(36, -36);
                 hud.baskets[i] = b;

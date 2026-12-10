@@ -27,9 +27,16 @@ namespace Kitchen
             }
             b._sr.sprite = look; b._go.transform.localScale = new Vector3(dir * scale, scale, 1f);
             b._atk = atk; b._reach = reach; b._half = time * 0.5f; b._again = again; b._dir = dir; b._left = touches; b._bats = bats; b._caught = caught;
-            b._t = 0f; b._back = false; b._pos = from; b._x0 = from.x; b._touched.Clear();
+            b._ground = false; b._t = 0f; b._back = false; b._pos = from; b._x0 = from.x; b._touched.Clear();
             b._go.transform.position = from; b._go.SetActive(true);
             Active.Add(b);
+        }
+
+        bool _ground;
+        /// <summary>The rolling pin: along the floor until a wall, an edge or its reach, then back to the hand.</summary>
+        public static void Roll(Vector2 from, int dir, float reach, AttackData atk, Sprite look, Action caught)
+        {
+            Throw(from + new Vector2(0f, 0.3f), dir, reach, reach / 6.5f, atk, look, 1f, 99, 0.6f, false, caught); Active[^1]._ground = true;
         }
 
         public static void TickAll(float dt)
@@ -53,6 +60,7 @@ namespace Kitchen
             {
                 float k = Mathf.Clamp01(_t / _half), x = _x0 + _dir * _reach * (1f - (1f - k) * (1f - k));      // fast out, slow at the turn
                 if (Arena.I.Blocked(new Vector2(x + _dir * 0.3f, _pos.y))) { Fx.I?.Spawn("vfx_impact", _pos, 0f, 0.5f, 1, 45); Sfx.I?.Play("armor_clank", 0.4f, 1.4f, x: _pos.x); k = 1f; } else _pos.x = x;
+                if (_ground && !_back) { var s = Arena.I.SurfaceBelow(_pos.x, _pos.y + 0.1f); if (s == null || s.Top < _pos.y - 1f) k = 1f; else _pos.y = s.Top + 0.3f; if ((int)(_t * 14f) != (int)((_t - dt) * 14f)) Fx.I?.Spawn("vfx_dust", _pos - new Vector2(0f, 0.3f), 0f, 0.6f, -_dir, 18); }
                 if (k >= 1f) { _back = true; _t = 0f; _touched.Clear(); }
             }
             else
