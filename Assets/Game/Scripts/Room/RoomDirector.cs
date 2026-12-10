@@ -114,7 +114,7 @@ namespace Kitchen
             phase = Phase.Fight; _phaseT = 0f;
             var w = room.waves[waveIndex];
             _arriving.Clear(); _arriveT = 0f; _puffT = 0f;
-            foreach (var s in w.spawns) _arriving.Add((s.enemy, AwayFromTim(s.position), s.facing));
+            foreach (var s in w.spawns) _arriving.Add((s.enemy, FreeSpot(s.position), s.facing));
             Sfx.I?.Play("wave_start", 0.6f);
             WaveStarted?.Invoke(waveIndex);
             if (CombatLog.Enabled) CombatLog.Add("room", "wave " + waveIndex + " " + w.name);
@@ -123,17 +123,20 @@ namespace Kitchen
         // a wave announces itself: dust boils and rustles where each enemy is about to appear
         const float ArriveTime = 0.6f;
         readonly List<(EnemyData data, Vector2 pos, int facing)> _arriving = new();
-        float _arriveT, _puffT;
+        float _arriveT, _puffT, _alertT;
         public bool WaveArriving => _arriving.Count > 0;
 
         void TickArrival(float dt)
         {
+            // a locked room: whoever has not noticed Tim does so a second after arriving, nobody waits for him to walk up
+            if (_alertT > 0f && (_alertT -= dt) <= 0f) foreach (var e in Combat.Enemies) e.Alert();
             if (_arriving.Count == 0) return;
             _arriveT += dt; _puffT -= dt;
             if (_arriveT >= ArriveTime)
             {
                 foreach (var a in _arriving) Spawn(a.data, a.pos, a.facing);
                 _arriving.Clear();
+                _alertT = 1f;
                 return;
             }
             if (_puffT > 0f) return;
@@ -146,17 +149,39 @@ namespace Kitchen
             }
         }
 
-        /// <summary>A wave never appears on top of Tim: a floor spawn closer than 3 units moves to 3 units from him,
-        /// on its own side, or on the other side when the room ends there.</summary>
-        Vector2 AwayFromTim(Vector2 pos)
+        /// <summary>Enemies (moles underground too) edge apart instead of merging into one sprite: each body keeps at least
+        /// 70% of itself visible. Attacks, windups and hits are left alone.</summary>
+        static void SpreadEnemies(float dt)
         {
-            const float min = 3f, left = -10f, right = 6.5f;   // the stone ledge starts at 7.4
-            var t = tim.body.pos;
-            if (pos.y > 0.5f || Mathf.Abs(pos.x - t.x) >= min) return pos;
-            float side = pos.x >= t.x ? 1f : -1f;
-            float x = t.x + side * min;
-            if (x < left || x > right) x = t.x - side * min;
-            return new Vector2(x, pos.y);
+            var all = Combat.Enemies;
+            for (int i = 0; i < all.Count; i++)
+            for (int j = i + 1; j < all.Count; j++)
+            {
+                Enemy a = all[i], b = all[j];
+                if (!a.CanBeNudged || !b.CanBeNudged || Mathf.Abs(a.body.pos.y - b.body.pos.y) > 0.5f) continue;
+                float dx = b.body.pos.x - a.body.pos.x;
+                if (Mathf.Abs(dx) >= (a.body.size.x + b.body.size.x) * 0.35f) continue;
+                float push = (dx >= 0f ? 1f : -1f) * 1.5f * dt;
+                Arena.I.Move(a.body, new Vector2(-push, 0f));
+                Arena.I.Move(b.body, new Vector2(push, 0f));
+            }
+        }
+
+        /// <summary>A wave never appears on top of Tim (3 units) and two enemies never share a spot (1.4 units):
+        /// the nearest free place on the floor, on either side.</summary>
+        Vector2 FreeSpot(Vector2 pos)
+        {
+            if (pos.y > 0.5f) return pos;
+            for (float d = 0f; d <= 12f; d += 0.5f)
+                for (int side = 1; side >= -1; side -= 2)
+                {
+                    float x = pos.x + side * d;
+                    if (d > 0f && (x < -10f || x > 6.5f) || Mathf.Abs(x - tim.body.pos.x) < 3f) continue;   // the stone ledge starts at 7.4
+                    bool taken = false;
+                    foreach (var o in _arriving) if (o.pos.y < 0.5f && Mathf.Abs(o.pos.x - x) < 1.4f) taken = true;
+                    if (!taken) return new Vector2(x, pos.y);
+                }
+            return pos;
         }
 
         public Enemy Spawn(EnemyData data, Vector2 pos, int facing = -1)
@@ -206,6 +231,7 @@ namespace Kitchen
         {
             _phaseT += dt;
             TickArrival(dt);
+            SpreadEnemies(dt);
             switch (phase)
             {
                 case Phase.Intro:
@@ -255,7 +281,7 @@ namespace Kitchen
         public void ClearRoom()
         {
             for (int i = Combat.Ticking.Count - 1; i >= 0; i--) Combat.Ticking[i].ForceRemove();
-            Combat.Enemies.Clear(); Combat.Ticking.Clear(); _arriving.Clear();
+            Combat.Enemies.Clear(); Combat.Ticking.Clear(); _arriving.Clear(); _alertT = 0f;
             Fx.I?.ClearAll();
             Telegraphs.I?.ClearAll();
             Provision.ClearAll();

@@ -22,7 +22,8 @@ namespace Kitchen
 
         // hit reaction
         protected float hitstunLeft, stunLeft;
-        public bool Stunned => stunLeft > 0f;
+        public bool CanBeNudged => !dead && !dummy && !InWindup && !InPunish && body.grounded && stateName != "attack" && stunLeft <= 0f && hitstunLeft <= 0f;
+        public bool Stunned => stunLeft > 0f || InPunish;   // dazed by a heavy hit or spent after its own attack
         float _knockDist, _knockTime, _knockT, _knockDir;
         Effect _stars;
         float _deathT;

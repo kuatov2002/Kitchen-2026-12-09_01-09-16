@@ -63,7 +63,11 @@ namespace Kitchen
             if (Notices()) { SetState("notice"); fx.hold = Vector2.one; FaceTim(); Play("truffle-slime_notice"); fx.Squash(1.15f, 0.85f); Sfx.I?.Play("slime_notice", 0.7f, x: body.pos.x); }
         }
 
-        bool Notices() => TimAlive && Mathf.Abs(TimDx) < data.noticeRange && Mathf.Abs(TimDy) < 3.5f;
+        /// <summary>At Tim's own level it creeps close first; at another level it cannot walk to him, so it leaps from further off
+        /// (playtest: slimes jammed against the ledge and gave up the fight).</summary>
+        float Reach => Mathf.Abs(TimDy) > 1f ? 5.5f : data.attackRange;
+
+        bool Notices() => TimAlive && Mathf.Abs(TimDx) < data.noticeRange && Mathf.Abs(TimDy) < 6f;
 
         void Chase(float dt)
         {
@@ -76,7 +80,7 @@ namespace Kitchen
             body.vel.x = air ? facing * data.moveSpeed * 1.6f : 0f;
             if (anim.Frame != (int)_hopPhase) { _hopPhase = anim.Frame; if (f == 4) Sfx.I?.Play("slime_hop", 0.3f, x: body.pos.x); }
             // slimes take turns: no two windups start within 0.35 s of each other
-            if (_cooldown <= 0f && body.grounded && !air && Mathf.Abs(TimDx) <= data.attackRange && Mathf.Abs(TimDy) < 4f && GameTime.Now - _groupWindup >= 0.35f && Combat.CanStartWindup(this, data.attack.Windup))
+            if (_cooldown <= 0f && body.grounded && !air && Mathf.Abs(TimDx) <= Reach && Mathf.Abs(TimDy) < 6f && GameTime.Now - _groupWindup >= 0.35f && Combat.CanStartWindup(this, data.attack.Windup))
             { _groupWindup = GameTime.Now; StartWindup(); }
         }
 
@@ -144,6 +148,7 @@ namespace Kitchen
             _leapT += dt;
             const float g = 52f;
             body.vel.y -= g * dt;
+            if (dt > 0f && _leapT < _leapDur) body.vel.x = (_targetX - body.pos.x) / Mathf.Max(dt, _leapDur - _leapT + dt);   // a wall on the way up costs no distance
             Arena.I.Move(body, body.vel * dt);
             if (_column != null) Telegraphs.I.Pulse(_column, _leapT / _leapDur);
             if (_footprint != null) Telegraphs.I.Pulse(_footprint, 1f);

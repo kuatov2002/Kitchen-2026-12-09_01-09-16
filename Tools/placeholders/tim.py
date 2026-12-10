@@ -207,7 +207,7 @@ def anims():
          P(lean=-12, armF=(130, 170), pan=('hand', 165), hip=(246, 336), legB=(-100, -95), legF=(-70, -110)),
          P(lean=-14, armF=(135, 175), pan=('hand', 175), hip=(244, 338), legB=(-100, -95), legF=(-70, -110), eyes='wide'),
          P(lean=20, armF=(60, 50), pan=('hand', 40), smear=(140, 40, 140, 185), hip=(258, 340), **lunge),
-         P(lean=34, armF=(-20, -50), pan=('hand', -60), smear=(130, -65, 145, 215), hip=(262, 352), legB=(-135, -95), legF=(-45, -105)),
+         P(lean=34, armF=(-20, -50), pan=('hand', -60), smear=(130, -65, 120, 186), hip=(262, 352), legB=(-135, -95), legF=(-45, -105)),
          P(lean=34, armF=(-25, -55), pan=('hand', -65), smear=(20, -65, 150, 175), hip=(262, 354), legB=(-135, -95), legF=(-45, -105)),
          P(lean=28, armF=(-30, -60), pan=('hand', -70), hip=(260, 350), legB=(-130, -95), legF=(-50, -105)),
          P(lean=14, armF=(-10, 30), pan=('hand', 70), hip=(254, 336)),

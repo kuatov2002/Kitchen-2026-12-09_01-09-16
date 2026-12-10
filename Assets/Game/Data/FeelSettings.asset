@@ -27,7 +27,7 @@ MonoBehaviour:
   ledgeAssistHeight: 0.6
   dropThroughTime: 0.25
   attackBuffer: 0.25
-  rollBuffer: 0.25
+  rollBuffer: 0.45
   rollInvuln: 0.35
   rollDuration: 0.36
   rollDistance: 2.7
@@ -58,8 +58,11 @@ MonoBehaviour:
   plopMinHeight: 0.8
   plopLateDown: 0.08
   bongMinHold: 0.25
+  bongWalkOut: 0.25
   stunnedMagnetRange: 3.4
   stunnedLunge: 1.1
+  runMagnetRange: 2.7
+  runLunge: 0.8
   airHitHang: 1.5
   airHitboxDrop: 0.35
   plopCancelFrom: 0.2

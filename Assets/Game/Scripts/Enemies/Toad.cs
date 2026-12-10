@@ -97,7 +97,7 @@ namespace Kitchen
                     fx.Squash(1.08f, 0.94f);
                 }
             }
-            if (TimAlive && Mathf.Abs(TimDx) < data.noticeRange && Mathf.Abs(TimDy) < 3.5f)
+            if (TimAlive && Mathf.Abs(TimDx) < data.noticeRange && Mathf.Abs(TimDy) < 6f)
             {
                 _tongue.gameObject.SetActive(false); _tongueT = -1f;
                 _fly.gameObject.SetActive(false);
@@ -126,21 +126,35 @@ namespace Kitchen
             FaceTim();
             _cooldown -= dt;
             float adx = Mathf.Abs(TimDx);
-            if (_cooldown <= 0f && adx <= data.attackRange && Mathf.Abs(TimDy) < 2.2f && Combat.CanStartWindup(this, data.attack.Windup)) { StartWindup(); return; }
-            if (adx > data.attackRange && _cooldown <= 0f && body.grounded)
+            if (_cooldown <= 0f && adx <= data.attackRange && Mathf.Abs(TimDy) < 1.2f && Combat.CanStartWindup(this, data.attack.Windup)) { StartWindup(); return; }
+            if (_cooldown <= 0f && body.grounded && Mathf.Abs(TimDy) >= 1.2f && (adx < 2f || body.wallDir != 0 || _blocked))
+            {
+                // Tim is on another level: leap up onto the ledge or shelf, or drop off the shelf toward him
+                _blocked = false;
+                if (TimDy > 0f) { HopOff(Mathf.Sqrt(60f * (Mathf.Min(TimDy, 2.6f) + 0.5f))); return; }
+                if (body.ground != null && body.ground.oneWay) { body.ignore = body.ground; body.ignoreTimer = 0.25f; HopOff(0f); return; }
+            }
+            if (_cooldown <= 0f && body.grounded && (adx > data.attackRange || Mathf.Abs(TimDy) >= 1.2f))
             {
                 // heavy slow hop toward Tim
-                SetState("hop"); _hopT = 0f;
-                body.vel = new Vector2(facing * data.moveSpeed, 6f);
-                body.grounded = false;
-                fx.Squash(0.85f, 1.15f);
-                Sfx.I?.Play("toad_hop", 0.45f, x: body.pos.x);
+                HopOff(6f);
             }
+        }
+
+        bool _blocked;   // the last hop ended against a wall
+        void HopOff(float up)
+        {
+            SetState("hop"); _hopT = 0f;
+            body.vel = new Vector2(facing * data.moveSpeed, up);
+            body.grounded = false;
+            fx.Squash(0.85f, 1.15f);
+            Sfx.I?.Play("toad_hop", 0.45f, x: body.pos.x);
         }
 
         void Hop(float dt)
         {
             _hopT += dt;
+            if (body.wallDir != 0) _blocked = true;
             if (body.grounded && _hopT > 0.1f)
             {
                 body.vel.x = 0f;

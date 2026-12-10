@@ -121,6 +121,13 @@ namespace Kitchen.EditorTools
             float tileW = cc.width / lintelTiles;
             for (int i = 0; i < lintelTiles; i++)
                 Place(room, "lintel", floor, new Vector2(cc.xMin + tileW * (i + 0.5f), cc.yMin + 0.51f), new Vector2(tileW / 5.12f, -0.4f), -4, mats.sprite);
+            // the room's side walls above the gates show their stone edge too, so a wall never reads as open air
+            foreach (var (edgeX, into) in new[] { (RoomLayout.LeftWallTop.xMax, 1f), (RoomLayout.RightWall.xMin, -1f) })
+                for (int i = 0; i < 3; i++)
+                {
+                    var edge = Place(room, "wall_edge", floor, new Vector2(edgeX - into * 0.45f, 6.4f + i * 4f), new Vector2(4f / 5.12f, 0.35f), -4, mats.sprite);
+                    edge.transform.rotation = Quaternion.Euler(0f, 0f, -90f * into);
+                }
             var truffle = Spr("props/truffle");
             foreach (var x in RoomLayout.Truffles.Take(4)) Place(room, "truffle", truffle, new Vector2(x, 0.2f), Vector2.one, 1, mats.sprite);
 

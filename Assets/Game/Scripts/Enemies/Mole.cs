@@ -14,6 +14,14 @@ namespace Kitchen
 
         public const float EmergeHeight = 2.3f;
 
+        /// <summary>A swing or plop on the mound: earth flies and it thuds, so it reads "under the floor, out of reach", not "missed".</summary>
+        public void KnockOnMound()
+        {
+            Fx.I?.Spawn("vfx_dirt", body.pos, 0, 0.7f, facing, 17);
+            Sfx.I?.Play("body_thud_heavy", 0.55f, 0.7f, x: body.pos.x);
+            if (CombatLog.Enabled) CombatLog.Add(data.id, "mound_knock");
+        }
+
         public override bool Targetable => !dead && !Underground;
         public override bool Solid => !dead && !Underground;
 

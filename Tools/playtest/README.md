@@ -16,4 +16,7 @@
    (видео-ревью Gemini 4 Carbon через LiteLLM; нужны `LITELLM_BASE_URL` и `LITELLM_API_KEY`),
    `python Tools/playtest/replay.py Recordings/playtest/round-N/<персона>` (переигровка сессии по журналу ввода с позициями).
 
+Если игрок не делает ходов больше 5–6 минут, он завис на стороне Claude Code: останови субагента и попроси его продолжить
+ту же сессию. Игра всё это время стоит, ничего не теряется.
+
 Тесты стенда: `python Tools/playtest/test_stand.py`.

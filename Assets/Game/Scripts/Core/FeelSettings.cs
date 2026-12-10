@@ -31,7 +31,7 @@ namespace Kitchen
 
         [Header("Buffers")]
         public float attackBuffer = 0.25f;
-        public float rollBuffer = 0.25f;
+        public float rollBuffer = 0.45f;   // a little longer than the cooldown: a press after the roll is never lost
 
         [Header("Roll")]
         public float rollInvuln = 0.35f;
@@ -76,6 +76,8 @@ namespace Kitchen
         [Header("Stunned target")]
         public float stunnedMagnetRange = 3.4f;   // soft pull toward a stunned enemy
         public float stunnedLunge = 1.1f;
+        public float runMagnetRange = 2.7f;       // stick held toward an enemy just out of reach
+        public float runLunge = 0.8f;
         public float airHitHang = 1.5f;
         public float airHitboxDrop = 0.35f;      // air swings reach further down (the drawn arc does)          // upward speed kept after an air hit (units/s)        // below this a down + attack is a normal swing
         public float plopCancelFrom = 0.2f;       // plop landing recovery cancels into a swing or a roll

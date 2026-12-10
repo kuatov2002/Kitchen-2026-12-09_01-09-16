@@ -256,6 +256,9 @@ public class CombatTests : InputTestFixture
         for (int i = 0; i < 20 && Combat.Enemies.Count == 0; i++) yield return null;
         Assert.AreEqual(wave == 0 ? 3 : 4, Combat.Enemies.Count);
         foreach (var e in Combat.Enemies)
+            foreach (var o in Combat.Enemies)
+                if (o != e && Mathf.Abs(o.body.pos.y - e.body.pos.y) < 1f) Assert.GreaterOrEqual(Mathf.Abs(o.body.pos.x - e.body.pos.x), 1.3f, "two enemies in one spot");
+        foreach (var e in Combat.Enemies)
             if (e.body.pos.y < 0.5f) Assert.GreaterOrEqual(Mathf.Abs(e.body.pos.x - Tim.body.pos.x), 2.8f, e.data.id);
     }
 
@@ -313,6 +316,129 @@ public class CombatTests : InputTestFixture
         Assert.IsTrue(menu.ControlsOpen, "one press down from the top row is the controls screen");
         Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
         menu.Close();
+    }
+
+    /// <summary>Playtest round 3: the stick pushed forward after mashing X, to leave a mole's mark, still paid for the queued swing.</summary>
+    [UnityTest]
+    public IEnumerator Attack_StickForwardAfterTheLastPressDropsTheQueuedSwing()
+    {
+        yield return Boot();
+        yield return Frames(5);
+        yield return Tap(_pad.buttonWest);
+        yield return Tap(_pad.buttonWest);
+        int start = Tim.LastAttackStartFrame;
+        yield return Frames(8);
+        Set(_pad.leftStick, Vector2.right, queueEventOnly: true);
+        for (int i = 0; i < 40 && Tim.state == Player.State.Attack; i++) yield return null;
+        Assert.AreEqual(start, Tim.LastAttackStartFrame, "no second swing");
+        yield return Frames(2);
+        Assert.Greater(Tim.body.vel.x, 0f);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+    }
+
+    /// <summary>Playtest round 3: the mole lay dazed a step away and the swing stopped short of it.</summary>
+    [UnityTest]
+    public IEnumerator Attack_ReachesADazedMoleAStepAway()
+    {
+        yield return Boot();
+        Dir.ManualMode(new Vector2(-3f, 0f));
+        var e = Dir.Spawn(Dir.room.waves[2].spawns[0].enemy, new Vector2(0f, 0f), 1);
+        Tim.SetInvulnUntil(999f);
+        for (int i = 0; i < 600 && !e.InPunish; i++) yield return null;
+        Assert.IsTrue(e.InPunish);
+        Tim.body.pos = new Vector2(e.body.pos.x - 3f, 0f);
+        Tim.facing = 1;
+        int hits = Tim.HitsLanded;
+        yield return Tap(_pad.buttonWest);
+        yield return Frames(14);
+        Assert.Greater(Tim.HitsLanded, hits);
+    }
+
+    /// <summary>Playtest round 3: a second roll pressed 0.35 s after the first vanished without a roll or a cue.</summary>
+    [UnityTest]
+    public IEnumerator Roll_SecondPressLateInTheFirstRollIsNotLost()
+    {
+        yield return Boot();
+        yield return Frames(5);
+        yield return Tap(_pad.rightTrigger, 1);
+        for (int i = 0; i < 10 && Tim.state != Player.State.Roll; i++) yield return null;
+        yield return Frames(19);                             // ~0.35 s after the start
+        yield return Tap(_pad.rightTrigger, 1);
+        for (int i = 0; i < 40 && Tim.RollCount < 2; i++) yield return null;
+        Assert.AreEqual(2, Tim.RollCount);
+    }
+
+    /// <summary>Playtest round 3: LT pressed while the last enemy's slow-motion stretched the heavy's recovery did nothing.</summary>
+    [UnityTest]
+    public IEnumerator Snack_StartsFromTheSwingsRecovery()
+    {
+        yield return Boot();
+        yield return Frames(5);
+        Tim.hp = 40f;
+        yield return Tap(_pad.buttonWest);
+        yield return Frames(14);                             // contact 134 ms + 100 ms active window are over, ~0.2 s of recovery left
+        TimeManager.I.SlowMo(0.1f, 2f);
+        yield return Tap(_pad.leftTrigger);
+        yield return Frames(4);
+        Assert.AreEqual(Player.State.Snack, Tim.state);
+        TimeManager.I.ClearAll();
+    }
+
+    /// <summary>Playtest rounds 1-3: X on the run toward an enemy a step away stopped Tim and hit air.</summary>
+    [UnityTest]
+    public IEnumerator Attack_OnTheRunReachesAnEnemyAStepAway()
+    {
+        yield return Boot();
+        var e = Dummy("truffle-slime", -3f + 2.6f);
+        Set(_pad.leftStick, Vector2.right, queueEventOnly: true);
+        yield return Tap(_pad.buttonWest);
+        yield return Frames(14);
+        Assert.AreEqual(1, Tim.HitsLanded);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+    }
+
+    /// <summary>Playtest rounds 1-3: on the stone ledge and the shelves nobody ever attacked Tim.</summary>
+    [UnityTest]
+    public IEnumerator NoSafeSpots_SlimeAndToadReachTimUpThere([Values(0, 1)] int wave, [Values(0, 1, 2)] int spot)
+    {
+        yield return Boot();
+        var at = spot == 0 ? new Vector2(10.9f, RoomLayout.Ledge.yMax) : new Vector2(-10f, spot == 1 ? RoomLayout.ShelfLow.yMax : RoomLayout.ShelfHigh.yMax);
+        Dir.ManualMode(at);
+        yield return Frames(5);
+        var e = Dir.Spawn(Dir.room.waves[wave].spawns[0].enemy, new Vector2(spot == 0 ? 4f : -5f, 0f), 1);
+        float hp = Tim.hp;
+        for (int i = 0; i < 1200 && Tim.hp >= hp; i++) yield return null;
+        Assert.Less(Tim.hp, hp, e.data.id + " never hit Tim standing at " + at);
+    }
+
+    [UnityTest]
+    public IEnumerator Mole_HitOnTheMoundIsAnsweredButDoesNoDamage()
+    {
+        yield return Boot();
+        Dir.ManualMode(new Vector2(-3f, 0f));
+        var e = Dir.Spawn(Dir.room.waves[2].spawns[0].enemy, new Vector2(3f, 0f), -1);
+        Tim.SetInvulnUntil(999f);
+        for (int i = 0; i < 600 && !(e is Mole { Underground: true } && Mathf.Abs(e.body.pos.x - Tim.body.pos.x) < 1f); i++) yield return null;
+        float hp = e.hp;
+        int thuds = Sfx.I.Count("body_thud_heavy");
+        yield return Tap(_pad.buttonWest);
+        yield return Frames(10);
+        Assert.AreEqual(hp, e.hp);
+        Assert.Greater(Sfx.I.Count("body_thud_heavy"), thuds);
+    }
+
+    /// <summary>Playtest rounds 2-3: slimes and moles merged into one sprite and nobody could tell how many there were.</summary>
+    [UnityTest]
+    public IEnumerator Enemies_DoNotMergeIntoOneBody()
+    {
+        yield return Boot();
+        Dir.ManualMode(new Vector2(-10f, 0f));
+        Tim.SetInvulnUntil(999f);
+        var slime = Dir.room.waves[0].spawns[0].enemy;
+        var a = Dir.Spawn(slime, new Vector2(4f, 0f), -1);
+        var b = Dir.Spawn(slime, new Vector2(4f, 0f), -1);
+        yield return Frames(60);
+        Assert.GreaterOrEqual(Mathf.Abs(a.body.pos.x - b.body.pos.x), 0.8f);
     }
 
     [UnityTest]
@@ -506,10 +632,9 @@ public class CombatTests : InputTestFixture
         string seen = null;
         Tim.OnEvent += ev => { if (ev == "roll_ready") seen = ev; };
         yield return Tap(_pad.rightTrigger);
-        for (int i = 0; i < 40 && Tim.state == Player.State.Roll; i++) yield return null;
-        yield return Tap(_pad.rightTrigger, 1);                 // ~0.05 s into the 0.4 s cooldown: too early for the buffer
+        yield return Tap(_pad.rightTrigger, 1);                 // ~0.1 s into the roll: 0.65 s before it can roll again, too early for the buffer
+        for (int i = 0; i < 60 && seen == null; i++) yield return null;
         Assert.AreEqual(1, Tim.RollCount, "no roll from a press that early");
-        for (int i = 0; i < 40 && seen == null; i++) yield return null;
         Assert.AreEqual("roll_ready", seen, "the roll's return is shown and heard");
     }
 

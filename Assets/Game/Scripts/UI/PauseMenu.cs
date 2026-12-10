@@ -137,17 +137,17 @@ namespace Kitchen
             AddRow(() => "Вибрация геймпада: " + (GameSettings.Vibration ? "включена" : "выключена"),
                 d => GameSettings.Vibration = !GameSettings.Vibration, () => GameSettings.Vibration = !GameSettings.Vibration);
             AddRow(() => "Замах врагов длиннее: ×" + GameSettings.TelegraphMult.ToString("0.##"),
-                d => GameSettings.TelegraphMult = Step(GameSettings.TelegraphSteps, GameSettings.TelegraphMult, d), () => GameSettings.TelegraphMult = Step(GameSettings.TelegraphSteps, GameSettings.TelegraphMult, 1));
+                d => GameSettings.TelegraphMult = Step(GameSettings.TelegraphSteps, GameSettings.TelegraphMult, d));
             AddRow(() => "Скорость игры: " + Mathf.RoundToInt(GameSettings.GameSpeed * 100f) + "%",
-                d => GameSettings.GameSpeed = Mathf.Clamp(Mathf.Round((GameSettings.GameSpeed + d * 0.05f) * 20f) / 20f, 0.7f, 1f), null);
+                d => GameSettings.GameSpeed = Mathf.Clamp(Mathf.Round((GameSettings.GameSpeed + d * 0.05f) * 20f) / 20f, 0.7f, 1f));
             AddRow(() => "Получаемый урон: " + Mathf.RoundToInt(GameSettings.DamageTakenMult * 100f) + "%",
-                d => GameSettings.DamageTakenMult = Mathf.Clamp(GameSettings.DamageTakenMult + d * 0.25f, 0.25f, 1.5f), null);
+                d => GameSettings.DamageTakenMult = Mathf.Clamp(GameSettings.DamageTakenMult + d * 0.25f, 0.25f, 1.5f));
             AddRow(() => "«Бонг»: " + (GameSettings.BongToggle ? "нажать, чтобы поднять и опустить" : "держать кнопку"),
                 d => GameSettings.BongToggle = !GameSettings.BongToggle, () => GameSettings.BongToggle = !GameSettings.BongToggle);
             AddRow(() => "«Без пригорания»: " + (GameSettings.NoBurn ? "урон меньше на " + Mathf.RoundToInt(GameSettings.NoBurnResist * 100f) + "%, после каждой смерти — ещё на 2%" : "выключено"),
                 d => GameSettings.NoBurn = !GameSettings.NoBurn, () => GameSettings.NoBurn = !GameSettings.NoBurn);
             AddRow(() => "«Без пригорания» уменьшает урон не больше чем на " + Mathf.RoundToInt(GameSettings.NoBurnCap * 100f) + "%",
-                d => GameSettings.NoBurnCap = Mathf.Clamp(GameSettings.NoBurnCap + d * 0.1f, 0.2f, 0.8f), null);
+                d => GameSettings.NoBurnCap = Mathf.Clamp(GameSettings.NoBurnCap + d * 0.1f, 0.2f, 0.8f));
             AddRow(() => "Начать комнату заново", null, () => { Close(); RoomDirector.I?.Restart(); });
             Refresh();
         }
@@ -156,11 +156,11 @@ namespace Kitchen
         {
             int i = 0;
             for (int k = 0; k < steps.Length; k++) if (Mathf.Abs(steps[k] - v) < 0.01f) i = k;
-            i = (i + d + steps.Length) % steps.Length;
+            i = Mathf.Clamp(i + d, 0, steps.Length - 1);
             return steps[i];
         }
 
-        void AddRow(System.Func<string> text, System.Action<int> change, System.Action press)
+        void AddRow(System.Func<string> text, System.Action<int> change, System.Action press = null)
         {
             var go = new GameObject("row", typeof(RectTransform), typeof(Image));
             go.transform.SetParent(list, false);
@@ -209,12 +209,23 @@ namespace Kitchen
             Sfx.I?.Play("ui_close", 0.6f, 1f, 0f);
         }
 
+        /// <summary>Steps a value row; the click sounds only when the value really moved.</summary>
+        bool Change(Row r, int d)
+        {
+            string before = r.text();
+            r.change(d);
+            if (r.text() == before) return false;
+            Sfx.I?.Play("ui_click", 0.6f, 1f, 0f);
+            Refresh();
+            return true;
+        }
+
         void Activate()
         {
             var r = _rows[_sel];
-            if (r.press != null) r.press(); else r.change?.Invoke(1);
-            Sfx.I?.Play("ui_click", 0.7f, 1f, 0f);
-            Refresh();
+            if (r.press != null) { r.press(); Sfx.I?.Play("ui_click", 0.7f, 1f, 0f); Refresh(); return; }
+            // a value row: A steps up and, at the end of the range, starts over; left and right stop at the ends
+            if (!Change(r, 1)) { string before; do { before = r.text(); r.change(-1); } while (r.text() != before); Sfx.I?.Play("ui_click", 0.7f, 1f, 0f); Refresh(); }
         }
 
         void Update()
@@ -238,7 +249,7 @@ namespace Kitchen
                 _navCooldown = 0.22f;
                 if (Mathf.Abs(m.y) > Mathf.Abs(m.x)) { _sel = Mathf.Clamp(_sel + (m.y < 0 ? 1 : -1), 0, _rows.Count - 1);   // no wrap: "restart" is not one press above "back to the fight"
                     Sfx.I?.Play("ui_move", 0.5f, 1f, 0f); }
-                else if (_rows[_sel].change != null) { _rows[_sel].change(m.x > 0 ? 1 : -1); Sfx.I?.Play("ui_click", 0.6f, 1f, 0f); }
+                else if (_rows[_sel].change != null) Change(_rows[_sel], m.x > 0 ? 1 : -1);
                 Refresh();
             }
             if (inp.jump.WasPressedThisFrame()) Activate();

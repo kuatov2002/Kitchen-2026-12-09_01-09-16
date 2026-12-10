@@ -115,5 +115,6 @@ def pol(origin, length, ang_deg):
 def sheet(frames, cell):
     s = Image.new('RGBA', (cell * len(frames), cell), (0, 0, 0, 0))
     for i, f in enumerate(frames):
-        s.alpha_composite(f, (i * cell, 0))
+        # 2 px of empty border per cell: a pose touching its edge bleeds into the neighbour frame as a thin line
+        s.alpha_composite(f.crop((2, 2, cell - 2, cell - 2)), (i * cell + 2, 2))
     return s

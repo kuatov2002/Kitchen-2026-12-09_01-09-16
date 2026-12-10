@@ -38,7 +38,7 @@ namespace Kitchen
         int _tiltX, _pressDir, _rollPressDir;   // a swing or roll goes where the stick pointed at the press (a short tilt just before counts)
         int _lastIx;
         bool _jumpAfterRoll;     // a jump pressed during a roll waits for the roll's cancel point
-        float _tiltT = -99f, _tiltStartT = -99f;
+        float _tiltT = -99f, _tiltStartT = -99f, _attackPressReal = -99f;
         float _contactReal = -1f, _rollDeniedT = -99f;
         float _landT = -99f, _fallTime, _airT;
         readonly List<IHittable> _hitThisSwing = new(8);
@@ -117,14 +117,14 @@ namespace Kitchen
             if (input.jump.WasPressedThisFrame()) { _jumpT = now; if (state == State.Roll) _jumpAfterRoll = true; }
             if (input.attack.WasPressedThisFrame())
             {
-                _attackT = now; LastAttackPressGameTime = now; Log(state == State.Move ? "press_attack" : "press_attack_buffered");
+                _attackT = now; _attackPressReal = GameTime.RealNow; LastAttackPressGameTime = now; Log(state == State.Move ? "press_attack" : "press_attack_buffered");
                 _pressDir = tilt;
                 if (state == State.Attack) _nextSwingQueued = true;
             }
             if (input.roll.WasPressedThisFrame())
             {
                 _rollT = now; _rollPressDir = tilt;
-                if (now < _rollCdUntil - F.rollBuffer) { _rollDenied = true; _rollDeniedT = now; }   // too early even for the buffer
+                if (state == State.Roll || now < _rollCdUntil - F.rollBuffer) { _rollDenied = true; _rollDeniedT = now; }   // too early even for the buffer
             }
             if (input.snack.WasPressedThisFrame()) _snackT = now;
             if (input.special.WasPressedThisFrame()) { _specialT = now; if (GameSettings.BongToggle) _bongToggleOn = !_bongToggleOn; }
@@ -146,9 +146,9 @@ namespace Kitchen
         /// when the roll comes back Tim glints and clicks, so the player sees why nothing happened and that it is ready.</summary>
         void RollReadyCue()
         {
-            if (!_rollDenied || GameTime.Now < _rollCdUntil) return;
+            if (!_rollDenied || state == State.Roll || GameTime.Now < _rollCdUntil) return;   // the cooldown starts when the roll ends
             _rollDenied = false;
-            if (state == State.Roll || Buffered(_rollT, F.rollBuffer) || GameTime.Now - _rollDeniedT > 0.6f) return;   // a queued roll fires now: no extra click
+            if (state == State.Roll || Buffered(_rollT, F.rollBuffer) || GameTime.Now - _rollDeniedT > 0.8f) return;   // a queued roll fires now: no extra click
             fx.Glint(F.rollReadyGlint);
             Sfx.I?.Play("roll_ready", 0.5f, 1f, 0.03f);
             Log("roll_ready");
@@ -233,13 +233,7 @@ namespace Kitchen
                 else StartAttack(0);
                 return true;
             }
-            if (Buffered(_snackT, F.attackBuffer) && body.grounded && snacks > 0)
-            {
-                if (hp < F.maxHp - 0.5f) { StartSnack(); return true; }
-                _snackT = -99f;   // full: Tim shrugs it off and keeps the basket
-                fx.Squash(0.94f, 1.05f);
-                Sfx.I?.Play("ui_move", 0.6f);
-            }
+            if (TrySnack()) return true;
             if (BongWanted && body.grounded) { StartBong(); return true; }
             return false;
         }
@@ -342,7 +336,10 @@ namespace Kitchen
             {
                 // a stunned enemy is pulled from further away: the heavy's own knockback throws it just past the pan
                 target = NearestInFront(F.stunnedMagnetRange);
-                if (target is Enemy { Stunned: true }) pull = F.stunnedLunge; else target = null;
+                if (target is Enemy { Stunned: true }) pull = F.stunnedLunge;
+                // X on the run, the stick toward an enemy just out of reach: the run carries into the swing
+                else if (x != 0 && (target = NearestInFront(F.runMagnetRange)) != null) pull = F.runLunge;
+                else target = null;
             }
             if (target != null)
             {
@@ -404,9 +401,13 @@ namespace Kitchen
             if (!active && TryDefend()) { _nextSwingQueued = false; return; }
             // next swing: earlier after a hit than after a whiff; after the heavy the string loops
             float comboFrom = _anyHit ? _atk.comboFromMs / 1000f : Mathf.Max(_atk.comboFromMs / 1000f, activeEnd + F.missComboDelay);
-            // the latest intent wins: a stick pulled back clearly after the last X press means "leave", not "one more swing"
-            if (afterContact && x != 0 && x != facing && _tiltStartT > LastAttackPressGameTime + 0.1f) { _nextSwingQueued = false; _attackT = -99f; }
+            // the latest intent wins: a stick moved clearly after the last X press means "leave", not "one more swing"
+            if (afterContact && x != 0 && _tiltStartT > LastAttackPressGameTime + 0.1f) { _nextSwingQueued = false; _attackT = -99f; }
+            // the room is clear and the slow-motion has stretched the wait: a swing at nobody a second later only feels like lag
+            if (Combat.Enemies.Count == 0 && GameTime.RealNow - _attackPressReal > GameTime.Now - LastAttackPressGameTime + 0.25f) { _nextSwingQueued = false; _attackT = -99f; }
             if ((_nextSwingQueued || Buffered(_attackT, F.attackBuffer)) && stateT >= comboFrom) { StartAttack(comboIndex < 2 ? comboIndex + 1 : 0); return; }
+            // the recovery gives way to a snack too: after the last kill the slow-motion outlives the snack's buffer
+            if (afterContact && !_nextSwingQueued && TrySnack()) return;
             // stick against the swing after the active window: turn and run at once (holding forward keeps the follow-through)
             if (afterContact && x != 0 && x != facing)
             {
@@ -454,7 +455,9 @@ namespace Kitchen
             for (int i = Combat.Enemies.Count - 1; i >= 0; i--)
             {
                 var e = Combat.Enemies[i];
-                if (!e.Targetable || _hitThisSwing.Contains(e) || !hb.Overlaps(e.Hurtbox)) continue;
+                if (_hitThisSwing.Contains(e) || !hb.Overlaps(e.Hurtbox)) continue;
+                if (e is Mole { Underground: true, dead: false } mole) { _hitThisSwing.Add(e); mole.KnockOnMound(); continue; }
+                if (!e.Targetable) continue;
                 _hitThisSwing.Add(e);
                 var point = Combat.ContactPoint(hb, e.Hurtbox);
                 int dir = state == State.PlopLand ? (e.Center.x >= body.pos.x ? 1 : -1) : facing;
@@ -583,6 +586,16 @@ namespace Kitchen
         }
 
         // ------------------------------------------------------------------ snack
+        bool TrySnack()
+        {
+            if (!Buffered(_snackT, F.attackBuffer) || !body.grounded || snacks <= 0) return false;
+            if (hp < F.maxHp - 0.5f) { StartSnack(); return true; }
+            _snackT = -99f;   // full: Tim shrugs it off and keeps the basket
+            fx.Squash(0.94f, 1.05f);
+            Sfx.I?.Play("ui_move", 0.6f);
+            return false;
+        }
+
         void StartSnack()
         {
             _snackT = -99f;
