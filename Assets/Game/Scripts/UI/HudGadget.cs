@@ -22,6 +22,7 @@ namespace Kitchen
             if (_id != u.id) { _id = u.id; dim.sprite = full.sprite = u.icon; _pop = 0.35f; }
             float left = Utensils.Cooldown(slot);
             full.fillAmount = 1f - left;
+            full.color = left > 0f ? new Color(0.62f, 0.56f, 0.6f, 0.9f) : Color.white;      // filling up is not yet ready
             bool ready = left <= 0f;
             if (ready && !_was) { _pop = 0.3f; Sfx.I?.Play("gadget_ready", 0.35f, 1f, 0f); }
             _was = ready;

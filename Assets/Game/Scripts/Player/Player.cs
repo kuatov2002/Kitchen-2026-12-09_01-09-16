@@ -165,10 +165,11 @@ namespace Kitchen
                 _rollT = now; _rollPressDir = tilt;
                 if (state == State.Roll || now < _rollCdUntil - F.rollBuffer) { _rollDenied = true; _rollDeniedT = now; }   // too early even for the buffer
             }
-            // the shoulder buttons belong to the gadgets; an empty slot still means "food" to a hand that looks for it there
+            // the shoulder buttons belong to the gadgets (in the prototype's room, which has none, they are food)
+            bool food = Game.Run == null && !Game.I;
             bool g1 = input.utensil1.WasPressedThisFrame(), g2 = input.utensil2.WasPressedThisFrame();
-            if (g1 && Utensils.In(0) != null) { _gadgetT = now; _gadget = 0; } else if (g1) _snackT = now;
-            if (g2 && Utensils.In(1) != null) { _gadgetT = now; _gadget = 1; } else if (g2) _snackT = now;
+            if (g1 && Utensils.In(0) != null) { _gadgetT = now; _gadget = 0; } else if (g1) { if (food) _snackT = now; else Sfx.I?.Play("ui_refuse", 0.5f, 1.2f, 0f); }
+            if (g2 && Utensils.In(1) != null) { _gadgetT = now; _gadget = 1; } else if (g2) { if (food) _snackT = now; else Sfx.I?.Play("ui_refuse", 0.5f, 1.2f, 0f); }
             if (input.snack.WasPressedThisFrame()) _snackT = now;
             if (input.special.WasPressedThisFrame()) { _specialT = now; if (GameSettings.BongToggle) _bongToggleOn = !_bongToggleOn; }
         }
@@ -814,7 +815,7 @@ namespace Kitchen
         bool TrySnack()
         {
             if (!Buffered(_snackT, F.rollBuffer) || !body.grounded || snacks <= 0) return false;
-            if (hp < MaxHp - 0.5f) { StartSnack(); return true; }
+            if (hp < MaxHp - (Game.Run != null ? MaxHp * 0.1f : 0.5f)) { StartSnack(); return true; }      // not for a scratch
             _snackT = -99f;   // full: Tim shrugs it off and keeps the basket
             fx.Squash(0.94f, 1.05f);
             Sfx.I?.Play("ui_move", 0.6f);
@@ -1027,6 +1028,7 @@ namespace Kitchen
             Sfx.I?.Play("tim_death", 1f);
             TimeManager.I?.SlowMo(0.4f, 0.5f);
             GameSettings.Deaths++;
+            Game.I?.Fallen();
             Log("death");
         }
 

@@ -17,19 +17,20 @@ public class DemoTests : GameFixture
         foreach (var (where, biome) in new[] { ("kitchen", "cellar"), ("biome", "bakery"), ("kitchen", "bakery"), ("biome", "basilisk") })
         {
             foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
-            yield return GoTo(Find<WayOut>(), 0f);
+            yield return GoOut();
             yield return Until(() => Game.I.Where == where && Run.biome == biome && !Game.I.Busy, 6f, $"{where} of {biome}");
         }
         Assert.IsTrue(Game.Meta.Flag("been:bakery"));
         var boss = Combat.Enemies.OfType<Basilisk>().Single();
-        yield return GoTo(Find<WayOut>(), 0f);
+        yield return GoOut();
         yield return Seconds(0.3f);
         Assert.AreEqual("biome", Game.I.Where, "the way out waits for the fight");
+        Tim.Relocate(boss.body.pos + new Vector2(-10f, 0.1f));
         boss.TakeHit(new HitInfo { team = Team.Player, damage = 5000f, dir = 1f });
-        yield return Seconds(4f);
+        yield return Seconds(4f); Provision.CollectAll();
         Assert.IsTrue(Game.Meta.Flag("boss:basilisk"));
         Assert.AreEqual(1, SaveSystem.Get(Run.goods, "trophy_basilisk"), "the trophy is in the backpack");
-        yield return GoTo(Find<WayOut>(), 0f);
+        yield return GoOut();
         yield return Until(() => Game.I.Where == "tavern" && !Game.I.Busy, 6f, "home");
         Assert.AreEqual("win", Game.Meta.lastEnd);
         Assert.AreEqual(1, SaveSystem.Get(Game.Meta.goods, "trophy_basilisk"));
@@ -238,9 +239,9 @@ public class DemoTests : GameFixture
     [UnityTest] public IEnumerator Bakery_OvenBurnsWhoStandsInFront_BeltCarries_SackBlinds()
     {
         yield return InBakery(t => t.name.StartsWith("first_belt"));
-        var start = L.things.OfType<Oven>().First(); int hurt = Tim.HurtCount;
+        var start = L.things.OfType<Oven>().First(o => o.room.node.template.name.StartsWith("first_belt")); int hurt = Tim.HurtCount;
         Tim.Relocate(start.pos + new Vector2(start.Dir * 2.5f, 0.1f));
-        yield return Until(() => Tim.HurtCount > hurt, 7f, "the breath reaches along the stripe");
+        yield return Until(() => Tim.HurtCount > hurt, 7f, () => "the breath reaches along the stripe: " + start.pos + " dir " + start.Dir + " tim " + Tim.body.pos + Log());
         Tim.hp = Tim.MaxHp;
         var belt = Find<Belt>();
         Tim.Relocate(belt.pos + new Vector2(0f, 0.1f)); yield return Frames(20);
@@ -258,7 +259,7 @@ public class DemoTests : GameFixture
         {
             Run.seed = s; Run.place = "kitchen"; Run.nextBiome = "bakery"; Game.I.LeaveBiome("bakery");
             yield return Until(() => Game.I.Where == "biome" && !Game.I.Busy && L.rooms.Count > 5, 6f, "seed " + s);
-            foreach (var r in L.rooms.Where(r => r.spawns.Count > 0)) { Tim.hp = Tim.MaxHp; Tim.SetInvulnUntil(1e9f); Tim.Relocate(L.Entry(r.node)); yield return Seconds(0.6f); foreach (var e in r.alive) Assert.IsTrue(r.rect.Contains(e.Center), $"seed {s}: {e.data.id} out of {r.node.template.name} at {e.Center - r.rect.min} {e.stateName}, spawned at {r.spawns.Find(x => x.id == e.spawnId)?.pos - r.rect.min}, doors {string.Join(",", r.node.doors.Select(d => d.door.side + "" + d.door.at))}" + Log()); }
+            foreach (var r in L.rooms.Where(r => r.spawns.Count > 0)) { Tim.hp = Tim.MaxHp; Tim.SetInvulnUntil(1e9f); Tim.Relocate(L.Entry(r.node)); yield return Seconds(0.6f); foreach (var e in r.alive) Assert.IsTrue(r.rect.Contains(e.Center), $"seed {s}: {e.data.id} out of {r.node.template.name} at {e.Center - r.rect.min} {e.stateName}, spawned at {r.spawns.Find(x => x.id == e.spawnId)?.pos - r.rect.min}, doors {string.Join(",", r.node.doors.Select(d => d.door.side + "" + d.door.at + (d.to.main ? "m" : "") + (d.to.parent == r.node ? ">" : "<")))} solids {string.Join(" ", Arena.I.solids.Where(q => q.rect.xMax > r.rect.xMin + 3 && q.rect.xMin < r.rect.xMin + 8 && Mathf.Abs(q.rect.yMax - r.rect.yMin) < 3).Select(q => q.name + (q.rect.min - r.rect.min) + q.rect.size + q.hatch + q.homeOnly))}"); }
         }
     }
 
@@ -315,7 +316,7 @@ public class DemoTests : GameFixture
         Tim.SetInvulnUntil(1e9f);
         yield return Until(() => boss.stateName == "punish", 15f, "out of breath");
         boss.TakeHit(new HitInfo { team = Team.Player, damage = 310f, dir = 1f });
-        yield return Until(() => boss.stateName == "gaze", 14f, "the look");
+        yield return Until(() => boss.stateName == "gaze", 14f, () => "the look " + boss.stateName + boss.Phase + " " + boss.hp + Log());
         Tim.SetInvulnUntil(-1f); Tim.hp = Tim.MaxHp; hurt = Tim.HurtCount;
         Tim.Relocate(new Vector2(L.Current.inner.center.x, boss.body.pos.y + 0.1f));
         var beam = Telegraphs.I.active.First(a => a.column).go.transform;

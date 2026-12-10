@@ -10,7 +10,7 @@ namespace Kitchen
         public readonly List<Thing> things = new();
         public Thing Focus { get; private set; }
         protected Player Tim => Combat.Player;
-        float _still;
+        float _still, _usedAt = -9f;
 
         protected void Enter() { I = this; Stage.I = this; }
 
@@ -42,13 +42,29 @@ namespace Kitchen
             // the first campfire, merchant, guest… of a save opens for whoever just stops beside it: that is how B is learned
             if (Focus == null || Focus.teach == "" || Game.Meta == null || Game.Meta.Flag("used:" + Focus.teach) || Combat.Near > 0) { _still = 0f; return; }
             _still = Mathf.Abs(Tim.body.vel.x) < 0.1f ? _still + GameTime.Delta : 0f;
-            if (_still > 0.7f) { _still = 0f; Interact(Tim); }
+            if (_still > 0.7f) { _still = 0f; Modal.Deafen(0.5f); Interact(Tim); }      // the B pressed at that very moment must not close it again
         }
 
         public bool Interact(Player p)
         {
-            if (Focus == null || Focus.gone || !Focus.Usable || Tavern.Supper) return false;
+            if (GameTime.RealNow - _usedAt < 0.4f) return true;          // one press, one thing: the second half of it is not a roll
+            if (Tavern.Supper) return false;
             var f = Focus;
+            if (f == null || f.gone || !f.Usable)
+            {
+                // a step short of it and no beast about: B still means "use", not "roll past"
+                f = null; float bd = 99f;
+                if (Combat.Near > 0) return false;
+                foreach (var t in things)
+                {
+                    if (t.gone || !t.Usable || Mathf.Abs(t.pos.y - p.body.pos.y) > 1.2f) continue;
+                    float dx = t.pos.x - p.body.pos.x, d = Mathf.Abs(dx);
+                    if (d > t.reach + 0.9f || d > t.reach && dx * p.facing < 0f || d >= bd) continue;
+                    bd = d; f = t;
+                }
+                if (f == null) return false;
+            }
+            _usedAt = GameTime.RealNow;
             if (f.teach != "") Game.Meta.SetFlag("used:" + f.teach);
             f.Use(p);
             return true;

@@ -18,7 +18,7 @@ namespace Kitchen
         public bool still;                                       // a locked arena: the whole frame, no following
         public float wantSize = Size;
         public Transform closeUp;                                // a campfire's meal: lean in to this
-        float _ahead, _groundY, _size = Size;
+        float _ahead, _groundY, _size = Size, _look, _lookT;
         Vector2 _pos;
 
         void Awake() { I = this; }
@@ -42,7 +42,7 @@ namespace Kitchen
             float hy = _size, hx = _size * Aspect;
             if (closeUp) return (Vector2)closeUp.position + new Vector2(0f, 1.6f);
             if (still) return frame.center;
-            var p = new Vector2(tim.body.pos.x + _ahead, _groundY + heightOffset);
+            var p = new Vector2(tim.body.pos.x + _ahead, _groundY + heightOffset + _look);
             // a frame smaller than the screen is centred, a larger one scrolls to its edges
             p.x = frame.width <= hx * 2f ? frame.center.x : Mathf.Clamp(p.x, frame.xMin + hx, frame.xMax - hx);
             p.y = frame.height <= hy * 2f ? frame.center.y : Mathf.Clamp(p.y, frame.yMin + hy, frame.yMax - hy);
@@ -54,6 +54,10 @@ namespace Kitchen
             if (!tim) return;
             float dt = GameTime.RealDelta;
             _ahead = Mathf.Lerp(_ahead, tim.facing * lookAhead, 1f - Mathf.Exp(-lookAheadDamping * dt));
+            // the stick held down (or up) by a Tim who stands still: what is below?
+            float stick = tim.input != null && tim.state == Player.State.Move && tim.Grounded && Mathf.Abs(tim.input.Move.x) < 0.3f ? tim.input.Move.y : 0f;
+            _lookT = Mathf.Abs(stick) > 0.7f ? _lookT + dt : 0f;
+            _look = Mathf.Lerp(_look, _lookT > 0.3f ? Mathf.Sign(stick) * 3.6f : 0f, 1f - Mathf.Exp(-6f * dt));
             float y = tim.body.pos.y;
             if (tim.Grounded || y < _groundY) _groundY = Mathf.Lerp(_groundY, y, 1f - Mathf.Exp((y < _groundY ? -9f : -6f) * dt));
             float want = closeUp ? wantSize * 0.72f : still ? Mathf.Max(frame.height * 0.5f, frame.width * 0.5f / Aspect) : wantSize;

@@ -86,6 +86,9 @@ namespace Kitchen
         protected RectTransform root;
         protected static GameInput Inp => Game.I ? Game.I.tim.input : Combat.Player ? Combat.Player.input : null;
         int _openedFrame;
+        static float _deafUntil = -9f;
+        /// <summary>Something is about to open by itself: the press that was under way belongs to the fight, not to the menu.</summary>
+        public static void Deafen(float seconds) => _deafUntil = GameTime.RealNow + seconds;
         float _nav;
 
         public static T Open<T>(Action<T> setup = null) where T : Modal
@@ -121,12 +124,12 @@ namespace Kitchen
         }
 
         public static void CloseAll() { if (Stack.Count > 0) CombatLog.Add("ui", "close"); while (Stack.Count > 0) { var m = Stack[^1]; Stack.RemoveAt(Stack.Count - 1); if (m) Destroy(m.gameObject); } if (TimeManager.I) TimeManager.I.Paused = false; }
-        public static void ResetStatics() => Stack.Clear();
+        public static void ResetStatics() { Stack.Clear(); _deafUntil = -9f; }
 
         void Update()
         {
             OnFrame();
-            if (Top != this || Time.frameCount == _openedFrame || Inp == null || Game.I && Game.I.Busy) return;   // the press that opened it is not its first input
+            if (Top != this || Time.frameCount == _openedFrame || GameTime.RealNow < _deafUntil || Inp == null || Game.I && Game.I.Busy) return;   // the press that opened it is not its first input
             OnInput();
         }
 
@@ -169,7 +172,9 @@ namespace Kitchen
         public float width = 1120f;
         public string portrait = "";
         int _sel, _first;
-        Text _note; RectTransform _list, _stock;
+        Text _note; RectTransform _list, _stock; float _sayT = -9f; int _saySel;
+        /// <summary>Why the row refused: stands in the line below for a moment.</summary>
+        public void Say(string why) { _note.text = why; _sayT = GameTime.RealNow + 1.5f; _saySel = _sel; }
         float RowH => rows.Count > 9 ? 64f : 74f;
         int Visible => Mathf.Min(rows.Count, 9);
 
@@ -232,7 +237,7 @@ namespace Kitchen
                     x -= 130f;
                 }
             }
-            _note.text = rows.Count > 0 && rows[_sel].note != null ? rows[_sel].note() : "";
+            if (GameTime.RealNow >= _sayT || _sel != _saySel) _note.text = rows.Count > 0 && rows[_sel].note != null ? rows[_sel].note() : "";
             Ui.Clear(_stock);
             if (stock == null) return;
             float sx = width * 0.5f - 130f;

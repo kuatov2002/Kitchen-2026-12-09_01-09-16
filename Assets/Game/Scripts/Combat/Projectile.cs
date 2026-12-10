@@ -113,7 +113,7 @@ namespace Kitchen
                 p._life -= dt;
                 p._go.transform.position = p.pos;
 
-                bool kill = p._life <= 0f || !Arena.I.bounds.Contains(p.pos) || p._mine && Arena.I.Blocked(p.pos);
+                bool kill = p._life <= 0f || !Arena.I.bounds.Contains(p.pos) || (p._mine || p.gravity > 0f && p._life < 3.7f) && Arena.I.Blocked(p.pos);      // stone stops a thrown thing; only the mole's first hand's breadth is inside the floor
                 if (p.gravity > 0f && p.vel.y < 0f)
                 {
                     var under = Arena.I.SurfaceBelow(p.pos.x, p.pos.y + 0.3f);

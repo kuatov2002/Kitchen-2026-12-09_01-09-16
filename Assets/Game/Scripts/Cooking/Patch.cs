@@ -50,8 +50,8 @@ namespace Kitchen
             else
             {
                 string anim = kind == Kind.Fire ? "vfx_fire-floor" : kind == Kind.Ferment ? "vfx_ferment-cloud" : "vfx_flour-cloud";
-                p._fx = Fx.I?.Spawn(anim, at + (kind == Kind.Fire ? Vector2.zero : new Vector2(0f, 0.2f)), 0, width / (kind == Kind.Fire ? 1.1f : 2.2f), Random.value < 0.5f ? 1 : -1, kind == Kind.Fire ? 22 : 24);
-                if (p._fx != null) { p._fx.life = life + 0.3f; p._fx.fadeFrom = life - 0.2f; }
+                p._fx = Fx.I?.Spawn(anim, at + (kind == Kind.Fire ? Vector2.zero : new Vector2(0f, 0.2f)), 0, width / (kind == Kind.Fire ? 1.1f : 2.2f), Random.value < 0.5f ? 1 : -1, kind == Kind.Fire ? 22 : kind == Kind.Ferment ? 3 : 24);      // a fermenting cloud lies behind everyone: what warns must stay in sight
+                if (p._fx != null) { if (kind == Kind.Ferment) p._fx.fx.tint = new Color(1f, 1f, 1f, 0.6f); p._fx.life = life + 0.3f; p._fx.fadeFrom = life - 0.2f; }
             }
             Active.Add(p);
             return p;

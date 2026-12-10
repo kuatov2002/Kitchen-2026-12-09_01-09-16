@@ -55,6 +55,7 @@ namespace Kitchen
         /// <paramref name="spacing"/> seconds of another enemy's pending strike, so mixed waves stay readable.</summary>
         public static bool CanStartWindup(Enemy self, float windup, float spacing = 0.35f)
         {
+            if (!self.IsBoss && !OnScreen(self.Center)) return false;       // a blow from beyond the edge of the screen is nobody's fault but the game's
             // quiet mercy: a hurt player gets the strikes one at a time (nothing on screen says so)
             if (Player && FeelSettings.I && Player.hp < FeelSettings.I.mercyHp) spacing = Mathf.Max(spacing, FeelSettings.I.mercySpacing);
             float myStrike = GameTime.Now + windup;
@@ -65,6 +66,14 @@ namespace Kitchen
                 if (strike > 0f && Mathf.Abs(strike - myStrike) < spacing) return false;
             }
             return true;
+        }
+
+        static bool OnScreen(Vector2 p)
+        {
+            var cam = Camera.main;
+            if (!LevelCamera.I || !cam) return true;
+            Vector2 c = cam.transform.position; float h = cam.orthographicSize, w = h * cam.aspect;
+            return Mathf.Abs(p.x - c.x) < w - 0.4f && Mathf.Abs(p.y - c.y) < h - 0.2f;
         }
 
         /// <summary>Contact point: middle of the overlap, pushed toward the target centre.</summary>

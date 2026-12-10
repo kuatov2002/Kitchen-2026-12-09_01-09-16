@@ -117,7 +117,9 @@ namespace Kitchen
 
         protected float TimDx => Tim ? Tim.body.pos.x - body.pos.x : 999f;
         protected float TimDy => Tim ? Tim.body.pos.y - body.pos.y : 999f;
-        protected bool TimAlive => Tim && Tim.state != Player.State.Dead && !status.Blind;
+        protected bool TimAlive => Tim && Tim.state != Player.State.Dead && !status.Blind && InReach;
+        public float beyond = 500f;      // how far past its room's walls it still minds Tim
+        bool InReach => Tim.body.pos.x > zone.xMin - beyond && Tim.body.pos.x < zone.xMax + beyond && Tim.body.pos.y > zone.yMin - beyond && Tim.body.pos.y < zone.yMax + beyond;
 
         protected void FaceTim() { if (Tim && Mathf.Abs(TimDx) > 0.05f) facing = TimDx > 0 ? 1 : -1; }
 
@@ -186,7 +188,8 @@ namespace Kitchen
         void KeepHome()
         {
             float half = body.size.x * 0.5f;
-            if (zone.width > body.size.x) body.pos.x = Mathf.Clamp(body.pos.x, zone.xMin + half, zone.xMax - half);
+            float door = beyond < 100f ? 1.6f : 0f;      // into the doorway, not through it: the threshold is no safe place
+            if (zone.width > body.size.x) body.pos.x = Mathf.Clamp(body.pos.x, zone.xMin - door + half, zone.xMax + door - half);
         }
 
         public static float HpMult = 1f;   // Michelin stars

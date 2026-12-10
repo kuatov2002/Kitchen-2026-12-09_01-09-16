@@ -97,7 +97,7 @@ namespace Kitchen
             {
                 if (d.side == Side.Top) foreach (int y in t.Ladder(d.at)) for (int i = 0; i < RoomDoor.Size; i++) if (t[d.at + i, y] == '.') Set(n.pos.x + d.at + i, n.pos.y + y, '-');
                 // a hole that only leads aside is boarded over: walking on does not drop Tim into it, down + jump does
-                if (d.side == Side.Bottom && !(n.main && to.main) && !(to.hidden && to.parent == n))
+                if (d.side == Side.Bottom && !(n.main && to.main && to.parent == n) && !(to.hidden && to.parent == n))      // a way that comes up from below has boards too: the last step out of the shaft
                 {
                     int top = 0; while (top < 3 && RoomTemplate.IsSolid(t[d.at, top + 1])) top++;
                     for (int i = 0; i < RoomDoor.Size; i++) { Set(n.pos.x + d.at + i, n.pos.y + top, '-'); if (top > 0) Set(n.pos.x + d.at + i, n.pos.y + top - 1, '-'); }
@@ -144,7 +144,7 @@ namespace Kitchen
                 {
                     if (d.side != Side.Bottom) continue;
                     var hole = Through(r.node, d);
-                    if (Cell(Mathf.FloorToInt(hole.center.x), Mathf.FloorToInt(hole.yMax) - 1) == '.') a.Add(new Rect(hole.x, hole.yMax - 0.2f, hole.width, 0.2f), true, false, "home").homeOnly = true;
+                    if (Cell(Mathf.FloorToInt(hole.center.x), Mathf.FloorToInt(hole.yMax) - 1) == '.') { var s = a.Add(new Rect(hole.x, hole.yMax - 0.2f, hole.width, 0.2f), true, false, "home"); s.homeOnly = s.hatch = true; }
                 }
             for (int y = 0; y < _h; y++)
             for (int x = 0; x < _w; x++)
@@ -181,6 +181,8 @@ namespace Kitchen
                 var at = new Vector2(n.pos.x + x + 0.5f, n.pos.y + y);
                 if (char.IsLetter(c) && (char.IsLower(c) && c is not ('p' or 'j' or 'h' or 'a' or 'b') || c == 'E')) { marks.Add((c, at, id)); continue; }
                 if (c == '^') { if (x > 0 && t[x - 1, y] == '^') continue; int x1 = x; while (t[x1, y] == '^') x1++; things.Add(new Spikes(this, r, id, at, x1 - x)); continue; }
+                // a jar or a sack whose floor was cut away for a door stands beside the hole
+                if (c is 'j' or 'b') { if (Arena.I.SurfaceBelow(at.x, at.y + 0.1f) is not { } fl || fl.Top < at.y - 0.3f) { if (Arena.I.SurfaceBelow(at.x - 3f, at.y + 0.1f) is { } le && le.Top > at.y - 0.3f) at.x -= 3f; else if (Arena.I.SurfaceBelow(at.x + 3f, at.y + 0.1f) is { } ri && ri.Top > at.y - 0.3f) at.x += 3f; else continue; } }
                 var thing = Thing.Make(c, this, r, id, at, rng);
                 if (thing != null) things.Add(thing);
             }
@@ -329,9 +331,9 @@ namespace Kitchen
         {
             var e = EnemyPool.I.Take(s.data);
             if (!e) return null;
-            e.zone = r.inner; e.spawnId = s.id; e.patience = r.node.want == "toad" ? 1.8f : 1f; e.elite = elite; e.facing = s.pos.x > r.rect.center.x ? -1 : 1;
+            e.zone = r.inner; e.beyond = 2.5f; e.spawnId = s.id; e.patience = r.node.want == "toad" ? 1.8f : 1f; e.elite = elite; e.facing = s.pos.x > r.rect.center.x ? -1 : 1;
             var at = s.pos;
-            if (!s.data.flies) { var under = Arena.I.SurfaceBelow(at.x, at.y + 0.2f); if (under != null) at.y = under.Top; }
+            if (!s.data.flies) { var under = Arena.I.SurfaceBelow(at.x, at.y + 0.2f); if (under != null && under.Top > at.y - 1.5f) at.y = under.Top; }      // over a hole it stays on the floor of its own room
             e.Init(at);
             r.alive.Add(e);
             return e;
@@ -387,7 +389,7 @@ namespace Kitchen
             if (r == null || r.node.type != RoomType.Arena || r.cleared) return;
             if (!r.locked)
             {
-                if (Tim.body.pos.x > r.inner.xMin + 3f && Tim.body.pos.x < r.inner.xMax - 3f && Tim.Grounded) Lock(r);
+                if (Tim.body.pos.x > r.inner.xMin + 3f && Tim.body.pos.x < r.inner.xMax - 3f && Tim.Grounded && Tim.body.pos.y < r.inner.yMax - 4f && !NearDoor(r)) Lock(r);
                 return;
             }
             for (int i = _arriving.Count - 1; i >= 0; i--)
@@ -428,6 +430,12 @@ namespace Kitchen
         }
         float _alertT;
 
+        bool NearDoor(Room r)
+        {
+            foreach (var (d, _) in r.node.doors) { var h = DoorWorld(r.node, d); if (new Rect(h.x - 1f, h.y - 2.2f, h.width + 2f, h.height + 4.4f).Overlaps(Tim.body.Rect)) return true; }
+            return false;
+        }
+
         void Lock(Room r)
         {
             r.locked = true; r.wave = -1; _waveT = 0.5f;
@@ -460,7 +468,7 @@ namespace Kitchen
             if (dt > 0f && Tim.state != Player.State.Dead) { Run.time += dt; Run.biomeTime += dt; }
             var c = Tim.Center;
             if (Current == null || !Current.rect.Contains(c)) { var r = rooms.Find(x => x.rect.Contains(c)); if (r != null && r != Current) Enter(r); }
-            foreach (var e in Combat.Ticking) e.asleep = !e.dead && (Mathf.Abs(e.body.pos.x - c.x) > 26f || Mathf.Abs(e.body.pos.y - c.y) > 16f);
+            foreach (var e in Combat.Ticking) e.asleep = !e.dead && !e.IsBoss && (Mathf.Abs(e.body.pos.x - c.x) > 26f || Mathf.Abs(e.body.pos.y - c.y) > 16f);
             RoomDirector.SpreadEnemies(dt);
             TickArena(dt);
             // the last firm ground, for whoever lands on spikes
@@ -471,7 +479,8 @@ namespace Kitchen
             }
             else _safeT = 0f;
             base.Tick(dt);
-            Run.hp = Tim.hp; Run.snacks = Tim.snacks;
+            if (Tim.state != Player.State.Dead) Run.hp = Tim.hp;
+            Run.snacks = Tim.snacks;
         }
 
         bool NearSpikes(Vector2 p) { foreach (var t in things) if (t is Spikes s && p.x > s.area.xMin - 0.6f && p.x < s.area.xMax + 0.6f && Mathf.Abs(p.y - s.area.yMin) < 1.5f) return true; return false; }

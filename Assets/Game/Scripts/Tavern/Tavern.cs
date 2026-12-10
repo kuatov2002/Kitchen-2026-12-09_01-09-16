@@ -85,7 +85,8 @@ namespace Kitchen
                 foreach (var g in food)
                 {
                     var goods = g;
-                    s.Add(() => Loc.T("goods." + goods.id), () => { s.Close(false); Serve(goods.id); }, note: () => Loc.T("goods." + goods.id + ".dish"), icon: () => "goods_" + goods.id, price: () => new List<(string, int, bool)> { ("goods_" + goods.id, goods.n, true) });
+                    string[] dish = Loc.T("goods." + goods.id + ".dish").Split(new[] { ": " }, 2, StringSplitOptions.None);
+                    s.Add(() => dish[0], () => { s.Close(false); Serve(goods.id); }, note: () => Loc.T("goods." + goods.id) + ": " + dish[^1], icon: () => "goods_" + goods.id, price: () => new List<(string, int, bool)> { ("goods_" + goods.id, goods.n, true) });
                 }
                 if (food.Count == 0) s.Add(() => Loc.T("dinner.none"), () => s.Close(), dim: () => true);
             });
@@ -120,7 +121,7 @@ namespace Kitchen
             foreach (var t in Level.I.things) if (t is Guest x && x.who == guest) { x.Eat("goods_" + goods); LevelCamera.I.closeUp = x.Body; }   // supper is watched, wherever the stove is
             Sfx.I?.Play("sizzle", 0.9f, 1f, 0f);
             var scene = Talk.Next(guest, M, true);
-            void Present() { Supper = false; LevelCamera.I.closeUp = null; g.scene += scene != null ? 1 : 0; SaveSystem.Save(M); Modal.Open<AskScreen>(s => { s.icon = GiftIcon(gift); s.head = Loc.T("guest." + guest); s.text = Loc.T("dinner.thanks", GiftText(gift)); s.answers.Add((Loc.T("ask.ok"), null)); }); }
+            void Present() { Supper = false; LevelCamera.I.closeUp = null; g.scene += scene != null ? 1 : 0; SaveSystem.Save(M); Modal.Open<AskScreen>(s => { s.icon = GiftIcon(gift); s.head = Loc.T("guest." + guest); s.text = Loc.T("dinner.thanks", GiftText(gift)) + (gift.StartsWith("dish:") ? " " + Cookbook.Describe(Content.Dish(gift.Substring(5))) + "." : ""); s.answers.Add((Loc.T("ask.ok"), null)); }); }
             Game.I.After(1.3f, () => { if (scene != null) Say(guest, scene, Present); else Present(); });
         }
 
@@ -234,8 +235,9 @@ namespace Kitchen
         public override bool Usable => true;
         public override void Use(Player p)
         {
-            if (Game.Meta.Flag("down")) { Game.I.StartRun(); return; }
-            // the first time it opens by itself beside Tim, so it asks
+            // it asks whenever the stove could still do something tonight, and the very first time
+            bool supper = Game.Meta.gift == "" && Game.Meta.goods.Any(g => Content.I.biomes.Any(b => b.goods.Contains(g.id)));
+            if (Game.Meta.Flag("down") && !supper) { Game.I.StartRun(); return; }
             Modal.Open<AskScreen>(s => { s.icon = "hatch"; s.text = Loc.T("ask.down"); s.answers.Add((Loc.T("ask.down.yes"), () => { Game.Meta.SetFlag("down"); Game.I.StartRun(); })); s.answers.Add((Loc.T("ask.down.no"), null)); s.safe = 1; });
         }
     }

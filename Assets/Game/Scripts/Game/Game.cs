@@ -78,6 +78,7 @@ namespace Kitchen
             var run = SaveSystem.LoadRun();
             Modal.CloseAll();
             if (run != null && run.hp > 0f) { Run = run; StartCoroutine(Go(() => EnterPlace(false))); }
+            else if (run != null) { Run = run; Meta.deaths++; EndRun("death:"); }        // quit between the last blow and the lift: the night still ends in the tavern
             else ToTavern();
         }
 
@@ -149,6 +150,9 @@ namespace Kitchen
             Run.room = 0; Run.done.Clear(); Run.seen.Clear(); Run.drops.Clear(); Run.biomeTime = 0f; Run.shop = ""; Run.vip = Run.vip != "" ? "" : Run.vip;
             StartCoroutine(Go(() => EnterPlace(true)));
         }
+
+        /// <summary>The last blow: written down at once, so neither the menu nor closing the game takes it back.</summary>
+        public void Fallen() { if (Run == null) return; Run.hp = 0f; SaveSystem.Save(Run); }
 
         public void OnTimDied()
         {
@@ -264,7 +268,7 @@ namespace Kitchen
                 s.offer = offer; s.roll = Roll; s.free = Run.fires == 0;
                 s.spice = () => { if (Run.spice <= 0) return false; foreach (var o in s.offer) seen.Add(o.id); Run.offer = fire.id + ":" + string.Join(",", seen); Run.spice--; Run.rerolls++; Telemetry.Log("reroll"); return true; };
                 s.take = d => { if (d != null) Cook(d); else Sizzle(null); Finish(fire); };
-                s.rest = () => { Rest(); Finish(fire); };
+                s.rest = () => { Rest(); Finish(fire); }; s.full = tim.hp > tim.MaxHp - 1f;
                 s.left = () => { LevelCamera.I.closeUp = null; Level.SaveRun(); };
             });
         }
@@ -372,9 +376,9 @@ namespace Kitchen
                         string name = id[0] switch { "spice" => Loc.T("shop.spice"), "snack" => Loc.T("shop.snack"), "food" => Loc.T("shop.food"), "gadget" => Content.Utensil(id[1]).Name, _ => Content.Dish(id[1]).Name };
                         string note = id[0] switch { "spice" => Loc.T("shop.spice.note"), "snack" => Loc.T("shop.snack.note"), "food" => Loc.T("shop.food.note"), "gadget" => Content.Utensil(id[1]).Desc, _ => Cookbook.Describe(Content.Dish(id[1]), int.Parse(id[2])) + ". " + Loc.T("slot." + Content.Dish(id[1]).slot) + (Cookbook.InSlot(Run, Content.Dish(id[1]).slot, Content.I.dishes) is { } was ? ", " + Loc.T("card.replaces", was.Name) : "") };
                         string icon = id[0] switch { "spice" => "spice", "snack" => "basket", "food" => "bundle", "gadget" => "gadget_" + id[1], _ => "dish_" + id[1] };
-                        s.Add(() => sold ? Loc.T("shop.sold") : name, sold ? null : () =>
+                        s.Add(() => sold ? Loc.T("shop.sold") : name, sold ? (Action)null : () =>
                         {
-                            if (Run.coins < price || id[0] == "snack" && tim.snacks >= Run.snackMax) { Sfx.I?.Play("ui_refuse", 0.7f, 1f, 0f); return; }
+                            if (Run.coins < price || id[0] == "snack" && tim.snacks >= Run.snackMax) { Sfx.I?.Play("ui_refuse", 0.7f, 1f, 0f); s.Say(Loc.T(Run.coins < price ? "shop.poor" : "shop.fullsnack")); return; }
                             Run.coins -= price; Telemetry.Log("buy", p[0], price.ToString());
                             Run.shop = string.Join("|", Run.shop.Split('|').Select((x, i) => i == Array.IndexOf(Run.shop.Split('|'), item) ? x + ":sold" : x));
                             Sfx.I?.Play("coin_pay", 0.8f, 1f, 0f);
@@ -421,7 +425,7 @@ namespace Kitchen
         // ------------------------------------------------------------------ pause and map
         void Update()
         {
-            if (!tim || tim.input == null || Busy || Modal.Any || Where == "title" || !tim.gameObject.activeSelf) return;
+            if (!tim || tim.input == null || Busy || Modal.Any || Where == "title" || !tim.gameObject.activeSelf || tim.state == Player.State.Dead || Tavern.Supper) return;
             if (tim.input.pause.WasPressedThisFrame()) Pause();
             else if (tim.input.mapView.WasPressedThisFrame() && Where == "biome") Modal.Open<MapScreen>();
         }

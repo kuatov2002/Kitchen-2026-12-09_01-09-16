@@ -143,9 +143,10 @@ namespace Kitchen
         }
 
         bool _blocked;   // the last hop ended against a wall
+        int _vain; float _fromY;      // hops that changed nothing
         void HopOff(float up)
         {
-            SetState("hop"); _hopT = 0f;
+            SetState("hop"); _hopT = 0f; _fromY = body.pos.y;
             body.vel = new Vector2(facing * data.moveSpeed, up);
             body.grounded = false;
             fx.Squash(0.85f, 1.15f);
@@ -164,6 +165,8 @@ namespace Kitchen
                 Fx.I?.Shake(0.06f, Vector2.down);
                 Sfx.I?.Play("toad_land", 0.6f, x: body.pos.x);
                 _cooldown = Mathf.Abs(TimDx) > 5f ? 0.15f : 0.4f;   // far away it does not stop to think
+                _vain = _blocked && Mathf.Abs(body.pos.y - _fromY) < 0.3f ? _vain + 1 : 0;
+                if (_vain >= 2) { _vain = 0; _blocked = false; _cooldown = 2.5f; }      // the wall is too high: sits and waits, offended
                 SetState("ready");
             }
         }

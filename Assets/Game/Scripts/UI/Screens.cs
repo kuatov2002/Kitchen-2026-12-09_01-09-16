@@ -16,6 +16,7 @@ namespace Kitchen
         public Action<RunDish> take;
         public Action rest, left;
         public Func<bool> spice;                 // pays for a reroll
+        public bool full;                        // nothing to heal: the hand over the fire refuses
         RunSave Run => Game.Run;
 
         class Card { public RectTransform rt; public RunDish dish; }
@@ -91,7 +92,7 @@ namespace Kitchen
             for (int i = 0; i < dish.rarity; i++) Ui.Img(frame.transform, Content.Spr("sprig"), new Vector2(w * 0.5f - 46f - i * 34f, h * 0.5f - 60f), new Vector2(44f, 44f));
             Ui.Fit(Ui.Text(frame.transform, d.Name, new Vector2(0f, -h * 0.075f), new Vector2(w - 80f, h * 0.09f), w > 360f ? 30 : w > 300f ? 25 : 20, Ui.Ink));
             Ui.Fit(Ui.Text(frame.transform, Cookbook.Describe(d, dish.rarity, dish.level), new Vector2(0f, -h * 0.225f), new Vector2(w - 92f, h * 0.205f), w > 360f ? 24 : w > 300f ? 22 : 19, Ui.Ink));
-            string slot = Loc.T("slot." + d.slot);
+            string slot = d.slot == DishSlot.Special ? Loc.T("slot.Special." + (Combat.Player && Combat.Player.weapon ? Combat.Player.weapon.id : "pan")) : Loc.T("slot." + d.slot);
             var old = from == 0 ? Cookbook.InSlot(run, d.slot, Content.I.dishes) : null;
             if (old != null) slot += " · " + Loc.T("card.replaces", old.Name);
             else if (from > 0) slot += " · " + Loc.T("card.level", from, from + 1);
@@ -109,7 +110,7 @@ namespace Kitchen
         {
             for (int i = 0; i < _cards.Count; i++) { bool on = _row == 0 && i == _sel; _cards[i].rt.localScale = Vector3.one * (on ? 1.06f : 0.94f); _cards[i].rt.anchoredPosition = new Vector2(_cards[i].rt.anchoredPosition.x, on ? 12f : 0f); }
             for (int i = 0; i < _buttons.Count; i++) { bool on = _row == 1 && i == _sel; _buttons[i].img.rectTransform.localScale = Vector3.one * (on ? 1.2f : 0.92f); _buttons[i].img.color = on ? Color.white : new Color(0.8f, 0.76f, 0.74f); }
-            _line.text = _row == 0 ? "" : Loc.T(_buttons[_sel].id switch { "spice" => Run.spice > 0 ? "fire.spice" : "fire.nospice", "rest" => "fire.rest", _ => _second ? "fire.back" : "fire.second" });
+            _line.text = _row == 0 ? "" : Loc.T(_buttons[_sel].id switch { "spice" => Run.spice > 0 ? "fire.spice" : "fire.nospice", "rest" => full ? "fire.rest.full" : "fire.rest", _ => _second ? "fire.back" : "fire.second" });
         }
 
         protected override void OnInput()
@@ -149,7 +150,7 @@ namespace Kitchen
                     if (spice == null || !spice()) { Refuse(); Shake(_buttons[_sel].img.rectTransform); return; }
                     offer = roll(); _row = 0; _sel = 1; Sfx.I?.Play("spice_shake", 0.8f, 1f, 0f); Draw(); break;
                 case "second": _second = !_second; _row = 0; _sel = 0; Click(); Draw(); break;
-                case "rest": Close(false); rest?.Invoke(); break;
+                case "rest": if (full) { Refuse(); break; } Close(false); rest?.Invoke(); break;
             }
         }
 
@@ -225,9 +226,10 @@ namespace Kitchen
                 x += 760f;
             }
             float gx = -700f;
-            void Stock(string icon, int n) { Ui.Tally(root, icon, n.ToString(), new Vector2(gx, -420f), 56f); gx += 170f; }
-            Stock("provision", run.provision); Stock("spice", run.spice); Stock("coin", run.coins);
-            foreach (var g in run.goods) Stock("goods_" + g.id, g.n);
+            // what is carried, each with its name: the first run has nobody to explain it
+            void Stock(string icon, int n, string name) { Ui.Tally(root, icon, n.ToString(), new Vector2(gx, -400f), 56f); Ui.Fit(Ui.Text(root, name, new Vector2(gx + 45f, -450f), new Vector2(225f, 34f), 21, Ui.Cream, TextAnchor.MiddleCenter, true)); gx += 240f; }
+            Stock("provision", run.provision, Loc.T("run.provision")); Stock("spice", run.spice, Loc.T("run.spice")); Stock("coin", run.coins, Loc.T("run.coin"));
+            foreach (var g in run.goods) Stock("goods_" + g.id, g.n, Loc.T("goods." + g.id));
             if (run.vip != "") Ui.Text(root, Loc.T("vip." + run.vip + ".left", run.vipLeft), new Vector2(0f, -490f), new Vector2(1600f, 50f), 28, Ui.Gold, TextAnchor.MiddleCenter, true);
             else if (run.curse > 0) Ui.Text(root, Loc.T("run.curse", run.curse), new Vector2(0f, -490f), new Vector2(1600f, 50f), 28, Ui.Gold, TextAnchor.MiddleCenter, true);
             Sfx.I?.Play("ui_open", 0.6f, 1f, 0f);
@@ -288,7 +290,7 @@ namespace Kitchen
             if (No || Inp.pause.WasPressedThisFrame()) { Close(); return; }
             var s = Step();
             if (s.y != 0) { int to = Mathf.Clamp(_sel - s.y, 0, _rows.Count - 1); if (to != _sel) { _sel = to; Tick(); Draw(); } }
-            if (Inp.snack.WasPressedThisFrame()) { Inp.ResetBindings(); Click(); Draw(); return; }
+            if (!keys && UnityEngine.InputSystem.Gamepad.current is { } pad && pad.leftTrigger.wasPressedThisFrame || keys && Inp.snack.WasPressedThisFrame()) { Inp.ResetBindings(); Click(); Draw(); return; }
             if (!Yes || _rows[_sel].row.action == null) return;
             var a = _rows[_sel].row.action;
             _waiting = true; Draw(); Click();

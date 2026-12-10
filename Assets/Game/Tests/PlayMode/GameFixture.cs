@@ -23,7 +23,8 @@ public abstract class GameFixture : InputTestFixture
     protected void Down(UnityEngine.InputSystem.Controls.ButtonControl b) => Press(b, queueEventOnly: true);
     protected void Up(UnityEngine.InputSystem.Controls.ButtonControl b) => Release(b, queueEventOnly: true);
     protected IEnumerator Tap(UnityEngine.InputSystem.Controls.ButtonControl b, int hold = 2) { Down(b); yield return Frames(hold); Up(b); yield return Frames(2); }
-    protected IEnumerator Until(System.Func<bool> ok, float seconds, string what) { for (int i = 0; i < seconds * 60 && !ok(); i++) yield return null; Assert.IsTrue(ok(), what); }
+    protected IEnumerator Until(System.Func<bool> ok, float seconds, System.Func<string> what) { for (int i = 0; i < seconds * 60 && !ok(); i++) yield return null; Assert.IsTrue(ok(), what()); }
+    protected IEnumerator Until(System.Func<bool> ok, float seconds, string what) => Until(ok, seconds, () => what);
 
     protected IEnumerator Boot()
     {
@@ -80,6 +81,8 @@ public abstract class GameFixture : InputTestFixture
         Tim.Relocate(t.pos + new Vector2(dx, 0.1f));
         yield return Frames(30);
     }
+
+    protected IEnumerator GoOut() { yield return GoTo(Find<WayOut>(), 0f); yield return Tap(_pad.buttonEast); }
 
     protected Enemy Beast(string id, float dx, bool dummy = true, float hp = 9999f)
     {

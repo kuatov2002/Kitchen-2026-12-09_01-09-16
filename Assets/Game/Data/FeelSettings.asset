@@ -25,7 +25,7 @@ MonoBehaviour:
   fastFallMaxSpeed: 26
   coyoteTime: 0.12
   jumpBuffer: 0.15
-  ledgeAssistHeight: 0.6
+  ledgeAssistHeight: 1
   dropThroughTime: 0.25
   attackBuffer: 0.25
   rollBuffer: 0.45

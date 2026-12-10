@@ -29,7 +29,7 @@ public class GameTests : GameFixture
         var exit = Find<WayOut>();
         Game.I.Level.SaveRun();
         Run.provision = 21;
-        yield return GoTo(exit, 0f);
+        yield return GoOut();
         yield return Until(() => Game.I.Where == "kitchen" && !Game.I.Busy, 5f, "the field kitchen");
         Assert.AreEqual(21, Run.provision);
         // straight to the last door of the demo (the whole way is DemoTests.Route)

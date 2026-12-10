@@ -358,16 +358,17 @@ namespace Kitchen
     public class WayOut : Thing
     {
         readonly int _which; bool _left;
+        public override bool Usable => !_left;
         public WayOut(Level l, Level.Room r, int id, Vector2 at, int which) : base(l, r, id, at)
         {
-            _which = which; Look("exit_arch", 2);
+            _which = which; teach = "exit"; reach = 1.1f; Look("exit_arch", 2);
             string next = l.Biome.id == "kitchen" ? l.Run.nextBiome : l.Biome.next.Length > which ? l.Biome.next[which] : "home";
             LevelDecor.Put(l.transform, Content.Biome(next)?.boss is { Length: > 0 } ? "sign_boss" : "sign_" + next, at + new Vector2(0f, 3.4f), 3);
         }
-        public override void Tick(float dt)
+        public override void Use(Player p)
         {
-            base.Tick(dt);
-            if (_left || Tim.state == Player.State.Dead || !Tim.Grounded || Mathf.Abs(Tim.body.pos.x - pos.x) > 0.45f || Mathf.Abs(Tim.body.pos.y - pos.y) > 0.6f || Combat.Near > 0) return;
+            if (_left || Tim.state == Player.State.Dead) return;
+            if (Combat.Near > 0) { Sfx.I?.Play("ui_refuse", 0.6f, 1f, 0f); return; }       // not with a fight behind his back
             _left = true;
             Game.I.LeaveBiome(level.Biome.next.Length > _which ? level.Biome.next[_which] : "home");
         }
