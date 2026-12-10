@@ -13,7 +13,7 @@ namespace Kitchen
 
         SpriteRenderer _fly, _tongue;
         Vector2 _flyCenter;
-        float _flyT, _tongueT = -1f, _nextLick, _cooldown, _hopT;
+        float _flyT, _tongueT = -1f, _nextLick, _hopT;
         Effect _puff, _cloud;
         DangerShape _stripe, _stripeBack;   // garnished: breathes out of both cheeks, behind its back is no longer safe
         Effect _cloudBack;
@@ -22,7 +22,7 @@ namespace Kitchen
 
         public const float CloudLength = 2.7f;    // 1.5 x Tim height (1.8)
         public const float DamageWindow = 0.3f;
-        public const float CloudFade = 1.0f;
+        public const float CloudFade = 0.6f;
 
         protected override float PrePopTime => 0.05f;   // the offended puff before the pop, short so the kill reads at once
         protected override string PrePopAnim => "spore-toad_death";
@@ -180,8 +180,8 @@ namespace Kitchen
             CloudSpan(out _cloudX0, out _cloudX1);
             var surf = body.ground ?? Arena.I.SurfaceBelow(body.pos.x, body.pos.y + 0.1f);
             float top = surf != null ? surf.Top : body.pos.y;
-            _stripe = Telegraphs.I?.Stripe(_cloudX0, _cloudX1, top);
-            if (elite) { Back(out float b0, out float b1); _stripeBack = Telegraphs.I?.Stripe(b0, b1, top); }
+            _stripe = Telegraphs.I?.Stripe(_cloudX0, _cloudX1, top, surf);
+            if (elite) { Back(out float b0, out float b1); _stripeBack = Telegraphs.I?.Stripe(b0, b1, top, surf); }
         }
 
         void Back(out float x0, out float x1) { x0 = 2f * body.pos.x - _cloudX1; x1 = 2f * body.pos.x - _cloudX0; }
@@ -231,12 +231,13 @@ namespace Kitchen
             if (live && !_hitDone)
             {
                 // a little narrower than the stripe: Tim's body may overlap its edge, standing beside it is safe
-                var r = new Rect(_cloudX0 + 0.25f, body.pos.y, _cloudX1 - _cloudX0 - 0.5f, 1.7f);
+                float reach = (CloudLength - 0.5f) * Mathf.Clamp01(0.4f + stateT / 0.12f * 0.6f);   // the hit grows with the drawn cloud
+                var r = new Rect(facing > 0 ? _cloudX0 + 0.25f : _cloudX1 - 0.25f - reach, body.pos.y, reach, 1.7f);
                 if (HitTim(r, data.attack) != HitResult.Ignored) _hitDone = true;
                 if (elite && !_hitDone)
                 {
-                    Back(out float b0, out float b1);
-                    if (HitTim(new Rect(b0 + 0.25f, body.pos.y, b1 - b0 - 0.5f, 1.7f), data.attack) != HitResult.Ignored) _hitDone = true;
+                    r.x = 2f * body.pos.x - r.xMax;
+                    if (HitTim(r, data.attack) != HitResult.Ignored) _hitDone = true;
                 }
             }
             if (!live && LastDamageWindowEnd < 0f)

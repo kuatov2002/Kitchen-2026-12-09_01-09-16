@@ -69,7 +69,7 @@ MonoBehaviour:
   mercyHp: 40
   mercySpacing: 0.8
   stunnedMagnetRange: 3.4
-  stunnedLunge: 1.1
+  stunnedLunge: 1.4
   runMagnetRange: 2.7
   runLunge: 0.8
   airHitHang: 1.5

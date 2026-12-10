@@ -120,7 +120,7 @@ namespace Kitchen
 
         void ShowControls()
         {
-            if (_bongLabel) _bongLabel.text = GameSettings.BongToggle ? "«Бонг»: нажми — закрыться сковородой, ещё раз — опустить" : "«Бонг»: держи — закрыться сковородой";
+            if (_bongLabel) _bongLabel.text = GameSettings.BongToggle ? "«Бонг»: нажми — поднять щит, ещё раз — опустить" : "«Бонг»: держи — закрыться сковородой";
             list.gameObject.SetActive(false);
             _controls.SetActive(true);
         }
@@ -148,7 +148,7 @@ namespace Kitchen
                 d => GameSettings.DamageTakenMult = Mathf.Clamp(GameSettings.DamageTakenMult + d * 0.25f, 0.25f, 1.5f));
             AddRow(() => "«Бонг»: " + (GameSettings.BongToggle ? "нажать, чтобы поднять и опустить" : "держать кнопку"),
                 d => GameSettings.BongToggle = !GameSettings.BongToggle, () => GameSettings.BongToggle = !GameSettings.BongToggle);
-            AddRow(() => "«Без пригорания»: " + (GameSettings.NoBurn ? "урон меньше на " + Mathf.RoundToInt(GameSettings.NoBurnResist * 100f) + "%, после каждой смерти — ещё на 2%" : "выключено (снижает урон)"),
+            AddRow(() => "«Без пригорания»: " + (GameSettings.NoBurn ? "урон меньше на " + Mathf.RoundToInt(GameSettings.NoBurnResist * 100f) + "%, после каждой смерти — ещё на 2%" : "выключено (убавит урон на " + Mathf.RoundToInt(GameSettings.NoBurnResist * 100f) + "%)"),
                 d => GameSettings.NoBurn = !GameSettings.NoBurn, () => GameSettings.NoBurn = !GameSettings.NoBurn);
             AddRow(() => "«Без пригорания» уменьшает урон не больше чем на " + Mathf.RoundToInt(GameSettings.NoBurnCap * 100f) + "%",
                 d => GameSettings.NoBurnCap = Mathf.Clamp(GameSettings.NoBurnCap + d * 0.1f, 0.2f, 0.8f));

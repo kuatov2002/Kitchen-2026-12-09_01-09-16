@@ -63,19 +63,30 @@ namespace Kitchen
         }
 
         /// <summary>Thin stripe along the top edge of a platform from x0 to x1.</summary>
-        public DangerShape Stripe(float x0, float x1, float top)
+        public DangerShape Stripe(float x0, float x1, float top, Solid on = null)
         {
+            Clip(ref x0, ref x1, on);
             var d = Get(); d.column = false;
             Place(d, new Rect(x0, top - 0.03f, x1 - x0, stripeHeight), 26);
             Set(d, 1f, 0.3f, 0f, 1f, 0f);
             return d;
         }
 
+        /// <summary>A mark lies on its platform: not on the room's walls and not on the air past the edge.</summary>
+        public static void Clip(ref float x0, ref float x1, Solid on)
+        {
+            float lo = RoomLayout.RoomMinX, hi = RoomLayout.RoomMaxX;
+            if (on != null) { lo = Mathf.Max(lo, on.rect.xMin); hi = Mathf.Min(hi, on.rect.xMax); }
+            x0 = Mathf.Clamp(x0, lo, hi - 0.1f); x1 = Mathf.Clamp(x1, x0 + 0.1f, hi);
+        }
+
         /// <summary>Wide translucent vertical column (35–40% opacity) from y0 up to y1.</summary>
         public DangerShape Column(float x, float width, float y0, float y1)
         {
             var d = Get(); d.column = true;
-            Place(d, new Rect(x - width * 0.5f, y0, width, y1 - y0), 6);
+            float x0 = x - width * 0.5f, x1 = x + width * 0.5f;
+            Clip(ref x0, ref x1, null);
+            Place(d, new Rect(x0, y0, x1 - x0, y1 - y0), 11);   // in front of the gate (10): it hid the column in the corner
             Set(d, columnAlpha, 0.08f, 1f, 0.6f, 0f);
             return d;
         }

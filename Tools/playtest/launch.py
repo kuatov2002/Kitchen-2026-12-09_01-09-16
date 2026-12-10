@@ -70,6 +70,9 @@ def main():
     ap.add_argument("--seed", type=int, default=100)
     a = ap.parse_args()
     personas = [p.strip() for p in a.personas.split(",") if p.strip()]
+    free = shutil.disk_usage(stand.REC).free / 2**30
+    if a.cmd == "start" and free < 3:
+        raise SystemExit(f"на диске {free:.1f} ГБ, раунду нужно 3: при полном диске игры встают посреди хода")
     if a.cmd == "close":
         for p in personas:
             st = close_session(f"{a.round}-{p}")

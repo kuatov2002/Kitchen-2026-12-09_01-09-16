@@ -25,7 +25,7 @@ namespace Kitchen
         public int wallDir;          // -1/+1 when blocked horizontally this frame
         public Solid wallSolid;
         public bool collide = true;
-        public float FootHalf => size.x * 0.25f;   // standing needs the middle of the body over the edge, not a corner
+        public const float FootHalf = 0.15f;   // standing needs the middle of the body over the edge, not a corner
         public bool passOneWay;      // never lands on shelves (moles live in the floor)
 
         public Rect Rect => new(pos.x - size.x * 0.5f, pos.y, size.x, size.y);
@@ -102,7 +102,7 @@ namespace Kitchen
             }
         }
 
-        static bool Stands(Body b, Solid s) => b.pos.x + b.FootHalf > s.rect.xMin && b.pos.x - b.FootHalf < s.rect.xMax;
+        static bool Stands(Body b, Solid s) => b.pos.x + Body.FootHalf > s.rect.xMin && b.pos.x - Body.FootHalf < s.rect.xMax;
 
         bool Free(float x, Body b, Solid except)
         {

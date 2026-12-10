@@ -215,6 +215,7 @@ namespace Kitchen.EditorTools
             Array.Resize(ref amb, amb.Length - xf);
             d["ambient_cellar"] = amb;
             d["counter_ready"] = Mix((Metal(1320f, 0.35f, new[] { 1f, 2.01f, 3.02f }, new[] { 1f, 0.5f, 0.25f }, new[] { 0.14f, 0.08f, 0.04f }), 0.8f, 0f), (Env(Sweep(0.09f, 900f, 2400f), Decay(0.05f)), 0.4f, 0f));
+            d["fed_up"] = Mix((Env(Svf(Noise(0.22f), 900f, 380f, 0.8f, 1), Decay(0.07f, 0.012f)), 0.9f, 0f), (Env(Sweep(0.2f, 150f, 95f, 1f, 1), Decay(0.08f, 0.01f)), 0.6f, 0f));
             d["elite_in"] = Mix((Env(Sweep(0.18f, 392f, 392f, 1f, 1), Decay(0.1f, 0.003f)), 0.6f, 0f), (Env(Sweep(0.18f, 466f, 466f, 1f, 1), Decay(0.1f, 0.003f)), 0.6f, 0.14f), (Env(Sweep(0.5f, 311f, 311f, 1f, 1), Decay(0.22f, 0.003f)), 0.7f, 0.28f));
             return d;
         }

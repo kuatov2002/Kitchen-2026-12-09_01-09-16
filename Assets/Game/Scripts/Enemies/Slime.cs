@@ -7,7 +7,7 @@ namespace Kitchen
     /// lies as a pancake for 0.6 s (punish). Light: flies back from hits.</summary>
     public class Slime : Enemy
     {
-        float _targetX, _targetY, _leapT, _leapDur, _cooldown, _sniffLeft, _hopPhase;
+        float _targetX, _targetY, _leapT, _leapDur, _sniffLeft, _hopPhase;
         int _truffle;
         DangerShape _column;
         bool _landHit;
@@ -109,8 +109,10 @@ namespace Kitchen
             float top = surf != null ? surf.Top : 0f;
             _lockX = x; _lockSurf = surf;
             float half = body.size.x * 0.6f;
-            if (_footprint == null) _footprint = Telegraphs.I.Stripe(x - half, x + half, top);
-            else Telegraphs.I.Place(_footprint, new Rect(x - half, top - 0.03f, half * 2f, Telegraphs.I.stripeHeight), 26);
+            float x0 = x - half, x1 = x + half;
+            Telegraphs.Clip(ref x0, ref x1, surf);
+            if (_footprint == null) _footprint = Telegraphs.I.Stripe(x0, x1, top, surf);
+            else Telegraphs.I.Place(_footprint, new Rect(x0, top - 0.03f, x1 - x0, Telegraphs.I.stripeHeight), 26);
         }
 
         void Windup(float dt)
@@ -134,9 +136,9 @@ namespace Kitchen
             var surf = _lockSurf;
             _targetY = surf != null ? surf.Top : 0f;
             float dx = _targetX - body.pos.x, dy = _targetY - body.pos.y;
-            _leapDur = Mathf.Clamp(0.32f + Mathf.Abs(dx) * 0.025f + Mathf.Max(0f, dy) * 0.035f, 0.32f, 0.46f);
+            _leapDur = Mathf.Clamp(0.32f + Mathf.Abs(dx) * 0.025f + Mathf.Max(0f, dy) * 0.035f, 0.32f, dy > 3f ? 0.54f : 0.46f);   // the top shelf needs a higher arc to come down on it
             const float g = 52f;
-            body.vel = new Vector2(dx / _leapDur, (dy + 0.5f * g * _leapDur * _leapDur) / _leapDur);
+            body.vel = new Vector2(dx / _leapDur, (dy + 0.5f * g * _leapDur * _leapDur) / _leapDur + g / 120f);   // + half a frame of gravity: the fixed step falls that much short
             // leaping down off a shelf: fall through shelves to the marked floor, never back onto the shelf it left
             if (dy < -0.5f) { body.ignore = body.ground; body.ignoreTimer = _leapDur + 0.2f; body.passOneWay = surf != null && surf.isFloor; }
             body.grounded = false; _leapT = 0f; _landHit = false;

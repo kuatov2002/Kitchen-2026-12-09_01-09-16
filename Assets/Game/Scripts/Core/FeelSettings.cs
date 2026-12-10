@@ -87,7 +87,7 @@ namespace Kitchen
         public float mercySpacing = 0.8f;
         [Header("Stunned target")]
         public float stunnedMagnetRange = 3.4f;   // soft pull toward a stunned enemy
-        public float stunnedLunge = 1.1f;
+        public float stunnedLunge = 1.4f;
         public float runMagnetRange = 2.7f;       // stick held toward an enemy just out of reach
         public float runLunge = 0.8f;
         public float airHitHang = 1.5f;

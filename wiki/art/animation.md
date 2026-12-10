@@ -103,6 +103,7 @@ tier: supporting
 | `truffle-slime_notice`, `_windup`, `_leap`, `_pancake`, `_hurt` | собраны из кадров принятого `hop` | Отдельные позы: сжатие перед прыжком, растяжение в полёте, лепёшка, удар |
 | `spore-toad_notice`, `_deflate`, `_hurt`, `_death` | собраны из принятых `idle`, `inflate`, `release` | Обиженное надувание щёк, сдувание, проседание от удара, поза смерти |
 | `moss-mole_dig`, `_notice`, `_burrow`, `_mound`, `_emerge`, `_stunned`, `_hurt` | 1–4 кадра, плоские формы | Весь крот — заглушка |
+| `garnish`, `clod` (спрайты) | — | Веточка петрушки элиты поверх любого врага; ком земли крота |
 | `vfx_pop-cloud`, `vfx_dust`, `vfx_stun-stars`, `vfx_spore-cloud`, `vfx_spore-puff`, `vfx_dirt` | 4–7 кадров | Облачко смерти, пыль, звёзды оглушения, облако и облачко спор, комья земли |
 
 Контур заглушек Тима — 14 px при кадре 512 (3 px на Steam Deck).

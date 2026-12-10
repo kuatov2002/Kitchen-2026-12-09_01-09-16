@@ -411,6 +411,35 @@ public class CombatTests : InputTestFixture
         Assert.Less(Tim.hp, hp, e.data.id + " never hit Tim standing at " + at);
     }
 
+    /// <summary>Playtest round 4: the leap to the top shelf peaked just below it, so the slime dropped onto the shelf under the mark.</summary>
+    [UnityTest]
+    public IEnumerator Slime_LandsOnTheMarkedTopShelf()
+    {
+        yield return Boot();
+        Dir.ManualMode(new Vector2(-10f, RoomLayout.ShelfHigh.yMax));
+        yield return Frames(5);
+        Tim.SetInvulnUntil(999f);
+        var e = Dir.Spawn(DataBy(0), new Vector2(-6f, 0f), -1);
+        for (int i = 0; i < 900 && e.stateName != "punish"; i++) yield return null;
+        Assert.AreEqual(RoomLayout.ShelfHigh.yMax, e.body.pos.y, 0.05f);
+    }
+
+    [UnityTest]
+    public IEnumerator Drop_PressedInASwingsRecoveryIsNotLost()
+    {
+        yield return Boot();
+        Dir.ManualMode(new Vector2(-9f, RoomLayout.ShelfLow.yMax));
+        yield return Frames(5);
+        yield return Tap(_pad.buttonWest);
+        yield return Frames(15);
+        Set(_pad.leftStick, Vector2.down, queueEventOnly: true);
+        yield return Frames(1);
+        yield return Tap(_pad.buttonSouth);
+        yield return Frames(40);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+        Assert.AreEqual(0f, Tim.body.pos.y, 0.05f);
+    }
+
     [UnityTest]
     public IEnumerator Mole_HitOnTheMoundIsAnsweredButDoesNoDamage()
     {
@@ -989,8 +1018,12 @@ public class CombatTests : InputTestFixture
         Tim.body.pos.x = -3f;
         for (int i = 0; i < 40 && Tim.state != Player.State.Move; i++) yield return null;
         Tim.body.pos.x = -3f;
+        Set(_pad.leftStick, Vector2.left, queueEventOnly: true);   // still holding the roll's direction, away from the attacker
+        yield return Frames(1);
         yield return Tap(_pad.buttonWest);
-        yield return Frames(30);
+        yield return Frames(12);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+        yield return Frames(20);
         Assert.AreEqual(1, Tim.CounterCount);
         Assert.AreEqual(9999f - Tim.counter.damage * FeelSettings.I.rollCounterMult, e.hp, 0.1f);
         Assert.IsFalse(Tim.CounterReady, "one answer per defence");
@@ -1071,6 +1104,20 @@ public class CombatTests : InputTestFixture
         for (int i = 0; i < 120 && e.stateName != "punish"; i++) yield return null;
         Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
         Assert.AreEqual(hp, Tim.hp, "walked out of the mark and was not hit");
+    }
+
+    /// <summary>Playtest round 4: X-X-X kept every toad stunned until it died, it never attacked once.</summary>
+    [UnityTest]
+    public IEnumerator FedUp_MashingOpensAToadOnceThenItAnswers()
+    {
+        yield return Boot();
+        Dir.ManualMode(new Vector2(-1f, 0f));
+        var e = Dir.Spawn(DataBy(1), new Vector2(1.2f, 0f), -1);
+        e.Alert();
+        float hp = Tim.hp;
+        for (int i = 0; i < 400 && Tim.hp >= hp && !e.dead; i++) { if (i % 10 == 0) Down(_pad.buttonWest); if (i % 10 == 5) Up(_pad.buttonWest); yield return null; }
+        Up(_pad.buttonWest);
+        Assert.Less(Tim.hp, hp, "the toad got its answer in");
     }
 
     [UnityTest]

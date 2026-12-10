@@ -184,8 +184,8 @@ namespace Kitchen
         {
             if (!CounterReady || GameTime.Now < _nextTwinkle) return;
             _nextTwinkle = GameTime.Now + 0.16f;
-            fx.Glint(0.06f);
-            var s = Fx.I?.Spawn("vfx_impact", Center + new Vector2(facing * 0.35f, 0.75f), Random.Range(0f, 360f), 0.35f, 1, 46);
+            // only a spark on the pan: a flash of the whole body reads as a hit taken
+            var s = Fx.I?.Spawn("vfx_impact", Center + new Vector2(facing * 0.35f, 0.75f), Random.Range(0f, 360f), 0.6f, 1, 46);
             if (s != null) s.follow = transform;
             if (s != null) s.followOffset = new Vector2(facing * 0.35f, 1.55f);
         }
@@ -362,12 +362,19 @@ namespace Kitchen
             if (x != 0) facing = x;
             else if (NearestInFront(_atkMagnet(i)) == null) { facing = -facing; if (NearestInFront(_atkMagnet(i)) == null) facing = -facing; }   // neutral stick: swing at the enemy behind
             _atk = combo[i]; _damageMult = 1f;
-            bool answer = CounterReady && counter, up = (UpHeld || _pressUp) && toss;
+            // the answer goes to the attacker even when the stick still points where the roll went; out of reach it is kept, not wasted
+            bool answer = CounterReady && counter;
+            if (answer)
+            {
+                int was = facing;
+                if (_counterTarget && _counterTarget.Targetable) facing = _counterTarget.body.pos.x >= body.pos.x ? 1 : -1;
+                if (NearestInFront(F.counterRange) == null) { facing = was; answer = NearestInFront(F.counterRange) != null; }
+            }
+            bool up = (UpHeld || _pressUp) && toss;
             _pressUp = false;
             if (answer)
             {
                 _atk = counter; i = 2; _damageMult = _counterMult; _counterUntil = -99f; CounterCount++;
-                if (x == 0 && _counterTarget && _counterTarget.Targetable) facing = _counterTarget.body.pos.x >= body.pos.x ? 1 : -1;
             }
             else if (up) { _atk = toss; i = 1; }   // the string goes on with the heavy: toss, then bat it into the others
             state = State.Attack; stateT = 0f; comboIndex = i; _attackFromAir = !body.grounded; _contactReal = -1f;
@@ -430,7 +437,7 @@ namespace Kitchen
             // the lock after contact counts real time from the contact, through the freeze: a freeze never adds to it
             if (active && _contactReal >= 0f && GameTime.RealNow - _contactReal >= _atk.activeMs / 1000f - 0.0005f) active = false;
             bool afterContact = !active && stateT + dt * 0.5f >= hitT;
-            if (!active && !afterContact && x != 0 && x != facing) { facing = x; Log("turn"); }
+            if (!active && !afterContact && _atk != counter && x != 0 && x != facing) { facing = x; Log("turn"); }
             // down + X pressed "together" often reads X a frame or two before the stick: an air swing still becomes a plop
             if (_attackFromAir && !body.grounded && DownHeld && stateT <= F.plopLateDown && HeightAboveGround() >= F.plopMinHeight) { StartPlop(); return; }
             if (body.grounded) body.vel.x = stateT <= _lungeEnd ? facing * _lungeSpeed : 0f;
@@ -478,6 +485,14 @@ namespace Kitchen
             // X with Y still held is a swing out of the guard: only a new press of Y cancels it back
             _bongHeldIntoSwing &= state == State.Attack && BongWanted;
             if (BongWanted && !_bongHeldIntoSwing && body.grounded && state != State.Bong) { StartBong(); return true; }
+            if (Buffered(_jumpT, F.jumpBuffer) && DownHeld && body.grounded && body.ground != null && body.ground.oneWay)
+            {
+                _bongToggleOn = false;
+                state = State.Move; stateT = 0f;
+                DropThrough();
+                PlayAnim("tim_jump-fall");
+                return true;
+            }
             if (Buffered(_jumpT, F.jumpBuffer) && !DownHeld && CanJumpNow)
             {
                 _bongToggleOn = false;

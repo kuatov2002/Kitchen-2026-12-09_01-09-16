@@ -7,7 +7,7 @@ namespace Kitchen
     /// 0.5 s, the mole jumps straight up. Stunned on the surface for 0.8 s after (punish). Light.</summary>
     public class Mole : Enemy
     {
-        float _dirtT, _rumbleT, _cooldown;
+        float _dirtT, _rumbleT;
         DangerShape _stripe;
         bool _hitDone;
         int _bursts;                 // garnished: undermines twice in a row

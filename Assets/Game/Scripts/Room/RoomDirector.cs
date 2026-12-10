@@ -116,9 +116,9 @@ namespace Kitchen
             // a wave without a scratch earns a harder one: the next wave brings an elite, a longer streak brings two and no waiting
             CleanStreak = tim.HurtCount == _hurtMark && _wavesThisLife > 0 ? CleanStreak + 1 : 0;
             _hurtMark = tim.HurtCount; _wavesThisLife++;
-            _elites = earnElites ? Mathf.Min(CleanStreak, 2) : 0;
+            _elites = earnElites ? Mathf.Min(CleanStreak, 2 + Mathf.Min(cycle, 1)) : 0;
             _arriving.Clear(); _late.Clear(); _lateT = 0f;
-            foreach (var s in w.spawns) if (s.late && CleanStreak < 2) _late.Add(s);
+            foreach (var s in w.spawns) if (s.late && (cycle == 0 || CleanStreak < 3)) _late.Add(s);   // all at once only for someone on the second lap
             Announce(w.spawns.FindAll(s => !_late.Contains(s)));
             Sfx.I?.Play("wave_start", 0.6f);
             WaveStarted?.Invoke(waveIndex);
@@ -162,7 +162,7 @@ namespace Kitchen
 
         void TickArrival(float dt)
         {
-            // a locked room: whoever has not noticed Tim does so a second after arriving, nobody waits for him to walk up
+            // a locked room: whoever has not noticed Tim does so right after arriving, nobody waits for him to walk up
             if (_alertT > 0f && (_alertT -= dt) <= 0f) foreach (var e in Combat.Enemies) e.Alert();
             if (_arriving.Count == 0) return;
             _arriveT += dt; _puffT -= dt;
@@ -170,7 +170,7 @@ namespace Kitchen
             {
                 foreach (var a in _arriving) Spawn(a.data, a.pos, a.facing, a.elite);
                 _arriving.Clear();
-                _alertT = 1f;
+                _alertT = 0.6f;
                 return;
             }
             if (_puffT > 0f) return;
