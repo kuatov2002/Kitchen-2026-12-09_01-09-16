@@ -48,7 +48,7 @@ namespace Kitchen
             bg.transform.SetParent(crt, false);
             var brt = (RectTransform)bg.transform;
             brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0.5f); brt.anchoredPosition = new Vector2(0, -20); brt.sizeDelta = new Vector2(1180, 1010);
-            bg.GetComponent<Image>().color = new Color(0.12f, 0.07f, 0.13f, 0.96f);
+            bg.GetComponent<Image>().color = new Color(0.12f, 0.07f, 0.13f, 1f);
             var stick = PadIcons.Make(PadIcons.Shape.Stick, PadIcons.Cream);
             var down = PadIcons.Make(PadIcons.Shape.StickDown, PadIcons.Cream);
             Sprite Face(Color c) => PadIcons.Make(PadIcons.Shape.Face, c);
@@ -132,8 +132,10 @@ namespace Kitchen
         {
             AddRow(() => "Вернуться в бой", null, Close);
             AddRow(() => "Управление геймпадом", null, ShowControls);
-            AddRow(() => "Тряска экрана, вспышки и вибрация: " + (GameSettings.ShakeAndFlash ? "включены" : "выключены"),
+            AddRow(() => "Тряска экрана и вспышки: " + (GameSettings.ShakeAndFlash ? "включены" : "выключены"),
                 d => GameSettings.ShakeAndFlash = !GameSettings.ShakeAndFlash, () => GameSettings.ShakeAndFlash = !GameSettings.ShakeAndFlash);
+            AddRow(() => "Вибрация геймпада: " + (GameSettings.Vibration ? "включена" : "выключена"),
+                d => GameSettings.Vibration = !GameSettings.Vibration, () => GameSettings.Vibration = !GameSettings.Vibration);
             AddRow(() => "Замах врагов длиннее: ×" + GameSettings.TelegraphMult.ToString("0.##"),
                 d => GameSettings.TelegraphMult = Step(GameSettings.TelegraphSteps, GameSettings.TelegraphMult, d), () => GameSettings.TelegraphMult = Step(GameSettings.TelegraphSteps, GameSettings.TelegraphMult, 1));
             AddRow(() => "Скорость игры: " + Mathf.RoundToInt(GameSettings.GameSpeed * 100f) + "%",
@@ -142,9 +144,9 @@ namespace Kitchen
                 d => GameSettings.DamageTakenMult = Mathf.Clamp(GameSettings.DamageTakenMult + d * 0.25f, 0.25f, 1.5f), null);
             AddRow(() => "«Бонг»: " + (GameSettings.BongToggle ? "нажать, чтобы поднять и опустить" : "держать кнопку"),
                 d => GameSettings.BongToggle = !GameSettings.BongToggle, () => GameSettings.BongToggle = !GameSettings.BongToggle);
-            AddRow(() => "Режим «Без пригорания»: " + (GameSettings.NoBurn ? "включён, сопротивление урону " + Mathf.RoundToInt(GameSettings.NoBurnResist * 100f) + "%" : "выключен"),
+            AddRow(() => "«Без пригорания»: " + (GameSettings.NoBurn ? "урон меньше на " + Mathf.RoundToInt(GameSettings.NoBurnResist * 100f) + "%, после каждой смерти — ещё на 2%" : "выключено"),
                 d => GameSettings.NoBurn = !GameSettings.NoBurn, () => GameSettings.NoBurn = !GameSettings.NoBurn);
-            AddRow(() => "Потолок сопротивления «Без пригорания»: " + Mathf.RoundToInt(GameSettings.NoBurnCap * 100f) + "%",
+            AddRow(() => "«Без пригорания» уменьшает урон не больше чем на " + Mathf.RoundToInt(GameSettings.NoBurnCap * 100f) + "%",
                 d => GameSettings.NoBurnCap = Mathf.Clamp(GameSettings.NoBurnCap + d * 0.1f, 0.2f, 0.8f), null);
             AddRow(() => "Начать комнату заново", null, () => { Close(); RoomDirector.I?.Restart(); });
             Refresh();
@@ -227,13 +229,15 @@ namespace Kitchen
                 return;
             }
             if (inp.interact.WasPressedThisFrame()) { Close(); return; }
-            var m = inp.Move;
+            var m = inp.menuDpad.ReadValue<Vector2>();
+            if (m.sqrMagnitude < 0.2f) m = inp.Move;
             _navCooldown -= GameTime.RealDelta;
-            if (m.sqrMagnitude < 0.2f) _navCooldown = 0f;
+            if (m.sqrMagnitude < 0.2f || inp.menuDpad.WasPressedThisFrame()) _navCooldown = 0f;   // a fresh d-pad press never waits for the stick's repeat
             if (_navCooldown <= 0f && m.sqrMagnitude >= 0.25f)
             {
                 _navCooldown = 0.22f;
-                if (Mathf.Abs(m.y) > Mathf.Abs(m.x)) { _sel = (_sel + (m.y < 0 ? 1 : -1) + _rows.Count) % _rows.Count; Sfx.I?.Play("ui_move", 0.5f, 1f, 0f); }
+                if (Mathf.Abs(m.y) > Mathf.Abs(m.x)) { _sel = Mathf.Clamp(_sel + (m.y < 0 ? 1 : -1), 0, _rows.Count - 1);   // no wrap: "restart" is not one press above "back to the fight"
+                    Sfx.I?.Play("ui_move", 0.5f, 1f, 0f); }
                 else if (_rows[_sel].change != null) { _rows[_sel].change(m.x > 0 ? 1 : -1); Sfx.I?.Play("ui_click", 0.6f, 1f, 0f); }
                 Refresh();
             }

@@ -35,9 +35,10 @@ namespace Kitchen
                     if (shape == Shape.Stick && Mathf.Abs(p.magnitude - 0.48f) < 0.06f) c = Ink;   // the stick's cap
                     if (shape == Shape.StickDown)
                     {
-                        // the cap pushed down, with a chevron pointing down
-                        if (Mathf.Abs((p - new Vector2(0f, -0.3f)).magnitude - 0.4f) < 0.06f) c = Ink;
-                        if (p.y > 0.08f && p.y < 0.62f && Mathf.Abs(Mathf.Abs(p.x) - (p.y - 0.12f) * 0.8f) < 0.07f) c = Ink;
+                        // a solid arrow pointing down
+                        bool shaft = Mathf.Abs(p.x) < 0.13f && p.y > -0.1f && p.y < 0.55f;
+                        bool head = p.y <= -0.02f && p.y > -0.58f && Mathf.Abs(p.x) < (p.y + 0.58f) * 0.8f;
+                        if (shaft || head) c = Ink;
                     }
                     if (shape == Shape.Menu && Mathf.Abs(p.x) < 0.42f && (Mathf.Abs(p.y) < 0.06f || Mathf.Abs(Mathf.Abs(p.y) - 0.24f) < 0.06f)) c = Ink;
                 }

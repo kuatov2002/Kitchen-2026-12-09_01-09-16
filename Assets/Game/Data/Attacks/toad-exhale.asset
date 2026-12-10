@@ -20,7 +20,7 @@ MonoBehaviour:
   elite: 0
   punishWindow: 1
   warnSfx: warn_toad
-  blockable: 0
+  blockable: 1
   damage: 18
   hitstopFrames: 6
   knockDistance: 0.9

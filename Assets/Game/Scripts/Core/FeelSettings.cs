@@ -70,6 +70,12 @@ namespace Kitchen
         public float plopDiveSpeed = 22f;
         public float plopStartHop = 2.5f;
         public float plopMinHeight = 0.8f;
+        public float plopLateDown = 0.08f;        // the stick may arrive this much after X
+        public float bongMinHold = 0.25f;         // a tapped Bong stays up this long
+        public float bongWalkOut = 0.25f;         // toggle mode: the stick held this long lowers the pan
+        [Header("Stunned target")]
+        public float stunnedMagnetRange = 3.4f;   // soft pull toward a stunned enemy
+        public float stunnedLunge = 1.1f;
         public float airHitHang = 1.5f;
         public float airHitboxDrop = 0.35f;      // air swings reach further down (the drawn arc does)          // upward speed kept after an air hit (units/s)        // below this a down + attack is a normal swing
         public float plopCancelFrom = 0.2f;       // plop landing recovery cancels into a swing or a roll

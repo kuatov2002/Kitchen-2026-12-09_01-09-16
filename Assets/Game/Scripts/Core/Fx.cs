@@ -147,7 +147,7 @@ namespace Kitchen
 
         public void Rumble(float low, float high, float time)
         {
-            if (!GameSettings.ShakeAndFlash) return;
+            if (!GameSettings.Vibration) return;
             float g = FeelSettings.I ? FeelSettings.I.rumbleGain : 1f;
             Rumbled?.Invoke(Mathf.Clamp01(low * g), Mathf.Clamp01(high * g), time);
             if (NoRealPads) return;

@@ -134,6 +134,187 @@ public class CombatTests : InputTestFixture
         Assert.AreEqual(-1, Tim.facing, "it went where the stick pointed when X was pressed");
     }
 
+    /// <summary>Playtest round 1: RT + stick left in the active window; the stick was back in neutral when the buffered
+    /// roll fired, so Tim rolled the way he faced, into the danger.</summary>
+    [UnityTest]
+    public IEnumerator Roll_BufferedGoesWhereTheStickPointedAtThePress()
+    {
+        yield return Boot();
+        yield return Frames(5);
+        yield return Tap(_pad.buttonWest);
+        yield return Frames(6);                              // the active window: the roll is buffered here
+        Set(_pad.leftStick, Vector2.left, queueEventOnly: true);
+        yield return Tap(_pad.rightTrigger);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+        for (int i = 0; i < 20 && Tim.state != Player.State.Roll; i++) yield return null;
+        Assert.AreEqual(Player.State.Roll, Tim.state);
+        Assert.AreEqual(-1, Tim.facing);
+    }
+
+    /// <summary>Playtest round 1: after mashing X the player pulled the stick to leave a mole's mark, and the queued swing held Tim there.</summary>
+    [UnityTest]
+    public IEnumerator Attack_StickBackAfterTheLastPressBeatsTheQueuedSwing()
+    {
+        yield return Boot();
+        yield return Frames(5);
+        yield return Tap(_pad.buttonWest);
+        yield return Tap(_pad.buttonWest);                  // a second swing is queued early in swing 1
+        int start = Tim.LastAttackStartFrame;
+        yield return Frames(8);                              // > 0.1 s after the last press
+        Set(_pad.leftStick, Vector2.left, queueEventOnly: true);
+        for (int i = 0; i < 20 && Tim.state == Player.State.Attack; i++) yield return null;
+        Assert.AreEqual(start, Tim.LastAttackStartFrame, "no second swing");
+        Assert.AreEqual(Player.State.Move, Tim.state);
+        Assert.AreEqual(-1, Tim.facing);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+    }
+
+    /// <summary>Playtest round 2: X one frame before the stick went down gave a plain air swing instead of the plop.</summary>
+    [UnityTest]
+    public IEnumerator Plop_XJustBeforeStickDownStillPlops()
+    {
+        yield return Boot();
+        yield return Frames(5);
+        Down(_pad.buttonSouth);
+        yield return Frames(16);
+        Up(_pad.buttonSouth);
+        Down(_pad.buttonWest);
+        yield return null;
+        Set(_pad.leftStick, Vector2.down, queueEventOnly: true);
+        yield return Frames(3);
+        Up(_pad.buttonWest);
+        Assert.AreEqual(Player.State.PlopDive, Tim.state);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+    }
+
+    [UnityTest]
+    public IEnumerator Snack_AtFullHealthKeepsTheBasket()
+    {
+        yield return Boot();
+        yield return Frames(5);
+        int before = Tim.snacks;
+        yield return Tap(_pad.leftTrigger);
+        yield return Frames(50);
+        Assert.AreEqual(before, Tim.snacks);
+    }
+
+    /// <summary>Playtest round 2: the heavy's knockback threw the stunned slime just past the pan, and the next swing hit air.</summary>
+    [UnityTest]
+    public IEnumerator Attack_ReachesTheEnemyTheHeavyHasJustStunned()
+    {
+        yield return Boot();
+        var e = Dummy("truffle-slime", -1.6f);
+        e.hp = 500f;
+        yield return Frames(5);
+        for (int i = 0; i < 160 && !(Tim.comboIndex == 2 && Tim.HitsLanded >= 3); i++) { if (i % 10 == 0) yield return Tap(_pad.buttonWest); else yield return null; }
+        int hits = Tim.HitsLanded;
+        Assert.GreaterOrEqual(hits, 3);
+        for (int i = 0; i < 80 && Tim.HitsLanded == hits; i++) { if (i % 10 == 0) yield return Tap(_pad.buttonWest); else yield return null; }
+        Assert.Greater(Tim.HitsLanded, hits, "the first swing after the heavy landed");
+        Assert.AreEqual(0, Tim.comboIndex);
+    }
+
+    /// <summary>Playtest round 2: A pressed early in a roll outlived the 0.15 s jump buffer and was lost.</summary>
+    [UnityTest]
+    public IEnumerator Jump_PressedEarlyInARollIsNotLost()
+    {
+        yield return Boot();
+        yield return Frames(5);
+        yield return Tap(_pad.rightTrigger, 1);
+        for (int i = 0; i < 10 && Tim.state != Player.State.Roll; i++) yield return null;
+        Down(_pad.buttonSouth);                              // > 0.2 s before the roll's cancel point
+        for (int i = 0; i < 30 && Tim.Grounded; i++) yield return null;
+        Up(_pad.buttonSouth);
+        Assert.IsFalse(Tim.Grounded, "the jump fired at the cancel point");
+        Assert.Greater(Tim.body.vel.y, 0f);
+    }
+
+    /// <summary>Playtest round 2: a tapped Bong dropped at once and the hit came 90 ms later.</summary>
+    [UnityTest]
+    public IEnumerator Bong_TapHoldsForAQuarterSecond()
+    {
+        yield return Boot();
+        yield return Frames(5);
+        yield return Tap(_pad.buttonNorth, 2);
+        yield return Frames(6);
+        Assert.AreEqual(Player.State.Bong, Tim.state);
+        yield return Frames(12);
+        Assert.AreEqual(Player.State.Move, Tim.state);
+    }
+
+    /// <summary>Playtest round 2: waves popped in on one frame, sometimes inside Tim.</summary>
+    [UnityTest]
+    public IEnumerator Wave_AnnouncesItselfAndNeverAppearsOnTim([Values(0, 3)] int wave, [Values(-9f, 2f, 5.5f)] float timX)
+    {
+        yield return Boot();
+        Dir.ManualMode(new Vector2(timX, 0f));
+        yield return Frames(2);
+        Dir.SetAutoWaves(wave);
+        Assert.AreEqual(0, Combat.Enemies.Count);
+        yield return Frames(30);
+        Assert.AreEqual(0, Combat.Enemies.Count, "0.5 s of warning at least");
+        for (int i = 0; i < 20 && Combat.Enemies.Count == 0; i++) yield return null;
+        Assert.AreEqual(wave == 0 ? 3 : 4, Combat.Enemies.Count);
+        foreach (var e in Combat.Enemies)
+            if (e.body.pos.y < 0.5f) Assert.GreaterOrEqual(Mathf.Abs(e.body.pos.x - Tim.body.pos.x), 2.8f, e.data.id);
+    }
+
+    /// <summary>Playtest round 2: with the toggled Bong up, the stick seemed dead.</summary>
+    [UnityTest]
+    public IEnumerator Bong_ToggledIsLoweredByHoldingTheStick()
+    {
+        yield return Boot();
+        GameSettings.BongToggle = true;
+        yield return Frames(5);
+        yield return Tap(_pad.buttonNorth);
+        yield return Frames(30);
+        Assert.AreEqual(Player.State.Bong, Tim.state);
+        Set(_pad.leftStick, Vector2.left, queueEventOnly: true);
+        yield return Frames(6);
+        Assert.AreEqual(Player.State.Bong, Tim.state, "a short tilt only turns the pan");
+        Assert.AreEqual(-1, Tim.facing);
+        yield return Frames(20);
+        Assert.AreEqual(Player.State.Move, Tim.state);
+        Assert.Less(Tim.body.vel.x, 0f);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+        GameSettings.ResetDefaults();
+    }
+
+    /// <summary>Playtest round 2: a slime on the shelf marked the floor under it and then landed back on the shelf.</summary>
+    [UnityTest]
+    public IEnumerator Slime_LeapingOffAShelfLandsOnTheMarkedFloor()
+    {
+        yield return Boot();
+        Dir.ManualMode(new Vector2(-8.2f, 0f));
+        var slime = Dir.room.waves[0].spawns[0].enemy;
+        var e = Dir.Spawn(slime, new Vector2(-9f, RoomLayout.ShelfLow.yMax), 1);
+        Tim.SetInvulnUntil(999f);
+        for (int i = 0; i < 400 && e.stateName != "attack"; i++) yield return null;
+        Assert.AreEqual("attack", e.stateName);
+        for (int i = 0; i < 90 && e.stateName == "attack"; i++) yield return null;
+        Assert.AreEqual(0f, e.body.pos.y, 0.05f);
+    }
+
+    /// <summary>Playtest round 2: with the stick held right the pause menu ignored the d-pad.</summary>
+    [UnityTest]
+    public IEnumerator Pause_DpadWorksWhileTheStickIsHeld()
+    {
+        yield return Boot();
+        var menu = Object.FindFirstObjectByType<PauseMenu>();
+        Set(_pad.leftStick, Vector2.right, queueEventOnly: true);
+        yield return Frames(3);
+        yield return Tap(_pad.startButton);
+        yield return Frames(3);
+        Assert.IsTrue(menu.IsOpen);
+        yield return Tap(_pad.dpad.down);
+        yield return Frames(3);
+        yield return Tap(_pad.buttonSouth);
+        yield return Frames(2);
+        Assert.IsTrue(menu.ControlsOpen, "one press down from the top row is the controls screen");
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+        menu.Close();
+    }
+
     [UnityTest]
     public IEnumerator Snack_PressedDuringARollIsNotLost()
     {

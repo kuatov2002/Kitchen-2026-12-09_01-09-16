@@ -58,7 +58,7 @@ namespace Kitchen
             visual.localPosition = offset;
 
             float flash = 0f;
-            if (GameTime.RealNow < _flashUntil) flash = GameSettings.ShakeAndFlash ? 1f : 0.35f;
+            if (GameTime.RealNow < _flashUntil) flash = GameSettings.ShakeAndFlash ? 1f : 0f;
             else if (GameTime.RealNow < _glintUntil) flash = 0.35f;
             renderer.GetPropertyBlock(_mpb);
             _mpb.SetFloat(FlashId, flash);

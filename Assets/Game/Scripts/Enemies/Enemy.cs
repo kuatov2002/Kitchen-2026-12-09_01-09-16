@@ -22,6 +22,7 @@ namespace Kitchen
 
         // hit reaction
         protected float hitstunLeft, stunLeft;
+        public bool Stunned => stunLeft > 0f;
         float _knockDist, _knockTime, _knockT, _knockDir;
         Effect _stars;
         float _deathT;

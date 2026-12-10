@@ -15,7 +15,7 @@ MonoBehaviour:
   id: spore-toad
   hp: 64
   weight: 1
-  moveSpeed: 1.6
+  moveSpeed: 2.6
   noticeRange: 7
   attackRange: 3.1
   bodySize: {x: 1.5, y: 1.25}

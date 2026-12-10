@@ -57,6 +57,9 @@ namespace Kitchen
             if (!b.collide) { b.pos += delta; return; }
             // X
             b.pos.x += delta.x;
+            // two passes: a fast body (a roll) can enter two abutting walls at once; the first one looks wedged until the second
+            // has pushed the body out, so only a body still wedged on the second pass goes on top
+            for (int pass = 0; pass < 2; pass++)
             foreach (var s in solids)
             {
                 if (s.oneWay) continue;
@@ -71,7 +74,7 @@ namespace Kitchen
                 bool leftFree = Free(leftX, b, s), rightFree = Free(rightX, b, s);
                 if (leftFree && (fromLeft <= fromRight || !rightFree)) { b.pos.x = leftX; b.wallDir = 1; }
                 else if (rightFree) { b.pos.x = rightX; b.wallDir = -1; }
-                else { b.pos.y = s.rect.yMax; continue; }
+                else { if (pass == 1) b.pos.y = s.rect.yMax; continue; }
                 b.wallSolid = s;
             }
             b.pos.x = Mathf.Clamp(b.pos.x, bounds.xMin + b.size.x * 0.5f, bounds.xMax - b.size.x * 0.5f);

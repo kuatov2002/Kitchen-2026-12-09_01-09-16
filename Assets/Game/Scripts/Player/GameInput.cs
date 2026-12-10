@@ -8,7 +8,7 @@ namespace Kitchen
     public class GameInput
     {
         public readonly InputActionMap map;
-        public readonly InputAction move, jump, attack, special, roll, utensil1, utensil2, snack, interact, mapView, pause;
+        public readonly InputAction move, menuDpad, jump, attack, special, roll, utensil1, utensil2, snack, interact, mapView, pause;
 
         public GameInput()
         {
@@ -18,6 +18,8 @@ namespace Kitchen
             move.AddBinding("<Gamepad>/dpad");
             move.AddCompositeBinding("2DVector").With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s")
                 .With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
+            // the menu reads the d-pad on its own: inside "Move" a held stick outweighs it
+            menuDpad = map.AddAction("MenuDpad", InputActionType.Value, "<Gamepad>/dpad", expectedControlLayout: "Vector2");
             jump = Button("Jump", "<Gamepad>/buttonSouth", "<Keyboard>/space");
             attack = Button("Attack", "<Gamepad>/buttonWest", "<Mouse>/leftButton");
             special = Button("Special", "<Gamepad>/buttonNorth", "<Mouse>/rightButton");

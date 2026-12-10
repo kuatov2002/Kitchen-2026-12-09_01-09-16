@@ -113,10 +113,50 @@ namespace Kitchen
             waveIndex = i % room.waves.Count;
             phase = Phase.Fight; _phaseT = 0f;
             var w = room.waves[waveIndex];
-            foreach (var s in w.spawns) Spawn(s.enemy, s.position, s.facing);
+            _arriving.Clear(); _arriveT = 0f; _puffT = 0f;
+            foreach (var s in w.spawns) _arriving.Add((s.enemy, AwayFromTim(s.position), s.facing));
             Sfx.I?.Play("wave_start", 0.6f);
             WaveStarted?.Invoke(waveIndex);
             if (CombatLog.Enabled) CombatLog.Add("room", "wave " + waveIndex + " " + w.name);
+        }
+
+        // a wave announces itself: dust boils and rustles where each enemy is about to appear
+        const float ArriveTime = 0.6f;
+        readonly List<(EnemyData data, Vector2 pos, int facing)> _arriving = new();
+        float _arriveT, _puffT;
+        public bool WaveArriving => _arriving.Count > 0;
+
+        void TickArrival(float dt)
+        {
+            if (_arriving.Count == 0) return;
+            _arriveT += dt; _puffT -= dt;
+            if (_arriveT >= ArriveTime)
+            {
+                foreach (var a in _arriving) Spawn(a.data, a.pos, a.facing);
+                _arriving.Clear();
+                return;
+            }
+            if (_puffT > 0f) return;
+            _puffT = 0.15f;
+            foreach (var a in _arriving)
+            {
+                int side = _arriveT % 0.3f < 0.15f ? 1 : -1;
+                Fx.I?.Spawn("vfx_dust", a.pos + new Vector2(side * 0.3f, 0f), 0, 1.1f, side, 18);
+                if (_arriveT == 0f || _arriveT <= dt) Sfx.I?.Play("mole_dig", 0.45f, 0.8f, x: a.pos.x);
+            }
+        }
+
+        /// <summary>A wave never appears on top of Tim: a floor spawn closer than 3 units moves to 3 units from him,
+        /// on its own side, or on the other side when the room ends there.</summary>
+        Vector2 AwayFromTim(Vector2 pos)
+        {
+            const float min = 3f, left = -10f, right = 6.5f;   // the stone ledge starts at 7.4
+            var t = tim.body.pos;
+            if (pos.y > 0.5f || Mathf.Abs(pos.x - t.x) >= min) return pos;
+            float side = pos.x >= t.x ? 1f : -1f;
+            float x = t.x + side * min;
+            if (x < left || x > right) x = t.x - side * min;
+            return new Vector2(x, pos.y);
         }
 
         public Enemy Spawn(EnemyData data, Vector2 pos, int facing = -1)
@@ -165,6 +205,7 @@ namespace Kitchen
         public void Tick(float dt)
         {
             _phaseT += dt;
+            TickArrival(dt);
             switch (phase)
             {
                 case Phase.Intro:
@@ -214,7 +255,7 @@ namespace Kitchen
         public void ClearRoom()
         {
             for (int i = Combat.Ticking.Count - 1; i >= 0; i--) Combat.Ticking[i].ForceRemove();
-            Combat.Enemies.Clear(); Combat.Ticking.Clear();
+            Combat.Enemies.Clear(); Combat.Ticking.Clear(); _arriving.Clear();
             Fx.I?.ClearAll();
             Telegraphs.I?.ClearAll();
             Provision.ClearAll();

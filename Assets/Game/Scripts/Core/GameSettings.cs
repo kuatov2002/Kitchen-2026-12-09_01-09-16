@@ -5,7 +5,8 @@ namespace Kitchen
     /// <summary>Player-facing combat settings (pause menu). Stored in PlayerPrefs.</summary>
     public static class GameSettings
     {
-        public static bool ShakeAndFlash = true;     // also gamepad rumble
+        public static bool ShakeAndFlash = true;
+        public static bool Vibration = true;         // gamepad rumble, separate: many players drop the shake and keep the rumble
         public static float TelegraphMult = 1f;      // 1, 1.25, 1.5
         public static float GameSpeed = 1f;          // 0.7 .. 1.0
         public static float DamageTakenMult = 1f;    // 0.5 .. 1.5
@@ -23,6 +24,7 @@ namespace Kitchen
         public static void Load()
         {
             ShakeAndFlash = PlayerPrefs.GetInt("k.shake", 1) == 1;
+            Vibration = PlayerPrefs.GetInt("k.rumble", ShakeAndFlash ? 1 : 0) == 1;   // old saves: it followed the shake setting
             TelegraphMult = PlayerPrefs.GetFloat("k.tele", 1f);
             GameSpeed = PlayerPrefs.GetFloat("k.speed", 1f);
             DamageTakenMult = PlayerPrefs.GetFloat("k.dmg", 1f);
@@ -35,6 +37,7 @@ namespace Kitchen
         {
             if (BotHooks.Active) return;   // bots, tests and playtest copies never touch the player's own settings
             PlayerPrefs.SetInt("k.shake", ShakeAndFlash ? 1 : 0);
+            PlayerPrefs.SetInt("k.rumble", Vibration ? 1 : 0);
             PlayerPrefs.SetFloat("k.tele", TelegraphMult);
             PlayerPrefs.SetFloat("k.speed", GameSpeed);
             PlayerPrefs.SetFloat("k.dmg", DamageTakenMult);
@@ -47,7 +50,7 @@ namespace Kitchen
         /// <summary>Defaults without touching PlayerPrefs (tests, bots).</summary>
         public static void ResetDefaults()
         {
-            ShakeAndFlash = true; TelegraphMult = 1f; GameSpeed = 1f; DamageTakenMult = 1f;
+            ShakeAndFlash = true; Vibration = true; TelegraphMult = 1f; GameSpeed = 1f; DamageTakenMult = 1f;
             BongToggle = false; NoBurn = false; NoBurnCap = 0.8f; Deaths = 0;
         }
     }

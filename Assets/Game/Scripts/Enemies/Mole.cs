@@ -89,7 +89,7 @@ namespace Kitchen
             facing = ddx >= 0 ? 1 : -1;
             body.vel.x = Mathf.Abs(ddx) < 0.12f ? 0f : facing * Mathf.Min(data.moveSpeed, Mathf.Abs(ddx) / Mathf.Max(dt, 0.001f));
             _rumbleT -= dt;
-            if (_rumbleT <= 0f && Mathf.Abs(body.vel.x) > 0.1f)
+            if (_rumbleT <= 0f && Mathf.Abs(body.vel.x) > 0.1f && body.wallDir == 0)   // silent while stuck against the ledge
             {
                 _rumbleT = 0.22f;
                 Fx.I?.Spawn("vfx_dust", body.pos, 0, 0.5f, -facing, 17);

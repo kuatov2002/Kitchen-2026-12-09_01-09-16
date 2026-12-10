@@ -79,7 +79,7 @@ namespace Kitchen.EditorTools
             });
             s.toadExhale = Atk("Attacks/toad-exhale", reset, a =>
             {
-                a.anim = "spore-toad_inflate"; a.windup = 0.8f; a.punishWindow = 1.0f; a.warnSfx = "warn_toad"; a.blockable = false;
+                a.anim = "spore-toad_inflate"; a.windup = 0.8f; a.punishWindow = 1.0f; a.warnSfx = "warn_toad"; a.blockable = true;
                 a.damage = 18; a.knockDistance = 0.9f; a.knockTime = 0.22f; a.hitstopFrames = 6;
             });
             s.moleUndermine = Atk("Attacks/mole-undermine", reset, a =>
@@ -96,7 +96,7 @@ namespace Kitchen.EditorTools
             });
             s.toad = En("Enemies/spore-toad", reset, e =>
             {
-                e.id = "spore-toad"; e.hp = 70; e.weight = Weight.Heavy; e.moveSpeed = 1.6f; e.noticeRange = 7f; e.attackRange = 3.1f;
+                e.id = "spore-toad"; e.hp = 70; e.weight = Weight.Heavy; e.moveSpeed = 2.6f; e.noticeRange = 7f; e.attackRange = 3.1f;
                 e.bodySize = new Vector2(1.5f, 1.25f); e.attack = s.toadExhale; e.provision = 1;
             });
             s.mole = En("Enemies/moss-mole", reset, e =>

@@ -73,7 +73,9 @@ Shader "Kitchen/Sprite"
                     }
                     if (nearest <= 1)
                     {
-                        half core = 1 - smoothstep(0.30, 0.45, abs(nearest - 0.55));   // white core in the middle of the band
+                        // rings: 1/3 magenta, 2/3 white core, 1 magenta. The inner ring must stay magenta: a wide pose
+                        // fills its cell, the sprite's edge clips the outer ring, and the danger colour has to survive
+                        half core = step(abs(nearest - 0.667), 0.1);
                         half4 band = lerp(_DangerColor, _CoreColor, core * 0.85);
                         band.a = _Outline;
                         c = band;

@@ -129,6 +129,8 @@ namespace Kitchen
             _leapDur = Mathf.Clamp(0.32f + Mathf.Abs(dx) * 0.025f + Mathf.Max(0f, dy) * 0.035f, 0.32f, 0.46f);
             const float g = 52f;
             body.vel = new Vector2(dx / _leapDur, (dy + 0.5f * g * _leapDur * _leapDur) / _leapDur);
+            // leaping down off a shelf: fall through shelves to the marked floor, never back onto the shelf it left
+            if (dy < -0.5f) { body.ignore = body.ground; body.ignoreTimer = _leapDur + 0.2f; body.passOneWay = surf != null && surf.isFloor; }
             body.grounded = false; _leapT = 0f; _landHit = false;
             fx.hold = new Vector2(0.82f, 1.25f); fx.Squash(0.7f, 1.4f);
             SetState("attack");
@@ -153,7 +155,7 @@ namespace Kitchen
             }
             if (body.grounded && _leapT > 0.1f)
             {
-                if (!_landHit) HitTim(new Rect(body.pos.x - 0.85f, body.pos.y, 1.7f, 0.6f), data.attack);
+                if (!_landHit) HitTim(new Rect(body.pos.x - 0.6f, body.pos.y, 1.2f, 0.6f), data.attack);   // narrower than the stripe
                 Land();
             }
         }
@@ -174,6 +176,7 @@ namespace Kitchen
 
         void ClearColumn()
         {
+            body.passOneWay = false;
             if (_column != null) { Telegraphs.I?.Release(_column); _column = null; }
             if (_footprint != null) { Telegraphs.I?.Release(_footprint); _footprint = null; }
         }

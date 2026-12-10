@@ -26,7 +26,7 @@ namespace Kitchen
             Note("on the high shelf");
         }
 
-        bool AllDead() => Combat.Enemies.Count == 0 && Provision.ActiveCount == 0;
+        bool AllDead() => Combat.Enemies.Count == 0 && !_dir.WaveArriving && Provision.ActiveCount == 0;
 
         IEnumerator Smoke()
         {

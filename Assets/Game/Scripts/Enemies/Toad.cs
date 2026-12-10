@@ -205,7 +205,8 @@ namespace Kitchen
             bool live = stateT < DamageWindow - 0.0005f;
             if (live && !_hitDone)
             {
-                var r = new Rect(_cloudX0, body.pos.y, _cloudX1 - _cloudX0, 1.7f);
+                // a little narrower than the stripe: Tim's body may overlap its edge, standing beside it is safe
+                var r = new Rect(_cloudX0 + 0.25f, body.pos.y, _cloudX1 - _cloudX0 - 0.5f, 1.7f);
                 if (HitTim(r, data.attack) != HitResult.Ignored) _hitDone = true;
             }
             if (!live && LastDamageWindowEnd < 0f)

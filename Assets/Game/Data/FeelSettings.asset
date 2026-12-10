@@ -56,6 +56,10 @@ MonoBehaviour:
   plopDiveSpeed: 22
   plopStartHop: 2.5
   plopMinHeight: 0.8
+  plopLateDown: 0.08
+  bongMinHold: 0.25
+  stunnedMagnetRange: 3.4
+  stunnedLunge: 1.1
   airHitHang: 1.5
   airHitboxDrop: 0.35
   plopCancelFrom: 0.2

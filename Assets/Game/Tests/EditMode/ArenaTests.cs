@@ -32,6 +32,17 @@ public class ArenaTests
         }
     }
 
+    /// <summary>Playtest round 2: rolling into the left wall from the top shelf entered two abutting walls in one frame
+    /// and threw Tim on top of the 16-unit wall, off the screen.</summary>
+    [Test]
+    public void RollIntoTheDoubleWallFromTheTopShelfStaysInTheRoom([Values(6f, 11f, 16f)] float speed)
+    {
+        var b = new Body { pos = new Vector2(-11f, RoomLayout.ShelfHigh.yMax), size = new Vector2(0.6f, 1.6f) };
+        for (int i = 0; i < 40; i++) { b.vel = new Vector2(-speed, b.vel.y - 30f / 60f); _arena.Move(b, b.vel / 60f); }
+        Assert.AreEqual(RoomLayout.ShelfHigh.yMax, b.pos.y, 0.05f);
+        Assert.AreEqual(RoomLayout.RoomMinX + 0.3f, b.pos.x, 0.05f);
+    }
+
     [Test]
     public void ShelvesAreOneWayAndDropThroughWorks()
     {
