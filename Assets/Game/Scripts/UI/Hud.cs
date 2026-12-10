@@ -17,7 +17,9 @@ namespace Kitchen
         public HudGadget[] gadgets = System.Array.Empty<HudGadget>();
         public GameObject body;                   // everything but the menus
         public Text hpText;
+        public float fillMin = 0.15f, fillMax = 1f;   // the groove's ends within the picture; the bowl's rim hides the last of the soup
         public void Show(bool on) { if (body) body.SetActive(on); _lastHp = -1f; _lastSnacks = -1; }
+        public Color soup = Color.white;
         public float smoothTime = 0.25f;
 
         float _shown = 1f, _vel, _shakeT, _flashT;
@@ -43,16 +45,16 @@ namespace Kitchen
             if (_lastHp > 0f && tim.hp > _lastHp + 0.01f && tim.state != Player.State.Dead) _shakeT = -0.25f;
             _lastHp = tim.hp;
             _shown = Mathf.SmoothDamp(_shown, target, ref _vel, smoothTime, Mathf.Infinity, GameTime.RealDelta);
-            soupFill.fillAmount = _shown <= 0.002f ? 0f : Mathf.Lerp(0.15f, 1f, _shown);   // the bowl's rim hides the last 15% of the bar: some soup always shows while Tim lives
+            soupFill.fillAmount = _shown <= 0.002f ? 0f : Mathf.Lerp(fillMin, fillMax, _shown);   // some soup always shows while Tim lives
             if (chip)
             {
                 if (_shown < _chip - 0.001f) { _chipT += GameTime.RealDelta; if (_chipT > 0.45f) _chip = Mathf.Max(_shown, _chip - 0.5f * GameTime.RealDelta); }
                 else { _chip = _shown; _chipT = 0f; }
-                chip.fillAmount = _chip <= 0.002f ? 0f : Mathf.Lerp(0.15f, 1f, _chip);
+                chip.fillAmount = _chip <= 0.002f ? 0f : Mathf.Lerp(fillMin, fillMax, _chip);
             }
             // the soup flashes pale when Tim is hit, so the loss reads even in the corner of the eye
-            if (_flashT > 0f && GameSettings.ShakeAndFlash) { _flashT -= GameTime.RealDelta; soupFill.color = new Color(1f, 1f, 1f, Mathf.Repeat(_flashT * 15f, 1f) < 0.5f ? 0.6f : 1f); }
-            else soupFill.color = Color.white;
+            if (_flashT > 0f && GameSettings.ShakeAndFlash) { _flashT -= GameTime.RealDelta; soupFill.color = new Color(soup.r, soup.g, soup.b, Mathf.Repeat(_flashT * 15f, 1f) < 0.5f ? 0.6f : 1f); }
+            else soupFill.color = soup;
 
             if (_shakeT > 0f)
             {

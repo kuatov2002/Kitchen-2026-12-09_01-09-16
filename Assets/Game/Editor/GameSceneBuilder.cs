@@ -75,6 +75,19 @@ namespace Kitchen.EditorTools
             var hudRt = (RectTransform)hud.transform;
             hud.body = hud.gameObject;
             hud.hpText = Label(hudRt, new Vector2(160f, -86f));
+            // the drawn ladle: the groove is a hole in the frame, the soup behind it has the groove's shape
+            var size = new Vector2(520f, 520f * Pic("hud_ladle").rect.height / Pic("hud_ladle").rect.width);
+            foreach (var img in hud.ladle.GetComponentsInChildren<Image>())
+            {
+                img.sprite = Pic(img.name == "frame" ? "hud_ladle" : "hud_soup");
+                img.rectTransform.anchoredPosition = Vector2.zero; img.rectTransform.sizeDelta = size;
+                if (img.name == "back") img.color = SceneBuilder.Hex("#24100e");
+                if (img.name == "frame") img.color = SceneBuilder.Hex("#b08a80");      // the wood steps back: the soup is what is read
+            }
+            hud.soup = SceneBuilder.Hex("#ffb02e"); hud.fillMin = 0.13f; hud.fillMax = 0.965f;
+            hud.basketFull = Pic("basket"); hud.basketEmpty = Pic("hud_basket_empty");
+            foreach (var b in hud.baskets) { b.sprite = hud.basketFull; b.preserveAspect = true; }
+            hud.filling.gameObject.SetActive(false);
             hud.gadgets = new HudGadget[2];
             for (int i = 0; i < 2; i++)
             {

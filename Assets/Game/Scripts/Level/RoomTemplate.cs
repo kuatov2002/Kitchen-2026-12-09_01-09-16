@@ -21,7 +21,7 @@ namespace Kitchen
     /// # stone   - wooden shelf (one-way)   = hanging plank (one-way)   D a door (3 cells in the border)   ^ spikes
     /// e enemy (s t m… a species' own place)   E elite or a tougher enemy   j jam jar   C campfire   T chest   K cursed chest
     /// U utensil   p portion   P bundle of provision   L kitchen lift   N spice merchant   V event   X way out   Y second way out
-    /// @ Tim   S cracked wall   h hazard of the biome   l lantern   everything else is air.</summary>
+    /// @ Tim   S cracked wall   h hazard of the biome   everything else is air.</summary>
     public class RoomTemplate
     {
         public string name, biome;

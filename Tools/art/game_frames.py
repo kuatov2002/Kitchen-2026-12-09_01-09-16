@@ -14,7 +14,7 @@ then frames from the running game. Judge ONLY the still art (stone, shelves, pro
 and effects' drawings are temporary stand-ins.
 Rules: bold ink outline in a dark shade of the object's own colour on the play layer; background objects darker, about 40% less saturated, without
 outlines; nothing in front of the play layer; strict side view, the top plane of the floor is never seen; no vignette, light rays, depth of field;
-#F81BBA magenta and near pinks only on danger marks. Tim must read at once; he is about 1/8 of the screen height (1/6 in the tavern).
+#F81BBA magenta and near pinks only on danger marks. The HUD ladle has its bowl on the right by design; a cream outline marks an object that can be used; dimming behind cards is allowed. Tim must read at once; he is about 1/8 of the screen height (1/6 in the tavern).
 For every game frame: does it pass? Check: style and palette against the references; do characters and danger marks read in greyscale; any magenta in
 the art; seams; scale against Tim; clutter. Return JSON only:
 {"frames": [{"n": 1, "pass": true, "score": 0, "problems": [{"what": "", "where": "", "severity": "must|should|could", "fix": ""}]}], "overall": ""}"""

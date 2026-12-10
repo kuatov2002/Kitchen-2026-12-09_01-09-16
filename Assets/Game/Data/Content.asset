@@ -259,6 +259,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 2aee4355573b54643abe025936fe0b04, type: 3}
   - {fileID: 21300000, guid: 184e14a5904d9d54fb150844b91f1c08, type: 3}
   - {fileID: 21300000, guid: 780de32516b0ea54cb5fae1627282000, type: 3}
+  - {fileID: 21300000, guid: a89f92aaa097fae4db20c03e30a2f0a9, type: 3}
+  - {fileID: 21300000, guid: 430bd49d6e18c4048a3c913b16376bbe, type: 3}
+  - {fileID: 21300000, guid: 298f44d2fd4ce3147bfa2e90f43ac28a, type: 3}
   - {fileID: 21300000, guid: b14f8e7b118886b49b95b8d478d75e8e, type: 3}
   - {fileID: 21300000, guid: 61c4e6c1f7d9c9f40a28dbfbeccc0676, type: 3}
   - {fileID: 21300000, guid: 3df73963d65b8e84f9badf40d8fd3a79, type: 3}
@@ -285,6 +288,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: da1c9ed82fbc38a409839804f33b5773, type: 3}
   - {fileID: 21300000, guid: 4c5e8c8be5a916b43bb19cabc07fc266, type: 3}
   - {fileID: 21300000, guid: efe0c1a46bc35b74c88770f95acdd033, type: 3}
+  - {fileID: 21300000, guid: ca8a4708acc638e469f89785cee3bccb, type: 3}
   - {fileID: 21300000, guid: 006cecc8654544646be38f3e021cd34f, type: 3}
   - {fileID: 21300000, guid: d134881d0dac876439c4826635f13c70, type: 3}
   textures:

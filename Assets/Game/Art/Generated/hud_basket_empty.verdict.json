@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, readable empty basket icon with a hinged open lid, dusty desaturated flat colours, and warm dark-brown outlines that match the approved basket reference and HUD layer rules.",
+ "frame": "The mock frame remains clean and readable in both colour and greyscale, though the script placed the HUD cards over the icon's slot.",
+ "attempt": 1,
+ "sheet": "auto_hud_basket_empty_1.png"
+}

@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 9,
- "notes": "Clear, funny staging that hits every beat of the prompt while keeping Tim completely on-model and deadpan. Outlines, flat cel shading, dark plum cellar shadows, and warm amber lantern light match the approved style guide closely.",
- "frame": "As a full-screen story illustration, the composition fills the frame cleanly with strong foreground-to-background value separation and clear readability.",
- "attempt": 1,
- "sheet": "prologue4_1.png"
+ "notes": "Clean, expressive wordless story panel that matches the approved cel-shaded style, dark plum and warm amber palette, and Tim's exact character model. The strict side-view floor and shelves show no top planes, and the gag with the mimic chest reads immediately.",
+ "frame": "No mock frame was provided for this full-screen story illustration, and its composition, value contrast, and character scale read clearly on their own.",
+ "attempt": 2,
+ "sheet": "prologue4_2.png"
 }

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Kitchen
 {
     /// <summary>Draws the stone of a biome as one mesh with world-aligned texture coordinates, so the masonry runs through rooms
-    /// without seams. Far from the open air the stone fades into the dark: the eye stays in the room.</summary>
+    /// without seams, with one ink contour along every edge.</summary>
     public static class LevelMesh
     {
         const float TexUnits = 5.12f;      // one repeat of a 1024 px texture at 200 px per unit
@@ -30,17 +30,8 @@ namespace Kitchen
                     if (dist[n] > d) { dist[n] = d; q.Enqueue(n); }
                 }
             }
-            float Light(int cx, int cy)   // at a grid corner: the mean of its four cells
-            {
-                float s = 0f;
-                for (int dy = -1; dy <= 0; dy++) for (int dx = -1; dx <= 0; dx++)
-                {
-                    int x = cx + dx, y = cy + dy;
-                    float d = x < 0 || y < 0 || x >= w || y >= h ? Far + 1 : dist[y * w + x];
-                    s += Mathf.Clamp01(1f - (d - 1.2f) / 3.6f);
-                }
-                return s * 0.25f;
-            }
+            // one even tone, a step darker than the trims and the footholds: any shading toward the dark reads as a vignette
+            var stone = new Color(0.78f, 0.76f, 0.8f);
             var fill = new Quads();
             var top = new Quads(); var side = new Quads(); var under = new Quads();
             for (int y = 0; y < h; y++)
@@ -48,18 +39,33 @@ namespace Kitchen
             {
                 if (!Stone(x, y)) continue;
                 float X = x + origin.x, Y = y + origin.y;
-                Color L(int cx, int cy) => Color.Lerp(biome.dark, Color.white, Light(cx, cy));
-                fill.Add(X, Y, X + 1, Y + 1, X / TexUnits, Y / TexUnits, (X + 1) / TexUnits, (Y + 1) / TexUnits, L(x, y), L(x, y + 1), L(x + 1, y + 1), L(x + 1, y));
+                fill.Add(X, Y, X + 1, Y + 1, X / TexUnits, Y / TexUnits, (X + 1) / TexUnits, (Y + 1) / TexUnits, stone, stone, stone, stone);
                 // edges: strips laid over the stone, hanging a little into the air
                 if (!Stone(x, y + 1)) top.Add(X, Y + 1 - 0.64f + Trim * 0.5f, X + 1, Y + 1 + Trim * 0.5f, X / TexUnits, 0f, (X + 1) / TexUnits, 1f);
-                if (!Stone(x, y - 1)) under.Add(X, Y - Trim, X + 1, Y + 0.5f, X / TexUnits, 0f, (X + 1) / TexUnits, 1f);
+                if (!Stone(x, y - 1)) under.Add(X, Y, X + 1, Y + 0.48f, X / TexUnits, 0.24f, (X + 1) / TexUnits, 1f);      // without the moss that hangs below: it spoils the contour
                 if (!Stone(x + 1, y)) side.AddTurned(X + 1 - 0.36f, Y, X + 1 + Trim * 0.4f, Y + 1, Y / TexUnits, (Y + 1) / TexUnits, false);
                 if (!Stone(x - 1, y)) side.AddTurned(X - Trim * 0.4f, Y, X + 0.36f, Y + 1, Y / TexUnits, (Y + 1) / TexUnits, true);
             }
+            // the ink line of the play layer: one contour along every edge, over the trims and their joints
+            const float Ink = 0.035f;
+            var ink = new Quads(); var col = new Color(0.16f, 0.1f, 0.09f).linear;
+            void Line(float x0, float y0, float x1, float y1) => ink.Add(x0 - Ink, y0 - Ink, x1 + Ink, y1 + Ink, 0f, 0f, 1f, 1f, col, col, col, col);
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                if (!Stone(x, y) || dist[y * w + x] > 1) continue;
+                float X = x + origin.x, Y = y + origin.y, up = Trim * 0.5f, hang = 0.03f;
+                if (!Stone(x, y + 1)) Line(X - (Stone(x - 1, y) ? 0f : hang), Y + 1 + up, X + 1 + (Stone(x + 1, y) ? 0f : hang), Y + 1 + up);
+                if (!Stone(x, y - 1)) Line(X - (Stone(x - 1, y) ? 0f : hang), Y - hang, X + 1 + (Stone(x + 1, y) ? 0f : hang), Y - hang);
+                if (!Stone(x + 1, y)) Line(X + 1 + hang, Y - (Stone(x, y - 1) ? 0f : hang), X + 1 + hang, Y + 1 + (Stone(x, y + 1) ? 0f : up));
+                if (!Stone(x - 1, y)) Line(X - hang, Y - (Stone(x, y - 1) ? 0f : hang), X - hang, Y + 1 + (Stone(x, y + 1) ? 0f : up));
+            }
+            var inkMat = new Material(shader) { name = "ink" };
             fill.Make(root, "stone", Mat(shader, biome.Skin + "_fill", biome.dark), -2);
             side.Make(root, "stone_side", Mat(shader, biome.Skin + "_side", Color.clear), -1);
             under.Make(root, "stone_under", Mat(shader, biome.Skin + "_under", Color.clear), -1);
-            top.Make(root, "stone_top", Mat(shader, biome.Skin + "_top", Color.clear), 1);
+            top.Make(root, "stone_top", Mat(shader, biome.Skin + "_top", Color.clear), 0);
+            ink.Make(root, "stone_ink", inkMat, 1);
         }
 
         static Material Mat(Shader shader, string tex, Color fallback)

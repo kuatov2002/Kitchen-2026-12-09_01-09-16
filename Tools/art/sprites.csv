@@ -81,6 +81,9 @@ cuisine_sweet;ui;1;1;100;c;;a yellow wrapped candy
 cuisine_ferment;ui;1;1;100;c;;a pickle jar with bubbles, cucumber green
 cuisine_ice;ui;1;1;100;c;;a pale blue snowflake
 basket;ui;0.9;0.9;100;c;;a small picnic basket with a red checkered napkin
+hud_ladle;ui;5.2;1.267;100;c;;the wooden ladle of the health bar (drawn by Tools/art/hud.py)
+hud_soup;ui;5.2;1.267;100;c;;the shape of the soup in the ladle (cut by Tools/art/hud.py)
+hud_basket_empty;ui;0.9;0.9;100;c;;the same small picnic basket with a red checkered napkin, empty, lid open, greyed and dim, flat dusty colours
 dish_pepper_steak;dish;3;3;100;c;;a thick grilled steak with grill marks, red peppercorns and a chili pepper on top, sizzling, on a small iron pan
 dish_hot_roll;dish;3;3;100;c;;a rolled tortilla wrap bursting with red chili filling, small flames licking its end
 dish_adjika;dish;3;3;100;c;;a clay bowl of bright red adjika sauce with a spoon, garlic and chili, hot steam
@@ -109,5 +112,5 @@ kitchen_bg_tent;cellar_bg;6;4.4;100;b;;a patched travel cook's awning with pots 
 title_screen;screen;19.2;10.8;100;c;;title picture: at the right Tim the cook with a frying pan on his shoulder stands at an open cellar hatch with warm steam and a tavern window behind him, the left half is a calm dark violet wall for the menu, no text
 prologue_1;screen;19.2;10.8;100;c;;wordless story picture 1: Tim the cook in a huge royal kitchen looks calmly at a burning black jubilee cake, smoke
 prologue_2;screen;19.2;10.8;100;c;;wordless story picture 2: the gigantic Glutton King, almost all mouth, points down angrily at tiny calm Tim holding the burnt cake
-prologue_4;screen;19.2;10.8;100;c;;wordless story picture 4: Tim has landed sitting on a heap of sacks at the bottom of the mushroom cellar, calm, hair ruffled; beside him a wooden pantry chest opens its lid a crack, two small round eyes shine inside and a long tongue licks Tim's frying pan
+prologue_4;screen;19.2;10.8;100;c;;wordless story picture 4: Tim has landed sitting on a heap of sacks at the bottom of the mushroom cellar, calm, hair ruffled, strict side view, the floor is a plain horizontal line of stones whose top plane is never seen; beside him a wooden pantry chest opens its lid a crack, two small round eyes shine inside and a long tongue licks Tim's frying pan
 prologue_3;screen;19.2;10.8;100;c;;wordless story picture 3: Tim falls down a long dark pantry shaft past shelves of jars and peeking beasts, arms crossed, calm face, frying pan beside him

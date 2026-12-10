@@ -42,7 +42,7 @@ namespace Kitchen
             foreach (float x in new[] { r.xMin + 0.3f, r.xMax - 0.3f })
             {
                 int cx = Mathf.FloorToInt(x), y = Mathf.FloorToInt(r.yMax);
-                if (hanging) { int top = y; while (top < y + 30 && !level.Solid(cx, top)) top++; Tile(root, b.Skin + "_rope", x, r.yMax - 0.1f, top + 0.1f, -3); }
+                if (hanging) { int top = y; while (top < y + 30 && !level.Solid(cx, top) && !level.ShelfAt(cx, top)) top++; Tile(root, b.Skin + "_rope", x, r.yMax - 0.1f, top + 0.1f, -3); }
                 else { int bottom = y - 2; while (bottom > y - 30 && !level.Solid(cx, bottom) && !level.ShelfAt(cx, bottom)) bottom--; Tile(root, b.Skin + "_post", x, bottom + 0.95f, r.yMax - 0.1f, -3); }
             }
         }
@@ -97,9 +97,8 @@ namespace Kitchen
                 {
                     int cx = Mathf.Clamp(Mathf.RoundToInt(x - p.x), 1, t.w - 2), y = t.h - 1;
                     while (y > 0 && RoomTemplate.IsSolid(t[cx, y])) y--;
-                    if (y > 5) Put(root, wall[rng.Next(wall.Count)], new Vector2(x, p.y + y + 1f), -9, 1f, rng.Next(2) == 0);
+                    if (y > 5) Put(root, wall[rng.Next(wall.Count)], new Vector2(x, p.y + y + 1.25f), -9, 1f, rng.Next(2) == 0);
                 }
-            for (int y = 0; y < t.h; y++) for (int x = 0; x < t.w; x++) if (t[x, y] == 'l') Put(root, "lantern", new Vector2(p.x + x + 0.5f, p.y + y + 0.5f), -4);
             // a lit lantern over every door of the main path that leads on: the way out is never a guess
             foreach (var (d, to) in r.node.doors)
             {
