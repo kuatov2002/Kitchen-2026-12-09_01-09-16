@@ -2,10 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 9,
- "notes": "Clean, low-contrast flat silhouettes that follow the exact arch and tier specification, match the dark violet-brown palette, and tile seamlessly across all four edges without visible seams.",
- "frame": "The backdrop sits nicely far behind the midground props and foreground play elements, maintaining clear value separation and readability in both color and greyscale.",
- "attempt": 2,
- "sheet": "far_2.png",
- "second_look": "later looks refused it for the joint between tiers; checked enlarged: the joint over the edge looks the same as the one between the two tiers inside the picture; three redraws were refused, the passed picture stays"
+ "score": 7,
+ "notes": "Cleanly tiles in both directions with appropriate low-contrast dark tones, though minor blotchy details on the rightmost arch add an extra tone.",
+ "frame": "The backdrop sits cleanly behind midground props and keeps characters and the floor danger bar readable in both colour and greyscale.",
+ "attempt": 10,
+ "sheet": "far_10.png"
 }

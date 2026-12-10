@@ -277,6 +277,16 @@ public class GameTests : InputTestFixture
         Assert.Less(b.hp, 9999f);
     }
 
+    /// <summary>Release probe: one blow whose burst popped the neighbours too broke the swing with an index out of range.</summary>
+    [UnityTest] public IEnumerator Dish_Sauerkraut_ABurstThatPopsTheNeighboursDoesNotBreakTheSwing()
+    {
+        yield return StartRun(); Cook("sauerkraut", 2);
+        var all = new[] { 2.2f, 1.9f, 1.6f, 1.3f }.Select(x => Beast("truffle-slime", x, true, 6f)).ToList();
+        all[3].hp = 9999f; foreach (var e in all) e.status.AddFerment(2, 3f);      // the last one is struck first and bursts over the rest
+        yield return Tap(_pad.buttonWest); yield return Seconds(0.6f);
+        Assert.GreaterOrEqual(all.Count(e => e.dead), 3);
+    }
+
     [UnityTest] public IEnumerator Dish_Kombucha_HealsMoreAndClouds()
     {
         yield return StartRun(); Cook("kombucha"); Tim.hp = 20f;

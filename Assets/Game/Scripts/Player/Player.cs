@@ -565,6 +565,7 @@ namespace Kitchen
             int frameHits = 0;
             for (int i = Combat.Enemies.Count - 1; i >= 0; i--)
             {
+                if (i >= Combat.Enemies.Count) continue;      // a blow may pop several at once (a fermented neighbour bursts)
                 var e = Combat.Enemies[i];
                 if (_hitThisSwing.Contains(e) || !hb.Overlaps(e.Hurtbox)) continue;
                 if (e is Mole { Underground: true, dead: false } mole)
