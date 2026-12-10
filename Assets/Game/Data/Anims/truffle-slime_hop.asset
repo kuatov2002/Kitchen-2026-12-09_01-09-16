@@ -25,5 +25,12 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.5, y: 0.0385}
   worldScale: 1
+  tops:
+  - {x: -0.044999998, y: 0.91988}
+  - {x: 0.4075, y: 0.65988}
+  - {x: 0.012499999, y: 1.53988}
+  - {x: -0.055, y: 1.68488}
+  - {x: -0.1175, y: 0.49488}
+  - {x: -0.095, y: 0.86987996}
   approved: 1
   sourcePath: wiki/_attachments/game-ready/enemies/truffle-slime/truffle-slime_hop__approved.json

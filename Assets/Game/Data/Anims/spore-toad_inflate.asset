@@ -25,5 +25,12 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.5, y: 0.0493}
   worldScale: 1
+  tops:
+  - {x: 0.02, y: 0.990128}
+  - {x: -0.1375, y: 1.290128}
+  - {x: -0.12, y: 1.565128}
+  - {x: -0.067499995, y: 1.915128}
+  - {x: -0.057499997, y: 2.190128}
+  - {x: -0.1425, y: 2.380128}
   approved: 1
   sourcePath: wiki/_attachments/game-ready/enemies/spore-toad/spore-toad_inflate__approved.json

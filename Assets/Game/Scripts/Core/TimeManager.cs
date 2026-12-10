@@ -60,6 +60,8 @@ namespace Kitchen
 
         public void SlowMo(float scale, float unscaledSeconds) { _slowScale = scale; _slowLeft = unscaledSeconds; }
 
+        public void EndSlowMo() { _slowLeft = 0f; }
+
         public void ClearAll() { _hitstopLeft = 0; _slowLeft = 0; }
 
         /// <summary>A defensive press (roll, jump, Bong) during a freeze: the freeze still lasts at least

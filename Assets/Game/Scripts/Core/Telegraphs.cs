@@ -86,7 +86,7 @@ namespace Kitchen
             var d = Get(); d.column = true;
             float x0 = x - width * 0.5f, x1 = x + width * 0.5f;
             Clip(ref x0, ref x1, null);
-            Place(d, new Rect(x0, y0, x1 - x0, y1 - y0), 11);   // in front of the gate (10): it hid the column in the corner
+            Place(d, new Rect(x0, y0, x1 - x0, y1 - y0), 6);
             Set(d, columnAlpha, 0.08f, 1f, 0.6f, 0f);
             return d;
         }

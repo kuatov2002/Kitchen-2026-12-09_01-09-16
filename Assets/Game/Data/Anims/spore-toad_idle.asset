@@ -25,5 +25,12 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.5, y: 0.0493}
   worldScale: 1
+  tops:
+  - {x: -0.14, y: 1.495128}
+  - {x: -0.125, y: 1.515128}
+  - {x: -0.341875, y: 1.6051279}
+  - {x: -0.1525, y: 1.510128}
+  - {x: -0.2225, y: 1.485128}
+  - {x: -0.205, y: 1.4801279}
   approved: 1
   sourcePath: wiki/_attachments/game-ready/enemies/spore-toad/spore-toad_idle__approved.json

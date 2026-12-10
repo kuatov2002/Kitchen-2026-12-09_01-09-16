@@ -28,5 +28,15 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
+  tops:
+  - {x: 0.0775, y: 1.855096}
+  - {x: 0.14999999, y: 2.025096}
+  - {x: -0.465, y: 2.2200959}
+  - {x: -0.465, y: 2.2200959}
+  - {x: -0.465, y: 2.2200959}
+  - {x: -0.465, y: 2.2200959}
+  - {x: -0.465, y: 2.2200959}
+  - {x: 0.14999999, y: 2.025096}
+  - {x: 0.0775, y: 1.855096}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/tim/pan/tim_snack__placeholder.json

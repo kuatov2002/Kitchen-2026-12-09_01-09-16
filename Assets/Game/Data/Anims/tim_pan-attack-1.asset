@@ -26,5 +26,13 @@ MonoBehaviour:
   hitFrame: 2
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
+  tops:
+  - {x: -0.57, y: 2.295096}
+  - {x: 0.445, y: 2.4150958}
+  - {x: 0.385, y: 2.130096}
+  - {x: 0.175, y: 1.8300959}
+  - {x: 0.122499995, y: 1.8400959}
+  - {x: 0.7675, y: 1.995096}
+  - {x: 0.0625, y: 1.855096}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/tim/pan/tim_pan-attack-1__placeholder.json

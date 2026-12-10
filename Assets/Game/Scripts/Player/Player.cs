@@ -62,7 +62,7 @@ namespace Kitchen
         float _counterUntil = -99f, _counterMult = 1f, _nextTwinkle;
         Enemy _counterTarget;
         bool _dodgedThisRoll, _pressUp, _bongHeldIntoSwing;
-        float _damageMult = 1f;
+        float _damageMult = 1f, _noBlinkUntil = -99f;
         public bool CounterReady => GameTime.Now < _counterUntil;
         public float RollStartGameTime => _rollStartT;
         public float InvulnUntil => _invulnUntil;
@@ -182,7 +182,10 @@ namespace Kitchen
 
         void CounterCue()
         {
-            if (!CounterReady || GameTime.Now < _nextTwinkle) return;
+            if (!CounterReady) return;
+            // a mole rolled through is still flying overhead: the answer waits for it to come down
+            if (_counterTarget && !_counterTarget.dead && _counterTarget.body.pos.y > body.pos.y + 0.9f) _counterUntil = Mathf.Max(_counterUntil, GameTime.Now + 0.6f);
+            if (GameTime.Now < _nextTwinkle) return;
             _nextTwinkle = GameTime.Now + 0.16f;
             // only a spark on the pan: a flash of the whole body reads as a hit taken
             var s = Fx.I?.Spawn("vfx_impact", Center + new Vector2(facing * 0.35f, 0.75f), Random.Range(0f, 360f), 0.6f, 1, 46);
@@ -202,6 +205,7 @@ namespace Kitchen
             if (input == null || (TimeManager.I && TimeManager.I.Paused)) return;
             ReadInput();
             // no freeze adds to the wait for a defensive move: a roll/jump/Bong press cuts it after 3 frames
+            if (TimeManager.I && DefensivePressed()) TimeManager.I.EndSlowMo();   // the last kill's slow motion gives way to whoever wants to move on
             if (GameTime.Frozen && TimeManager.I && DefensivePressed() && TimeManager.I.CutHitStop(F.freezeCutMinFrames)) Log("freeze_cut");
             RollReadyCue();
             CounterCue();
@@ -223,7 +227,8 @@ namespace Kitchen
                 anim.Tick(dt);
             }
             // invulnerability blink after a hit (not during the roll's own i-frames)
-            bool blink = GameTime.Now < _invulnUntil && state != State.Dead;
+            // no blink when the pan took the mole's blow: blinking means "hurt"
+            bool blink = GameTime.Now < _invulnUntil && GameTime.Now >= _noBlinkUntil && state != State.Dead;
             fx.alpha = blink ? (Mathf.Repeat(GameTime.Now * F.blinkHz, 1f) < 0.5f ? 0.55f : 1f) : 1f;
             fx.facing = facing;
             transform.position = body.pos;
@@ -361,6 +366,7 @@ namespace Kitchen
             _pressDir = 0;
             if (x != 0) facing = x;
             else if (NearestInFront(_atkMagnet(i)) == null) { facing = -facing; if (NearestInFront(_atkMagnet(i)) == null) facing = -facing; }   // neutral stick: swing at the enemy behind
+            _bongHeldIntoSwing = BongWanted;   // also when Y was held through a hit taken
             _atk = combo[i]; _damageMult = 1f;
             // the answer goes to the attacker even when the stick still points where the roll went; out of reach it is kept, not wasted
             bool answer = CounterReady && counter;
@@ -399,6 +405,8 @@ namespace Kitchen
                 float gap = Mathf.Abs(target.Center.x - body.pos.x) - (target.Hurtbox.width * 0.5f + 0.55f);
                 dist = Mathf.Clamp(gap, _atk.lungeDistance * 0.6f, pull);   // always a small step, pulled further toward a target
             }
+            // the step never carries Tim through the body in front: the rest of the string would swing at nothing behind it
+            if (NearestInFront(F.counterRange) is Enemy ahead) dist = Mathf.Min(dist, Mathf.Max(0f, Mathf.Abs(ahead.Center.x - body.pos.x) - 0.45f));
             _lungeSpeed = dist / Mathf.Max(0.01f, _atk.lungeMs / 1000f);
             _lungeEnd = _atk.lungeMs / 1000f;
             body.vel.x = 0f;
@@ -519,7 +527,11 @@ namespace Kitchen
             {
                 var e = Combat.Enemies[i];
                 if (_hitThisSwing.Contains(e) || !hb.Overlaps(e.Hurtbox)) continue;
-                if (e is Mole { Underground: true, dead: false } mole) { _hitThisSwing.Add(e); mole.KnockOnMound(); continue; }
+                if (e is Mole { Underground: true, dead: false } mole)
+                {
+                    if (a != plop) { _hitThisSwing.Add(e); mole.KnockOnMound(); continue; }
+                    mole.Unearth();   // a whole cook landing on the mound: the mole pops out, dazed
+                }
                 if (!e.Targetable) continue;
                 _hitThisSwing.Add(e);
                 var point = Combat.ContactPoint(hb, e.Hurtbox);
@@ -540,7 +552,7 @@ namespace Kitchen
             // reflected projectiles can be batted too
             Projectile.HitByPlayer(hb, facing);
             if (frameHits > 0 && !body.grounded) body.vel.y = Mathf.Max(body.vel.y, F.airHitHang);   // a hit in the air keeps Tim up for the next swing
-            if (frameHits > 1) TimeManager.I?.AddHitStop(Mathf.Min(frameHits - 1, 2));   // more victims, a little more crunch
+            if (frameHits > 1 && a != plop) TimeManager.I?.AddHitStop(Mathf.Min(frameHits - 1, 2));   // more victims, a little more crunch
         }
 
         // ------------------------------------------------------------------ plop
@@ -619,7 +631,7 @@ namespace Kitchen
             Gravity(dt, 1f);
             Step(dt, 0);
             if (TryDefend()) return;
-            if (Buffered(_attackT, F.attackBuffer)) { _bongToggleOn = false; _bongHeldIntoSwing = true; StartAttack(0); return; }
+            if (Buffered(_attackT, F.attackBuffer)) { _bongToggleOn = false; StartAttack(0); return; }
             // toggle mode: a short tilt turns the pan, holding the stick walks off and lowers it
             if (GameSettings.BongToggle && x != 0 && GameTime.Now - _tiltStartT >= F.bongWalkOut && stateT >= F.bongWalkOut) _bongToggleOn = false;
             bool wanted = BongWanted || stateT < F.bongMinHold;   // a quick tap still shows a block, not a flicker
@@ -658,7 +670,9 @@ namespace Kitchen
             Sfx.I?.Play("block_clang", 1f, 0.8f, -1f, 1.3f);
             Fx.I?.Shake(F.bongShake, Vector2.up);
             Fx.I?.Rumble(0.5f, 0.5f, 0.15f);
-            _invulnUntil = GameTime.Now + 0.6f;
+            _invulnUntil = _noBlinkUntil = GameTime.Now + 0.6f;
+            var sp = Fx.I?.Spawn("vfx_impact", body.pos + new Vector2(0f, 0.25f), 90f, 0.9f, 1, 45);   // the blow lands on the pan under his feet
+            if (sp != null) sp.unscaled = true;
             _knockDir = -facing; _knockDist = 0.6f; _knockTime = F.hurtKnockTime; _knockT = 0f;
             body.vel = new Vector2(0f, 13f); body.grounded = false; _jumpCut = true;   // thrown, not jumped: no early cut
             state = State.Hurt; stateT = 0f;
@@ -682,7 +696,7 @@ namespace Kitchen
         int _crumbs;
         bool TrySnack()
         {
-            if (!Buffered(_snackT, F.attackBuffer) || !body.grounded || snacks <= 0) return false;
+            if (!Buffered(_snackT, F.rollBuffer) || !body.grounded || snacks <= 0) return false;
             if (hp < F.maxHp - 0.5f) { StartSnack(); return true; }
             _snackT = -99f;   // full: Tim shrugs it off and keeps the basket
             fx.Squash(0.94f, 1.05f);

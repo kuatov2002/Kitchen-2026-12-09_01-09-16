@@ -14,6 +14,7 @@ namespace Kitchen
         public int hitFrame = -1;
         public Vector2 pivotNorm = new(0.5f, 0f);
         public float worldScale = 1f;
+        [Tooltip("Highest drawn point of every frame, units from the pivot (an elite's sprig sits on it)")] public Vector2[] tops = Array.Empty<Vector2>();
         public bool approved;
         public string sourcePath;
 

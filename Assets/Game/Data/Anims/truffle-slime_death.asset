@@ -25,5 +25,12 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.5, y: 0.0385}
   worldScale: 1
+  tops:
+  - {x: 0.044999998, y: 0.75487995}
+  - {x: -0.089999996, y: 0.41487998}
+  - {x: -0.1025, y: 1.41488}
+  - {x: -0.8375, y: 1.82988}
+  - {x: 0.08, y: 1.89488}
+  - {x: -0.59749997, y: 1.20988}
   approved: 1
   sourcePath: wiki/_attachments/game-ready/enemies/truffle-slime/truffle-slime_death__approved.json

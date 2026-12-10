@@ -23,5 +23,10 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.5, y: 0.0493}
   worldScale: 1
+  tops:
+  - {x: -0.085, y: 1.745128}
+  - {x: -0.1175, y: 1.180128}
+  - {x: -0.085, y: 1.760128}
+  - {x: -0.125, y: 1.580128}
   approved: 1
   sourcePath: wiki/_attachments/game-ready/enemies/spore-toad/spore-toad_release__approved.json

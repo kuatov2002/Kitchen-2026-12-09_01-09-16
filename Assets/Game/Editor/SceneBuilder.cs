@@ -104,7 +104,7 @@ namespace Kitchen.EditorTools
             float ly = 1.9f / 1.13f;
             Place(room, "ledge", ledge, new Vector2(L.center.x, L.yMax + 0.07f * ly - 0.64f * ly), new Vector2(L.width / 2.56f, ly), 1, mats.sprite);
             var gateSpr = Spr("room/gate");
-            var gate = Place(room, "gate_locked", gateSpr, new Vector2(RoomLayout.Gate.center.x, 2.2f), new Vector2(1.6f, 4.4f / 2.56f), 10, mats.sprite);   // behind Tim and the enemies: it never hides them
+            var gate = Place(room, "gate_locked", gateSpr, new Vector2(RoomLayout.Gate.center.x, 2.2f), new Vector2(1.6f, 4.4f / 2.56f), 1, mats.sprite);   // behind the shelves (2), the danger marks and everyone: it never hides a foothold
             Place(room, "exit_gate", gateSpr, new Vector2(12.15f, 2.2f), new Vector2(1.6f, 4.4f / 2.56f), -1, mats.sprite);
             Place(room, "entry_gate", gateSpr, new Vector2(-25.9f, 2.2f), new Vector2(1.6f, 4.4f / 2.56f), -1, mats.sprite);   // the corridor's closed end
             var white = Spr("props/white", 8f);

@@ -25,5 +25,12 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.5, y: 0.5}
   worldScale: 1
+  tops:
+  - {x: -0.175, y: 0.155}
+  - {x: 0.175, y: 0.155}
+  - {x: -0.175, y: 0.155}
+  - {x: 0.175, y: 0.155}
+  - {x: -0.175, y: 0.155}
+  - {x: 0.175, y: 0.155}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/vfx/vfx_stun-stars__placeholder.json

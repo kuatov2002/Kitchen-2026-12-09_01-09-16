@@ -20,5 +20,7 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.48828125, y: 0.082}
   worldScale: 1
+  tops:
+  - {x: -0.0275, y: 0.73507994}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/enemies/moss-mole/moss-mole_hurt__placeholder.json

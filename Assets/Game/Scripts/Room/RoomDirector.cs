@@ -148,7 +148,8 @@ namespace Kitchen
         {
             if (_late.Count == 0 || phase != Phase.Fight || _arriving.Count > 0) return;
             _lateT += dt;
-            if (_lateT < LateAfter && Combat.Enemies.Count > 1) return;
+            if (Combat.Enemies.Count == 0) _lateT = Mathf.Max(_lateT, LateAfter - 0.8f);   // a breath after the first group
+            if (_lateT < LateAfter) return;
             var g = new List<SpawnEntry>(_late);
             _late.Clear();
             Announce(g);
@@ -188,6 +189,15 @@ namespace Kitchen
         static void SpreadEnemies(float dt)
         {
             var all = Combat.Enemies;
+            // Tim does not stand inside a toad: nobody can tell which side of it he is on. Rolling through still works
+            var tim = Combat.Player;
+            if (tim && tim.Grounded && tim.state is Player.State.Move or Player.State.Attack or Player.State.Bong)
+                foreach (var e in all)
+                {
+                    float d = tim.body.pos.x - e.body.pos.x, min = e.body.size.x * 0.5f;
+                    if (e.data.weight != Weight.Heavy || e.dead || !e.body.grounded || Mathf.Abs(d) >= min || Mathf.Abs(tim.body.pos.y - e.body.pos.y) > 0.5f) continue;
+                    Arena.I.Move(tim.body, new Vector2((d >= 0f ? 1f : -1f) * Mathf.Min(3f * dt, min - Mathf.Abs(d)), 0f));
+                }
             for (int i = 0; i < all.Count; i++)
             for (int j = i + 1; j < all.Count; j++)
             {
@@ -271,7 +281,7 @@ namespace Kitchen
             switch (phase)
             {
                 case Phase.Intro:
-                    if (tim.body.pos.x > RoomLayout.LockX) { Lock(false); if (autoWaves) StartWave(0); else phase = Phase.Manual; }
+                    if (tim.body.pos.x > RoomLayout.LockX || tim.body.pos.x > RoomLayout.RoomMinX + 0.2f && tim.body.pos.y > 1f) { Lock(false); if (autoWaves) StartWave(0); else phase = Phase.Manual; }
                     break;
                 case Phase.Break:
                     if (Provision.ActiveCount == 0 && _pickupClearT < 0f) _pickupClearT = _phaseT;

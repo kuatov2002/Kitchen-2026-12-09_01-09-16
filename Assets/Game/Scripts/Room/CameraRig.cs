@@ -15,6 +15,7 @@ namespace Kitchen
         public float heightOffset = 1.8f;
         public float minArenaWidth = 23.4f;
         public float minLookX = -13.5f, maxLookX = 0f;
+        public float maxGroundY = 0.9f;   // from the shelves by the entrance it must not look above the painted wall
         float _ahead, _groundY;
 
         public void Follow(bool follow, bool instant = false)
@@ -49,6 +50,7 @@ namespace Kitchen
             float targetY = tim.Grounded || y < _groundY ? y : _groundY;
             _groundY = Mathf.Lerp(_groundY, targetY, 1f - Mathf.Exp(-6f * GameTime.RealDelta));
             if (y < _groundY) _groundY = y;
+            _groundY = Mathf.Min(_groundY, maxGroundY);
             // the corridor camera never looks past the corridor's far end
             lookTarget.position = new Vector3(Mathf.Clamp(tim.body.pos.x + _ahead, minLookX, maxLookX), _groundY + heightOffset, 0f);
             // the fixed room camera always keeps the whole arena in frame (Steam Deck 16:10 included)

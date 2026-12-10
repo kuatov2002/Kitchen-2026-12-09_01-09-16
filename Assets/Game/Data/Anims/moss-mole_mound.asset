@@ -23,5 +23,10 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.48828125, y: 0.082}
   worldScale: 1
+  tops:
+  - {x: 0.08, y: 0.39007998}
+  - {x: 0.0775, y: 0.39007998}
+  - {x: 0.067499995, y: 0.39508}
+  - {x: 0.0525, y: 0.39007998}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/enemies/moss-mole/moss-mole_mound__placeholder.json

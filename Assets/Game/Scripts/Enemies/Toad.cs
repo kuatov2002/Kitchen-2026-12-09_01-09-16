@@ -128,7 +128,7 @@ namespace Kitchen
             _cooldown -= dt;
             float adx = Mathf.Abs(TimDx);
             if (_cooldown <= 0f && adx <= data.attackRange && Mathf.Abs(TimDy) < 1.2f && Combat.CanStartWindup(this, WindupTime)) { StartWindup(); return; }
-            if (_cooldown <= 0f && body.grounded && Mathf.Abs(TimDy) >= 1.2f && (adx < 2f || body.wallDir != 0 || _blocked))
+            if (_cooldown <= 0f && body.grounded && Mathf.Abs(TimDy) >= 1.2f && (adx < 3f || body.wallDir != 0 || _blocked))
             {
                 // Tim is on another level: leap up onto the ledge or shelf, or drop off the shelf toward him
                 _blocked = false;
@@ -174,7 +174,7 @@ namespace Kitchen
             float w = WindupTime;
             PlayFit("spore-toad_inflate", w);
             BeginWindup(w);
-            fx.outlineRect = elite ? new Vector4(-100, -100, 100, 100) : Throat;   // garnished: both cheeks blow
+            fx.outlineRect = new Vector4(-100, -100, 100, 100);   // the whole swollen body: half an outline read as a cut-off picture
             _puff = Fx.I?.Spawn("vfx_spore-puff", body.pos + new Vector2(-facing * 0.2f, 1.9f), 0, 0.8f, facing, 22);
             if (_puff != null) { _puff.life = w; _puff.follow = transform; _puff.followOffset = new Vector2(-facing * 0.2f, 1.9f); }
             CloudSpan(out _cloudX0, out _cloudX1);

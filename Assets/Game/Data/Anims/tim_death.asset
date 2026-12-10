@@ -25,5 +25,12 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
+  tops:
+  - {x: -0.24749999, y: 1.8000959}
+  - {x: -1.2524999, y: 1.6600959}
+  - {x: -1.2574999, y: 1.470096}
+  - {x: -0.5775, y: 1.210096}
+  - {x: -0.48749998, y: 1.075096}
+  - {x: -0.48749998, y: 1.075096}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/tim/pan/tim_death__placeholder.json

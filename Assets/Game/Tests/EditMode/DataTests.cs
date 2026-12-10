@@ -48,7 +48,7 @@ public class DataTests
         Assert.AreEqual(0.5f, e[2].windup, 1e-4f);
         Assert.AreEqual(0.6f, e[0].punishWindow, 1e-4f);
         Assert.AreEqual(1.0f, e[1].punishWindow, 1e-4f);
-        Assert.AreEqual(0.8f, e[2].punishWindow, 1e-4f);
+        Assert.AreEqual(1.1f, e[2].punishWindow, 1e-4f);
     }
 
     [Test]

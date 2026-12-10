@@ -29,5 +29,16 @@ MonoBehaviour:
   hitFrame: 4
   pivotNorm: {x: 0.5, y: 0.0183}
   worldScale: 2
+  tops:
+  - {x: 0.095, y: 7.159904}
+  - {x: 3.405, y: 7.469904}
+  - {x: 2.8149998, y: 8.829904}
+  - {x: 1.77, y: 9.619904}
+  - {x: 0.175, y: 8.139904}
+  - {x: 0.575, y: 6.689904}
+  - {x: 0.475, y: 6.909904}
+  - {x: 0.145, y: 7.239904}
+  - {x: 0.03, y: 7.519904}
+  - {x: 0.044999998, y: 7.169904}
   approved: 1
   sourcePath: wiki/_attachments/game-ready/bosses/crab-foreman/crab-foreman_claw-slam__approved.json

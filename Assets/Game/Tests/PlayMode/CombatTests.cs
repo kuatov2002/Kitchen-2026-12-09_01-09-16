@@ -926,7 +926,7 @@ public class CombatTests : InputTestFixture
 
     [UnityTest] public IEnumerator Punish_Slime06s() => PunishOf("truffle-slime", -1f, 1.5f, 0.6f);
     [UnityTest] public IEnumerator Punish_Toad1s() => PunishOf("spore-toad", -1f, 1.6f, 1.0f);
-    [UnityTest] public IEnumerator Punish_Mole08s() => PunishOf("moss-mole", -1f, 3f, 0.8f);
+    [UnityTest] public IEnumerator Punish_Mole11s() => PunishOf("moss-mole", -1f, 3f, 1.1f);
 
     [UnityTest]
     public IEnumerator Windup_AssistMultipliesTheRealWindup()
@@ -1198,6 +1198,47 @@ public class CombatTests : InputTestFixture
     }
 
     // ---------------------------------------------------------------- the mole: no safe shelf, no shield against the floor
+    /// <summary>Playtest round 5: the plop on a crawling mound sounded like a hit and changed nothing.</summary>
+    [UnityTest]
+    public IEnumerator Plop_OnTheMoundKnocksTheMoleOut()
+    {
+        yield return Boot();
+        Dir.ManualMode(new Vector2(-3f, 0f));
+        var e = Dir.Spawn(DataBy(2), new Vector2(3f, 0f), -1);
+        Tim.SetInvulnUntil(999f);
+        for (int i = 0; i < 600 && !(e is Mole { Underground: true } && Mathf.Abs(e.body.pos.x - Tim.body.pos.x) < 1f); i++) yield return null;
+        float hp = e.hp;
+        Down(_pad.buttonSouth); yield return Frames(4); Up(_pad.buttonSouth);
+        Set(_pad.leftStick, Vector2.down, queueEventOnly: true);
+        yield return Frames(1);
+        yield return Tap(_pad.buttonWest);
+        yield return Frames(40);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+        Assert.Less(e.hp, hp);
+        Assert.IsTrue(e.Stunned);
+    }
+
+    /// <summary>Playtest round 5: the third swing's step carried Tim through a dazed mole and he hit the air with his back to it.</summary>
+    [UnityTest]
+    public IEnumerator Attack_TheStringNeverStepsThroughTheEnemy()
+    {
+        yield return Boot();
+        var e = Dummy("spore-toad", -2.2f);
+        Set(_pad.leftStick, Vector2.right, queueEventOnly: true);
+        for (int i = 0; i < 70; i++) { if (i % 10 == 0) Down(_pad.buttonWest); if (i % 10 == 5) Up(_pad.buttonWest); yield return null; Assert.Less(Tim.body.pos.x, e.body.pos.x); }
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+        Up(_pad.buttonWest);
+    }
+
+    [UnityTest]
+    public IEnumerator Tim_DoesNotStandInsideAToad()
+    {
+        yield return Boot();
+        var e = Dummy("spore-toad", -2.9f);
+        yield return Frames(30);
+        Assert.GreaterOrEqual(Mathf.Abs(Tim.body.pos.x - e.body.pos.x), 0.7f);
+    }
+
     [UnityTest]
     public IEnumerator Mole_LobsAClodAtTimOnTheShelf_TheBongSendsItBack([Values(false, true)] bool block)
     {

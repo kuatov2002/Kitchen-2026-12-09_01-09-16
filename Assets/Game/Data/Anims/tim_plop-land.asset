@@ -24,5 +24,11 @@ MonoBehaviour:
   hitFrame: 2
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
+  tops:
+  - {x: 0.3225, y: 1.5350959}
+  - {x: 0.3875, y: 1.4500959}
+  - {x: 0.29999998, y: 1.5750959}
+  - {x: 0.73499995, y: 1.8250959}
+  - {x: 0.0625, y: 1.855096}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/tim/pan/tim_plop-land__placeholder.json

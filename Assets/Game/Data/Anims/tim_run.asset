@@ -27,5 +27,14 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
+  tops:
+  - {x: 0.14999999, y: 1.7800959}
+  - {x: 0.16749999, y: 1.735096}
+  - {x: 0.155, y: 1.7850959}
+  - {x: 0.1775, y: 1.8400959}
+  - {x: 0.1725, y: 1.7750959}
+  - {x: 0.1775, y: 1.725096}
+  - {x: 0.16499999, y: 1.7800959}
+  - {x: 0.205, y: 1.8100959}
   approved: 1
   sourcePath: wiki/_attachments/game-ready/tim/pan/tim_run__approved.json

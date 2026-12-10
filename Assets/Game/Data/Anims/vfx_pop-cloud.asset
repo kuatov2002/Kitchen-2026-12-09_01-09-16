@@ -25,5 +25,12 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.5, y: 0.4792}
   worldScale: 1
+  tops:
+  - {x: 0.0075, y: 0.17993599}
+  - {x: -0.114999995, y: 0.364936}
+  - {x: 0.0175, y: 0.51993597}
+  - {x: -0.074999996, y: 0.494936}
+  - {x: -0.06, y: 0.464936}
+  - {x: -0.13, y: 0.52493596}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/vfx/vfx_pop-cloud__placeholder.json

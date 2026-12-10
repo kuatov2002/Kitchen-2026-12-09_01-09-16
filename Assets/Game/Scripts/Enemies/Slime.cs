@@ -13,7 +13,6 @@ namespace Kitchen
         bool _landHit;
         static float _groupWindup = -99f;
         float _punishBonus;
-        protected override float GarnishHeight => base.GarnishHeight * (InWindup ? 1.7f : 1f);   // it draws itself up before the leap
         int _leaps;                 // elite: two leaps in a row
         Solid _lockSurf; float _lockX;
 
@@ -68,7 +67,7 @@ namespace Kitchen
 
         /// <summary>At Tim's own level it creeps close first; at another level it cannot walk to him, so it leaps from further off
         /// (playtest: slimes jammed against the ledge and gave up the fight).</summary>
-        float Reach => Mathf.Abs(TimDy) > 1f ? 5.5f : data.attackRange;
+        float Reach => Mathf.Abs(TimDy) > 1f ? 7.5f : data.attackRange;
 
         bool Notices() => TimAlive && Mathf.Abs(TimDx) < data.noticeRange && Mathf.Abs(TimDy) < 6f;
 

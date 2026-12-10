@@ -23,5 +23,10 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.48828125, y: 0.082}
   worldScale: 1
+  tops:
+  - {x: 0.022499999, y: 0.8250799}
+  - {x: 0.022499999, y: 1.2200799}
+  - {x: -0.0425, y: 1.13008}
+  - {x: -0.085, y: 0.91007996}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/enemies/moss-mole/moss-mole_emerge__placeholder.json

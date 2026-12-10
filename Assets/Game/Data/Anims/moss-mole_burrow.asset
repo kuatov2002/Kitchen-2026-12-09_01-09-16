@@ -23,5 +23,10 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.48828125, y: 0.082}
   worldScale: 1
+  tops:
+  - {x: 0.022499999, y: 0.67507994}
+  - {x: 0.022499999, y: 0.53007996}
+  - {x: 0.022499999, y: 0.33007997}
+  - {x: 0.08, y: 0.39007998}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/enemies/moss-mole/moss-mole_burrow__placeholder.json

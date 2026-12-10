@@ -18,7 +18,7 @@ MonoBehaviour:
   rollCancelFromMs: 234
   windup: 0.5
   elite: 0
-  punishWindow: 0.8
+  punishWindow: 1.1
   warnSfx: warn_mole
   blockable: 0
   damage: 14

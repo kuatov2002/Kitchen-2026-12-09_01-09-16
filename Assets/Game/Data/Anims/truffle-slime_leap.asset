@@ -21,5 +21,8 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.5, y: 0.0385}
   worldScale: 1
+  tops:
+  - {x: 0.012499999, y: 1.53988}
+  - {x: -0.055, y: 1.68488}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/enemies/truffle-slime/truffle-slime_leap__placeholder.json

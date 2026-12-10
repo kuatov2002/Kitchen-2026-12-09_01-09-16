@@ -17,7 +17,8 @@ namespace Kitchen
 
         public static readonly float[] TelegraphSteps = { 1f, 1.25f, 1.5f };
 
-        public static float NoBurnResist => NoBurn ? Mathf.Min(NoBurnCap, 0.2f + 0.02f * Deaths) : 0f;
+        public const float NoBurnStart = 0.2f;
+        public static float NoBurnResist => NoBurn ? Mathf.Min(NoBurnCap, NoBurnStart + 0.02f * Deaths) : 0f;
 
         public static float IncomingDamage(float dmg) => dmg * DamageTakenMult * (1f - NoBurnResist);
 

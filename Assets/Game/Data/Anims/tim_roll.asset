@@ -25,5 +25,12 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
+  tops:
+  - {x: -0.22999999, y: 0.680096}
+  - {x: -0.08, y: 0.665096}
+  - {x: 0.0275, y: 0.65009594}
+  - {x: -0.0025, y: 0.64009595}
+  - {x: 0.24249999, y: 0.65509593}
+  - {x: 0.012499999, y: 0.805096}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/tim/pan/tim_roll__placeholder.json

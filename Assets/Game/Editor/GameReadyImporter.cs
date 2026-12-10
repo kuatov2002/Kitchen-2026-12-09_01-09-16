@@ -139,6 +139,7 @@ namespace Kitchen.EditorTools
                 fa.hitFrame = s.hitFrame;
                 fa.pivotNorm = new Vector2(s.data.pivot.x_norm, s.data.pivot.y_norm_from_bottom);
                 fa.worldScale = s.data.world_scale <= 0 ? 1f : s.data.world_scale;
+                fa.tops = Tops(s, sprites.Length);
                 fa.approved = s.approved;
                 fa.sourcePath = s.json.Replace('\\', '/');
                 EditorUtility.SetDirty(fa);
@@ -152,6 +153,27 @@ namespace Kitchen.EditorTools
             EditorPrefs.SetString(HashKey + "." + Application.dataPath, h);
             Debug.Log($"[GameReady] built {sources.Count} animations ({sources.Values.Count(v => v.approved)} approved)");
             return sources.Count;
+        }
+
+        static Vector2[] Tops(Source s, int n)
+        {
+            var tex = new Texture2D(2, 2);
+            tex.LoadImage(File.ReadAllBytes(s.sheetAsset));
+            var px = tex.GetPixels32();
+            int cw = s.data.cell_size[0], ch = s.data.cell_size[1], w = tex.width, y0 = tex.height - ch;
+            float k = (s.data.world_scale <= 0 ? 1f : s.data.world_scale) / BasePpu;
+            var tops = new Vector2[n];
+            for (int f = 0; f < n; f++)
+                for (int y = ch - 1; y >= 0; y--)
+                {
+                    int sum = 0, count = 0;
+                    for (int x = 0; x < cw; x++) if (px[(y0 + y) * w + f * cw + x].a > 128) { sum += x; count++; }
+                    if (count < 4) continue;
+                    tops[f] = new Vector2((float)sum / count - s.data.pivot.x_norm * cw, y - s.data.pivot.y_norm_from_bottom * ch) * k;
+                    break;
+                }
+            UnityEngine.Object.DestroyImmediate(tex);
+            return tops;
         }
 
         static bool FilesEqual(string a, string b)

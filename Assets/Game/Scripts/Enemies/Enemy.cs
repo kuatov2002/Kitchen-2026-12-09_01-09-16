@@ -45,6 +45,7 @@ namespace Kitchen
         /// only the answer or the plop can stop, and nothing but those stuns it again until that attack is over. Mashing buys one opening, not a lock.</summary>
         public bool FedUp { get; private set; }
         protected float _cooldown;
+        float _nextHuff;
         public bool Armoured => elite || data.weight == Weight.Heavy;
         public int Portions => elite ? 5 : data.provision;
         /// <summary>This enemy's windup: data x assist, never under 0.8 s for an elite.</summary>
@@ -132,6 +133,14 @@ namespace Kitchen
                 fx.offset = new Vector2(((int)(GameTime.RealNow * 60f) & 1) == 0 ? 0.045f : -0.045f, 0f);
             }
             else if (_jittering) { _jittering = false; fx.offset = Vector2.zero; }
+            // a thick beating outline: this attack is coming whatever the string does. Thin: it can still be broken
+            if (FedUp && InWindup && GameTime.Now >= _nextHuff)
+            {
+                // boiling: steam above the head for as long as nothing but the answer and the plop can stop it
+                _nextHuff = GameTime.Now + 0.12f;
+                Fx.I?.Spawn("vfx_dust", body.pos + new Vector2(Random.Range(-0.35f, 0.35f) * body.size.x, StarsHeight * fx.squash.y), 0, 0.75f, Random.value < 0.5f ? 1 : -1, 43);
+            }
+            fx.outlineWidth = InWindup && !FedUp && !Committed ? 20f : 34f + (InWindup ? 8f * Mathf.Sin(GameTime.Now * 40f) : 0f);
             fx.facing = facing;
             transform.position = body.pos;
             fx.Tick();
@@ -139,14 +148,15 @@ namespace Kitchen
             if (_garnish && _garnish.enabled)
             {
                 _garnish.enabled = spriteRenderer.enabled;
-                _garnish.transform.position = body.pos + new Vector2(0f, GarnishHeight * fx.squash.y);
+                var tops = anim.Anim ? anim.Anim.tops : null;
+                var top = tops != null && anim.Frame < tops.Length ? tops[anim.Frame] : new Vector2(0f, body.size.y);
+                _garnish.transform.position = body.pos + fx.offset + Vector2.Scale(top, fx.squash * fx.baseScale * new Vector2(facing, 1f)) + new Vector2(0f, 0.26f);
                 _garnish.transform.rotation = Quaternion.Euler(0f, 0f, 8f * Mathf.Sin(GameTime.Now * 5f));
             }
         }
 
         // the stun stars hang above the silhouette, not inside the toad's mushrooms
         float StarsHeight => data.weight == Weight.Heavy ? body.size.y * 1.75f : body.size.y + 0.25f;
-        protected virtual float GarnishHeight => data.weight == Weight.Heavy ? body.size.y * 1.45f : body.size.y * 1.05f;
 
         /// <summary>The elite's sprig of greenery, stuck in the top of the body (a mole's shows on its mound too).</summary>
         void ShowGarnish()

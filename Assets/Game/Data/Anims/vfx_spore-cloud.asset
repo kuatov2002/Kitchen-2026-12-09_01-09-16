@@ -26,5 +26,13 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.104166664, y: 0.0625}
   worldScale: 1
+  tops:
+  - {x: 0.35999998, y: 1.02}
+  - {x: 1.0224999, y: 1.03}
+  - {x: 1.7724999, y: 1.045}
+  - {x: 1.9799999, y: 1.12}
+  - {x: 2.4424999, y: 1.0849999}
+  - {x: 2.1425, y: 1.09}
+  - {x: 2.5449998, y: 0.98499995}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/vfx/vfx_spore-cloud__placeholder.json

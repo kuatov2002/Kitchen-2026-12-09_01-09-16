@@ -21,5 +21,8 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.5, y: 0.0385}
   worldScale: 1
+  tops:
+  - {x: -0.044999998, y: 0.91988}
+  - {x: 0.4075, y: 0.65988}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/enemies/truffle-slime/truffle-slime_windup__placeholder.json

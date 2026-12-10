@@ -21,5 +21,8 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
+  tops:
+  - {x: -0.0425, y: 2.0100958}
+  - {x: -0.0425, y: 2.0100958}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/tim/pan/tim_plop-dive__placeholder.json

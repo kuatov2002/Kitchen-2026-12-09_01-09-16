@@ -8,13 +8,12 @@ namespace Kitchen
     public class Mole : Enemy
     {
         float _dirtT, _rumbleT;
-        DangerShape _stripe;
+        DangerShape _stripe, _rise;   // the mark, and the column that grows out of it: full height = out it comes
         bool _hitDone;
         int _bursts;                 // garnished: undermines twice in a row
         float _awayT;                // how long Tim has been out of reach of the floor
         public AttackData clod;      // a clod of earth lobbed at Tim when he sits on a shelf or the ledge
         const float ClodGravity = 16f;
-        protected override float GarnishHeight => Underground ? 0.42f : base.GarnishHeight;
         public bool Underground { get; private set; }
 
         public const float EmergeHeight = 2.3f;
@@ -131,6 +130,9 @@ namespace Kitchen
             body.vel.x = 0f;
             fx.offset = new Vector2(Mathf.Sin(stateT * 70f) * 0.04f, 0f);
             if (_stripe != null) Telegraphs.I.Pulse(_stripe, stateT / w);
+            float top = Arena.I.Floor != null ? Arena.I.Floor.Top : 0f;
+            _rise ??= Telegraphs.I?.Column(body.pos.x, 1.5f, top, top + 0.1f);
+            if (_rise != null) { Telegraphs.I.Place(_rise, new Rect(body.pos.x - 0.75f, top, 1.5f, 0.1f + EmergeHeight * Mathf.Clamp01(stateT / w)), 6); Telegraphs.I.Pulse(_rise, stateT / w); }
             if (stateT >= w - 0.0005f) StartEmerge();
         }
 
@@ -231,7 +233,11 @@ namespace Kitchen
             Sfx.I?.Play("stun", 0.5f, x: body.pos.x);
         }
 
-        void ClearStripe() { if (_stripe != null) { Telegraphs.I?.Release(_stripe); _stripe = null; } }
+        void ClearStripe()
+        {
+            if (_stripe != null) { Telegraphs.I?.Release(_stripe); _stripe = null; }
+            if (_rise != null) { Telegraphs.I?.Release(_rise); _rise = null; }
+        }
 
         public override void Alert() { if (stateName == "dig" && TimAlive) { FaceTim(); SetState("notice"); Play("moss-mole_notice"); } }
 

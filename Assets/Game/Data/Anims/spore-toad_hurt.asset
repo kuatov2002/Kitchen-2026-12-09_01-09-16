@@ -20,5 +20,7 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.5, y: 0.0493}
   worldScale: 1
+  tops:
+  - {x: -0.14, y: 1.495128}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/enemies/spore-toad/spore-toad_hurt__placeholder.json

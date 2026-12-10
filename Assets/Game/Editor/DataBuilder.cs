@@ -104,7 +104,7 @@ namespace Kitchen.EditorTools
             });
             s.moleUndermine = Atk("Attacks/mole-undermine", reset, a =>
             {
-                a.anim = "moss-mole_emerge"; a.windup = 0.5f; a.punishWindow = 0.8f; a.warnSfx = "warn_mole"; a.blockable = false;
+                a.anim = "moss-mole_emerge"; a.windup = 0.5f; a.punishWindow = 1.1f; a.warnSfx = "warn_mole"; a.blockable = false;
                 a.damage = 14; a.knockDistance = 0.6f; a.knockTime = 0.2f; a.hitstopFrames = 6;
             });
             s.moleClod = Atk("Attacks/mole-clod", reset, a =>

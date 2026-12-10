@@ -25,5 +25,12 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
+  tops:
+  - {x: 0.0625, y: 1.855096}
+  - {x: 0.0875, y: 1.845096}
+  - {x: 0.0875, y: 1.845096}
+  - {x: 0.0625, y: 1.855096}
+  - {x: 0.037499998, y: 1.865096}
+  - {x: 0.037499998, y: 1.865096}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/tim/pan/tim_idle__placeholder.json

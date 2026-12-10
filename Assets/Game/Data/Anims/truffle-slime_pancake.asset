@@ -20,5 +20,7 @@ MonoBehaviour:
   hitFrame: -1
   pivotNorm: {x: 0.5, y: 0.0385}
   worldScale: 1
+  tops:
+  - {x: -0.1175, y: 0.49488}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/enemies/truffle-slime/truffle-slime_pancake__placeholder.json

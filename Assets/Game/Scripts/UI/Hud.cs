@@ -20,6 +20,7 @@ namespace Kitchen
         int _lastSnacks = -1;
         Vector2 _ladleBase;
         Vector3 _ladleScale;
+        float _hungryT;
         readonly float[] _pop = new float[4];
 
         public float ShownFill => _shown;
@@ -34,7 +35,7 @@ namespace Kitchen
             if (_lastHp > 0f && tim.hp > _lastHp + 0.01f && tim.state != Player.State.Dead) _shakeT = -0.25f;
             _lastHp = tim.hp;
             _shown = Mathf.SmoothDamp(_shown, target, ref _vel, smoothTime, Mathf.Infinity, GameTime.RealDelta);
-            soupFill.fillAmount = _shown;
+            soupFill.fillAmount = _shown <= 0.002f ? 0f : Mathf.Lerp(0.15f, 1f, _shown);   // the bowl's rim hides the last 15% of the bar: some soup always shows while Tim lives
             // the soup flashes pale when Tim is hit, so the loss reads even in the corner of the eye
             if (_flashT > 0f && GameSettings.ShakeAndFlash) { _flashT -= GameTime.RealDelta; soupFill.color = new Color(1f, 1f, 1f, Mathf.Repeat(_flashT * 15f, 1f) < 0.5f ? 0.6f : 1f); }
             else soupFill.color = Color.white;
@@ -65,6 +66,9 @@ namespace Kitchen
                 }
                 _lastSnacks = tim.snacks;
             }
+            // hungry: the next basket hops now and then while the soup is low, so the food is remembered without a word
+            if (tim.snacks > 0 && tim.snacks <= baskets.Length && tim.state != Player.State.Dead && tim.hp < FeelSettings.I.maxHp * 0.45f && (_hungryT -= GameTime.RealDelta) <= 0f)
+            { _hungryT = 1.1f; _pop[tim.snacks - 1] = 0.25f; }
             // portions fill the next basket from the bottom
             if (filling)
             {
