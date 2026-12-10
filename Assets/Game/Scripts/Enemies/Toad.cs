@@ -163,7 +163,7 @@ namespace Kitchen
                 Fx.I?.Spawn("vfx_dust", body.pos, 0, 0.9f, facing, 18);
                 Fx.I?.Shake(0.06f, Vector2.down);
                 Sfx.I?.Play("toad_land", 0.6f, x: body.pos.x);
-                _cooldown = 0.5f;
+                _cooldown = Mathf.Abs(TimDx) > 5f ? 0.15f : 0.4f;   // far away it does not stop to think
                 SetState("ready");
             }
         }

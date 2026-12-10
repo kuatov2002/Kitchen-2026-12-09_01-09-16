@@ -1120,6 +1120,20 @@ public class CombatTests : InputTestFixture
         Assert.Less(Tim.hp, hp, "the toad got its answer in");
     }
 
+    /// <summary>Playtest round 6: the slime hurt Tim on its way over him, far from the mark it was leaping to.</summary>
+    [UnityTest]
+    public IEnumerator Slime_FlyingPastTimDoesNotHurtHim()
+    {
+        yield return Boot();
+        Dir.ManualMode(new Vector2(-1.5f, 0f));
+        var e = Dir.Spawn(DataBy(0), new Vector2(1.2f, 0f), -1);
+        for (int i = 0; i < 600 && !e.Committed; i++) yield return null;
+        Tim.body.pos.x = -0.2f;                              // stepped toward it, out of the mark
+        float hp = Tim.hp;
+        for (int i = 0; i < 120 && e.stateName != "punish"; i++) yield return null;
+        Assert.AreEqual(hp, Tim.hp);
+    }
+
     [UnityTest]
     public IEnumerator Skittles_ASlimeSentFlyingKnocksOverTheNextOne()
     {
@@ -1237,6 +1251,59 @@ public class CombatTests : InputTestFixture
         var e = Dummy("spore-toad", -2.9f);
         yield return Frames(30);
         Assert.GreaterOrEqual(Mathf.Abs(Tim.body.pos.x - e.body.pos.x), 0.7f);
+    }
+
+    /// <summary>Playtest round 6: flush against a wall nobody undermined Tim, the mound only rustled.</summary>
+    [UnityTest]
+    public IEnumerator Mole_UnderminesTimAtTheWall([Values(false, true)] bool elite)
+    {
+        yield return Boot();
+        Dir.ManualMode(new Vector2(-11.2f, 0f));
+        Dir.Spawn(DataBy(2), new Vector2(-6f, 0f), -1, elite);
+        float hp = Tim.hp;
+        for (int i = 0; i < 480 && Tim.hp >= hp; i++) yield return null;
+        Assert.Less(Tim.hp, hp);
+    }
+
+    [UnityTest]
+    public IEnumerator Answer_ReachesAMoleOverhead()
+    {
+        yield return Boot();
+        var e = Dummy("moss-mole", -2.6f);
+        yield return Frames(3);
+        yield return Tap(_pad.rightTrigger);
+        yield return Frames(3);
+        Tim.TakeHit(Blow(e, false));
+        for (int i = 0; i < 40 && Tim.state != Player.State.Move; i++) yield return null;
+        Tim.body.pos.x = -3f;
+        e.body.pos = new Vector2(-2.6f, 2.2f); e.body.vel = new Vector2(0f, 3f); e.body.grounded = false;
+        yield return Tap(_pad.buttonWest);
+        yield return Frames(25);
+        Assert.AreEqual(1, Tim.CounterCount);
+        Assert.Less(e.hp, 9999f);
+    }
+
+    [UnityTest]
+    public IEnumerator Toss_LiftsAnEliteSlimeToo_AndThePlopBringsItDown()
+    {
+        yield return Boot();
+        var e = Dir.Spawn(DataBy(0), new Vector2(-1.7f, 0f), -1, elite: true);
+        e.dummy = true; e.hp = 9999f;
+        yield return Frames(5);
+        Set(_pad.leftStick, Vector2.up, queueEventOnly: true);
+        yield return Tap(_pad.buttonWest);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+        yield return Frames(16);
+        Assert.Greater(e.body.pos.y, 0.5f);
+        Down(_pad.buttonSouth); yield return Frames(6);
+        Set(_pad.leftStick, Vector2.down, queueEventOnly: true);
+        yield return Frames(1);
+        float hp = e.hp;
+        yield return Tap(_pad.buttonWest);
+        yield return Frames(30);
+        Up(_pad.buttonSouth);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+        Assert.AreEqual(hp - Tim.plop.damage * 1.5f, e.hp, 0.1f);
     }
 
     [UnityTest]

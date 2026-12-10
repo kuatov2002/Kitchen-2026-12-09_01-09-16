@@ -160,8 +160,11 @@ namespace Kitchen
             // the falling body hurts on the way down and on the landing frame
             if (body.vel.y < 0f && !_landHit)
             {
-                var r = new Rect(body.pos.x - body.size.x * 0.5f, body.pos.y, body.size.x, body.size.y * 0.7f);
-                if (HitTim(r, data.attack) != HitResult.Ignored) _landHit = true;
+                // only over the mark and only at the very end: the blow is the landing, so a roll timed to the splash goes through it.
+                // Flying past a Tim who stepped out of it must not hurt him
+                float x0 = Mathf.Max(body.pos.x - body.size.x * 0.5f, _targetX - 0.6f), x1 = Mathf.Min(body.pos.x + body.size.x * 0.5f, _targetX + 0.6f);
+                var r = new Rect(x0, body.pos.y, x1 - x0, body.size.y * 0.7f);
+                if (x1 > x0 && body.pos.y <= _targetY + 0.8f && HitTim(r, data.attack) != HitResult.Ignored) _landHit = true;
             }
             if (body.grounded && _leapT > 0.1f)
             {

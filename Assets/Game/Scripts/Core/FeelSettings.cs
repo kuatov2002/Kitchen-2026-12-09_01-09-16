@@ -76,7 +76,7 @@ namespace Kitchen
         public float bongWalkOut = 0.25f;         // toggle mode: the stick held this long lowers the pan
         [Header("The answer (X after a defended attack)")]
         public float counterWindow = 0.9f;
-        public float rollCounterMult = 1.35f;     // rolling through an attack is riskier than blocking it
+        public float rollCounterMult = 1.75f;     // rolling through an attack is riskier than blocking it, and pays accordingly
         public float counterRange = 4.2f;
         public float counterLunge = 2.4f;
         [Header("Provision")]
@@ -87,7 +87,7 @@ namespace Kitchen
         public float mercySpacing = 0.8f;
         [Header("Stunned target")]
         public float stunnedMagnetRange = 3.4f;   // soft pull toward a stunned enemy
-        public float stunnedLunge = 1.4f;
+        public float stunnedLunge = 1.9f;
         public float runMagnetRange = 2.7f;       // stick held toward an enemy just out of reach
         public float runLunge = 0.8f;
         public float airHitHang = 1.5f;

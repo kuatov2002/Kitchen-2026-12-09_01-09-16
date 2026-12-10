@@ -194,7 +194,7 @@ namespace Kitchen
             if (tim && tim.Grounded && tim.state is Player.State.Move or Player.State.Attack or Player.State.Bong)
                 foreach (var e in all)
                 {
-                    float d = tim.body.pos.x - e.body.pos.x, min = e.body.size.x * 0.5f;
+                    float d = tim.body.pos.x - e.body.pos.x, min = e.body.size.x * 0.5f + 0.15f;
                     if (e.data.weight != Weight.Heavy || e.dead || !e.body.grounded || Mathf.Abs(d) >= min || Mathf.Abs(tim.body.pos.y - e.body.pos.y) > 0.5f) continue;
                     Arena.I.Move(tim.body, new Vector2((d >= 0f ? 1f : -1f) * Mathf.Min(3f * dt, min - Mathf.Abs(d)), 0f));
                 }

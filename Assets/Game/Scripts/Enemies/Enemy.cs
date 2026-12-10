@@ -44,7 +44,16 @@ namespace Kitchen
         /// <summary>Fed up: once the string has stunned it or broken its windup, the enemy answers. It goes straight for an attack that
         /// only the answer or the plop can stop, and nothing but those stuns it again until that attack is over. Mashing buys one opening, not a lock.</summary>
         public bool FedUp { get; private set; }
+        public const float FedUpDamage = 1.5f;   // swinging on through the steam is the one trade that never pays
         protected float _cooldown;
+        /// <summary>Caught in the air by Tim's plop: falls with him and takes half as much again on landing.</summary>
+        public bool Spiked { get; private set; }
+        public void Spike(float speed)
+        {
+            if (data.weight != Weight.Light || stateName == "attack" && stunLeft <= 0f && hitstunLeft <= 0f) return;
+            Spiked = true; body.vel = new Vector2(0f, -speed); _knockT = _knockTime; _bowls = false;
+            hitstunLeft = Mathf.Max(hitstunLeft, 0.3f);
+        }
         float _nextHuff;
         public bool Armoured => elite || data.weight == Weight.Heavy;
         public int Portions => elite ? 5 : data.provision;
@@ -74,7 +83,7 @@ namespace Kitchen
             if (fx == null) { fx = new SpriteFx(spriteRenderer); anim = new FramePlayer(spriteRenderer); }
             body.size = data.bodySize * (elite ? EliteSize : 1f);
             body.pos = pos; body.vel = Vector2.zero;
-            hp = data.hp * (elite ? EliteHp : 1f); dead = false; FedUp = false; _bowls = false; _airHits = 0; _popped = false; dummy = false;
+            hp = data.hp * (elite ? EliteHp : 1f); dead = false; FedUp = Spiked = false; _bowls = false; _airHits = 0; _popped = false; dummy = false;
             stateT = 0f; hitstunLeft = stunLeft = 0f; _knockT = _knockTime = 0f;
             fx.baseScale = data.scale * (elite ? EliteSize : 1f); fx.alpha = 1f; fx.outline = 0f; fx.outlineWidth = 34f; fx.tint = Color.white; fx.offset = Vector2.zero; _jitterUntil = -1f; _jittering = false; fx.squash = fx.hold = Vector2.one;
             spriteRenderer.enabled = true;
@@ -225,7 +234,10 @@ namespace Kitchen
                 Die(h);
                 return HitResult.Killed;
             }
-            if (Armoured || !breaks)
+            // even a garnished light one flies from the toss, and while it is in the air it is as light as any other
+            bool lifts = data.weight == Weight.Light && (h.launch > 0f && !FedUp && !Committed || !body.grounded && (stunLeft > 0f || hitstunLeft > 0f));
+            Spiked = false;
+            if ((Armoured || !breaks) && !lifts)
             {
                 // heavy, elite, or any enemy past its point of no return: sags in place, the attack goes on unless the hit is strong enough
                 fx.Squash(1.14f, 0.8f);
@@ -403,7 +415,7 @@ namespace Kitchen
             if (!Tim || !r.Overlaps(Tim.Hurtbox)) return HitResult.Ignored;
             var info = new HitInfo
             {
-                team = Team.Enemy, damage = a.damage, point = Combat.ContactPoint(r, Tim.Hurtbox),
+                team = Team.Enemy, damage = a.damage * (FedUp ? FedUpDamage : 1f), point = Combat.ContactPoint(r, Tim.Hurtbox),
                 dir = Tim.body.pos.x >= body.pos.x ? 1 : -1, knockDistance = a.knockDistance, knockTime = a.knockTime,
                 hitstopFrames = a.hitstopFrames, blockable = a.blockable, source = this, attack = a
             };

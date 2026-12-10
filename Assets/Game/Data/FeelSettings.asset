@@ -61,7 +61,7 @@ MonoBehaviour:
   bongMinHold: 0.25
   bongWalkOut: 0.25
   counterWindow: 0.9
-  rollCounterMult: 1.35
+  rollCounterMult: 1.75
   counterRange: 4.2
   counterLunge: 2.4
   snackMax: 3
@@ -69,7 +69,7 @@ MonoBehaviour:
   mercyHp: 40
   mercySpacing: 0.8
   stunnedMagnetRange: 3.4
-  stunnedLunge: 1.4
+  stunnedLunge: 1.9
   runMagnetRange: 2.7
   runLunge: 0.8
   airHitHang: 1.5

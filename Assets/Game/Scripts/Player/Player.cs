@@ -61,7 +61,7 @@ namespace Kitchen
         public int portions;         // provision carried toward the next snack basket
         float _counterUntil = -99f, _counterMult = 1f, _nextTwinkle;
         Enemy _counterTarget;
-        bool _dodgedThisRoll, _pressUp, _bongHeldIntoSwing;
+        bool _dodgedThisRoll, _answerHigh, _pressUp, _bongHeldIntoSwing;
         float _damageMult = 1f, _noBlinkUntil = -99f;
         public bool CounterReady => GameTime.Now < _counterUntil;
         public float RollStartGameTime => _rollStartT;
@@ -370,11 +370,14 @@ namespace Kitchen
             _atk = combo[i]; _damageMult = 1f;
             // the answer goes to the attacker even when the stick still points where the roll went; out of reach it is kept, not wasted
             bool answer = CounterReady && counter;
+            _answerHigh = false;
             if (answer)
             {
                 int was = facing;
                 if (_counterTarget && _counterTarget.Targetable) facing = _counterTarget.body.pos.x >= body.pos.x ? 1 : -1;
-                if (NearestInFront(F.counterRange) == null) { facing = was; answer = NearestInFront(F.counterRange) != null; }
+                _answerHigh = _counterTarget && _counterTarget.Targetable && _counterTarget.Center.y > Center.y + 1f && _counterTarget.Center.y < Center.y + 3.2f
+                    && Mathf.Abs(_counterTarget.body.pos.x - body.pos.x) <= F.counterRange;
+                if (!_answerHigh && NearestInFront(F.counterRange) == null) { facing = was; answer = NearestInFront(F.counterRange) != null; }
             }
             bool up = (UpHeld || _pressUp) && toss;
             _pressUp = false;
@@ -384,13 +387,13 @@ namespace Kitchen
             }
             else if (up) { _atk = toss; i = 1; }   // the string goes on with the heavy: toss, then bat it into the others
             state = State.Attack; stateT = 0f; comboIndex = i; _attackFromAir = !body.grounded; _contactReal = -1f;
-            anim.Play(lib.Get(_atk.anim));
+            anim.Play(lib.Get(answer && _answerHigh ? toss.anim : _atk.anim));   // a mole overhead is answered with the low-to-high swing
             _hitThisSwing.Clear(); _anyHit = false; _missChecked = false;
             // small step forward with a soft pull to the enemy in front
             float dist = _atk.lungeDistance;
             var target = NearestInFront(_atk.magnetRange);
             float pull = _atk.lungeDistance * 2.2f;
-            if (answer) { target = NearestInFront(F.counterRange); pull = F.counterLunge; }
+            if (answer) { target = _answerHigh ? _counterTarget : NearestInFront(F.counterRange); pull = F.counterLunge; }
             else if (target == null)
             {
                 // a stunned enemy is pulled from further away: the heavy's own knockback throws it just past the pan
@@ -517,7 +520,7 @@ namespace Kitchen
             float cx = body.pos.x + facing * a.hitboxOffset.x;
             float cy = body.pos.y + a.hitboxOffset.y;
             float drop = !body.grounded && state == State.Attack ? F.airHitboxDrop : 0f;
-            return new Rect(cx - a.hitboxSize.x * 0.5f, cy - a.hitboxSize.y * 0.5f - drop, a.hitboxSize.x, a.hitboxSize.y + drop);
+            return new Rect(cx - a.hitboxSize.x * 0.5f, cy - a.hitboxSize.y * 0.5f - drop, a.hitboxSize.x, a.hitboxSize.y + drop + (a == counter && _answerHigh ? 2.2f : 0f));
         }
 
         void ResolveHits(AttackData a, Rect hb)
@@ -538,7 +541,7 @@ namespace Kitchen
                 int dir = state == State.PlopLand ? (e.Center.x >= body.pos.x ? 1 : -1) : facing;
                 var info = new HitInfo
                 {
-                    team = Team.Player, damage = a.damage * (a == _atk ? _damageMult : 1f), power = a.power, launch = a.launch, bowls = a.bowls, point = point, dir = dir, knockDistance = a.knockDistance,
+                    team = Team.Player, damage = a.damage * (a == _atk ? _damageMult : 1f) * (a == plop && e.Spiked ? 1.5f : 1f), power = a.power, launch = a.launch, bowls = a.bowls, point = point, dir = dir, knockDistance = a.knockDistance,
                     knockTime = a.knockTime, stun = a.stun, stunsHeavy = a.stunsHeavy, hitstopFrames = a.hitstopFrames,
                     blockable = true, source = this, attack = a
                 };
@@ -578,6 +581,8 @@ namespace Kitchen
             if (stateT > 0.06f) body.vel.y = -F.plopDiveSpeed;
             body.vel.x = 0f;
             Step(dt, 0);
+            // a light enemy hanging in the air beside him goes down with the plop: the end of an air string
+            foreach (var e in Combat.Enemies) if (e.Targetable && !e.body.grounded && Mathf.Abs(e.Center.x - body.pos.x) < 1.3f && Mathf.Abs(e.Center.y - Center.y) < 1.5f) e.Spike(F.plopDiveSpeed);
             if (body.grounded) BeginPlopLand();
         }
 
@@ -736,6 +741,7 @@ namespace Kitchen
                 Fx.I?.Spawn("vfx_pop-cloud", Center + new Vector2(0, 0.5f), 0, 0.35f, 1, 42);
                 fx.Squash(1.1f, 1.1f);
                 state = State.Move; stateT = 0f; PlayAnim("tim_idle");
+                if (Buffered(_jumpT, F.rollBuffer)) _jumpT = GameTime.Now;   // a jump pressed over the last bites follows them
                 Log("snack_done");
             }
         }

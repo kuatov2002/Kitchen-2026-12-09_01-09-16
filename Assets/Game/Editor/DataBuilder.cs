@@ -121,7 +121,7 @@ namespace Kitchen.EditorTools
             });
             s.toad = En("Enemies/spore-toad", reset, e =>
             {
-                e.id = "spore-toad"; e.hp = 100; e.weight = Weight.Heavy; e.moveSpeed = 2.6f; e.noticeRange = 7f; e.attackRange = 3.1f;
+                e.id = "spore-toad"; e.hp = 100; e.weight = Weight.Heavy; e.moveSpeed = 3.2f; e.noticeRange = 7f; e.attackRange = 3.1f;
                 e.bodySize = new Vector2(1.5f, 1.25f); e.attack = s.toadExhale; e.provision = 1;
             });
             s.mole = En("Enemies/moss-mole", reset, e =>
