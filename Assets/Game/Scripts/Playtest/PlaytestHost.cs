@@ -392,6 +392,10 @@ namespace Kitchen
                 case "rooms": return Level.I ? string.Join(" ", Level.I.rooms.ConvertAll(r => r.node.id + ":" + r.node.template.name + (r.node.main ? "" : "*") + (r.cleared ? "+" : ""))) : "no level";
                 case "room": { var n = Level.I.Layout.rooms[int.Parse(p[1])]; tim.Relocate(Level.I.Entry(n)); return n.template.name; }
                 case "to": { char k = p[1][0]; foreach (var t in Level.I.things) if (t.GetType().Name.StartsWith(p[1]) && !t.gone && (p.Length < 3 || Level.I.Current == t.room)) { tim.Relocate(t.pos + new Vector2(p.Length > 3 ? float.Parse(p[3], CultureInfo.InvariantCulture) : -1f, 0.1f)); return t.GetType().Name + " " + t.pos; } return "none"; }
+                case "go": run.place = "kitchen"; run.nextBiome = p[1]; Game.I.LeaveBiome(p[1]); return "on the way";
+                case "wound": foreach (var b in Combat.Enemies.ToArray()) if (b.IsBoss) b.TakeHit(new HitInfo { team = Team.Player, damage = float.Parse(p[1], CultureInfo.InvariantCulture), dir = 1f }); return "ok";
+                case "weapon": run.weapon = p[1]; tim.Equip(Content.Weapon(p[1])); return "ok";
+                case "guests": foreach (var g in Content.I.guests) if (Game.Meta.Guest(g) == null) Game.Meta.guests.Add(new GuestSave { id = g }); if (!Game.Meta.weapons.Contains("cleaver")) Game.Meta.weapons.Add("cleaver"); Game.I.ToTavern(); return "ok";
                 case "give": run.provision += int.Parse(p[1]); run.coins += 50; run.spice += 2; return "ok";
                 case "goods": foreach (var b in Content.I.biomes) foreach (var g in b.goods) { if (run != null) SaveSystem.Add(run.goods, g, 2); else SaveSystem.Add(Game.Meta.goods, g, 3); } if (run == null) Game.Meta.provision += 200; return "ok";
                 case "dish": Cookbook.Take(run, new RunDish { id = p[1], rarity = p.Length > 2 ? int.Parse(p[2]) : 0 }, Content.I.dishes); return "ok";

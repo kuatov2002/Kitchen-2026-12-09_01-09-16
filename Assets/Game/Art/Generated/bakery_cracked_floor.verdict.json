@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the style guide and play-layer palette well, with strong top-down crack lines, crooked bricks, and strict side-view proportions.",
+ "frame": "Both destructible brick patches scale accurately against Tim, pop clearly forward from the darker background in both color and greyscale, and match the warmth of the bakery tileset.",
+ "attempt": 1,
+ "sheet": "b_cracks_1.png"
+}

@@ -23,7 +23,7 @@ namespace Kitchen
         public GameObject body;                   // everything but the menus
         public Text hpText;
         public float fillMin = 0.15f, fillMax = 1f;   // the groove's ends within the picture; the bowl's rim hides the last of the soup
-        public void Show(bool on) { if (body) body.SetActive(on); _lastHp = -1f; _lastSnacks = -1; }
+        public void Show(bool on) { if (!on && bossBar) { boss = null; _bossIn = 0f; bossBar.gameObject.SetActive(false); } if (body) body.SetActive(on); _lastHp = -1f; _lastSnacks = -1; }
         public Color soup = Color.white;
         public float smoothTime = 0.25f;
 
@@ -44,7 +44,7 @@ namespace Kitchen
         void BossBar()
         {
             if (!bossBar) return;
-            bool on = boss && boss.gameObject.activeSelf && boss.Awake0 && !boss.dead;
+            bool on = boss && boss.gameObject.activeSelf && boss.Awake0 && !boss.dead && !(Modal.Top && Modal.Top is not CampfireScreen);
             _bossIn = Mathf.MoveTowards(_bossIn, on ? 1f : 0f, GameTime.RealDelta * 3f);
             bossBar.gameObject.SetActive(_bossIn > 0f);
             if (_bossIn <= 0f) { _bossShown = 1f; return; }

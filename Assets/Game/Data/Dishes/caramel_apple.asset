@@ -15,7 +15,7 @@ MonoBehaviour:
   id: caramel_apple
   cuisine: 2
   slot: 0
-  icon: {fileID: 21300000, guid: 3faaf3da60443894c808f05ea750f20d, type: 3}
+  icon: {fileID: 21300000, guid: 1550e1c888a91c847a9c14465ebe6eef, type: 3}
   a: 3
   b: 0
   c: 0

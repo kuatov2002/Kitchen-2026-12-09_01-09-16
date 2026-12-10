@@ -16,7 +16,7 @@ MonoBehaviour:
   hp: 900
   weight: 1
   moveSpeed: 2.2
-  noticeRange: 12
+  noticeRange: 15
   attackRange: 6
   bodySize: {x: 3.4, y: 3}
   attack: {fileID: 11400000, guid: 331b4a131b267214da96e3bcab1e669d, type: 2}

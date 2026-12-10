@@ -10,6 +10,7 @@ namespace Kitchen
         {
             _r = r; _v = v;
             var b = LevelDecor.Stretch(l.transform, "conveyor", new Rect(r.x - 0.06f, r.yMax + 0.04f - 0.7f, r.width + 0.12f, 0.7f), 2);
+            if (b) b.drawMode = SpriteDrawMode.Tiled;      // rollers repeat, they do not stretch
             _dough = new SpriteRenderer[Mathf.Max(1, Mathf.RoundToInt(r.width / 4f))];
             for (int i = 0; i < _dough.Length; i++) { _dough[i] = LevelDecor.Put(l.transform, "dough_lump", pos, 3, 0.8f); t = i; }
             t = (Mathf.Abs(r.x * 7.3f + r.y) % 5f);

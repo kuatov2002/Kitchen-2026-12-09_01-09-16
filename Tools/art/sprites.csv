@@ -169,3 +169,5 @@ dummy;tavern;0.9;1.7;200;b;;a training dummy made of a flour sack on a wooden po
 sign_boss;common;2.0;1.1;200;c;;a hanging wooden sign with a painted oven with two golden lizard eyes looking out, no text
 sign_cellar;common;2.0;1.1;200;c;;a hanging wooden sign with a painted mushroom, a round slime silhouette and a truffle, no text
 hud_boss;ui;7;0.6;100;c;;a long flat wooden board frame for a boss health bar, carved ends with little forks, the middle is an empty dark groove
+bakery_cracked_wall;bakery;2;3;200;b;;a patch of old warm ochre brick masonry covered with big dark cracks, a few bricks loose, rectangle filling the whole image edge to edge
+bakery_cracked_floor;bakery;3;2;200;b;;a patch of old warm ochre brick masonry covered with big dark cracks, loose bricks, rectangle filling the whole image edge to edge

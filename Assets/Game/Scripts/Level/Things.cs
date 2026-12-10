@@ -131,7 +131,8 @@ namespace Kitchen
             _hole = hole;
             if (Done) { gone = true; return; }
             _solid = Arena.I.Add(hole, false, false, "cracked");
-            Look(hole.width > hole.height ? "cracked_floor" : "cracked_wall", 2);
+            string look = hole.width > hole.height ? "cracked_floor" : "cracked_wall", own = l.Biome.Skin + "_" + look;
+            Look(Content.Spr(own) ? own : look, 2);
             var b = sr.sprite ? sr.sprite.bounds.size : Vector3.one;
             sr.transform.parent.localScale = new Vector3(hole.width / b.x, hole.height / b.y, 1f);
         }
@@ -357,13 +358,24 @@ namespace Kitchen
     /// <summary>The way out: walking into the arch leaves the biome. The sign above shows the beast and the delicacies ahead.</summary>
     public class WayOut : Thing
     {
-        readonly int _which; bool _left;
-        public override bool Usable => !_left;
+        readonly int _which; bool _left, _hidden; readonly SpriteRenderer _sign;
+        public override bool Usable => !_left && !_hidden;
         public WayOut(Level l, Level.Room r, int id, Vector2 at, int which) : base(l, r, id, at)
         {
             _which = which; teach = "exit"; reach = 1.1f; Look("exit_arch", 2);
             string next = l.Biome.id == "kitchen" ? l.Run.nextBiome : l.Biome.next.Length > which ? l.Biome.next[which] : "home";
-            LevelDecor.Put(l.transform, Content.Biome(next)?.boss is { Length: > 0 } ? "sign_boss" : "sign_" + next, at + new Vector2(0f, 3.4f), 3);
+            _sign = LevelDecor.Put(l.transform, Content.Biome(next)?.boss is { Length: > 0 } ? "sign_boss" : "sign_" + next, at + new Vector2(0f, 3.4f), 3);
+        }
+        /// <summary>On a boss's arena there is no way out until the boss is gone.</summary>
+        void Hide(bool on) { _hidden = on; go.SetActive(!on); if (_sign) _sign.gameObject.SetActive(!on); }
+        public override void Tick(float dt)
+        {
+            base.Tick(dt);
+            bool shut = level.Biome.boss != "" && !Run.bosses.Contains(level.Biome.boss);
+            if (shut == _hidden) return;
+            Hide(shut);
+            if (shut) return;
+            fx.Squash(1.3f, 0.6f); Fx.I?.Spawn("vfx_pop-cloud", pos + new Vector2(0f, 1.4f), 0f, 2f, 1, 25); Sfx.I?.Play("gate_close", 0.7f, 1.3f, x: pos.x);
         }
         public override void Use(Player p)
         {

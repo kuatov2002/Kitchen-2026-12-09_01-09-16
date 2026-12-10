@@ -101,12 +101,11 @@ namespace Kitchen.EditorTools
             }
             // the boss's wooden board, bottom middle: the fill lies behind the frame
             var bar = new GameObject("BossBar", typeof(RectTransform)).GetComponent<RectTransform>();
-            bar.SetParent(hudRt, false); bar.anchorMin = bar.anchorMax = new Vector2(0.5f, 0f); bar.pivot = new Vector2(0.5f, 0.5f); bar.sizeDelta = new Vector2(980f, 84f); bar.anchoredPosition = new Vector2(0f, -90f);
+            bar.SetParent(ui.transform, false); bar.SetAsFirstSibling(); bar.anchorMin = bar.anchorMax = new Vector2(0.5f, 0f); bar.pivot = new Vector2(0.5f, 0.5f); bar.sizeDelta = new Vector2(980f, 84f); bar.anchoredPosition = new Vector2(0f, -90f);
             Image Layer(string n, Color col, Vector2 sz, Sprite sp) { var i = Picture(bar, col); i.name = n; i.enabled = true; i.preserveAspect = false; i.sprite = sp; i.rectTransform.anchorMin = i.rectTransform.anchorMax = new Vector2(0.5f, 0.5f); i.rectTransform.sizeDelta = sz; i.rectTransform.anchoredPosition = Vector2.zero; return i; }
-            Layer("back", SceneBuilder.Hex("#24100e"), new Vector2(850f, 34f), SceneBuilder.Spr("props/white", 8f));
-            hud.bossFill = Layer("fill", SceneBuilder.Hex("#d9562b"), new Vector2(850f, 34f), SceneBuilder.Spr("props/white", 8f));
+            Layer("frame", Color.white, new Vector2(980f, 84f), Pic("hud_boss"));      // its groove is drawn dark: the fill lies in it
+            hud.bossFill = Layer("fill", SceneBuilder.Hex("#d9562b"), new Vector2(768f, 34f), SceneBuilder.Spr("props/white", 8f));
             hud.bossFill.type = Image.Type.Filled; hud.bossFill.fillMethod = Image.FillMethod.Horizontal;
-            Layer("frame", Color.white, new Vector2(980f, 84f), Pic("hud_boss"));
             hud.bossBar = bar; bar.gameObject.SetActive(false);
             var num = new GameObject("DamageNumbers", typeof(RectTransform)); num.transform.SetParent(ui.transform, false);
             SceneBuilder.Stretch((RectTransform)num.transform); num.transform.SetAsFirstSibling(); num.AddComponent<DamageNumbers>();

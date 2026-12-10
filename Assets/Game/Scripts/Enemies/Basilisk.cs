@@ -67,7 +67,7 @@ namespace Kitchen
         void StartSpit()
         {
             float w = Windup(data.attack);
-            Wind("spit-windup", data.id + "_spit-windup", w); fx.outlineRect = facing > 0 ? new Vector4(0.8f, 0.4f, 4f, 3.2f) : new Vector4(0.8f, 0.4f, 4f, 3.2f);
+            Wind("spit-windup", data.id + "_spit-windup", w);
             for (int i = 0; i < 3; i++) _marks.Add(null);
             Aim();
         }
@@ -211,7 +211,7 @@ namespace Kitchen
         void StartGaze()
         {
             facing = _sweepDir; _sweeps = hp < MaxHp * 0.16f ? 2 : 1;
-            Wind("gaze-windup", data.id + "_gaze-windup", Windup(gaze)); fx.outlineRect = new Vector4(1f, 0.8f, 4f, 3.4f);
+            Wind("gaze-windup", data.id + "_gaze-windup", Windup(gaze));
             PlaceBeam(body.pos.x + facing * 3.4f);
         }
 

@@ -37,10 +37,11 @@ namespace Kitchen
 
         void Flames()
         {
-            for (float x = x0 + 0.4f; x < x1; x += 1f)
+            float big = height > 1f ? 2f : 1.25f, edge = Mathf.Min(0.45f * big, (x1 - x0) * 0.5f);
+            for (float x = x0 + edge; x <= x1 - edge + 0.01f; x += 1f)
             {
                 if (!_lit.Add(Mathf.FloorToInt(x))) continue;
-                var f = Fx.I?.Spawn("vfx_fire-floor", new Vector2(x, top), 0f, 0.95f * Mathf.Clamp(height, 0.75f, 1.6f), _lit.Count % 2 == 0 ? 1 : -1, 22);
+                var f = Fx.I?.Spawn("vfx_fire-floor", new Vector2(x, top), 0f, big, _lit.Count % 2 == 0 ? 1 : -1, 22);
                 if (f != null) { f.life = 60f; _flames.Add(f); }
             }
         }

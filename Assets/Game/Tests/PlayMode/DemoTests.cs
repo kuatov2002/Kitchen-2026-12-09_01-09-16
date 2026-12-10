@@ -22,10 +22,8 @@ public class DemoTests : GameFixture
         }
         Assert.IsTrue(Game.Meta.Flag("been:bakery"));
         var boss = Combat.Enemies.OfType<Basilisk>().Single();
-        yield return GoOut();
-        yield return Seconds(0.3f);
-        Assert.AreEqual("biome", Game.I.Where, "the way out waits for the fight");
-        Tim.Relocate(boss.body.pos + new Vector2(-10f, 0.1f));
+        Assert.IsFalse(Find<WayOut>().Usable, "the way out waits for the fight");
+        Tim.Relocate(boss.body.pos + new Vector2(-8f, 0.1f));
         boss.TakeHit(new HitInfo { team = Team.Player, damage = 5000f, dir = 1f });
         yield return Seconds(4f); Provision.CollectAll();
         Assert.IsTrue(Game.Meta.Flag("boss:basilisk"));
