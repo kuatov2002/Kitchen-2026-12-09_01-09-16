@@ -11,7 +11,7 @@ namespace Kitchen
         public FeelSettings feel;
         public Player tim;
         public RoomDirector director;
-        public Sprite provisionSprite, glowSprite, projectileSprite;
+        public Sprite provisionSprite, glowSprite, projectileSprite, clodSprite;
         public Material spriteMaterial;
         public bool loadPlayerSettings = true;
         public int targetFrameRate = 60;
@@ -23,7 +23,7 @@ namespace Kitchen
             Combat.Enemies.Clear(); Combat.Ticking.Clear();
             Provision.ResetStatics(); Projectile.ResetStatics();
             Provision.sprite = provisionSprite; Provision.glowSprite = glowSprite; Provision.material = spriteMaterial; Provision.root = transform;
-            Projectile.sprite = projectileSprite; Projectile.material = spriteMaterial; Projectile.root = transform;
+            Projectile.sprite = projectileSprite; Projectile.clodSprite = clodSprite; Projectile.material = spriteMaterial; Projectile.root = transform;
             Provision.Prewarm(12);
             if (loadPlayerSettings && !BotHooks.Active) GameSettings.Load();
             // latency: gamepads polled at 250 Hz (Windows default is ~60 Hz, up to +16.7 ms per press)

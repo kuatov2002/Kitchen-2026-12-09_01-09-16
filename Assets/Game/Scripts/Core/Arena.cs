@@ -25,6 +25,7 @@ namespace Kitchen
         public int wallDir;          // -1/+1 when blocked horizontally this frame
         public Solid wallSolid;
         public bool collide = true;
+        public float FootHalf => size.x * 0.25f;   // standing needs the middle of the body over the edge, not a corner
         public bool passOneWay;      // never lands on shelves (moles live in the floor)
 
         public Rect Rect => new(pos.x - size.x * 0.5f, pos.y, size.x, size.y);
@@ -67,7 +68,7 @@ namespace Kitchen
                 if (r.xMax <= s.rect.xMin + Eps || r.xMin >= s.rect.xMax - Eps || r.yMax <= s.rect.yMin + Eps || r.yMin >= s.rect.yMax - Eps) continue;
                 // feet only just below the top: step up instead of being shoved sideways
                 float penUp = s.rect.yMax - r.yMin;
-                if (penUp <= 0.12f && b.vel.y <= 0.01f) { b.pos.y = s.rect.yMax; continue; }
+                if (penUp <= 0.12f && b.vel.y <= 0.01f && Stands(b, s)) { b.pos.y = s.rect.yMax; continue; }
                 // otherwise leave by the nearer free side; if both sides are blocked (wedged against a wall), go on top
                 float fromLeft = r.xMax - s.rect.xMin, fromRight = s.rect.xMax - r.xMin;
                 float leftX = b.pos.x - fromLeft, rightX = b.pos.x + fromRight;
@@ -88,6 +89,7 @@ namespace Kitchen
                 if (r.xMax <= s.rect.xMin + Eps || r.xMin >= s.rect.xMax - Eps) continue;
                 if (delta.y <= 0f && prevBottom >= s.Top - 0.02f && b.pos.y <= s.Top + Eps)
                 {
+                    if (!Stands(b, s)) continue;
                     if (s.oneWay && (s == b.ignore || b.passOneWay)) continue;
                     b.pos.y = s.Top; b.grounded = true; b.ground = s;
                     if (b.vel.y < 0f) b.vel.y = 0f;
@@ -99,6 +101,8 @@ namespace Kitchen
                 }
             }
         }
+
+        static bool Stands(Body b, Solid s) => b.pos.x + b.FootHalf > s.rect.xMin && b.pos.x - b.FootHalf < s.rect.xMax;
 
         bool Free(float x, Body b, Solid except)
         {

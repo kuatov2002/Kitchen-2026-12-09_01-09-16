@@ -105,7 +105,7 @@ namespace Kitchen
         {
             if (d == null) return;
             float a = d.column ? columnAlpha : 1f;
-            Set(d, a, d.column ? 0.08f : 0.3f, d.column ? 1f : 0f, d.column ? 0.6f : 1f, progress > 0.85f ? 1f : 0f, Mathf.Clamp01(progress));
+            Set(d, a, d.column ? 0.08f : 0.3f, d.column ? 1f : 0f, d.column ? 0.6f : 1f, progress > 0.85f || progress > Enemy.CommitAt && progress < Enemy.CommitAt + 0.12f ? 1f : 0f, Mathf.Clamp01(progress));
         }
 
         public void ClearAll()

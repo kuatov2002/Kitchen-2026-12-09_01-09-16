@@ -43,6 +43,16 @@ public class ArenaTests
         Assert.AreEqual(RoomLayout.RoomMinX + 0.3f, b.pos.x, 0.05f);
     }
 
+    /// <summary>Playtest round 3: bodies stood in the air past the edge, held by the corner of their box.</summary>
+    [Test]
+    public void FeetPastTheEdgeFall_FeetOnTheEdgeStand([Values(0.1f, 0.25f)] float past)
+    {
+        var b = new Body { pos = new Vector2(RoomLayout.Ledge.xMin - past, RoomLayout.Ledge.yMax), size = new Vector2(0.6f, 1.6f) };
+        for (int i = 0; i < 60; i++) { b.vel.y -= 30f / 60f; _arena.Move(b, b.vel / 60f); }
+        Assert.AreEqual(past < 0.15f ? RoomLayout.Ledge.yMax : 0f, b.pos.y, 0.05f);
+        Assert.IsFalse(InsideSolid(_arena, b));
+    }
+
     [Test]
     public void ShelvesAreOneWayAndDropThroughWorks()
     {

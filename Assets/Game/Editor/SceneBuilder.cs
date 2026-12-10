@@ -136,7 +136,7 @@ namespace Kitchen.EditorTools
             var timSr = Child(timGo, "sprite", 20, mats.sprite);
             var tim = timGo.AddComponent<Player>();
             tim.lib = lib; tim.spriteRenderer = timSr;
-            tim.combo = new[] { d.pan1, d.pan2, d.pan3 }; tim.plop = d.plop;
+            tim.combo = new[] { d.pan1, d.pan2, d.pan3 }; tim.plop = d.plop; tim.counter = d.counter; tim.toss = d.toss;
             timSr.sprite = lib.Get("tim_idle").frames[0];
 
             // ---------------------------------------------------------------- enemies
@@ -145,6 +145,7 @@ namespace Kitchen.EditorTools
             var toad = MakeEnemy<Toad>(enemies, "Toad", d.toad, lib, mats.sprite, 11);
             toad.flySprite0 = Spr("props/fly_0"); toad.flySprite1 = Spr("props/fly_1"); toad.tongueSprite = Spr("props/tongue"); toad.spriteMaterial = mats.sprite;
             var mole = MakeEnemy<Mole>(enemies, "Mole", d.mole, lib, mats.sprite, 10);
+            mole.clod = d.moleClod;
 
             // ---------------------------------------------------------------- UI
             var ui = BuildUi(tim, out var fader);
@@ -152,7 +153,7 @@ namespace Kitchen.EditorTools
             // ---------------------------------------------------------------- world + director
             var world = sys.AddComponent<CombatWorld>();
             world.feel = d.feel; world.tim = tim; world.spriteMaterial = mats.sprite;
-            world.provisionSprite = Spr("props/provision"); world.glowSprite = Spr("props/glow"); world.projectileSprite = Spr("props/white", 8f);
+            world.provisionSprite = Spr("props/provision"); world.glowSprite = Spr("props/glow"); world.projectileSprite = Spr("props/white", 8f); world.clodSprite = Spr("props/clod");
             var dir = sys.AddComponent<RoomDirector>();
             dir.room = d.room; dir.tim = tim; dir.slimeTemplate = slime; dir.toadTemplate = toad; dir.moleTemplate = mole;
             dir.gateVisual = gate.transform; dir.cameraRig = rig; dir.fader = fader;
@@ -213,7 +214,7 @@ namespace Kitchen.EditorTools
             go.transform.SetParent(root);
             var sr = Child(go, "sprite", order, mat);
             var e = go.AddComponent<T>();
-            e.data = data; e.lib = lib; e.spriteRenderer = sr;
+            e.data = data; e.lib = lib; e.spriteRenderer = sr; e.garnishSprite = Spr("props/garnish");
             go.SetActive(false);
             return e;
         }
@@ -249,19 +250,24 @@ namespace Kitchen.EditorTools
             var spFrame = GameReadyImporter.ImportSingle($"{P}/hud/ladle_frame.png", 100, true);
             Img(ladle, "back", spBack, Vector2.zero, new Vector2(520, 120));
             var fill = Img(ladle, "soup", spFill, new Vector2(30, -22), new Vector2(478, 76));
-            fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Horizontal; fill.fillOrigin = (int)Image.OriginHorizontal.Right;   // the bowl keeps the soup longest: half health never reads as empty fill.fillAmount = 1f;
+            fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Horizontal; fill.fillOrigin = (int)Image.OriginHorizontal.Right;   // the bowl keeps the soup longest: half health never reads as empty
+            fill.fillAmount = 1f;
             Img(ladle, "frame", spFrame, Vector2.zero, new Vector2(520, 120));
             hud.ladle = ladle; hud.soupFill = fill;
             hud.basketFull = GameReadyImporter.ImportSingle($"{P}/hud/basket_full.png", 100, true);
             hud.basketEmpty = GameReadyImporter.ImportSingle($"{P}/hud/basket_empty.png", 100, true);
-            hud.baskets = new Image[2];
-            for (int i = 0; i < 2; i++)
+            hud.baskets = new Image[3];   // two to start with, the third is earned with provision
+            for (int i = 0; i < 3; i++)
             {
                 var b = Img(hudRt, "basket" + i, hud.basketFull, new Vector2(340 + i * 74, -2), new Vector2(72, 72));
                 b.rectTransform.pivot = new Vector2(0.5f, 0.5f);
                 b.rectTransform.anchoredPosition += new Vector2(36, -36);
                 hud.baskets[i] = b;
             }
+            hud.filling = Img(hudRt, "filling", hud.basketFull, new Vector2(340, -2), new Vector2(72, 72));
+            hud.filling.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            hud.filling.type = Image.Type.Filled; hud.filling.fillMethod = Image.FillMethod.Vertical; hud.filling.fillOrigin = (int)Image.OriginVertical.Bottom;
+            hud.filling.fillAmount = 0f; hud.filling.enabled = false;
 
             // pause with combat settings
             var pause = new GameObject("Pause", typeof(RectTransform), typeof(Image));

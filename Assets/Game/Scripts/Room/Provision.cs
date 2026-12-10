@@ -99,6 +99,7 @@ namespace Kitchen
             Collected++;
             Sfx.I?.Play("pickup", 0.45f);
             Combat.Player?.fx.Squash(1.12f, 0.92f);
+            Combat.Player?.AddPortion();
             OnCollected?.Invoke();
             if (CombatLog.Enabled) CombatLog.Add("provision", "pickup");
         }

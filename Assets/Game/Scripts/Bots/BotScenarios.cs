@@ -167,6 +167,22 @@ namespace Kitchen
             yield return Wait(1.2f);
         }
 
+        // Balance probes: what the room costs a player who only mashes X and one who reads the warnings
+        IEnumerator Balance(Brain b)
+        {
+            _dir.ManualMode(RoomLayout.RoomSpawn);
+            _dir.SetAutoWaves(0);
+            int cleared = 0, hurts = 0; float from = T;
+            _dir.WaveCleared += i =>
+            {
+                cleared++;
+                Note($"BALANCE wave {_dir.cycle * 4 + i + 1} t={T - from:0.0} hits={_tim.HurtCount - hurts} hp={_tim.hp:0} streak={_dir.CleanStreak}");
+                hurts = _tim.HurtCount; from = T;
+            };
+            yield return Fight(() => cleared >= 8 || _dir.Restarts >= 3, Config.maxSeconds, b);
+            Note($"BALANCE total cleared={cleared} deaths={_dir.Restarts} hits={_tim.HurtCount} answers={_tim.CounterCount}");
+        }
+
         // 7. The full room: all four waves
         IEnumerator FullClear()
         {

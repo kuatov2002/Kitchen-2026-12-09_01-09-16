@@ -15,7 +15,8 @@ namespace Kitchen
         Vector2 _flyCenter;
         float _flyT, _tongueT = -1f, _nextLick, _cooldown, _hopT;
         Effect _puff, _cloud;
-        DangerShape _stripe;
+        DangerShape _stripe, _stripeBack;   // garnished: breathes out of both cheeks, behind its back is no longer safe
+        Effect _cloudBack;
         bool _hitDone;
         float _cloudX0, _cloudX1;
 
@@ -126,7 +127,7 @@ namespace Kitchen
             FaceTim();
             _cooldown -= dt;
             float adx = Mathf.Abs(TimDx);
-            if (_cooldown <= 0f && adx <= data.attackRange && Mathf.Abs(TimDy) < 1.2f && Combat.CanStartWindup(this, data.attack.Windup)) { StartWindup(); return; }
+            if (_cooldown <= 0f && adx <= data.attackRange && Mathf.Abs(TimDy) < 1.2f && Combat.CanStartWindup(this, WindupTime)) { StartWindup(); return; }
             if (_cooldown <= 0f && body.grounded && Mathf.Abs(TimDy) >= 1.2f && (adx < 2f || body.wallDir != 0 || _blocked))
             {
                 // Tim is on another level: leap up onto the ledge or shelf, or drop off the shelf toward him
@@ -170,16 +171,26 @@ namespace Kitchen
         void StartWindup()
         {
             SetState("windup");
-            float w = data.attack.Windup;
+            float w = WindupTime;
             PlayFit("spore-toad_inflate", w);
             BeginWindup(w);
-            fx.outlineRect = Throat;
+            fx.outlineRect = elite ? new Vector4(-100, -100, 100, 100) : Throat;   // garnished: both cheeks blow
             _puff = Fx.I?.Spawn("vfx_spore-puff", body.pos + new Vector2(-facing * 0.2f, 1.9f), 0, 0.8f, facing, 22);
             if (_puff != null) { _puff.life = w; _puff.follow = transform; _puff.followOffset = new Vector2(-facing * 0.2f, 1.9f); }
             CloudSpan(out _cloudX0, out _cloudX1);
             var surf = body.ground ?? Arena.I.SurfaceBelow(body.pos.x, body.pos.y + 0.1f);
             float top = surf != null ? surf.Top : body.pos.y;
             _stripe = Telegraphs.I?.Stripe(_cloudX0, _cloudX1, top);
+            if (elite) { Back(out float b0, out float b1); _stripeBack = Telegraphs.I?.Stripe(b0, b1, top); }
+        }
+
+        void Back(out float x0, out float x1) { x0 = 2f * body.pos.x - _cloudX1; x1 = 2f * body.pos.x - _cloudX0; }
+
+        Effect Cloud(int dir)
+        {
+            var c = Fx.I?.Spawn("vfx_spore-cloud", new Vector2(body.pos.x + dir * 0.6f, body.pos.y + 0.05f), 0, 0.92f, dir, 41);
+            if (c != null) { c.life = DamageWindow + CloudFade; c.fadeFrom = DamageWindow; c.fadeStartAlpha = 0.45f; c.fx.outline = 1f; c.fx.outlineWidth = 10f; }
+            return c;
         }
 
         void CloudSpan(out float x0, out float x1)
@@ -191,9 +202,10 @@ namespace Kitchen
 
         void Windup(float dt)
         {
-            float w = data.attack.Windup;
+            float w = WindupTime;
             fx.outline = 1f;
             if (_stripe != null) Telegraphs.I.Pulse(_stripe, stateT / w);
+            if (_stripeBack != null) Telegraphs.I.Pulse(_stripeBack, stateT / w);
             if (stateT >= w - 0.0005f) StartExhale();
         }
 
@@ -205,9 +217,8 @@ namespace Kitchen
             Play("spore-toad_release");
             _hitDone = false;
             LastDamageWindowStart = GameTime.Now; LastDamageWindowEnd = -1f;
-            float front = body.pos.x + facing * 0.6f;
-            _cloud = Fx.I?.Spawn("vfx_spore-cloud", new Vector2(front, body.pos.y + 0.05f), 0, 0.92f, facing, 41);
-            if (_cloud != null) { _cloud.life = DamageWindow + CloudFade; _cloud.fadeFrom = DamageWindow; _cloud.fadeStartAlpha = 0.45f; _cloud.fx.outline = 1f; _cloud.fx.outlineWidth = 10f; }
+            _cloud = Cloud(facing);
+            if (elite) _cloudBack = Cloud(-facing);
             Sfx.I?.Play("toad_exhale", 1f, x: body.pos.x);
             Fx.I?.Shake(0.1f, new Vector2(facing, 0));
             fx.Squash(0.8f, 1.1f);
@@ -222,12 +233,18 @@ namespace Kitchen
                 // a little narrower than the stripe: Tim's body may overlap its edge, standing beside it is safe
                 var r = new Rect(_cloudX0 + 0.25f, body.pos.y, _cloudX1 - _cloudX0 - 0.5f, 1.7f);
                 if (HitTim(r, data.attack) != HitResult.Ignored) _hitDone = true;
+                if (elite && !_hitDone)
+                {
+                    Back(out float b0, out float b1);
+                    if (HitTim(new Rect(b0 + 0.25f, body.pos.y, b1 - b0 - 0.5f, 1.7f), data.attack) != HitResult.Ignored) _hitDone = true;
+                }
             }
             if (!live && LastDamageWindowEnd < 0f)
             {
                 LastDamageWindowEnd = GameTime.Now;
                 ClearStripe();
                 if (_cloud != null && _cloud.active) { _cloud.fx.outline = 0f; _cloud.fx.hold = new Vector2(1.05f, 0.55f); }   // harmless now: thins and sinks
+                if (_cloudBack != null && _cloudBack.active) { _cloudBack.fx.outline = 0f; _cloudBack.fx.hold = new Vector2(1.05f, 0.55f); }
                 SetState("punish");
                 BeginPunish();
                 Play("spore-toad_deflate");
@@ -239,11 +256,15 @@ namespace Kitchen
         /// <summary>True only while the exhale can hurt (tests read this).</summary>
         public bool CloudHurts => stateName == "attack" && stateT < DamageWindow - 0.0005f;
 
-        void TickCloud() { if (_cloud != null && !_cloud.active) _cloud = null; }
+        void TickCloud() { if (_cloud != null && !_cloud.active) _cloud = null; if (_cloudBack != null && !_cloudBack.active) _cloudBack = null; }
 
         public override void Alert() { if (stateName == "idle" && TimAlive) { _fly.gameObject.SetActive(false); _tongue.gameObject.SetActive(false); _tongueT = -1f; FaceTim(); SetState("notice"); Play("spore-toad_notice"); } }
 
-        void ClearStripe() { if (_stripe != null) { Telegraphs.I?.Release(_stripe); _stripe = null; } }
+        void ClearStripe()
+        {
+            if (_stripe != null) { Telegraphs.I?.Release(_stripe); _stripe = null; }
+            if (_stripeBack != null) { Telegraphs.I?.Release(_stripeBack); _stripeBack = null; }
+        }
 
         protected override void OnInterrupted()
         {
@@ -251,6 +272,7 @@ namespace Kitchen
             if (_puff != null && _puff.active) Fx.I.Release(_puff);
             _puff = null;
             if (_cloud != null && _cloud.active) _cloud.fx.outline = 0f;
+            if (_cloudBack != null && _cloudBack.active) _cloudBack.fx.outline = 0f;
             fx.outline = 0f;
             EndWindup(); EndPunish();
             if (_tongue) _tongue.gameObject.SetActive(false);

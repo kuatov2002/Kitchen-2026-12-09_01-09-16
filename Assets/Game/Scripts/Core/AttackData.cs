@@ -28,6 +28,9 @@ namespace Kitchen
         public float knockTime = 0.18f;
         public float stun = 0.25f;
         public bool stunsHeavy;            // stun-type hit: interrupts heavy enemies, shows stars
+        [Tooltip("0 light, 1 heavy, 2 counter and plop. After a windup's point of no return a light enemy needs 1, an armoured one 2.")] public int power;
+        [Tooltip("Upward speed given to light enemies")] public float launch;
+        [Tooltip("A light enemy thrown by this hit knocks over whoever it flies into")] public bool bowls;
         public Vector2 hitboxOffset = new(0.9f, 0.9f);
         public Vector2 hitboxSize = new(1.6f, 1.4f);
 

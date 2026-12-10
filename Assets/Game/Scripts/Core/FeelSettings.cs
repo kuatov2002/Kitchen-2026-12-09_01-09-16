@@ -13,7 +13,8 @@ namespace Kitchen
         public float timHeight = 1.8f;              // 360 px at PPU 200
 
         [Header("Run (no inertia)")]
-        public float runSpeed = 4.14f;              // 2.3 Tim heights per second
+        public float runSpeed = 4.7f;               // 2.6 Tim heights per second
+        public float runStrideSpeed = 4.14f;        // the approved run cycle's own stride; the cycle plays faster in step
         public float stickDeadzone = 0.3f;
 
         [Header("Jump")]
@@ -69,10 +70,21 @@ namespace Kitchen
         [Header("Plop")]
         public float plopDiveSpeed = 22f;
         public float plopStartHop = 2.5f;
-        public float plopMinHeight = 0.8f;
+        public float plopMinHeight = 0.15f;         // down + X in the air always means the plop
         public float plopLateDown = 0.08f;        // the stick may arrive this much after X
         public float bongMinHold = 0.25f;         // a tapped Bong stays up this long
         public float bongWalkOut = 0.25f;         // toggle mode: the stick held this long lowers the pan
+        [Header("The answer (X after a defended attack)")]
+        public float counterWindow = 0.9f;
+        public float rollCounterMult = 1.35f;     // rolling through an attack is riskier than blocking it
+        public float counterRange = 4.2f;
+        public float counterLunge = 2.4f;
+        [Header("Provision")]
+        public int snackMax = 3;
+        public int portionsPerSnack = 5;
+        [Header("Mercy")]
+        public float mercyHp = 40f;               // below this the enemies leave more time between their strikes
+        public float mercySpacing = 0.8f;
         [Header("Stunned target")]
         public float stunnedMagnetRange = 3.4f;   // soft pull toward a stunned enemy
         public float stunnedLunge = 1.1f;

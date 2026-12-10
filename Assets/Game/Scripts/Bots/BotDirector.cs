@@ -75,6 +75,8 @@ namespace Kitchen
                 "bong_block" => BongBlock(),
                 "mixed_hit_snack" => MixedHitSnack(),
                 "full_clear" => FullClear(),
+                "balance_masher" => Balance(new Brain { dodge = false, snack = false, masher = true }),
+                "balance_master" => Balance(new Brain { plop = true, snackBelow = 55f }),
                 "smoke" => Smoke(),
                 _ => Smoke()
             };
@@ -122,6 +124,7 @@ namespace Kitchen
             public float snackBelow = 60f;
             public bool plop;
             public int dodgesSkipped;
+            public bool masher;               // ignores every warning and only presses X
         }
 
         float _nextAttack;
@@ -139,7 +142,7 @@ namespace Kitchen
                 if (_tim.state == Player.State.Dead) { Stick(0); yield return null; continue; }
                 // a player doesn't mash during a roll: wait it out (the roll's end can cancel into a swing, but not into a live cloud)
                 if (_tim.state == Player.State.Roll) { yield return null; continue; }
-                if (ToadCloudLive()) { Stick(0); yield return null; continue; }
+                if (!b.masher && ToadCloudLive()) { Stick(0); yield return null; continue; }
                 var target = PickTarget();
                 // 1) danger: an enemy about to hit Tim
                 var danger = Danger(out float lead, out int rollDir);
@@ -175,7 +178,7 @@ namespace Kitchen
                 float dx = target.Center.x - _tim.body.pos.x;
                 float dy = target.body.pos.y - _tim.body.pos.y;
                 float reach = 1.55f;
-                bool targetBusyDanger = target.InWindup && target.data.weight == Weight.Heavy && Mathf.Abs(dx) < 3.6f;
+                bool targetBusyDanger = !b.masher && target.InWindup && target.data.weight == Weight.Heavy && Mathf.Abs(dx) < 3.6f;
                 if (targetBusyDanger)
                 {
                     // stay just outside the cloud and wait for the roll moment
@@ -204,7 +207,7 @@ namespace Kitchen
                     yield return Press(GamepadButton.X, 2);
                     Stick(0);
                     _comboPresses++;
-                    _nextAttack = T + (_comboPresses % 3 == 0 ? 0.42f : 0.17f);
+                    _nextAttack = T + (_comboPresses % 3 == 0 && !b.masher ? 0.42f : 0.17f);
                 }
                 yield return null;
             }

@@ -42,12 +42,14 @@ MonoBehaviour:
     - enemy: {fileID: 11400000, guid: 98bb2dcac26517848a5d38011879af7c, type: 2}
       position: {x: -9, y: 2.3500001}
       facing: 1
+      late: 1
     - enemy: {fileID: 11400000, guid: 98bb2dcac26517848a5d38011879af7c, type: 2}
       position: {x: 2, y: 0}
       facing: -1
     - enemy: {fileID: 11400000, guid: 05cba515581ec1b4287a260ed97f6eb5, type: 2}
       position: {x: 6, y: 0}
       facing: -1
+      late: 1
     - enemy: {fileID: 11400000, guid: d8c4b186b6c56c94580542f8fefacd59, type: 2}
       position: {x: -3, y: 0}
       facing: 1

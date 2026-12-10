@@ -27,6 +27,7 @@ MonoBehaviour:
   knockTime: 0.22
   stun: 1
   stunsHeavy: 1
+  power: 2
   hitboxOffset: {x: 0, y: 0.45}
   hitboxSize: {x: 4.2, y: 1.2}
   lungeDistance: 0.3

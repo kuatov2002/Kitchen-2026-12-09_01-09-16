@@ -10,6 +10,11 @@ namespace Kitchen
         float _dirtT, _rumbleT, _cooldown;
         DangerShape _stripe;
         bool _hitDone;
+        int _bursts;                 // garnished: undermines twice in a row
+        float _awayT;                // how long Tim has been out of reach of the floor
+        public AttackData clod;      // a clod of earth lobbed at Tim when he sits on a shelf or the ledge
+        const float ClodGravity = 16f;
+        protected override float GarnishHeight => Underground ? 0.42f : base.GarnishHeight;
         public bool Underground { get; private set; }
 
         public const float EmergeHeight = 2.3f;
@@ -27,7 +32,7 @@ namespace Kitchen
 
         protected override void OnInit()
         {
-            Underground = false;
+            Underground = false; _bursts = 0; _awayT = 0f;
             body.passOneWay = true;   // playtest: an emerging mole landed on a shelf and stayed up there
             facing = Random.value < 0.5f ? -1 : 1;
             SetState("dig");
@@ -49,6 +54,7 @@ namespace Kitchen
                     break;
                 case "under": Under(dt); break;
                 case "windup": Windup(dt); break;
+                case "aim": Aim(dt); break;
                 case "attack": Emerge(dt); break;
                 case "punish":
                     if (stateT >= data.attack.punishWindow - 0.0005f) { EndPunish(); _cooldown = 0.6f; Burrow(); }
@@ -90,6 +96,8 @@ namespace Kitchen
         {
             _cooldown -= dt;
             if (!TimAlive) { body.vel.x = 0f; return; }
+            _awayT = TimOnFloor || !Tim.Grounded && _awayT <= 0f ? 0f : _awayT + dt;
+            if (_awayT > 1.4f && _cooldown <= 0f && clod && Combat.CanStartWindup(this, clod.Windup)) { StartAim(); return; }
             float dx = TimDx;
             // the mound only crawls along the stone floor; if Tim is up on a shelf it waits under him
             float tx = Mathf.Clamp(Tim.body.pos.x, Arena.I.bounds.xMin + 1f, Arena.I.bounds.xMax - 1f);
@@ -103,14 +111,14 @@ namespace Kitchen
                 Fx.I?.Spawn("vfx_dust", body.pos, 0, 0.5f, -facing, 17);
                 Sfx.I?.Play("mole_dig", 0.35f, 0.8f, x: body.pos.x);   // the mound is heard as well as seen
             }
-            if (_cooldown <= 0f && Mathf.Abs(ddx) < 0.15f && TimOnFloor && Mathf.Abs(dx) < 0.3f && Combat.CanStartWindup(this, data.attack.Windup)) StartWindup();
+            if (_cooldown <= 0f && Mathf.Abs(ddx) < 0.15f && TimOnFloor && Mathf.Abs(dx) < 0.3f && Combat.CanStartWindup(this, WindupTime)) StartWindup();
         }
 
         void StartWindup()
         {
             SetState("windup");
             body.vel.x = 0f;
-            float w = data.attack.Windup;
+            float w = WindupTime;
             BeginWindup(w);
             var floor = Arena.I.Floor;
             _stripe = Telegraphs.I?.Stripe(body.pos.x - 0.75f, body.pos.x + 0.75f, floor != null ? floor.Top : 0f);
@@ -119,11 +127,57 @@ namespace Kitchen
 
         void Windup(float dt)
         {
-            float w = data.attack.Windup;
+            float w = WindupTime;
             body.vel.x = 0f;
             fx.offset = new Vector2(Mathf.Sin(stateT * 70f) * 0.04f, 0f);
             if (_stripe != null) Telegraphs.I.Pulse(_stripe, stateT / w);
             if (stateT >= w - 0.0005f) StartEmerge();
+        }
+
+        // ------------------------------------------------------------------ the clod: no place in the room is out of reach
+        float ClodWindup => elite ? Mathf.Max(EliteWindup, clod.windup) * GameSettings.TelegraphMult : clod.Windup;
+        void StartAim()
+        {
+            SetState("aim");
+            body.vel.x = 0f;
+            BeginWindup(ClodWindup);
+            fx.outlineRect = new Vector4(-100, -100, 100, 100);
+        }
+
+        void Aim(float dt)
+        {
+            body.vel.x = 0f;
+            fx.outline = 1f;
+            fx.hold = new Vector2(1.15f, 0.8f);
+            FaceTim();
+            if (stateT < ClodWindup - 0.0005f) return;
+            EndWindup();
+            fx.outline = 0f; fx.hold = Vector2.one; fx.Squash(0.7f, 1.5f);
+            // a lob that comes down on the spot where Tim stands now; the Bong sends it back
+            var from = body.pos + new Vector2(0f, 0.7f);
+            var to = Tim.body.pos + new Vector2(0f, 0.8f);
+            float up = Mathf.Sqrt(2f * ClodGravity * (Mathf.Max(0f, to.y - from.y) + 1.2f));
+            float fly = up / ClodGravity + Mathf.Sqrt(2f * Mathf.Max(0.1f, from.y + up * up / (2f * ClodGravity) - to.y) / ClodGravity);
+            Projectile.Lob(from, new Vector2((to.x - from.x) / fly, up), ClodGravity, clod, this);
+            Fx.I?.Spawn("vfx_dirt", body.pos, 0, 1f, facing, 17);
+            Sfx.I?.Play("toad_lick", 0.8f, 0.5f, x: body.pos.x);
+            _cooldown = 1.6f; _awayT = 0.6f;
+            SetState("under"); Play("moss-mole_mound");
+        }
+
+        /// <summary>Its own clod came back: knocked out of the ground, dazed on the surface.</summary>
+        public void Unearth()
+        {
+            if (dead || !Underground) return;
+            if (InWindup) Interrupt();
+            ClearStripe();
+            Underground = false; _bursts = 0;
+            fx.outline = 0f; fx.hold = Vector2.one;
+            body.vel = new Vector2(0f, 6f); body.grounded = false;
+            SetState("attack"); Play("moss-mole_emerge");
+            _hitDone = true;         // thrown out, not attacking
+            LastDamageWindowStart = LastDamageWindowEnd = GameTime.Now;
+            Fx.I?.Spawn("vfx_dirt", body.pos, 0, 1.2f, 1, 17);
         }
 
         void StartEmerge()
@@ -160,6 +214,8 @@ namespace Kitchen
                 fx.Squash(1.3f, 0.7f);
                 Fx.I?.Spawn("vfx_dust", body.pos, 0, 0.9f, 1, 18);
                 Sfx.I?.Play("land", 0.6f, 0.8f, x: body.pos.x);
+                if (elite && !_hitDone && ++_bursts < 2 && TimAlive) { Burrow(); _cooldown = 0f; return; }   // missed: straight back under for a second try
+                _bursts = 0;
                 SetState("punish");
                 BeginPunish();
                 Play("moss-mole_stunned");
@@ -182,7 +238,7 @@ namespace Kitchen
         protected override void OnInterrupted()
         {
             ClearStripe();
-            fx.offset = Vector2.zero;
+            fx.offset = Vector2.zero; fx.outline = 0f; fx.hold = Vector2.one; _bursts = 0;
             EndWindup();
         }
 

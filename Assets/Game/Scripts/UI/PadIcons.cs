@@ -11,7 +11,7 @@ namespace Kitchen
         public static readonly Color Green = new(0.42f, 0.66f, 0.3f), Red = new(0.82f, 0.33f, 0.24f),
             Blue = new(0.33f, 0.52f, 0.8f), Yellow = new(0.92f, 0.73f, 0.25f);
 
-        public enum Shape { Face, Trigger, Stick, StickDown, Menu }
+        public enum Shape { Face, Trigger, Stick, StickDown, StickUp, Menu }
 
         const int S = 128;
 
@@ -33,9 +33,10 @@ namespace Kitchen
                     c = Cream;
                     if (shape == Shape.Face && d > -0.26f) c = ring;          // coloured ring like the real pad
                     if (shape == Shape.Stick && Mathf.Abs(p.magnitude - 0.48f) < 0.06f) c = Ink;   // the stick's cap
-                    if (shape == Shape.StickDown)
+                    if (shape == Shape.StickDown || shape == Shape.StickUp)
                     {
-                        // a solid arrow pointing down
+                        if (shape == Shape.StickUp) p.y = -p.y;
+                        // a solid arrow pointing down (or up)
                         bool shaft = Mathf.Abs(p.x) < 0.13f && p.y > -0.1f && p.y < 0.55f;
                         bool head = p.y <= -0.02f && p.y > -0.58f && Mathf.Abs(p.x) < (p.y + 0.58f) * 0.8f;
                         if (shaft || head) c = Ink;

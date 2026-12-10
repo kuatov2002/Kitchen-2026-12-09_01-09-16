@@ -11,6 +11,7 @@ namespace Kitchen
         public RectTransform ladle;
         public Image soupFill;
         public Image[] baskets;
+        public Image filling;
         public Sprite basketFull, basketEmpty;
         public float smoothTime = 0.25f;
 
@@ -63,6 +64,21 @@ namespace Kitchen
                     baskets[i].sprite = full ? basketFull : basketEmpty;
                 }
                 _lastSnacks = tim.snacks;
+            }
+            // portions fill the next basket from the bottom
+            if (filling)
+            {
+                bool on = tim.snacks < baskets.Length && tim.portions > 0;
+                filling.enabled = on;
+                if (on)
+                {
+                    filling.rectTransform.anchoredPosition = baskets[tim.snacks].rectTransform.anchoredPosition;
+                    float want = 0.2f + 0.8f * tim.portions / FeelSettings.I.portionsPerSnack;
+                    if (want > filling.fillAmount + 0.01f) _pop[tim.snacks] = 0.25f;
+                    filling.fillAmount = want;
+                    filling.rectTransform.localScale = baskets[tim.snacks].rectTransform.localScale;
+                }
+                else filling.fillAmount = 0f;
             }
             for (int i = 0; i < baskets.Length; i++)
             {

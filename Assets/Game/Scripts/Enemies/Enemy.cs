@@ -17,6 +17,9 @@ namespace Kitchen
         public int facing = -1;
         public bool dead;
         public bool dummy;          // tests: a passive target that never acts
+        public bool elite;          // "with garnish": bigger, tougher, armoured, one new attack (set before Init)
+        public Sprite garnishSprite;
+        SpriteRenderer _garnish;
         public float stateT;
         public string stateName = "";
 
@@ -31,6 +34,17 @@ namespace Kitchen
         bool _jittering;
         bool _popped;
         protected bool attackInterrupted;
+        bool _bowls; int _airHits;
+
+        public const float EliteHp = 1.7f, EliteSize = 1.22f, EliteWindup = 0.8f;
+        /// <summary>Share of the windup after which the attack is coming: the mark on the floor stops moving and light hits no
+        /// longer break it. Before it, mashing works; after it, get out, block, or answer with something heavier.</summary>
+        public const float CommitAt = 0.6f;
+        public bool Committed => stateName == "attack" || InWindup && GameTime.Now - LastWindupStart >= CommitAt * _plannedWindup - 0.0005f;
+        public bool Armoured => elite || data.weight == Weight.Heavy;
+        public int Portions => elite ? 5 : data.provision;
+        /// <summary>This enemy's windup: data x assist, never under 0.8 s for an elite.</summary>
+        protected float WindupTime => elite ? Mathf.Max(EliteWindup, data.attack.windup) * GameSettings.TelegraphMult : data.attack.Windup;
 
         // telegraph bookkeeping (measured by tests and the review table)
         public float LastWindupStart { get; protected set; } = -1f;
@@ -53,15 +67,16 @@ namespace Kitchen
         public virtual void Init(Vector2 pos)
         {
             if (fx == null) { fx = new SpriteFx(spriteRenderer); anim = new FramePlayer(spriteRenderer); }
-            body.size = data.bodySize;
+            body.size = data.bodySize * (elite ? EliteSize : 1f);
             body.pos = pos; body.vel = Vector2.zero;
-            hp = data.hp; dead = false; _popped = false; dummy = false;
+            hp = data.hp * (elite ? EliteHp : 1f); dead = false; _bowls = false; _airHits = 0; _popped = false; dummy = false;
             stateT = 0f; hitstunLeft = stunLeft = 0f; _knockT = _knockTime = 0f;
-            fx.baseScale = data.scale; fx.alpha = 1f; fx.outline = 0f; fx.outlineWidth = 34f; fx.tint = Color.white; fx.offset = Vector2.zero; _jitterUntil = -1f; _jittering = false; fx.squash = fx.hold = Vector2.one;
+            fx.baseScale = data.scale * (elite ? EliteSize : 1f); fx.alpha = 1f; fx.outline = 0f; fx.outlineWidth = 34f; fx.tint = Color.white; fx.offset = Vector2.zero; _jitterUntil = -1f; _jittering = false; fx.squash = fx.hold = Vector2.one;
             spriteRenderer.enabled = true;
             Combat.Enemies.Add(this);
             if (!Combat.Ticking.Contains(this)) Combat.Ticking.Add(this);
             OnInit();
+            ShowGarnish();
             fx.facing = facing;
             transform.position = body.pos;
             fx.Tick();
@@ -116,7 +131,31 @@ namespace Kitchen
             fx.facing = facing;
             transform.position = body.pos;
             fx.Tick();
-            if (_stars != null && _stars.active) _stars.go.transform.position = (Vector3)(body.pos + new Vector2(0, body.size.y + 0.25f));
+            if (_stars != null && _stars.active) _stars.go.transform.position = (Vector3)(body.pos + new Vector2(0, StarsHeight));
+            if (_garnish && _garnish.enabled)
+            {
+                _garnish.enabled = spriteRenderer.enabled;
+                _garnish.transform.position = body.pos + new Vector2(0f, GarnishHeight * fx.squash.y);
+                _garnish.transform.rotation = Quaternion.Euler(0f, 0f, 8f * Mathf.Sin(GameTime.Now * 5f));
+            }
+        }
+
+        // the stun stars hang above the silhouette, not inside the toad's mushrooms
+        float StarsHeight => data.weight == Weight.Heavy ? body.size.y * 1.75f : body.size.y + 0.25f;
+        protected virtual float GarnishHeight => data.weight == Weight.Heavy ? body.size.y * 1.45f : body.size.y * 1.05f;
+
+        /// <summary>The elite's sprig of greenery, stuck in the top of the body (a mole's shows on its mound too).</summary>
+        void ShowGarnish()
+        {
+            if (elite && !_garnish)
+            {
+                var go = new GameObject("garnish");
+                go.transform.SetParent(transform, false);
+                _garnish = go.AddComponent<SpriteRenderer>();
+                _garnish.sprite = garnishSprite; _garnish.sharedMaterial = spriteRenderer.sharedMaterial;
+                _garnish.sortingOrder = spriteRenderer.sortingOrder + 1;
+            }
+            if (_garnish) _garnish.enabled = elite;
         }
 
         void KnockMove(float dt)
@@ -132,6 +171,30 @@ namespace Kitchen
             else body.vel.x = 0f;
             Gravity(dt);
             Arena.I.Move(body, body.vel * dt);
+            if (body.grounded) _airHits = 0;
+            if (_bowls) Bowl();
+        }
+
+        /// <summary>Skittles: a light enemy sent flying by a heavy hit knocks over the first one in its way, an armoured one's windup too.</summary>
+        void Bowl()
+        {
+            if (_knockT >= _knockTime) { _bowls = false; return; }
+            for (int i = Combat.Enemies.Count - 1; i >= 0; i--)
+            {
+                var o = Combat.Enemies[i];
+                if (o == this || !o.Targetable || (o.body.pos.x - body.pos.x) * _knockDir < 0f || !o.Hurtbox.Overlaps(body.Rect)) continue;
+                _bowls = false;
+                o.TakeHit(new HitInfo
+                {
+                    team = Team.Player, damage = 10f, point = o.Center, dir = _knockDir, knockDistance = 0.9f, knockTime = 0.2f, stun = 0.6f,
+                    stunsHeavy = true, power = 1, hitstopFrames = 4, source = this
+                });
+                TimeManager.I?.HitStop(4);
+                Fx.I?.Spawn("vfx_impact", (Center + o.Center) * 0.5f, 0f, 0.8f, 1, 45);
+                Sfx.I?.Play("body_thud_heavy", 0.9f, x: body.pos.x);
+                if (CombatLog.Enabled) CombatLog.Add(data.id, "bowled " + o.data.id);
+                return;
+            }
         }
 
         public virtual HitResult TakeHit(in HitInfo h)
@@ -140,17 +203,17 @@ namespace Kitchen
             hp -= h.damage;
             fx.Flash(F.impactFlashFrames);
             _jitterUntil = GameTime.RealNow + (Mathf.Max(h.hitstopFrames, 4) + 2) / 60f;
-            bool heavy = data.weight == Weight.Heavy;
+            bool breaks = Armoured ? h.stunsHeavy && (!Committed || h.power >= 2) : !Committed || h.power >= 1;
             if (hp <= 0f)
             {
                 Die(h);
                 return HitResult.Killed;
             }
-            if (heavy)
+            if (Armoured || !breaks)
             {
-                // heavy: sags in place; only stun-type hits break its attack
+                // heavy, elite, or any enemy past its point of no return: sags in place, the attack goes on unless the hit is strong enough
                 fx.Squash(1.14f, 0.8f);
-                if (h.stunsHeavy) { Interrupt(); Stun(h.stun); StartKnock(h.dir, h.knockDistance * 0.25f, h.knockTime); }
+                if (breaks) { Interrupt(); Stun(h.stun); StartKnock(h.dir, h.knockDistance * 0.25f, h.knockTime); }
                 else
                 {
                     // armoured through its attack: squeezed away from the pan with a dull clank, the attack goes on
@@ -165,8 +228,13 @@ namespace Kitchen
                 Interrupt();
                 fx.Squash(0.78f, 1.2f);
                 StartKnock(h.dir, h.knockDistance, h.knockTime);
+                bool airborne = !body.grounded;
                 if (h.stunsHeavy) { Stun(h.stun); body.vel.y = 4.5f; }
                 else { hitstunLeft = Mathf.Max(hitstunLeft, h.stun); Play(data.id + "_hurt"); body.vel.y = 1.5f; }
+                if (h.launch > 0f) { body.vel.y = h.launch; _airHits = 0; }
+                // a juggled enemy hangs for the next swing, a little lower every time
+                else if (airborne && h.power < 2) { body.vel.y = 6f * Mathf.Pow(0.82f, _airHits++); hitstunLeft = Mathf.Max(hitstunLeft, 0.45f); }
+                _bowls = h.bowls;
                 body.grounded = false;
             }
             if (CombatLog.Enabled) CombatLog.Add(data.id, "hit hp=" + hp.ToString("0"));
@@ -188,7 +256,7 @@ namespace Kitchen
             stunLeft = Mathf.Max(stunLeft, t);
             if (_stars == null || !_stars.active)
             {
-                _stars = Fx.I?.Spawn("vfx_stun-stars", body.pos + new Vector2(0, body.size.y + 0.25f), 0, 0.6f, 1, 44);
+                _stars = Fx.I?.Spawn("vfx_stun-stars", body.pos + new Vector2(0, StarsHeight), 0, data.weight == Weight.Heavy ? 0.95f : 0.7f, 1, 44);
                 if (_stars != null) _stars.life = t;
             }
             else _stars.life = _stars.t + t;
@@ -245,7 +313,8 @@ namespace Kitchen
             if (!_popped)
             {
                 KnockMove(dt);
-                if (data.weight == Weight.Heavy) fx.hold = Vector2.one * (1f + 0.3f * Mathf.Clamp01(_deathT / Mathf.Max(0.01f, PrePopTime)));
+                // deflates: swelling is its attack's telegraph, so a death must never swell
+                if (data.weight == Weight.Heavy) fx.hold = new Vector2(1.12f, 0.6f);
                 if (((int)(GameTime.RealNow * 30f) & 1) == 0) fx.Flash(1);   // dying: blinks white until the pop
                 fx.tint = new Color(0.7f, 0.7f, 0.72f);
                 fx.offset = new Vector2(Mathf.Sin(_deathT * 90f) * 0.05f, 0f);
@@ -272,7 +341,8 @@ namespace Kitchen
                 Fx.I?.Spawn("vfx_pop-cloud", c, 0, 0.9f * data.scale, 1, 42);
             }
             Sfx.I?.Play("pop", 1f, x: body.pos.x);
-            for (int i = 0; i < data.provision; i++) Provision.Spawn(c + new Vector2(0, 0.2f));
+            if (_garnish) _garnish.enabled = false;
+            for (int i = 0; i < Portions; i++) Provision.Spawn(c + new Vector2(0, 0.2f));
             Combat.Enemies.Remove(this);
             RoomDirector.I?.OnEnemyKilled(this);
             if (CombatLog.Enabled) CombatLog.Add(data.id, "pop");

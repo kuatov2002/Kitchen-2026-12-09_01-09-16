@@ -113,18 +113,52 @@ namespace Kitchen
             waveIndex = i % room.waves.Count;
             phase = Phase.Fight; _phaseT = 0f;
             var w = room.waves[waveIndex];
-            _arriving.Clear(); _arriveT = 0f; _puffT = 0f;
-            foreach (var s in w.spawns) _arriving.Add((s.enemy, FreeSpot(s.position), s.facing));
+            // a wave without a scratch earns a harder one: the next wave brings an elite, a longer streak brings two and no waiting
+            CleanStreak = tim.HurtCount == _hurtMark && _wavesThisLife > 0 ? CleanStreak + 1 : 0;
+            _hurtMark = tim.HurtCount; _wavesThisLife++;
+            _elites = earnElites ? Mathf.Min(CleanStreak, 2) : 0;
+            _arriving.Clear(); _late.Clear(); _lateT = 0f;
+            foreach (var s in w.spawns) if (s.late && CleanStreak < 2) _late.Add(s);
+            Announce(w.spawns.FindAll(s => !_late.Contains(s)));
             Sfx.I?.Play("wave_start", 0.6f);
             WaveStarted?.Invoke(waveIndex);
             if (CombatLog.Enabled) CombatLog.Add("room", "wave " + waveIndex + " " + w.name);
         }
 
+        /// <summary>Waves in a row without damage. It only ever makes the room harder for someone who is already winning; one hit resets it.</summary>
+        public int CleanStreak { get; private set; }
+        public bool earnElites = true;
+        int _hurtMark, _wavesThisLife, _elites;
+        readonly List<SpawnEntry> _late = new();
+        float _lateT;
+        const float LateAfter = 8f;
+
+        void Announce(List<SpawnEntry> group)
+        {
+            _arriveT = 0f; _puffT = 0f;
+            foreach (var s in group)
+            {
+                bool elite = _elites > 0 && s.position.y < 0.5f;
+                if (elite) { _elites--; Sfx.I?.Play("elite_in", 0.9f, 1f, 0f, x: s.position.x); }
+                _arriving.Add((s.enemy, FreeSpot(s.position), s.facing, elite));
+            }
+        }
+
+        void TickLate(float dt)
+        {
+            if (_late.Count == 0 || phase != Phase.Fight || _arriving.Count > 0) return;
+            _lateT += dt;
+            if (_lateT < LateAfter && Combat.Enemies.Count > 1) return;
+            var g = new List<SpawnEntry>(_late);
+            _late.Clear();
+            Announce(g);
+        }
+
         // a wave announces itself: dust boils and rustles where each enemy is about to appear
         const float ArriveTime = 0.6f;
-        readonly List<(EnemyData data, Vector2 pos, int facing)> _arriving = new();
+        readonly List<(EnemyData data, Vector2 pos, int facing, bool elite)> _arriving = new();
         float _arriveT, _puffT, _alertT;
-        public bool WaveArriving => _arriving.Count > 0;
+        public bool WaveArriving => _arriving.Count > 0 || _late.Count > 0;
 
         void TickArrival(float dt)
         {
@@ -134,7 +168,7 @@ namespace Kitchen
             _arriveT += dt; _puffT -= dt;
             if (_arriveT >= ArriveTime)
             {
-                foreach (var a in _arriving) Spawn(a.data, a.pos, a.facing);
+                foreach (var a in _arriving) Spawn(a.data, a.pos, a.facing, a.elite);
                 _arriving.Clear();
                 _alertT = 1f;
                 return;
@@ -144,7 +178,7 @@ namespace Kitchen
             foreach (var a in _arriving)
             {
                 int side = _arriveT % 0.3f < 0.15f ? 1 : -1;
-                Fx.I?.Spawn("vfx_dust", a.pos + new Vector2(side * 0.3f, 0f), 0, 1.1f, side, 18);
+                Fx.I?.Spawn("vfx_dust", a.pos + new Vector2(side * 0.3f, 0f), 0, a.elite ? 1.7f : 1.1f, side, 18);
                 if (_arriveT == 0f || _arriveT <= dt) Sfx.I?.Play("mole_dig", 0.45f, 0.8f, x: a.pos.x);
             }
         }
@@ -184,7 +218,7 @@ namespace Kitchen
             return pos;
         }
 
-        public Enemy Spawn(EnemyData data, Vector2 pos, int facing = -1)
+        public Enemy Spawn(EnemyData data, Vector2 pos, int facing = -1, bool elite = false)
         {
             Enemy e = data.id switch
             {
@@ -196,8 +230,9 @@ namespace Kitchen
             if (!e) { Debug.LogError("[Room] no pooled enemy for " + data.id); return null; }
             e.data = data;
             e.gameObject.SetActive(true);
-            e.facing = facing;
+            e.facing = facing; e.elite = elite;
             e.Init(pos);
+            if (elite && CombatLog.Enabled) CombatLog.Add(data.id, "elite");
             e.facing = facing;
             e.fx.Squash(1.4f, 0.6f);
             Fx.I?.Spawn("vfx_dust", pos + new Vector2(-0.4f, 0), 0, 1f, -1, 18);
@@ -216,7 +251,7 @@ namespace Kitchen
         {
             foreach (var o in Combat.Enemies) o.Alert();   // the pop wakes the rest of the room
             if (phase != Phase.Fight) return;
-            if (Combat.Enemies.Count == 0)
+            if (Combat.Enemies.Count == 0 && !WaveArriving)
             {
                 // last enemy of the wave: a short slow-mo on top of the hit-stop
                 TimeManager.I?.SlowMo(FeelSettings.I.lastEnemySlowScale, FeelSettings.I.lastEnemySlowTime);
@@ -231,6 +266,7 @@ namespace Kitchen
         {
             _phaseT += dt;
             TickArrival(dt);
+            TickLate(dt);
             SpreadEnemies(dt);
             switch (phase)
             {
@@ -281,7 +317,8 @@ namespace Kitchen
         public void ClearRoom()
         {
             for (int i = Combat.Ticking.Count - 1; i >= 0; i--) Combat.Ticking[i].ForceRemove();
-            Combat.Enemies.Clear(); Combat.Ticking.Clear(); _arriving.Clear(); _alertT = 0f;
+            Combat.Enemies.Clear(); Combat.Ticking.Clear(); _arriving.Clear(); _late.Clear(); _alertT = 0f;
+            CleanStreak = 0; _wavesThisLife = 0;
             Fx.I?.ClearAll();
             Telegraphs.I?.ClearAll();
             Provision.ClearAll();

@@ -24,6 +24,7 @@ namespace Kitchen
             attack = Button("Attack", "<Gamepad>/buttonWest", "<Mouse>/leftButton");
             special = Button("Special", "<Gamepad>/buttonNorth", "<Mouse>/rightButton");
             roll = Button("Roll", "<Gamepad>/rightTrigger", "<Keyboard>/leftShift");
+            roll.AddBinding("<Gamepad>/buttonEast");   // B dodges too while there is nothing to interact with: that is where players look for it
             utensil1 = Button("Utensil1", "<Gamepad>/leftShoulder", "<Keyboard>/q");
             utensil2 = Button("Utensil2", "<Gamepad>/rightShoulder", "<Keyboard>/r");
             snack = Button("Snack", "<Gamepad>/leftTrigger", "<Keyboard>/f");

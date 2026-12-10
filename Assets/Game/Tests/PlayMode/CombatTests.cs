@@ -254,7 +254,7 @@ public class CombatTests : InputTestFixture
         yield return Frames(30);
         Assert.AreEqual(0, Combat.Enemies.Count, "0.5 s of warning at least");
         for (int i = 0; i < 20 && Combat.Enemies.Count == 0; i++) yield return null;
-        Assert.AreEqual(wave == 0 ? 3 : 4, Combat.Enemies.Count);
+        Assert.AreEqual(Dir.room.waves[wave].spawns.FindAll(x => !x.late).Count, Combat.Enemies.Count);
         foreach (var e in Combat.Enemies)
             foreach (var o in Combat.Enemies)
                 if (o != e && Mathf.Abs(o.body.pos.y - e.body.pos.y) < 1f) Assert.GreaterOrEqual(Mathf.Abs(o.body.pos.x - e.body.pos.x), 1.3f, "two enemies in one spot");
@@ -966,6 +966,261 @@ public class CombatTests : InputTestFixture
         var back = new HitInfo { team = Team.Enemy, damage = 10f, dir = 1f, point = Tim.Center + Vector2.left, blockable = true };
         Assert.AreEqual(HitResult.Hit, Tim.TakeHit(back));
         Up(_pad.buttonNorth);
+    }
+
+    // ---------------------------------------------------------------- depth: the answer, the toss, the point of no return
+    HitInfo Blow(Enemy from, bool blockable = true) =>
+        new() { team = Team.Enemy, damage = 10f, dir = from.body.pos.x > Tim.body.pos.x ? -1f : 1f, point = Tim.Center, blockable = blockable, source = from };
+
+    EnemyData DataBy(int wave) => Dir.room.waves[wave].spawns[0].enemy;
+
+    [UnityTest]
+    public IEnumerator Answer_AfterRollingThroughAnAttackReachesTheAttacker()
+    {
+        yield return Boot();
+        var e = Dummy("truffle-slime", 0.4f);                // 3.4 away: a plain swing never gets there
+        yield return Frames(5);
+        yield return Tap(_pad.rightTrigger);
+        yield return Frames(3);
+        Assert.AreEqual(Player.State.Roll, Tim.state);
+        Assert.IsFalse(Tim.CounterReady, "a roll alone earns nothing");
+        Assert.AreEqual(HitResult.Ignored, Tim.TakeHit(Blow(e)));
+        Assert.IsTrue(Tim.CounterReady);
+        Tim.body.pos.x = -3f;
+        for (int i = 0; i < 40 && Tim.state != Player.State.Move; i++) yield return null;
+        Tim.body.pos.x = -3f;
+        yield return Tap(_pad.buttonWest);
+        yield return Frames(30);
+        Assert.AreEqual(1, Tim.CounterCount);
+        Assert.AreEqual(9999f - Tim.counter.damage * FeelSettings.I.rollCounterMult, e.hp, 0.1f);
+        Assert.IsFalse(Tim.CounterReady, "one answer per defence");
+    }
+
+    [UnityTest]
+    public IEnumerator Answer_AfterABlock()
+    {
+        yield return Boot();
+        var e = Dummy("truffle-slime", -1f);
+        yield return Frames(5);
+        Down(_pad.buttonNorth);
+        yield return Frames(20);
+        Assert.AreEqual(HitResult.Blocked, Tim.TakeHit(Blow(e)));
+        yield return Frames(20);
+        yield return Tap(_pad.buttonWest);                  // Y is still held: the answer must not fall back into the guard
+        yield return Frames(30);
+        Up(_pad.buttonNorth);
+        Assert.AreEqual(1, Tim.CounterCount);
+        Assert.AreEqual(9999f - Tim.counter.damage, e.hp, 0.1f, $"tim {Tim.body.pos} {Tim.state} facing {Tim.facing}, slime {e.body.pos}");
+    }
+
+    [UnityTest]
+    public IEnumerator Toss_LaunchesLightEnemies_AndThePlopFinishesThem()
+    {
+        yield return Boot();
+        var e = Dummy("truffle-slime", -1.6f);
+        yield return Frames(5);
+        Set(_pad.leftStick, Vector2.up, queueEventOnly: true);
+        yield return Tap(_pad.buttonWest);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+        float top = 0f;
+        for (int i = 0; i < 60; i++) { yield return null; top = Mathf.Max(top, e.body.pos.y); }
+        Assert.Greater(top, 1.4f, "the slime flies");
+        Dir.ManualMode(new Vector2(-3f, 0f));
+        var toad = Dummy("spore-toad", -1.6f);
+        yield return Frames(5);
+        Set(_pad.leftStick, Vector2.up, queueEventOnly: true);
+        yield return Tap(_pad.buttonWest);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+        yield return Frames(40);
+        Assert.Less(toad.hp, 9999f);
+        Assert.Less(toad.body.pos.y, 0.1f, "the toad is too heavy");
+    }
+
+    /// <summary>Playtest rounds 1-3: mashing X broke every attack. Now a light hit stops a windup only in its first part.</summary>
+    [UnityTest]
+    public IEnumerator Windup_PointOfNoReturn([Values(0, 1)] int wave, [Values(false, true)] bool late)
+    {
+        yield return Boot();
+        Dir.ManualMode(new Vector2(-1f, 0f));
+        Tim.SetInvulnUntil(999f);
+        var e = Dir.Spawn(DataBy(wave), new Vector2(1.5f, 0f), -1);
+        for (int i = 0; i < 600 && !e.InWindup; i++) yield return null;
+        Assert.IsTrue(e.InWindup);
+        if (late) for (int i = 0; i < 60 && !e.Committed; i++) yield return null;
+        bool heavy = wave == 1;                               // the toad ignores light hits anyway: it needs the heavy, and late the plop
+        HitInfo Hit(int power, bool stuns) => new() { team = Team.Player, damage = 1f, dir = 1f, point = e.Center, stun = 0.3f, knockTime = 0.1f, power = power, stunsHeavy = stuns };
+        e.TakeHit(Hit(heavy ? 1 : 0, heavy));
+        yield return null;
+        Assert.AreEqual(late, e.InWindup, late ? "past the point of no return" : "broken early");
+        if (!late) yield break;
+        e.TakeHit(Hit(heavy ? 2 : 1, true));
+        yield return null;
+        Assert.IsFalse(e.InWindup, "something heavier still breaks it");
+    }
+
+    /// <summary>Playtest round 3: the stripe followed Tim to the very end, so waiting and leaving both looked pointless.</summary>
+    [UnityTest]
+    public IEnumerator Slime_StripeStopsAndLeavingItIsSafe()
+    {
+        yield return Boot();
+        Dir.ManualMode(new Vector2(-1f, 0f));
+        var e = Dir.Spawn(DataBy(0), new Vector2(1.6f, 0f), -1);
+        for (int i = 0; i < 600 && !e.Committed; i++) yield return null;
+        float hp = Tim.hp;
+        Set(_pad.leftStick, Vector2.left, queueEventOnly: true);
+        for (int i = 0; i < 120 && e.stateName != "punish"; i++) yield return null;
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+        Assert.AreEqual(hp, Tim.hp, "walked out of the mark and was not hit");
+    }
+
+    [UnityTest]
+    public IEnumerator Skittles_ASlimeSentFlyingKnocksOverTheNextOne()
+    {
+        yield return Boot();
+        var a = Dummy("truffle-slime", -1.6f);
+        var b = Dummy("truffle-slime", 0.2f);
+        yield return Frames(5);
+        a.TakeHit(new HitInfo { team = Team.Player, damage = 20f, dir = 1f, point = a.Center, knockDistance = 2.2f, knockTime = 0.3f, stun = 1f, stunsHeavy = true, power = 1, bowls = true });
+        yield return Frames(40);
+        Assert.AreEqual(9989f, b.hp, 0.1f);
+    }
+
+    // ---------------------------------------------------------------- merit: elites, groups, mercy
+    [UnityTest]
+    public IEnumerator Elite_LongerWindup_Tougher_NewAttack([Values(0, 1, 2)] int wave)
+    {
+        yield return Boot();
+        Dir.ManualMode(new Vector2(-1f, 0f));
+        Tim.SetInvulnUntil(999f);
+        var d = DataBy(wave);
+        var e = Dir.Spawn(d, new Vector2(1.6f, 0f), -1, elite: true);
+        Assert.Greater(e.hp, d.hp * 1.5f);
+        Assert.AreEqual(5, e.Portions);
+        int windups = 0; bool was = false; float began = 0f;
+        for (int i = 0; i < 900 && e.stateName != "punish"; i++)
+        {
+            if (e.InWindup && !was) { windups++; began = GameTime.Now; }
+            if (!e.InWindup && was) Assert.GreaterOrEqual(GameTime.Now - began, 0.79f, "elite windup");
+            was = e.InWindup;
+            if (wave == 1 && e.InWindup) Assert.AreEqual(2, Telegraphs.I.active.Count, "the cloud is marked on both sides");
+            yield return null;
+        }
+        Assert.AreEqual("punish", e.stateName);
+        Assert.AreEqual(wave == 1 ? 1 : 2, windups);
+    }
+
+    [UnityTest]
+    public IEnumerator Elite_ComesOnlyAfterAWaveWithoutAScratch([Values(false, true)] bool scratched)
+    {
+        yield return Boot();
+        Dir.SetAutoWaves(0);
+        yield return Frames(45);
+        Assert.AreEqual(3, Combat.Enemies.Count);
+        foreach (var e in Combat.Enemies) Assert.IsFalse(e.elite);
+        if (scratched) Assert.AreEqual(HitResult.Hit, Tim.TakeHit(Blow(Combat.Enemies[0], false)));
+        Tim.SetInvulnUntil(999f);
+        Dir.StartWave(1);
+        yield return Frames(45);
+        Assert.AreEqual(scratched ? 0 : 1, Combat.Enemies.FindAll(e => e.elite).Count);
+    }
+
+    [UnityTest]
+    public IEnumerator MixedWave_ComesInTwoGroups()
+    {
+        yield return Boot();
+        Tim.SetInvulnUntil(999f);
+        Dir.SetAutoWaves(3);
+        yield return Frames(45);
+        Assert.AreEqual(2, Combat.Enemies.Count);
+        var kill = new HitInfo { team = Team.Player, damage = 9999f, dir = 1f };
+        foreach (var e in Combat.Enemies.ToArray()) e.TakeHit(kill);
+        yield return Frames(120);
+        Assert.AreEqual(2, Combat.Enemies.Count, "the second group came, the wave is not over");
+        Assert.AreEqual(RoomDirector.Phase.Fight, Dir.phase);
+    }
+
+    [UnityTest]
+    public IEnumerator Mercy_AHurtPlayerGetsTheStrikesFurtherApart()
+    {
+        yield return Boot();
+        var a = Dummy("truffle-slime", 1f); var b = Dummy("truffle-slime", 4f);
+        a.stateName = "attack";                             // striking now; b would strike in 0.5 s
+        Assert.IsTrue(Combat.CanStartWindup(b, 0.5f));
+        Tim.hp = 20f;
+        Assert.IsFalse(Combat.CanStartWindup(b, 0.5f));
+    }
+
+    // ---------------------------------------------------------------- the mole: no safe shelf, no shield against the floor
+    [UnityTest]
+    public IEnumerator Mole_LobsAClodAtTimOnTheShelf_TheBongSendsItBack([Values(false, true)] bool block)
+    {
+        yield return Boot();
+        Dir.ManualMode(new Vector2(-9f, RoomLayout.ShelfLow.yMax));
+        yield return Frames(5);
+        var e = Dir.Spawn(DataBy(2), new Vector2(-3f, 0f), -1);
+        e.Alert();
+        if (block) { Set(_pad.leftStick, Vector2.right, queueEventOnly: true); yield return Frames(2); Set(_pad.leftStick, Vector2.zero, queueEventOnly: true); Down(_pad.buttonNorth); }
+        float hp = Tim.hp, mole = e.hp;
+        for (int i = 0; i < 900 && (block ? e.hp >= mole : Tim.hp >= hp); i++) yield return null;
+        if (block) { Assert.Less(e.hp, mole, "its own clod knocks it out of the ground"); Assert.AreEqual(hp, Tim.hp); Up(_pad.buttonNorth); }
+        else Assert.Less(Tim.hp, hp);
+    }
+
+    [UnityTest]
+    public IEnumerator Bong_AMoleFromBelowTossesTimButDoesNotHurt()
+    {
+        yield return Boot();
+        var e = Dummy("moss-mole", -3f);
+        Down(_pad.buttonNorth);
+        yield return Frames(10);
+        float hp = Tim.hp;
+        Assert.AreEqual(HitResult.Blocked, Tim.TakeHit(Blow(e, false)));
+        Assert.AreEqual(Player.State.Hurt, Tim.state);
+        float top = 0f;
+        for (int i = 0; i < 25; i++) { yield return null; top = Mathf.Max(top, Tim.body.pos.y); }
+        Assert.AreEqual(hp, Tim.hp);
+        Assert.Greater(top, 0.8f);
+        Assert.IsFalse(Tim.CounterReady);
+        Up(_pad.buttonNorth);
+    }
+
+    // ---------------------------------------------------------------- small complaints
+    [UnityTest]
+    public IEnumerator Provision_FillsASnackBasket()
+    {
+        yield return Boot();
+        int was = Tim.snacks;
+        for (int i = 0; i < FeelSettings.I.portionsPerSnack - 1; i++) Tim.AddPortion();
+        Assert.AreEqual(was, Tim.snacks);
+        Tim.AddPortion();
+        Assert.AreEqual(Mathf.Min(was + 1, FeelSettings.I.snackMax), Tim.snacks);
+        for (int i = 0; i < 50; i++) Tim.AddPortion();
+        Assert.AreEqual(FeelSettings.I.snackMax, Tim.snacks);
+    }
+
+    [UnityTest]
+    public IEnumerator Roll_AlsoOnB()
+    {
+        yield return Boot();
+        yield return Frames(5);
+        yield return Tap(_pad.buttonEast);
+        Assert.AreEqual(Player.State.Roll, Tim.state);
+    }
+
+    [UnityTest]
+    public IEnumerator Plop_WorksRightAfterLeavingTheGround()
+    {
+        yield return Boot();
+        yield return Frames(5);
+        Down(_pad.buttonSouth);
+        yield return Frames(4);
+        Set(_pad.leftStick, Vector2.down, queueEventOnly: true);
+        yield return Frames(1);
+        yield return Tap(_pad.buttonWest);
+        Assert.AreEqual(Player.State.PlopDive, Tim.state);
+        Up(_pad.buttonSouth);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+        yield return Frames(30);
     }
 
     // ---------------------------------------------------------------- pools

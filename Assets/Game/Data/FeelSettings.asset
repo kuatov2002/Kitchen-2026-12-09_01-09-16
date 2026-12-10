@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: FeelSettings
   m_EditorClassIdentifier: Kitchen.Game::Kitchen.FeelSettings
   timHeight: 1.8
-  runSpeed: 4.14
+  runSpeed: 4.7
+  runStrideSpeed: 4.14
   stickDeadzone: 0.3
   jumpHeight: 3
   jumpRiseTime: 0.3
@@ -55,10 +56,18 @@ MonoBehaviour:
   bongShake: 0.2
   plopDiveSpeed: 22
   plopStartHop: 2.5
-  plopMinHeight: 0.8
+  plopMinHeight: 0.15
   plopLateDown: 0.08
   bongMinHold: 0.25
   bongWalkOut: 0.25
+  counterWindow: 0.9
+  rollCounterMult: 1.35
+  counterRange: 4.2
+  counterLunge: 2.4
+  snackMax: 3
+  portionsPerSnack: 5
+  mercyHp: 40
+  mercySpacing: 0.8
   stunnedMagnetRange: 3.4
   stunnedLunge: 1.1
   runMagnetRange: 2.7

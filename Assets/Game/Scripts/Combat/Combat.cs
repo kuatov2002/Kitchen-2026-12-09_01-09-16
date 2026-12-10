@@ -25,6 +25,8 @@ namespace Kitchen
         /// <paramref name="spacing"/> seconds of another enemy's pending strike, so mixed waves stay readable.</summary>
         public static bool CanStartWindup(Enemy self, float windup, float spacing = 0.35f)
         {
+            // quiet mercy: a hurt player gets the strikes one at a time (nothing on screen says so)
+            if (Player && FeelSettings.I && Player.hp < FeelSettings.I.mercyHp) spacing = Mathf.Max(spacing, FeelSettings.I.mercySpacing);
             float myStrike = GameTime.Now + windup;
             foreach (var e in Enemies)
             {

@@ -17,6 +17,7 @@ public class DataTests
         Load<AttackData>("Assets/Game/Data/Attacks/toad-exhale.asset"),
         Load<AttackData>("Assets/Game/Data/Attacks/mole-undermine.asset"),
         Load<AttackData>("Assets/Game/Data/Attacks/test-projectile.asset"),
+        Load<AttackData>("Assets/Game/Data/Attacks/mole-clod.asset"),
     };
 
     [TearDown] public void Reset() => GameSettings.ResetDefaults();
@@ -63,8 +64,8 @@ public class DataTests
     [Test]
     public void HitStopFramesWithinLimits()
     {
-        string[] light = { "pan-1", "pan-2" };
-        string[] heavy = { "pan-3", "plop" };
+        string[] light = { "pan-1", "pan-2", "pan-toss" };
+        string[] heavy = { "pan-3", "plop", "pan-counter" };
         foreach (var n in light)
         {
             var a = Load<AttackData>($"Assets/Game/Data/Attacks/{n}.asset");

@@ -13,12 +13,15 @@ namespace Kitchen
         bool _landHit;
         static float _groupWindup = -99f;
         float _punishBonus;
+        protected override float GarnishHeight => base.GarnishHeight * (InWindup ? 1.7f : 1f);   // it draws itself up before the leap
+        int _leaps;                 // elite: two leaps in a row
+        Solid _lockSurf; float _lockX;
 
         protected override void OnInit()
         {
             facing = Random.value < 0.5f ? -1 : 1;
             _truffle = Random.Range(0, 8);
-            SetState("wander");
+            SetState("wander"); _leaps = 0;
             Play("truffle-slime_hop");
         }
 
@@ -80,7 +83,7 @@ namespace Kitchen
             body.vel.x = air ? facing * data.moveSpeed * 1.6f : 0f;
             if (anim.Frame != (int)_hopPhase) { _hopPhase = anim.Frame; if (f == 4) Sfx.I?.Play("slime_hop", 0.3f, x: body.pos.x); }
             // slimes take turns: no two windups start within 0.35 s of each other
-            if (_cooldown <= 0f && body.grounded && !air && Mathf.Abs(TimDx) <= Reach && Mathf.Abs(TimDy) < 6f && GameTime.Now - _groupWindup >= 0.35f && Combat.CanStartWindup(this, data.attack.Windup))
+            if (_cooldown <= 0f && body.grounded && !air && Mathf.Abs(TimDx) <= Reach && Mathf.Abs(TimDy) < 6f && GameTime.Now - _groupWindup >= 0.35f && Combat.CanStartWindup(this, WindupTime))
             { _groupWindup = GameTime.Now; StartWindup(); }
         }
 
@@ -88,7 +91,7 @@ namespace Kitchen
         {
             SetState("windup");
             body.vel.x = 0f;
-            float w = data.attack.Windup;
+            float w = WindupTime;
             PlayFit("truffle-slime_windup", w);
             BeginWindup(w);
             fx.outlineRect = new Vector4(BottomEdge.xMin, BottomEdge.yMin, BottomEdge.xMax, BottomEdge.yMax);
@@ -96,14 +99,15 @@ namespace Kitchen
             UpdateFootprint();
         }
 
-        // the leap lands where Tim stands when the windup ends: a footprint stripe follows him from windup frame 1
+        // the stripe follows Tim only until the point of no return, then stays: that is where the leap lands, and leaving it is safe
         DangerShape _footprint;
         void UpdateFootprint()
         {
-            if (!TimAlive || Telegraphs.I == null) return;
+            if (!TimAlive || Telegraphs.I == null || (_footprint != null && Committed)) return;
             float x = Mathf.Clamp(Tim.body.pos.x, Arena.I.bounds.xMin + 1f, Arena.I.bounds.xMax - 1f);
             var surf = Tim.body.grounded && Tim.body.ground != null ? Tim.body.ground : Arena.I.SurfaceBelow(x, Tim.body.pos.y + 0.1f);
             float top = surf != null ? surf.Top : 0f;
+            _lockX = x; _lockSurf = surf;
             float half = body.size.x * 0.6f;
             if (_footprint == null) _footprint = Telegraphs.I.Stripe(x - half, x + half, top);
             else Telegraphs.I.Place(_footprint, new Rect(x - half, top - 0.03f, half * 2f, Telegraphs.I.stripeHeight), 26);
@@ -112,7 +116,7 @@ namespace Kitchen
         void Windup(float dt)
         {
             body.vel.x = 0f;
-            float w = data.attack.Windup;
+            float w = WindupTime;
             float k = Mathf.Clamp01(stateT / w);
             fx.hold = new Vector2(1f + 0.32f * k, 1f - 0.36f * k);
             fx.outline = 1f;
@@ -126,8 +130,8 @@ namespace Kitchen
         {
             EndWindup();
             fx.outline = 0f;
-            _targetX = Mathf.Clamp(Tim.body.pos.x, Arena.I.bounds.xMin + 1f, Arena.I.bounds.xMax - 1f);
-            var surf = Tim.body.grounded && Tim.body.ground != null ? Tim.body.ground : Arena.I.SurfaceBelow(_targetX, Tim.body.pos.y + 0.1f);
+            _targetX = _lockX;
+            var surf = _lockSurf;
             _targetY = surf != null ? surf.Top : 0f;
             float dx = _targetX - body.pos.x, dy = _targetY - body.pos.y;
             _leapDur = Mathf.Clamp(0.32f + Mathf.Abs(dx) * 0.025f + Mathf.Max(0f, dy) * 0.035f, 0.32f, 0.46f);
@@ -174,6 +178,8 @@ namespace Kitchen
             Fx.I?.Spawn("vfx_dust", body.pos + new Vector2(0.45f, 0), 0, 0.9f, 1, 18);
             Fx.I?.Shake(0.12f, Vector2.down);
             Sfx.I?.Play("slime_land", 0.9f, x: body.pos.x);
+            if (elite && ++_leaps < 2 && TimAlive) { StartWindup(); return; }   // garnished: springs straight into a second leap
+            _leaps = 0;
             SetState("punish");
             BeginPunish();
             Play("truffle-slime_pancake");
@@ -191,7 +197,7 @@ namespace Kitchen
         protected override void OnInterrupted()
         {
             ClearColumn();
-            fx.outline = 0f; fx.hold = Vector2.one;
+            fx.outline = 0f; fx.hold = Vector2.one; _leaps = 0;
             EndWindup(); EndPunish();
             if (stateName == "attack") { body.vel.x = 0f; }
         }

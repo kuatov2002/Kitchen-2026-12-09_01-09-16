@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: moss-mole
   m_EditorClassIdentifier: Kitchen.Game::Kitchen.EnemyData
   id: moss-mole
-  hp: 32
+  hp: 40
   weight: 0
   moveSpeed: 5
   noticeRange: 9

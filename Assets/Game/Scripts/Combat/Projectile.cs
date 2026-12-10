@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace Kitchen
 {
-    /// <summary>Test projectile. Cellar fauna has no projectiles; this exists so the Bong reflection can be checked
-    /// (a launcher in the Bong bot scenario and in PlayMode tests). Pooled.</summary>
+    /// <summary>A pooled projectile: the mole's clod of earth (a lob, reflected back at its thrower by the Bong or a swing)
+    /// and the test launcher's straight shot.</summary>
     public class Projectile
     {
         static readonly Stack<Projectile> Free = new();
@@ -20,11 +20,37 @@ namespace Kitchen
         public Team team;
         float _life;
         public AttackData attack;
+        public float gravity;
+        public Enemy thrower;
+        public static Sprite clodSprite;
+
+        /// <summary>A lobbed clod: earth with the danger outline, not a magenta blob.</summary>
+        public static Projectile Lob(Vector2 at, Vector2 velocity, float gravity, AttackData atk, Enemy thrower)
+        {
+            var p = Fire(at, velocity, atk);
+            p.gravity = gravity; p.thrower = thrower;
+            p._sr.sprite = clodSprite ? clodSprite : sprite;
+            p._sr.color = Color.white;
+            p._go.transform.localScale = Vector3.one * 1.5f;
+            p.Outline(1f);
+            return p;
+        }
+
+        static readonly int OutlineId = Shader.PropertyToID("_Outline"), WidthId = Shader.PropertyToID("_OutlineWidth");
+        static MaterialPropertyBlock _mpb;
+        void Outline(float v)
+        {
+            _mpb ??= new MaterialPropertyBlock();
+            _sr.GetPropertyBlock(_mpb);
+            _mpb.SetFloat(OutlineId, v); _mpb.SetFloat(WidthId, 10f);
+            _sr.SetPropertyBlock(_mpb);
+        }
 
         public static Projectile Fire(Vector2 at, Vector2 velocity, AttackData atk)
         {
             var p = Free.Count > 0 ? Free.Pop() : Create();
-            p.pos = at; p.vel = velocity; p.team = Team.Enemy; p._life = 4f; p.attack = atk;
+            p.pos = at; p.vel = velocity; p.team = Team.Enemy; p._life = 4f; p.attack = atk; p.gravity = 0f; p.thrower = null;
+            p._sr.sprite = sprite; p._go.transform.localScale = Vector3.one * 0.34f; p.Outline(0f);
             p._go.SetActive(true);
             p._go.transform.position = at;
             p._sr.color = new Color(0.973f, 0.106f, 0.729f);   // test projectile = danger: magenta
@@ -53,11 +79,27 @@ namespace Kitchen
             for (int i = Active.Count - 1; i >= 0; i--)
             {
                 var p = Active[i];
+                p.vel.y -= p.gravity * dt;
                 p.pos += p.vel * dt;
+                if (p.gravity > 0f) p._go.transform.Rotate(0f, 0f, 400f * dt);
                 p._life -= dt;
                 p._go.transform.position = p.pos;
 
                 bool kill = p._life <= 0f || !Arena.I.bounds.Contains(p.pos);
+                if (p.gravity > 0f && p.vel.y < 0f)
+                {
+                    var under = Arena.I.SurfaceBelow(p.pos.x, p.pos.y + 0.3f);
+                    if (under != null && p.pos.y <= under.Top + 0.1f) { kill = true; Fx.I?.Spawn("vfx_dirt", new Vector2(p.pos.x, under.Top), 0, 0.7f, 1, 17); }
+                }
+                // sent back at a mole under the floor: it is knocked out of the ground
+                if (!kill && p.team == Team.Player && p.thrower is Mole m && m.Underground && (m.body.pos + new Vector2(0f, 0.3f) - p.pos).sqrMagnitude < 0.6f)
+                {
+                    m.Unearth();
+                    m.TakeHit(new HitInfo { team = Team.Player, damage = 15f, point = p.pos, dir = Mathf.Sign(p.vel.x), knockDistance = 0.3f, knockTime = 0.15f, stun = 1.2f, stunsHeavy = true, power = 2, hitstopFrames = 5, source = p });
+                    TimeManager.I?.HitStop(5);
+                    Sfx.I?.Play("body_thud", 0.9f, x: p.pos.x);
+                    kill = true;
+                }
                 if (!kill && p.team == Team.Enemy && tim && p.Box.Overlaps(tim.Hurtbox))
                 {
                     var info = new HitInfo
@@ -87,7 +129,8 @@ namespace Kitchen
         void Reflect(int dir)
         {
             team = Team.Player;
-            vel = new Vector2(Mathf.Abs(vel.x) * 1.4f * dir, Mathf.Abs(vel.x) * 0.15f);
+            if (thrower && !thrower.dead) { gravity = 0f; vel = (thrower.body.pos + new Vector2(0f, 0.3f) - pos).normalized * 15f; Outline(0f); }
+            else vel = new Vector2(Mathf.Abs(vel.x) * 1.4f * dir, Mathf.Abs(vel.x) * 0.15f);
             _sr.color = new Color(1f, 0.96f, 0.88f);
             Reflected++;
             Sfx.I?.Play("reflect", 0.9f);

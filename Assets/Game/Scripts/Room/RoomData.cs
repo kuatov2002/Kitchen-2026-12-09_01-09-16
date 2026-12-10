@@ -10,6 +10,7 @@ namespace Kitchen
         public EnemyData enemy;
         public Vector2 position;
         public int facing = -1;
+        public bool late;       // second group: comes when the first is nearly beaten (at once for a player on a clean streak)
     }
 
     [Serializable]

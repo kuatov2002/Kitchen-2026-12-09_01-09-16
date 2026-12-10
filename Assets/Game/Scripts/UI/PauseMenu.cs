@@ -53,17 +53,19 @@ namespace Kitchen
             var down = PadIcons.Make(PadIcons.Shape.StickDown, PadIcons.Cream);
             Sprite Face(Color c) => PadIcons.Make(PadIcons.Shape.Face, c);
             var a = Face(PadIcons.Green); var b = Face(PadIcons.Red); var x = Face(PadIcons.Blue); var y = Face(PadIcons.Yellow);
+            var upStick = PadIcons.Make(PadIcons.Shape.StickUp, PadIcons.Cream);
             var trig = PadIcons.Make(PadIcons.Shape.Trigger, PadIcons.Cream);
             var menu = PadIcons.Make(PadIcons.Shape.Menu, PadIcons.Cream);
             Label(crt, "Управление", new Vector2(-540, 390), 40, new Color(1f, 0.85f, 0.55f));
             int row = 0;
-            void Row(string text, params (Sprite s, string letter)[] icons)
+            void Row(string text, params (Sprite s, string letter)[] icons) => RowJoined("+", text, icons);
+            void RowJoined(string join, string text, params (Sprite s, string letter)[] icons)
             {
-                float yy = 300 - row * 76;
+                float yy = 318 - row * 66;
                 float xx = -520;
                 for (int i = 0; i < icons.Length; i++)
                 {
-                    if (i > 0) { Label(crt, "+", new Vector2(xx - 6, yy), 34, Cream, 40); xx += 34; }
+                    if (i > 0) { Label(crt, join, new Vector2(xx - 6, yy), join.Length > 1 ? 24 : 34, Cream, 60); xx += join.Length > 1 ? 44 : 34; }
                     Icon(crt, icons[i].s, icons[i].letter, new Vector2(xx + 32, yy));
                     xx += 72;
                 }
@@ -75,9 +77,11 @@ namespace Kitchen
             Row("Прыжок: держи кнопку — прыгнешь выше", (a, "A"));
             Row("Спрыгнуть с полки", (down, ""), (a, "A"));
             Row("Удар сковородой: жми ещё — серия из трёх", (x, "X"));
+            Row("Подброс: лёгкого врага — в воздух", (upStick, ""), (x, "X"));
             Row("«Плюх»: в прыжке удар вниз с пикирования", (down, ""), (x, "X"));
+            Row("Ответ: сразу после блока или переката сквозь удар", (x, "X"));
             Row("«Бонг»", (y, "Y"));
-            Row("Перекат", (trig, "RT"));
+            RowJoined("или", "Перекат", (trig, "RT"), (b, "B"));
             Row("Перекус: лечит", (trig, "LT"));
             Row("Пауза", (menu, ""));
             row++;
@@ -144,7 +148,7 @@ namespace Kitchen
                 d => GameSettings.DamageTakenMult = Mathf.Clamp(GameSettings.DamageTakenMult + d * 0.25f, 0.25f, 1.5f));
             AddRow(() => "«Бонг»: " + (GameSettings.BongToggle ? "нажать, чтобы поднять и опустить" : "держать кнопку"),
                 d => GameSettings.BongToggle = !GameSettings.BongToggle, () => GameSettings.BongToggle = !GameSettings.BongToggle);
-            AddRow(() => "«Без пригорания»: " + (GameSettings.NoBurn ? "урон меньше на " + Mathf.RoundToInt(GameSettings.NoBurnResist * 100f) + "%, после каждой смерти — ещё на 2%" : "выключено"),
+            AddRow(() => "«Без пригорания»: " + (GameSettings.NoBurn ? "урон меньше на " + Mathf.RoundToInt(GameSettings.NoBurnResist * 100f) + "%, после каждой смерти — ещё на 2%" : "выключено (снижает урон)"),
                 d => GameSettings.NoBurn = !GameSettings.NoBurn, () => GameSettings.NoBurn = !GameSettings.NoBurn);
             AddRow(() => "«Без пригорания» уменьшает урон не больше чем на " + Mathf.RoundToInt(GameSettings.NoBurnCap * 100f) + "%",
                 d => GameSettings.NoBurnCap = Mathf.Clamp(GameSettings.NoBurnCap + d * 0.1f, 0.2f, 0.8f));

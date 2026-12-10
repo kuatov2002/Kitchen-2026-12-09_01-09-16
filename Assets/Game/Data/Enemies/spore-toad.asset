@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: spore-toad
   m_EditorClassIdentifier: Kitchen.Game::Kitchen.EnemyData
   id: spore-toad
-  hp: 64
+  hp: 84
   weight: 1
   moveSpeed: 2.6
   noticeRange: 7

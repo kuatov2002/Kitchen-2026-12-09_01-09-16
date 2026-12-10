@@ -13,7 +13,7 @@ namespace Kitchen.EditorTools
         public class Set
         {
             public FeelSettings feel;
-            public AttackData pan1, pan2, pan3, plop, slimePlop, toadExhale, moleUndermine, testProjectile;
+            public AttackData pan1, pan2, pan3, plop, slimePlop, toadExhale, moleUndermine, moleClod, testProjectile, counter, toss;
             public EnemyData slime, toad, mole;
             public RoomData room;
         }
@@ -57,7 +57,7 @@ namespace Kitchen.EditorTools
             s.pan3 = Atk("Attacks/pan-3", reset, a =>
             {
                 a.anim = "tim_pan-attack-3"; a.activeMs = 100; a.comboFromMs = 9999;
-                a.damage = 20; a.hitstopFrames = 7; a.knockDistance = 1.5f; a.knockTime = 0.26f; a.stun = 0.9f; a.stunsHeavy = true;
+                a.damage = 20; a.hitstopFrames = 7; a.knockDistance = 1.5f; a.knockTime = 0.26f; a.stun = 0.9f; a.stunsHeavy = true; a.power = 1; a.bowls = true;
                 a.hitboxOffset = new Vector2(1.05f, 0.8f); a.hitboxSize = new Vector2(2.1f, 1.9f);
                 a.lungeDistance = 0.4f; a.lungeMs = 150; a.magnetRange = 2.0f;
                 a.shake = 0.45f; a.rumbleLow = 0.5f; a.rumbleHigh = 0.8f; a.rumbleTime = 0.16f;
@@ -66,10 +66,30 @@ namespace Kitchen.EditorTools
             s.plop = Atk("Attacks/plop", reset, a =>
             {
                 a.anim = "tim_plop-land"; a.activeMs = 60;
-                a.damage = 16; a.hitstopFrames = 8; a.knockDistance = 0.9f; a.knockTime = 0.22f; a.stun = 1.0f; a.stunsHeavy = true;
+                a.damage = 16; a.hitstopFrames = 8; a.knockDistance = 0.9f; a.knockTime = 0.22f; a.stun = 1.0f; a.stunsHeavy = true; a.power = 2;
                 a.hitboxOffset = new Vector2(0f, 0.45f); a.hitboxSize = new Vector2(3.0f, 1.1f);
                 a.shake = 0.6f; a.rumbleLow = 0.6f; a.rumbleHigh = 0.9f; a.rumbleTime = 0.2f;
                 a.swingSfx = "swing_heavy"; a.hitSfx = "pan_bong_heavy"; a.bodySfx = "body_thud_heavy"; a.missSfx = "miss";
+            });
+            // the answer: after a defended attack. The quick overhand swing with a heavy's weight, flies to the attacker
+            s.counter = Atk("Attacks/pan-counter", reset, a =>
+            {
+                a.anim = "tim_pan-attack-1"; a.activeMs = 100; a.comboFromMs = 300;
+                a.damage = 24; a.hitstopFrames = 7; a.knockDistance = 1.5f; a.knockTime = 0.26f; a.stun = 1.0f; a.stunsHeavy = true; a.power = 2; a.bowls = true;
+                a.hitboxOffset = new Vector2(1.1f, 0.9f); a.hitboxSize = new Vector2(2.2f, 1.9f);
+                a.lungeDistance = 0.5f; a.lungeMs = 125; a.magnetRange = 3f;
+                a.shake = 0.5f; a.rumbleLow = 0.5f; a.rumbleHigh = 0.9f; a.rumbleTime = 0.18f;
+                a.swingSfx = "swing_heavy"; a.hitSfx = "pan_bong_heavy"; a.bodySfx = "body_thud_heavy"; a.missSfx = "miss";
+            });
+            // the toss: the low-to-high backhand with the stick up; light enemies fly, heavy ones only take the hit
+            s.toss = Atk("Attacks/pan-toss", reset, a =>
+            {
+                a.anim = "tim_pan-attack-2"; a.activeMs = 100; a.comboFromMs = 234;
+                a.damage = 10; a.hitstopFrames = 5; a.knockDistance = 0.15f; a.knockTime = 0.2f; a.stun = 0.75f; a.power = 1; a.launch = 11.5f;
+                a.hitboxOffset = new Vector2(0.9f, 1.2f); a.hitboxSize = new Vector2(1.9f, 2.4f);
+                a.lungeDistance = 0.3f; a.lungeMs = 120; a.magnetRange = 1.9f;
+                a.shake = 0.3f; a.rumbleLow = 0.3f; a.rumbleHigh = 0.5f; a.rumbleTime = 0.1f;
+                a.swingSfx = "swing"; a.hitSfx = "pan_bong"; a.bodySfx = "body_thud"; a.missSfx = "miss";
             });
             // ---- enemy attacks: windups live in data and are multiplied by the assist
             s.slimePlop = Atk("Attacks/slime-plop", reset, a =>
@@ -87,21 +107,26 @@ namespace Kitchen.EditorTools
                 a.anim = "moss-mole_emerge"; a.windup = 0.5f; a.punishWindow = 0.8f; a.warnSfx = "warn_mole"; a.blockable = false;
                 a.damage = 14; a.knockDistance = 0.6f; a.knockTime = 0.2f; a.hitstopFrames = 6;
             });
+            s.moleClod = Atk("Attacks/mole-clod", reset, a =>
+            {
+                a.anim = "moss-mole_mound"; a.windup = 0.7f; a.warnSfx = "warn_mole"; a.blockable = true;
+                a.damage = 10; a.knockDistance = 0.5f; a.knockTime = 0.15f; a.hitstopFrames = 5;
+            });
             s.testProjectile = Atk("Attacks/test-projectile", reset, a => { a.damage = 10; a.windup = 0.5f; a.warnSfx = "warn_slime"; a.blockable = true; });
 
             s.slime = En("Enemies/truffle-slime", reset, e =>
             {
-                e.id = "truffle-slime"; e.hp = 34; e.weight = Weight.Light; e.moveSpeed = 1.8f; e.noticeRange = 7.5f; e.attackRange = 3.0f;
+                e.id = "truffle-slime"; e.hp = 46; e.weight = Weight.Light; e.moveSpeed = 2.5f; e.noticeRange = 7.5f; e.attackRange = 3.0f;
                 e.bodySize = new Vector2(1.3f, 0.85f); e.attack = s.slimePlop; e.provision = 1;
             });
             s.toad = En("Enemies/spore-toad", reset, e =>
             {
-                e.id = "spore-toad"; e.hp = 70; e.weight = Weight.Heavy; e.moveSpeed = 2.6f; e.noticeRange = 7f; e.attackRange = 3.1f;
+                e.id = "spore-toad"; e.hp = 84; e.weight = Weight.Heavy; e.moveSpeed = 2.6f; e.noticeRange = 7f; e.attackRange = 3.1f;
                 e.bodySize = new Vector2(1.5f, 1.25f); e.attack = s.toadExhale; e.provision = 1;
             });
             s.mole = En("Enemies/moss-mole", reset, e =>
             {
-                e.id = "moss-mole"; e.hp = 32; e.weight = Weight.Light; e.moveSpeed = 3.4f; e.noticeRange = 9f; e.attackRange = 0.2f;
+                e.id = "moss-mole"; e.hp = 40; e.weight = Weight.Light; e.moveSpeed = 3.4f; e.noticeRange = 9f; e.attackRange = 0.2f;
                 e.bodySize = new Vector2(1.1f, 1.0f); e.attack = s.moleUndermine; e.provision = 1;
             });
 
@@ -112,7 +137,8 @@ namespace Kitchen.EditorTools
                 s.room.waves.Add(W("Слизни", (s.slime, -1.5f, 0f, -1), (s.slime, 2.5f, 0f, -1), (s.slime, 6f, 0f, -1)));
                 s.room.waves.Add(W("Жаба", (s.toad, 4f, 0f, -1)));
                 s.room.waves.Add(W("Кроты", (s.mole, -2f, 0f, 1), (s.mole, 4.5f, 0f, -1)));
-                s.room.waves.Add(W("Смешанная", (s.slime, -9f, RoomLayout.ShelfLow.yMax, 1), (s.slime, 2f, 0f, -1), (s.toad, 6f, 0f, -1), (s.mole, -3f, 0f, 1)));
+                s.room.waves.Add(W("Смешанная", (s.slime, 2f, 0f, -1), (s.mole, -3f, 0f, 1), (s.slime, -9f, RoomLayout.ShelfLow.yMax, 1), (s.toad, 6f, 0f, -1)));
+                s.room.waves[3].spawns[2].late = s.room.waves[3].spawns[3].late = true;   // in two groups: four at once was a wall for a newcomer
                 EditorUtility.SetDirty(s.room);
             }
             EditorUtility.SetDirty(s.feel);

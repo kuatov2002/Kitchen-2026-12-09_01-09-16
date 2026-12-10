@@ -75,7 +75,7 @@ def make_slime_toad():
     save_anim('enemies/spore-toad', 'spore-toad_notice', [inf[1], inf[2], inf[1], idle[0]], [100, 150, 100, 100], False, None, pv)
     save_anim('enemies/spore-toad', 'spore-toad_deflate', [rel[3], idle[0]], [500, 500], False, None, pv)
     save_anim('enemies/spore-toad', 'spore-toad_hurt', [idle[0]], [100], False, None, pv)
-    save_anim('enemies/spore-toad', 'spore-toad_death', [inf[2], inf[3], inf[4], inf[5]], [83, 83, 83, 166], False, None, pv)
+    save_anim('enemies/spore-toad', 'spore-toad_death', [rel[1], rel[2], rel[3], rel[3]], [83, 83, 83, 166], False, None, pv)   # deflates in offence: swelling is its attack
 
 
 # ---------------------------------------------------------------- mole
@@ -179,7 +179,7 @@ def make_mole():
     save_anim(f, 'moss-mole_emerge', [mole(body_y=40, stretch=1.3, paws=1, eyes='wide', clip_ground=True, mound=1.0),
                                       mole(body_y=-20, stretch=1.45, paws=1, eyes='wide'),
                                       mole(body_y=-30, stretch=1.25, paws=0.5, eyes='wide', tilt=-10),
-                                      mole(body_y=-10, stretch=1.1, paws=0, eyes='wide', tilt=-20)], [67] * 4, True, None, pv)
+                                      mole(body_y=-10, stretch=1.1, paws=0, eyes='wide', tilt=-20)], [67] * 4, False, None, pv)   # no loop: the mound of frame 0 must not fly with it
     save_anim(f, 'moss-mole_stunned', [mole(eyes='x', squash=1.2, tilt=-8), mole(eyes='x', squash=1.15, tilt=8)], [150, 150], True, None, pv)
     save_anim(f, 'moss-mole_hurt', [mole(eyes='shut', squash=1.15, tilt=-12)], [100], False, None, pv)
 
@@ -304,6 +304,27 @@ def make_props():
     cv.part(t, hexc('#4d3531'), hexc('#2a1c1a'), 3, shade_mask=cv.ellipse(cv.new_mask(), (54, 70), 20, 12), shade_col=hexc('#3c2926'))
     cv.outline(hexc('#2a1c1a'), 3)
     save_sprite('props', 'truffle', cv.image())
+    # elite garnish: a sprig of parsley; the mole's clod of earth
+    cv = Canvas(128, 160)
+    st = cv.new_mask(); cv.capsule(st, (64, 156), (64, 70), 6); cv.capsule(st, (64, 112), (36, 78), 5); cv.capsule(st, (64, 104), (94, 72), 5)
+    cv.part(st, hexc('#6f9a3a'), hexc('#34501c'), 3)
+    for cx, cy, r in ((64, 46, 24), (32, 64, 19), (97, 60, 19)):
+        lf = cv.new_mask()
+        for i in range(6):
+            cv.ellipse(lf, pol((cx, cy), r * 0.62, i * 60 + 15), r * 0.55, r * 0.55)
+        cv.ellipse(lf, (cx, cy), r * 0.7, r * 0.7)
+        cv.part(lf, hexc('#8fc04a'), hexc('#34501c'), 3)
+    cv.outline(hexc('#2a1c1a'), 5)
+    save_sprite('props', 'garnish', cv.image())
+    cv = Canvas(96, 96)
+    cl = cv.new_mask()
+    for i in range(6):
+        cv.ellipse(cl, pol((48, 50), 17, i * 60 + 10), 15, 14)
+    cv.ellipse(cl, (48, 50), 22, 21)
+    cv.part(cl, hexc('#7a5a3c'), hexc('#3b2412'), 4, shade_mask=cv.ellipse(cv.new_mask(), (54, 62), 22, 12), shade_col=hexc('#5e4229'))
+    ms = cv.new_mask(); cv.ellipse(ms, (40, 34), 14, 7); cv.part(ms, hexc('#97a23e'), hexc('#5d6a22'), 2)
+    cv.outline(hexc('#2a1c1a'), 4)
+    save_sprite('props', 'clod', cv.image())
     for i in range(2):
         cv = Canvas(48, 48)
         w = cv.new_mask(); cv.ellipse(w, (20, 18 if i else 22), 9, 5, 30 if i else -10); cv.ellipse(w, (28, 18 if i else 22), 9, 5, -30 if i else 10)

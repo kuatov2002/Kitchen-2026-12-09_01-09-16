@@ -7,7 +7,7 @@
   67
  ],
  "fps": 15,
- "loop": true,
+ "loop": false,
  "hit_frame": null,
  "cell_size": [
   512,
