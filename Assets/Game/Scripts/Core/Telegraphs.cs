@@ -75,7 +75,8 @@ namespace Kitchen
         /// <summary>A mark lies on its platform: not on the room's walls and not on the air past the edge.</summary>
         public static void Clip(ref float x0, ref float x1, Solid on)
         {
-            float lo = RoomLayout.RoomMinX, hi = RoomLayout.RoomMaxX;
+            float lo = -1e6f, hi = 1e6f;
+            if (Stage.I != null) Stage.I.MarkLimits(x0, x1, out lo, out hi);
             if (on != null) { lo = Mathf.Max(lo, on.rect.xMin); hi = Mathf.Min(hi, on.rect.xMax); }
             x0 = Mathf.Clamp(x0, lo, hi - 0.1f); x1 = Mathf.Clamp(x1, x0 + 0.1f, hi);
         }

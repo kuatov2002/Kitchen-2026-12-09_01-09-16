@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Clean, low-contrast flat stone blocks match the palette and tile seamlessly across all edges without obvious landmarks.",
+ "frame": "The masonry fill blends naturally beneath the floor trim at an appropriate scale without competing with foreground elements.",
+ "attempt": 1,
+ "sheet": "fill_1.png"
+}

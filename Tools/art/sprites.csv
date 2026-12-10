@@ -1,0 +1,112 @@
+# name;group;w;h;ppu;pivot;border;description (w, h - world units, for ui - hundreds of pixels; pivot: b bottom centre, c centre; border: nine-slice px l,b,r,t)
+jam_jar0;cellar;0.7;0.95;200;b;;a glass jar of dark plum jam with a cloth lid tied by a string, glossy
+jam_jar1;cellar;0.7;0.95;200;b;;a glass jar of orange apricot jam with a cloth lid tied by a string, glossy
+jam_jar2;cellar;0.65;0.8;200;b;;a small squat glass jar of red cherry jam with a checkered cloth lid, glossy
+bundle;common;1.0;0.9;200;b;;a plump cloth bundle tied with a knot, food provisions peeking out (bread, cheese), warm golden
+cracked_wall;common;2;3;200;b;;a patch of old olive-grey masonry wall covered with big dark cracks, a few stones loose, rectangle filling the whole image edge to edge
+cracked_floor;common;3;2;200;b;;a patch of old olive-grey masonry covered with big dark cracks, loose stones, rectangle filling the whole image edge to edge
+pie_hot;common;1.3;0.95;200;b;;a round hot pie with golden lattice crust in a tin on a small wall shelf, glowing warm
+pie_cold;common;1.3;0.95;200;b;;the same round pie gone cold and grey-blue, sunken crust, in a tin on a small wall shelf
+spikes;common;1;0.6;200;b;;three rusty roasting skewers and forks sticking straight up from the ground, dull iron, no pink
+campfire_logs;common;1.5;0.6;200;b;;a ring of grey stones with charred crossed logs, no flames
+chest;common;1.3;1.0;200;b;;a sturdy wooden pantry chest with brass corners, closed
+chest_open;common;1.3;1.2;200;b;;the same wooden pantry chest with brass corners, lid open, empty inside
+chest_gold;common;1.4;1.05;200;b;;an ornate golden serving cloche chest, royal pantry chest with gold trim, closed
+chest_gold_open;common;1.4;1.3;200;b;;the same ornate golden royal pantry chest, lid open, empty inside
+chest_spoiled;common;1.4;1.05;200;b;;a spoiled pantry chest: greenish mouldy wood, flies, bulging lid, looks nauseous
+chest_spoiled_open;common;1.4;1.3;200;b;;the same spoiled mouldy green pantry chest, lid open
+crate;common;1.1;0.95;200;b;;a simple wooden crate turned upside down used as a stand
+gadget_mousetrap;gadget;1.1;0.5;200;b;;a big wooden mousetrap with a piece of yellow cheese, armed, side view
+gadget_mousetrap_shut;gadget;1.1;0.6;200;b;;the same wooden mousetrap snapped shut, side view
+gadget_pressure_cooker;gadget;0.95;0.85;200;b;;a steel pressure cooker with red handles and a whistle valve on the lid
+gadget_toaster;gadget;1.0;0.85;200;b;;a cute copper toaster on short legs aiming like a small turret, two slots
+toast;gadget;0.5;0.5;200;c;;a slice of golden toast
+merchant;common;1.7;1.9;200;b;;a spice merchant: a plump hedgehog standing upright in a striped robe and turban-like scarf with a huge rack of spice jars and peppers on the back, friendly sly smile, facing left
+vip_board;common;1.1;1.6;200;b;;a small wooden notice board on a post with a pinned parchment showing a drawn cloche and a star, no text
+vip_board_empty;common;1.1;1.6;200;b;;the same small wooden notice board on a post, empty, just a pin
+vip_mark;common;0.6;0.6;200;c;;a round red wax seal with a fork and spoon
+exit_arch;common;2.6;3.4;200;b;;a stone archway with mossy stones, pitch dark passage inside with stairs going on, warm rim light
+sign_home;common;2.0;1.1;200;c;;a hanging wooden sign with a painted cosy tavern house and a steaming pot, no text
+sign_bakery;common;2.0;1.1;200;c;;a hanging wooden sign with a painted fiery hen silhouette, an egg and a red pepper, no text
+gate;common;0.75;3;200;c;;a vertical portcullis made of iron bars shaped like forks in a wooden frame, tall and narrow
+coin;common;0.45;0.45;200;c;;a small copper coin with a stamped spoon
+spice;common;0.6;0.75;200;c;;a small glass jar of bright orange spice with a cork
+goods_truffle;common;0.8;0.7;200;c;;a precious black truffle cut in half showing marbled inside, golden glow rim, delicacy
+goods_mushroom_honey;common;0.75;0.85;200;c;;a small jar of amber honey with a tiny mushroom cap lid, golden glow, delicacy
+honey_gob;common;0.5;0.5;200;c;;a round glossy blob of amber honey
+puddle_jam;common;2.6;0.28;200;b;;a flat wide puddle of dark plum jam seen from the side, glossy, very low
+puddle_honey;common;2.4;0.28;200;b;;a flat wide puddle of amber honey seen from the side, glossy, very low
+puddle_caramel;common;3;0.28;200;b;;a flat wide puddle of light brown caramel seen from the side, glossy, very low
+cellar_shelf;cellar;4;0.45;200;c;120,0,120,0;a horizontal thick wooden shelf plank with iron bolts at both ends, seen strictly from the side
+cellar_plank;cellar;4;0.4;200;c;120,0,120,0;a horizontal hanging wooden plank with rope knots at both ends, a little green moss dripping, seen strictly from the side
+cellar_rope;cellar;0.16;1;200;c;;a vertical piece of twisted hemp rope, tileable vertically
+cellar_post;cellar;0.36;2;200;c;;a vertical wooden post with grain, tileable vertically
+lantern;common;0.55;0.9;200;c;;a small unlit iron lantern on a hook, dim
+lantern_way;common;0.8;1.15;200;c;;a brightly lit brass lantern with a warm yellow flame hanging from a small hook, glowing
+cellar_bg_mushroom1;cellar_bg;5;6.5;100;b;;a giant cellar mushroom with a wide cap and thick stem, background object, flat dull purple, no outline
+cellar_bg_mushroom2;cellar_bg;3.6;4.2;100;b;;a cluster of three tall background mushrooms, flat dull purple, no outline
+cellar_bg_rack1;cellar_bg;4.6;4.6;100;b;;a big pantry rack with jam jars of different size, background object, flat dark desaturated violet-brown, no outline
+cellar_bg_rack2;cellar_bg;3.4;3.4;100;b;;a low pantry rack with barrels and jars, background object, flat dark desaturated, no outline
+cellar_bg_barrels;cellar_bg;3.4;2.6;100;b;;a pile of old barrels and sacks, background object, flat dark desaturated, no outline
+cellar_bg_arch;cellar_bg;4.2;5.6;100;b;;a bricked-up cellar archway niche with small mushrooms, background object, flat dark violet, no outline
+cellar_hang_roots;cellar_bg;2.4;2.2;100;t;;hanging roots and moss from a ceiling, background, flat dark olive, no outline
+cellar_hang_hams;cellar_bg;2.2;2.0;100;t;;strings of dried mushrooms and garlic hanging from a ceiling, background, flat dark desaturated, no outline
+cellar_far;far;16;12;64;c;;a seamless tileable backdrop of very dark violet cellar vault arches receding, flat silhouettes, two or three tones only, no objects in front, no light rays
+cellar_fill;tex;5.12;5.12;200;c;;seamless tileable texture of olive-grey cellar masonry blocks, flat cartoon shading, low contrast, no moss
+cellar_top;tex;5.12;0.64;200;c;;a horizontally tileable strip: the top edge of a stone floor, flat paving stones with light rim and green moss dripping over the edge here and there
+cellar_side;tex;5.12;0.5;200;c;;a horizontally tileable strip: the edge of rough stones, a light rim on the upper side
+cellar_under;tex;5.12;0.64;200;c;;a horizontally tileable strip: the underside of stone masonry with small roots and moss hanging down, stones at the top
+ui_row;ui;4;0.7;100;c;30,24,30,24;a plain rounded dark wood menu plate, very simple, light grey neutral so it can be tinted
+ui_paper;ui;4;4;100;c;60,60,60,60;a sheet of cream parchment with a thin brown ornamental inner line and notched corners
+ui_card;ui;4;6;100;c;70,70,70,70;a thick rounded card frame, plain white so it can be tinted, dark brown outline, empty cream middle
+ui_card_half;ui;4;6;100;c;;right diagonal half of a thick rounded card frame, plain white
+ui_badge;ui;1.6;1.2;100;c;;a small cloud-shaped badge frame, plain white ring with cream middle, dark brown outline
+ui_round;ui;1.4;1.4;100;c;;a round cream button with a golden rim and dark brown outline
+ui_shine;ui;4;4;100;c;;soft golden rays of appetite behind a dish, radial, transparent
+ui_bubble;ui;4;2.4;100;c;70,60,60,60;a cream speech bubble with dark brown outline and a tail pointing left
+ui_map_room;ui;1;1;100;c;14,14,14,14;a plain white rounded square with a thin dark outline
+sprig;ui;0.6;0.6;100;c;;a fresh sprig of parsley
+icon_rest;ui;1;1;100;c;;a hand warming over a small campfire
+icon_cards;ui;1;1;100;c;;three recipe cards fanned out
+icon_second;ui;1;1;100;c;;a ladle pouring a second helping into a bowl
+icon_fire;ui;1;1;100;c;;a small campfire with flames
+icon_exit;ui;1;1;100;c;;a stone archway with stairs
+icon_swords;ui;1;1;100;c;;a crossed frying pan and fork
+icon_tim;ui;1;1;100;c;;the head of Tim the cook in a yellow bandana with shaggy brown hair, calm half closed eyes, profile to the right
+icon_tavern;ui;1;1;100;c;;a cosy tavern house with a warm window and smoke
+icon_lock;ui;1;1;100;c;;a closed recipe scroll with a wax seal
+cuisine_spicy;ui;1;1;100;c;;a red chili pepper
+cuisine_sea;ui;1;1;100;c;;a small blue fish
+cuisine_sweet;ui;1;1;100;c;;a yellow wrapped candy
+cuisine_ferment;ui;1;1;100;c;;a pickle jar with bubbles, cucumber green
+cuisine_ice;ui;1;1;100;c;;a pale blue snowflake
+basket;ui;0.9;0.9;100;c;;a small picnic basket with a red checkered napkin
+dish_pepper_steak;dish;3;3;100;c;;a thick grilled steak with grill marks, red peppercorns and a chili pepper on top, sizzling, on a small iron pan
+dish_hot_roll;dish;3;3;100;c;;a rolled tortilla wrap bursting with red chili filling, small flames licking its end
+dish_adjika;dish;3;3;100;c;;a clay bowl of bright red adjika sauce with a spoon, garlic and chili, hot steam
+dish_fiery_wings;dish;3;3;100;c;;a plate of glossy fiery chicken wings with red glaze and sesame, steam
+dish_sauerkraut;dish;3;3;100;c;;a wooden bowl heaped with sauerkraut, carrots and cranberries, small bubbles
+dish_kvass;dish;3;3;100;c;;a big foamy mug of dark bread kvass with a rye crust, bubbles
+dish_pickled_utensil;dish;3;3;100;c;;a jar of pickles with a whisk and a fork pickled inside, dill and bubbles
+dish_kombucha;dish;3;3;100;c;;a round glass jar of amber kombucha with the tea mushroom floating on top, bubbles, mint
+backpack;common;0.8;0.95;200;c;;a cook's travel backpack: cloth sack stuffed with food, a rolled blanket on top, strap, side view
+guest_mimic;tavern;1.7;1.6;200;b;;the Mimic chest guest from the reference: a wooden chest monster sitting on a stool, tongue out, small eyes on the lid, napkin tied around, greedy smile, facing right
+portrait_mimic;portrait;4;4;100;c;;bust portrait of the Mimic chest guest from the reference, tongue out, greedy friendly grin, transparent background
+bubble_new;common;0.6;0.55;200;c;;a small empty cream speech bubble with dark brown outline and three small dots drawn as crumbs
+hatch;tavern;2.2;1.0;200;b;;a wooden cellar hatch in the floor with a railing and steps going down, open, dark inside, side view
+stove;tavern;2.2;2.1;200;b;;a brick kitchen stove with a big steaming copper pot and a ladle, warm fire inside
+storeroom;tavern;2.4;2.5;200;b;;a tall pantry shelf with sacks, jars, hanging sausages and a ledger, warm
+recipe_book;tavern;1.2;1.7;200;b;;a thick open recipe book on a carved wooden lectern, a ribbon, no readable text
+larder;common;1.3;1.0;200;b;;a big wicker picnic hamper with an open lid full of sandwiches, checkered napkin
+larder_empty;common;1.3;1.0;200;b;;the same big wicker picnic hamper, empty
+lift;common;2.0;2.8;200;b;;a wooden dumbwaiter kitchen lift in a stone frame, ropes and a pulley, open little cabin
+tavern_shelf;tavern;4;0.5;200;c;120,0,120,0;a horizontal thick warm wooden gallery beam with carved ends, seen strictly from the side
+tavern_post;tavern;0.4;2;200;c;;a vertical warm wooden post with grain, tileable vertically
+tavern_room;tavern_bg;34;9;56;b;;the inside of a cosy old tavern in strict side view: dark wooden beams, stone fireplace with fire at the left, two arched night windows, shelves with bottles, hanging lanterns and copper pans, banner with a steaming pot, empty of people, calm middle so characters read in front
+tavern_fill;tex;5.12;5.12;200;c;;seamless tileable texture of dark violet-brown tavern foundation stones, flat cartoon shading, low contrast
+tavern_top;tex;5.12;0.64;200;c;;a horizontally tileable strip: the edge of a warm wooden plank floor seen strictly from the side
+kitchen_bg_tent;cellar_bg;6;4.4;100;b;;a patched travel cook's awning with pots and hanging ladles, background object, flat warm dark, no outline
+title_screen;screen;19.2;10.8;100;c;;title picture: at the right Tim the cook with a frying pan on his shoulder stands at an open cellar hatch with warm steam and a tavern window behind him, the left half is a calm dark violet wall for the menu, no text
+prologue_1;screen;19.2;10.8;100;c;;wordless story picture 1: Tim the cook in a huge royal kitchen looks calmly at a burning black jubilee cake, smoke
+prologue_2;screen;19.2;10.8;100;c;;wordless story picture 2: the gigantic Glutton King, almost all mouth, points down angrily at tiny calm Tim holding the burnt cake
+prologue_3;screen;19.2;10.8;100;c;;wordless story picture 3: Tim falls down a long dark pantry shaft past shelves of jars and peeking beasts, arms crossed, calm face, frying pan beside him

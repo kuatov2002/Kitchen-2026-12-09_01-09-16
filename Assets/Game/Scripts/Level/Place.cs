@@ -1,0 +1,69 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Kitchen
+{
+    /// <summary>Somewhere Tim walks: a biome, the field kitchen, the tavern. Holds the furniture and what B would use right now.</summary>
+    public abstract class Place : MonoBehaviour, IStage
+    {
+        public static Place I { get; private set; }
+        public readonly List<Thing> things = new();
+        public Thing Focus { get; private set; }
+        protected Player Tim => Combat.Player;
+        float _still;
+
+        protected void Enter() { I = this; Stage.I = this; }
+
+        protected virtual void OnDestroy()
+        {
+            if (I == this) I = null;
+            if (ReferenceEquals(Stage.I, this)) Stage.I = null;
+        }
+
+        public virtual void Tick(float dt)
+        {
+            for (int i = things.Count - 1; i >= 0; i--) if (i < things.Count) things[i].Tick(dt);
+            things.RemoveAll(t => t.gone);
+            FindFocus();
+        }
+
+        void FindFocus()
+        {
+            Thing best = null; float bd = 99f;
+            if (Tim && Tim.state == Player.State.Move && Tim.Grounded)
+                foreach (var t in things)
+                {
+                    if (!t.Usable) continue;
+                    float d = Mathf.Abs(t.pos.x - Tim.body.pos.x);
+                    if (d > t.reach || Mathf.Abs(t.pos.y - Tim.body.pos.y) > 1.2f || d >= bd) continue;
+                    bd = d; best = t;
+                }
+            if (best != Focus) { if (Focus != null && !Focus.gone) Focus.SetFocus(false); Focus = best; Focus?.SetFocus(true); _still = 0f; }
+            // the first campfire, merchant, guest… of a save opens for whoever just stops beside it: that is how B is learned
+            if (Focus == null || Focus.teach == "" || Game.Meta == null || Game.Meta.Flag("used:" + Focus.teach) || Combat.Near > 0) { _still = 0f; return; }
+            _still = Mathf.Abs(Tim.body.vel.x) < 0.1f ? _still + GameTime.Delta : 0f;
+            if (_still > 0.7f) { _still = 0f; Interact(Tim); }
+        }
+
+        public bool Interact(Player p)
+        {
+            if (Focus == null || Focus.gone || !Focus.Usable) return false;
+            var f = Focus;
+            if (f.teach != "") Game.Meta.SetFlag("used:" + f.teach);
+            f.Use(p);
+            return true;
+        }
+
+        public bool Struck(Rect hb, AttackData a, int dir)
+        {
+            bool any = false;
+            for (int i = things.Count - 1; i >= 0; i--) if (i < things.Count && !things[i].gone && things[i].Struck(hb, a, dir)) any = true;
+            return any;
+        }
+
+        public virtual void OnEnemyKilled(Enemy e) { }
+        public virtual void OnTimDied() => Game.I?.OnTimDied();
+        public virtual float SniffX(Enemy e, int i) => Mathf.Lerp(e.zone.xMin + 1.5f, e.zone.xMax - 1.5f, i / 7f);
+        public virtual void MarkLimits(float x0, float x1, out float lo, out float hi) { lo = -1e5f; hi = 1e5f; }
+    }
+}

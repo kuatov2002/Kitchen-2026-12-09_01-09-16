@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean lineless silhouette, strict side view, and muted plum and dull ochre tones match the cellar background palette well. Internal contrast on the jar lids is slightly higher than the reference background jars, but remains muted enough not to hurt foreground readability.",
+ "frame": "The pantry rack sits naturally at scale behind the play layer, keeping Tim and the foreground enemies clearly readable in both color and greyscale.",
+ "attempt": 2,
+ "sheet": "bg_racks_2.png"
+}

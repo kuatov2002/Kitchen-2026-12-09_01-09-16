@@ -1,0 +1,368 @@
+fileFormatVersion: 2
+guid: 7341473e2087afd43b0dae4d92e65b01
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4004554354582852823
+    second: vfx_bubbles_sheet__placeholder_0
+  - first:
+      213: 5664750450705701555
+    second: vfx_bubbles_sheet__placeholder_1
+  - first:
+      213: -4661548723199954479
+    second: vfx_bubbles_sheet__placeholder_2
+  - first:
+      213: -4253186558848581753
+    second: vfx_bubbles_sheet__placeholder_3
+  - first:
+      213: 6765129899448124120
+    second: vfx_bubbles_sheet__placeholder_4
+  - first:
+      213: -9173592760897695410
+    second: vfx_bubbles_sheet__placeholder_5
+  - first:
+      213: -3564170444016114410
+    second: vfx_bubbles_sheet__placeholder_6
+  - first:
+      213: -2335159665157753410
+    second: vfx_bubbles_sheet__placeholder_7
+  - first:
+      213: 8790193250972738758
+    second: vfx_bubbles_sheet__placeholder_8
+  - first:
+      213: -7219630222018355560
+    second: vfx_bubbles_sheet__placeholder_9
+  - first:
+      213: 3691393696570844092
+    second: vfx_bubbles_sheet__placeholder_10
+  - first:
+      213: -5677671757976946834
+    second: vfx_bubbles_sheet__placeholder_11
+  - first:
+      213: -4950446625275356857
+    second: vfx_bubbles_sheet__placeholder_12
+  - first:
+      213: 7606000049837585331
+    second: vfx_bubbles_sheet__placeholder_13
+  - first:
+      213: 3313590649481776727
+    second: vfx_bubbles_sheet__placeholder_14
+  - first:
+      213: 7205336942136799193
+    second: vfx_bubbles_sheet__placeholder_15
+  - first:
+      213: -3129783353627752946
+    second: vfx_bubbles_sheet__placeholder_16
+  - first:
+      213: 4068498605263684669
+    second: vfx_bubbles_sheet__placeholder_17
+  - first:
+      213: 2014200006065458649
+    second: vfx_bubbles_sheet__placeholder_18
+  - first:
+      213: -6902316131516919531
+    second: vfx_bubbles_sheet__placeholder_19
+  - first:
+      213: -597328302874753602
+    second: vfx_bubbles_sheet__placeholder_20
+  - first:
+      213: 1434858635736423348
+    second: vfx_bubbles_sheet__placeholder_21
+  - first:
+      213: 3308968536277058859
+    second: vfx_bubbles_sheet__placeholder_22
+  - first:
+      213: -3682285007944642033
+    second: vfx_bubbles_sheet__placeholder_23
+  - first:
+      213: 5732458697514263283
+    second: vfx_bubbles_sheet__placeholder_24
+  - first:
+      213: -6997434702518265691
+    second: vfx_bubbles_sheet__placeholder_25
+  - first:
+      213: -700841744129573241
+    second: vfx_bubbles_sheet__placeholder_26
+  - first:
+      213: -4109402883962107184
+    second: vfx_bubbles_sheet__placeholder_27
+  - first:
+      213: -114342693101733199
+    second: vfx_bubbles_sheet__placeholder_28
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 16384
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: vfx_bubbles_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35ae3950682366b448170b49784f8f04
+      internalID: -1615255262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_bubbles_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17157efe3222cff4ea2dadb23d631abb
+      internalID: -486642981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_bubbles_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c241b2647ad83d740a3a2795eb8eef8b
+      internalID: 867360205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_bubbles_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2624b5ceb66bba4383c21383a701bfb
+      internalID: 1833290187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_bubbles_4
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8532ccd524605d43b3cc79965fc8289
+      internalID: -973020254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_bubbles_5
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a22face268aab9946bbf6d5e78b7c08e
+      internalID: -333998595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 3118adaa5764bc640b786a362281dcfa
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      vfx_bubbles_0: -1615255262
+      vfx_bubbles_1: -486642981
+      vfx_bubbles_2: 867360205
+      vfx_bubbles_3: 1833290187
+      vfx_bubbles_4: -973020254
+      vfx_bubbles_5: -333998595
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

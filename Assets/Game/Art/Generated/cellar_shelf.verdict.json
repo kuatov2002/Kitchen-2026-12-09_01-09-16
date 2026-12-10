@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean strict side view with bold dark-brown outlines, readable iron bolts, and crisp flat cel-shading that matches the play-layer rules.",
+ "frame": "The planks scale properly against Tim and read clearly as solid play-layer platforms in both color and greyscale without competing with the characters.",
+ "attempt": 1,
+ "sheet": "planks_1.png"
+}

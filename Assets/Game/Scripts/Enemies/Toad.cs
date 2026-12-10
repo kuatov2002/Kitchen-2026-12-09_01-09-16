@@ -25,7 +25,7 @@ namespace Kitchen
         public const float CloudFade = 0.6f;
 
         protected override float PrePopTime => 0.05f;   // the offended puff before the pop, short so the kill reads at once
-        protected override string PrePopAnim => "spore-toad_death";
+        protected override string PrePopAnim => data.id + "_death";
 
         protected override void OnInit()
         {
@@ -38,7 +38,7 @@ namespace Kitchen
             _flyCenter = body.pos + new Vector2(facing * 1.3f, 1.6f);
             _nextLick = Random.Range(1.5f, 3f);
             SetState("idle");
-            Play("spore-toad_idle");
+            Play(data.id + "_idle");
         }
 
         SpriteRenderer NewChild(string n, Sprite s, int order)
@@ -58,14 +58,14 @@ namespace Kitchen
             {
                 case "idle": Idle(dt); break;
                 case "notice":
-                    if (stateT >= 0.55f) { SetState("ready"); Play("spore-toad_idle"); }
+                    if (stateT >= 0.55f) { SetState("ready"); Play(data.id + "_idle"); }
                     break;
                 case "ready": Ready(dt); break;
                 case "hop": Hop(dt); break;
                 case "windup": Windup(dt); break;
                 case "attack": Exhale(dt); break;
                 case "punish":
-                    if (stateT >= data.attack.punishWindow - 0.0005f) { EndPunish(); _cooldown = 0.9f; SetState("ready"); Play("spore-toad_idle"); }
+                    if (stateT >= data.attack.punishWindow - 0.0005f) { EndPunish(); _cooldown = 0.9f; SetState("ready"); Play(data.id + "_idle"); }
                     break;
             }
             TickCloud();
@@ -104,7 +104,7 @@ namespace Kitchen
                 _fly.gameObject.SetActive(false);
                 FaceTim();
                 SetState("notice");
-                Play("spore-toad_notice");
+                Play(data.id + "_notice");
                 fx.Squash(1.15f, 0.9f);
                 Sfx.I?.Play("toad_croak", 0.8f, x: body.pos.x);
             }
@@ -172,7 +172,7 @@ namespace Kitchen
         {
             SetState("windup");
             float w = WindupTime;
-            PlayFit("spore-toad_inflate", w);
+            PlayFit(data.id + "_inflate", w);
             BeginWindup(w);
             fx.outlineRect = new Vector4(-100, -100, 100, 100);   // the whole swollen body: half an outline read as a cut-off picture
             _puff = Fx.I?.Spawn("vfx_spore-puff", body.pos + new Vector2(-facing * 0.2f, 1.9f), 0, 0.8f, facing, 22);
@@ -214,7 +214,7 @@ namespace Kitchen
             EndWindup();
             fx.outline = 0f;
             SetState("attack");
-            Play("spore-toad_release");
+            Play(data.id + "_release");
             _hitDone = false;
             LastDamageWindowStart = GameTime.Now; LastDamageWindowEnd = -1f;
             _cloud = Cloud(facing);
@@ -248,7 +248,7 @@ namespace Kitchen
                 if (_cloudBack != null && _cloudBack.active) { _cloudBack.fx.outline = 0f; _cloudBack.fx.hold = new Vector2(1.05f, 0.55f); }
                 SetState("punish");
                 BeginPunish();
-                Play("spore-toad_deflate");
+                Play(data.id + "_deflate");
                 fx.Squash(1.1f, 0.85f);
                 Sfx.I?.Play("toad_deflate", 0.6f, x: body.pos.x);
             }
@@ -259,7 +259,7 @@ namespace Kitchen
 
         void TickCloud() { if (_cloud != null && !_cloud.active) _cloud = null; if (_cloudBack != null && !_cloudBack.active) _cloudBack = null; }
 
-        public override void Alert() { if (stateName == "idle" && TimAlive) { _fly.gameObject.SetActive(false); _tongue.gameObject.SetActive(false); _tongueT = -1f; FaceTim(); SetState("notice"); Play("spore-toad_notice"); } }
+        public override void Alert() { if (stateName == "idle" && TimAlive) { _fly.gameObject.SetActive(false); _tongue.gameObject.SetActive(false); _tongueT = -1f; FaceTim(); SetState("notice"); Play(data.id + "_notice"); } }
 
         void ClearStripe()
         {
@@ -279,7 +279,7 @@ namespace Kitchen
             if (_tongue) _tongue.gameObject.SetActive(false);
         }
 
-        protected override void OnStunned() { Play("spore-toad_hurt"); }
+        protected override void OnStunned() { Play(data.id + "_hurt"); }
 
         protected override void OnRecoverFromHit()
         {
@@ -287,7 +287,7 @@ namespace Kitchen
             if (dead) return;
             _cooldown = Mathf.Max(_cooldown, 0.5f);
             SetState("ready");
-            Play("spore-toad_idle");
+            Play(data.id + "_idle");
         }
 
         protected override void OnDespawn()

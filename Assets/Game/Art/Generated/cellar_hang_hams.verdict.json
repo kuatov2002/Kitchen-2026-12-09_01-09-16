@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean lineless silhouettes of hanging mushrooms and garlic in the proper desaturated dusty-plum palette, reading clearly at game scale without pulling focus.",
+ "frame": "Both background props sit cleanly behind the play layer at believable scale relative to Tim, keeping the characters and floor danger bar clearly readable in both colour and greyscale.",
+ "attempt": 2,
+ "sheet": "bg_hang_2.png"
+}

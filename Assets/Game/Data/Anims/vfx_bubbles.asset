@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: vfx_bubbles
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: vfx_bubbles
+  frames:
+  - {fileID: -1615255262, guid: 7341473e2087afd43b0dae4d92e65b01, type: 3}
+  - {fileID: -486642981, guid: 7341473e2087afd43b0dae4d92e65b01, type: 3}
+  - {fileID: 867360205, guid: 7341473e2087afd43b0dae4d92e65b01, type: 3}
+  - {fileID: 1833290187, guid: 7341473e2087afd43b0dae4d92e65b01, type: 3}
+  - {fileID: -973020254, guid: 7341473e2087afd43b0dae4d92e65b01, type: 3}
+  - {fileID: -333998595, guid: 7341473e2087afd43b0dae4d92e65b01, type: 3}
+  frameMs: 6e0000006e0000006e0000006e0000006e0000006e000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.5}
+  worldScale: 1
+  tops:
+  - {x: 0.345, y: 0.39999998}
+  - {x: -0.16749999, y: 0.385}
+  - {x: -0.099999994, y: 0.36499998}
+  - {x: 0.3125, y: 0.39999998}
+  - {x: -0.36499998, y: 0.385}
+  - {x: 0.22, y: 0.36499998}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/vfx/vfx_bubbles__placeholder.json

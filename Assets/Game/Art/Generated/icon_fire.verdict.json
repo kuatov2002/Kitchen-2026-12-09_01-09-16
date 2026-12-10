@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Bold shapes and colored outlines fit the reference style and scale properly.",
+ "frame": "All icons sit cleanly inside their UI medallions at an appropriate scale relative to Tim, maintaining clear contrast in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "icons_1.png"
+}

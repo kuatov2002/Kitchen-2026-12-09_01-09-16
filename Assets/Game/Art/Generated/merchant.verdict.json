@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the description, warm cel-shaded style, and colored outline rules while reading clearly at game size.",
+ "frame": "Both assets match Tim's scale and maintain clear silhouette separation in both color and greyscale.",
+ "attempt": 2,
+ "sheet": "bigs_2.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the approved reference buttons well with a clean cream center, warm gold rim, and dark brown ink outlines.",
+ "frame": "All passing UI pieces sit at the proper scale relative to Tim and maintain strong contrast against the dungeon background in both colour and greyscale, whereas ui_shine leaves a muddy grey halo on the parchment card.",
+ "attempt": 1,
+ "sheet": "plates_1.png"
+}

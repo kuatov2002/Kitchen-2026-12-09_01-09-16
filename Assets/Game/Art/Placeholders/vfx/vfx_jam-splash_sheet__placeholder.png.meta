@@ -1,0 +1,380 @@
+fileFormatVersion: 2
+guid: 25f498a2708702342aee1df52ec04600
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6380126315619435202
+    second: vfx_jam-splash_sheet__placeholder_0
+  - first:
+      213: 5800735586604328862
+    second: vfx_jam-splash_sheet__placeholder_1
+  - first:
+      213: 8137463723343988111
+    second: vfx_jam-splash_sheet__placeholder_2
+  - first:
+      213: 727561258772814596
+    second: vfx_jam-splash_sheet__placeholder_3
+  - first:
+      213: -7247915092078418725
+    second: vfx_jam-splash_sheet__placeholder_4
+  - first:
+      213: 9049187783635014932
+    second: vfx_jam-splash_sheet__placeholder_5
+  - first:
+      213: 7135267308924164533
+    second: vfx_jam-splash_sheet__placeholder_6
+  - first:
+      213: 6635305160486113538
+    second: vfx_jam-splash_sheet__placeholder_7
+  - first:
+      213: 6598426579016674872
+    second: vfx_jam-splash_sheet__placeholder_8
+  - first:
+      213: -6390302843012868344
+    second: vfx_jam-splash_sheet__placeholder_9
+  - first:
+      213: 3805705848921821041
+    second: vfx_jam-splash_sheet__placeholder_10
+  - first:
+      213: -3017953319985015666
+    second: vfx_jam-splash_sheet__placeholder_11
+  - first:
+      213: -1268657519848562503
+    second: vfx_jam-splash_sheet__placeholder_12
+  - first:
+      213: 6918109155077346867
+    second: vfx_jam-splash_sheet__placeholder_13
+  - first:
+      213: -1467076112120579008
+    second: vfx_jam-splash_sheet__placeholder_14
+  - first:
+      213: -2940021569322062734
+    second: vfx_jam-splash_sheet__placeholder_15
+  - first:
+      213: -6528134837576014396
+    second: vfx_jam-splash_sheet__placeholder_16
+  - first:
+      213: -2942015633761757104
+    second: vfx_jam-splash_sheet__placeholder_17
+  - first:
+      213: 51358127062562192
+    second: vfx_jam-splash_sheet__placeholder_18
+  - first:
+      213: -8524080909470698443
+    second: vfx_jam-splash_sheet__placeholder_19
+  - first:
+      213: 9060151325856036761
+    second: vfx_jam-splash_sheet__placeholder_20
+  - first:
+      213: 1204285495779263435
+    second: vfx_jam-splash_sheet__placeholder_21
+  - first:
+      213: -8961299639322879561
+    second: vfx_jam-splash_sheet__placeholder_22
+  - first:
+      213: -1347185711367274033
+    second: vfx_jam-splash_sheet__placeholder_23
+  - first:
+      213: 8125976660313925713
+    second: vfx_jam-splash_sheet__placeholder_24
+  - first:
+      213: -7917784370465494773
+    second: vfx_jam-splash_sheet__placeholder_25
+  - first:
+      213: -4892347943618575048
+    second: vfx_jam-splash_sheet__placeholder_26
+  - first:
+      213: -1858241602642349101
+    second: vfx_jam-splash_sheet__placeholder_27
+  - first:
+      213: 4263990755158913866
+    second: vfx_jam-splash_sheet__placeholder_28
+  - first:
+      213: -6761183850012102716
+    second: vfx_jam-splash_sheet__placeholder_29
+  - first:
+      213: 171093481736533451
+    second: vfx_jam-splash_sheet__placeholder_30
+  - first:
+      213: 8586767173218121730
+    second: vfx_jam-splash_sheet__placeholder_31
+  - first:
+      213: 2659359479934803657
+    second: vfx_jam-splash_sheet__placeholder_32
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 16384
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: vfx_jam-splash_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b2404939d5c0f547a4a350dc6307baa
+      internalID: -1044183346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_jam-splash_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7476972a43b464b42be9a677159c47aa
+      internalID: -263036724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_jam-splash_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dea2c13b52fe3994682c7449853241d2
+      internalID: 1987199146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_jam-splash_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46caf8b5a1246aa478150d92c5e0b7a5
+      internalID: 1168922785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_jam-splash_4
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6f7cfb9aec894e4e856ba433388bdda
+      internalID: -1252911133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_jam-splash_5
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e384a4cf2235cf54b811bd9699d21812
+      internalID: 264823210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: c180f765b475a3e4fbff9c0138e4fb8c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      vfx_jam-splash_0: -1044183346
+      vfx_jam-splash_1: -263036724
+      vfx_jam-splash_2: 1987199146
+      vfx_jam-splash_3: 1168922785
+      vfx_jam-splash_4: -1252911133
+      vfx_jam-splash_5: 264823210
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

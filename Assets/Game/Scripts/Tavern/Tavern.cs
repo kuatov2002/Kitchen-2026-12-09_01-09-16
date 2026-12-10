@@ -1,0 +1,306 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace Kitchen
+{
+    /// <summary>Who lives in the tavern and when each one comes (wiki entities/guests).</summary>
+    public static class Guests
+    {
+        static readonly (string id, Func<MetaSave, bool> when)[] Who =
+        {
+            ("mimic", m => m.runs >= 1),
+        };
+
+        public static IEnumerable<string> Present(MetaSave m) => m.guests.Select(g => g.id);
+
+        /// <summary>After a run: one newcomer at most, so each arrival is an event.</summary>
+        public static void Arrivals(MetaSave m)
+        {
+            foreach (var (id, when) in Who)
+                if (m.Guest(id) == null && Content.I.guests.Contains(id) && when(m)) { m.guests.Add(new GuestSave { id = id, arrivedRun = m.runs }); Telemetry.Log("guest", id); return; }
+        }
+
+        public static Cuisine CuisineOf(string guest) => guest switch { "mimic" => Cuisine.Ferment, "skeleton" or "vampire" => Cuisine.Sweet, "troll" or "yeti" => Cuisine.Ice, "ghost" or "goblin" => Cuisine.Spicy, _ => Cuisine.Sea };
+    }
+
+    /// <summary>The tavern's own furniture. The room itself is a text room like any other.</summary>
+    public static class Tavern
+    {
+        static MetaSave M => Game.Meta;
+
+        public static Thing Make(char c, Level l, Level.Room r, int id, Vector2 at)
+        {
+            if (c >= '1' && c <= '9')
+            {
+                int i = c - '1';
+                var g = i < Content.I.guests.Count ? M?.Guest(Content.I.guests[i]) : null;
+                return g == null ? null : new Guest(l, r, id, at, g.id);
+            }
+            return c switch { 'H' => new Hatch(l, r, id, at), 'O' => new Stove(l, r, id, at), 'R' => l.Biome.id == "tavern" ? new Storeroom(l, r, id, at) : new Larder(l, r, id, at), 'B' => new Book(l, r, id, at), 'L' => l.Biome.id == "tavern" ? null : new HomeLift(l, r, id, at), _ => null };
+        }
+
+        /// <summary>The lift spits Tim out: a new pose every time, and everyone looks.</summary>
+        public static void Arrive(Level l)
+        {
+            var tim = Combat.Player;
+            bool back = M.runs > 0 && M.lastEnd != "" && !M.Flag("arrived:" + M.runs);
+            if (!back) return;
+            M.flags.RemoveAll(f => f.StartsWith("arrived:")); M.SetFlag("arrived:" + M.runs);
+            tim.Spat(M.runs, M.lastEnd == "win");
+            Sfx.I?.Play("lift_spit", 0.9f);
+            foreach (var t in l.things) if (t is Guest g) g.Startle();
+            SaveSystem.Save(M);
+        }
+
+        public static string GiftFor(string guest, string goods, MetaSave m)
+        {
+            // the first delicacy of a biome buys a dish of the guest's cuisine, the second a gadget or one more basket in turn
+            bool first = Content.I.biomes.Any(b => b.goods.Length > 0 && b.goods[0] == goods);
+            var dishes = m.recipes.Where(r => Content.Dish(r) && !Content.Dish(r).fusion && !Content.Dish(r).signature && Content.Dish(r).cuisine == Guests.CuisineOf(guest)).ToList();
+            if (first && dishes.Count > 0) return "dish:" + dishes[m.runs % dishes.Count];
+            if ((m.Guest(guest)?.fed ?? 0) % 2 == 0 && m.utensils.Count > 0) return "gadget:" + m.utensils[m.runs % m.utensils.Count];
+            return "snack";
+        }
+
+        public static string GiftText(string gift) => gift.StartsWith("dish:") ? Loc.T("gift.dish", Content.Dish(gift.Substring(5)).Name) : gift.StartsWith("gadget:") ? Loc.T("gift.gadget", Content.Utensil(gift.Substring(7)).Name) : Loc.T("gift.snack");
+        public static string GiftIcon(string gift) => gift.StartsWith("dish:") ? "dish_" + gift.Substring(5) : gift.StartsWith("gadget:") ? "gadget_" + gift.Substring(7) : "basket";
+
+        public static void Say(string who, Talk.Line line, Action then = null) => Modal.Open<TalkScreen>(s => { s.who = who; s.line = line; s.done = then; });
+
+        // ------------------------------------------------------------------ dinner
+        public static void Dinner()
+        {
+            if (M.gift != "") { Modal.Open<AskScreen>(s => { s.icon = GiftIcon(M.gift); s.text = Loc.T("dinner.done", GiftText(M.gift)); s.answers.Add((Loc.T("ask.ok"), null)); }); return; }
+            Modal.Open<ListScreen>(s =>
+            {
+                s.title = Loc.T("dinner.title"); s.width = 1000f;
+                var food = M.goods.Where(g => Loc.Has("goods." + g.id) && Content.I.biomes.Any(b => b.goods.Contains(g.id))).ToList();
+                foreach (var g in food)
+                {
+                    var goods = g;
+                    s.Add(() => Loc.T("goods." + goods.id), () => { s.Close(false); Serve(goods.id); }, note: () => Loc.T("goods." + goods.id + ".dish"), icon: () => "goods_" + goods.id, price: () => new List<(string, int, bool)> { ("goods_" + goods.id, goods.n, true) });
+                }
+                if (food.Count == 0) s.Add(() => Loc.T("dinner.none"), () => s.Close(), dim: () => true);
+            });
+        }
+
+        static void Serve(string goods)
+        {
+            var who = Guests.Present(M).ToList();
+            if (who.Count == 1) { Feed(who[0], goods); return; }
+            Modal.Open<ListScreen>(s =>
+            {
+                s.title = Loc.T("dinner.whom"); s.width = 1000f;
+                foreach (var g in who.OrderByDescending(w => Talk.Next(w, M, true) != null).Take(4))
+                {
+                    string id = g;
+                    s.Add(() => Loc.T("guest." + id), () => { s.Close(false); Feed(id, goods); }, note: () => Loc.T("dinner.gift", GiftText(GiftFor(id, goods, M))), icon: () => "portrait_" + id);
+                }
+            });
+        }
+
+        static void Feed(string guest, string goods)
+        {
+            SaveSystem.Add(M.goods, goods, -1);
+            var g = M.Guest(guest);
+            string gift = GiftFor(guest, goods, M);
+            g.fed++; M.gift = gift; M.giftFrom = guest;
+            Telemetry.Log("dinner", guest, goods + ">" + gift);
+            foreach (var t in Level.I.things) if (t is Guest x && x.who == guest) x.Eat("goods_" + goods);
+            Sfx.I?.Play("sizzle", 0.9f, 1f, 0f);
+            var scene = Talk.Next(guest, M, true);
+            void Present() { g.scene += scene != null ? 1 : 0; SaveSystem.Save(M); Modal.Open<AskScreen>(s => { s.icon = GiftIcon(gift); s.head = Loc.T("guest." + guest); s.text = Loc.T("dinner.thanks", GiftText(gift)); s.answers.Add((Loc.T("ask.ok"), null)); }); }
+            Game.I.After(1.3f, () => { if (scene != null) Say(guest, scene, Present); else Present(); });
+        }
+
+        // ------------------------------------------------------------------ the storeroom
+        static bool CanPay(UpgradeData u) => M.provision >= Price(u) && u.goods.All(g => SaveSystem.Get(M.goods, g.id) >= g.n);
+        static int Price(UpgradeData u) => u.provision * (1 + M.Upgrade(u.id));
+
+        public static bool Offered(UpgradeData u) => M.Guest(u.guest) != null && (u.needs == "" || M.Upgrade(u.needs) > 0 || M.Flag(u.needs));
+        public static bool AnyAffordable() => Content.I.upgrades.Any(u => Offered(u) && M.Upgrade(u.id) < u.max && CanPay(u));
+
+        public static void OpenStoreroom() => Modal.Open<ListScreen>(s =>
+        {
+            s.title = Loc.T("store.title"); s.width = 1240f;
+            s.stock = () => { var l = new List<(string, string)>(); foreach (var g in M.goods) l.Add(("goods_" + g.id, g.n.ToString())); l.Add(("provision", M.provision.ToString())); return l; };
+            foreach (var u in Content.I.upgrades.Where(Offered).OrderBy(u => M.Upgrade(u.id) >= u.max))
+            {
+                var up = u;
+                bool Full() => M.Upgrade(up.id) >= up.max;
+                s.Add(() => UpName(up) + (up.max > 1 ? " " + M.Upgrade(up.id) + "/" + up.max : ""), () =>
+                {
+                    if (Full() || !CanPay(up)) { Sfx.I?.Play("ui_refuse", 0.7f, 1f, 0f); return; }
+                    M.provision -= Price(up); foreach (var g in up.goods) SaveSystem.Add(M.goods, g.id, -g.n);
+                    SaveSystem.Add(M.upgrades, up.id, 1);
+                    if (up.kind == "recipe" && !M.recipes.Contains(up.gives)) M.recipes.Add(up.gives);
+                    if (up.kind == "utensil" && !M.utensils.Contains(up.gives)) M.utensils.Add(up.gives);
+                    if (up.kind == "weapon" && !M.weapons.Contains(up.gives)) M.weapons.Add(up.gives);
+                    Sfx.I?.Play("upgrade", 0.9f, 1f, 0f); Telemetry.Log("upgrade", up.id, M.Upgrade(up.id).ToString());
+                    SaveSystem.Save(M);
+                }, note: () => Full() ? Loc.T("store.have") + " " + UpDesc(up) : UpDesc(up), icon: () => UpIcon(up), price: () => Full() ? new List<(string, int, bool)>() : new List<(string, int, bool)> { ("provision", Price(up), M.provision >= Price(up)) }.Concat(up.goods.Select(g => ("goods_" + g.id, g.n, SaveSystem.Get(M.goods, g.id) >= g.n))).ToList(), dim: Full);
+            }
+        });
+
+        static string UpName(UpgradeData u) => u.kind switch { "recipe" => Loc.T("store.recipe", Content.Dish(u.gives).Name), "utensil" => Loc.T("store.utensil", Content.Utensil(u.gives).Name), _ => Loc.T($"up.{u.id}.name") };
+        static string UpDesc(UpgradeData u) => u.kind switch { "recipe" => Cookbook.Describe(Content.Dish(u.gives)), "utensil" => Content.Utensil(u.gives).Desc, _ => Loc.T($"up.{u.id}.desc") };
+        static string UpIcon(UpgradeData u) => u.kind switch { "recipe" => "dish_" + u.gives, "utensil" => "gadget_" + u.gives, _ => u.icon };
+
+        // ------------------------------------------------------------------ the recipe book
+        public static void OpenBook() => Modal.Open<ListScreen>(s =>
+        {
+            s.title = Loc.T("book.title"); s.width = 1240f;
+            foreach (var d in Content.I.dishes.OrderBy(d => d.cuisine).ThenBy(d => !M.recipes.Contains(d.id)))
+            {
+                var dish = d; bool known = M.recipes.Contains(d.id), cooked = M.cooked.Contains(d.id);
+                s.Add(() => known ? dish.Name : Loc.T("book.unknown"), null, _ => { }, note: () => known ? Loc.T("slot." + dish.slot) + ". " + Cookbook.Describe(dish) + (cooked ? "" : " " + Loc.T("book.new")) : Loc.T("book.how"),
+                    icon: () => known ? "dish_" + dish.id : "icon_lock", price: () => new List<(string, int, bool)>(), dim: () => !cooked);
+            }
+        });
+    }
+
+    // ---------------------------------------------------------------------- things
+    public class Guest : Thing
+    {
+        public readonly string who;
+        float _blink = 2f, _eat, _startle; SpriteRenderer _note, _food;
+        public Guest(Level l, Level.Room r, int id, Vector2 at, string who) : base(l, r, id, at)
+        {
+            this.who = who; reach = 1.7f; teach = "guest";
+            Look("guest_" + who, 8);
+            _note = LevelDecor.Put(l.transform, "bubble_new", at + new Vector2(0.5f, sr.sprite ? sr.sprite.bounds.size.y + 0.35f : 2f), 30);
+            _food = LevelDecor.Put(l.transform, "provision", at, 9); if (_food) _food.enabled = false;
+        }
+        Talk.Line Next => Talk.Next(who, Game.Meta);
+        public override bool Usable => true;
+        public override void Use(Player p)
+        {
+            var l = Next;
+            if (l != null) { Tavern.Say(who, l, () => SaveSystem.Save(Game.Meta)); return; }
+            // everything has been said: the guest answers with a gesture
+            Startle(); Sfx.I?.Play("voice_" + who, 0.6f, 0.8f);
+        }
+        public void Startle() { _startle = 0.5f; fx.Squash(0.8f, 1.3f); }
+        public void Eat(string food) { _eat = 1.2f; if (_food) { _food.sprite = Content.Spr(food); _food.enabled = true; } }
+        public override void Tick(float dt)
+        {
+            base.Tick(dt);
+            float real = GameTime.RealDelta;
+            if (_note) { _note.enabled = Next != null; _note.transform.position = pos + new Vector2(0.5f, (sr.sprite ? sr.sprite.bounds.size.y : 1.5f) + 0.35f + 0.08f * Mathf.Sin(GameTime.RealNow * 3f)); }
+            if (!focus) fx.facing = Tim.body.pos.x < pos.x ? -1 : 1;
+            _blink -= real; if (_blink <= 0f) { _blink = UnityEngine.Random.Range(2f, 5f); fx.Squash(1.06f, 0.95f); }
+            fx.hold = new Vector2(1f + 0.015f * Mathf.Sin(GameTime.RealNow * 2f), 1f - 0.02f * Mathf.Sin(GameTime.RealNow * 2f));
+            if (_startle > 0f) { _startle -= real; fx.offset = new Vector2(0f, Mathf.Sin(_startle / 0.5f * Mathf.PI) * 0.35f); } else fx.offset = Vector2.zero;
+            if (_eat <= 0f) return;
+            _eat -= real;
+            float k = 1f - _eat / 1.2f;
+            if (_food) { _food.transform.position = pos + new Vector2(fx.facing * 1.2f * (1f - k), 1.4f - 0.6f * k + Mathf.Sin(k * Mathf.PI) * 0.8f); _food.enabled = k < 0.6f; }
+            if (k > 0.6f && (int)(_eat * 10f) % 2 == 0) fx.Squash(1.15f, 0.85f);
+            if (_eat <= 0f) Sfx.I?.Play("snack_done", 0.8f, 0.8f);
+        }
+    }
+
+    public class Hatch : Thing
+    {
+        public Hatch(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { teach = "hatch"; reach = 1.2f; Look("hatch", 4); }
+        public override bool Usable => true;
+        public override void Use(Player p) => Game.I.StartRun();
+    }
+
+    public class Stove : Thing
+    {
+        float _s;
+        public Stove(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { reach = 1.4f; Look("stove", 4); }
+        public override bool Usable => true;
+        public override void Use(Player p) => Tavern.Dinner();
+        public override void Tick(float dt) { base.Tick(dt); if ((_s -= dt) <= 0f) { _s = Game.Meta.gift == "" && SaveSystem.Total(Game.Meta.goods) > 0 ? 0.35f : 1.2f; Fx.I?.Spawn("vfx_steam", pos + new Vector2(0.1f, 1.7f), 0, 0.8f, 1, 5); } }
+    }
+
+    public class Storeroom : Thing
+    {
+        public Storeroom(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { reach = 1.6f; Look("storeroom", 4); }
+        public override bool Usable => true;
+        public override void Use(Player p) => Tavern.OpenStoreroom();
+        public override void Tick(float dt) { base.Tick(dt); if (!focus) fx.hold = Vector2.one * (Tavern.AnyAffordable() ? 1f + 0.025f * Mathf.Max(0f, Mathf.Sin(t * 5f)) : 1f); }
+    }
+
+    public class Book : Thing
+    {
+        public Book(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { Look("recipe_book", 4); }
+        public override bool Usable => true;
+        public override void Use(Player p) => Tavern.OpenBook();
+    }
+
+    /// <summary>The field kitchen's hamper: fills the snack baskets once.</summary>
+    public class Larder : Thing
+    {
+        public Larder(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { teach = "larder"; Look(Done ? "larder_empty" : "larder", 4); }
+        public override bool Usable => !Done;
+        public override void Use(Player p)
+        {
+            Done = true; SetFocus(false); sr.sprite = Content.Spr("larder_empty");
+            p.snacks = Mathf.Max(p.snacks, Run.snackMax); p.hp = Mathf.Min(p.MaxHp, p.hp + p.MaxHp * 0.25f); p.Bite();
+            Sfx.I?.Play("snack_done", 0.9f, 1.1f); Floaters.Show(Content.Spr("basket"), p.Center + new Vector2(0f, 1.1f));
+            level.SaveRun();
+        }
+    }
+
+    public class HomeLift : Thing
+    {
+        public HomeLift(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { teach = "lift"; Look("lift", 3); }
+        public override bool Usable => true;
+        public override void Use(Player p) => Game.I.OpenLift();
+    }
+
+    // ---------------------------------------------------------------------- title and prologue
+    public class TitleScreen : Modal
+    {
+        int _sel; readonly List<(UnityEngine.UI.Text t, string key, Action act)> _rows = new(); RectTransform _list;
+        protected override void Build()
+        {
+            var bg = Ui.Img(root, Content.Spr("title_screen"), Vector2.zero, new Vector2(1920f, 1080f), null, false);
+            var r = bg.rectTransform; r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero;
+            if (!bg.sprite) bg.color = new Color(0.16f, 0.09f, 0.18f);
+            Ui.Text(root, Loc.T("title.name"), new Vector2(-480f, 330f), new Vector2(820f, 240f), 92, Ui.Gold, TextAnchor.MiddleLeft, true);
+            _list = Ui.Box(root, "list", new Vector2(-480f, 40f), Vector2.zero);
+            if (SaveSystem.HasGame) Add("title.continue", () => Game.I.Continue());
+            Add("title.new", () =>
+            {
+                if (!SaveSystem.HasGame) { Game.I.NewGame(); return; }
+                Open<AskScreen>(s => { s.icon = "icon_tavern"; s.text = Loc.T("ask.new"); s.answers.Add((Loc.T("ask.stay"), null)); s.answers.Add((Loc.T("ask.new.yes"), () => Game.I.NewGame())); s.safe = 0; });
+            });
+            Add("title.settings", () => Settings.Open());
+            Add("title.controls", () => Open<ControlsScreen>());
+            Add("title.quit", Application.Quit);
+            Paint();
+        }
+        void Add(string key, Action a) => _rows.Add((Ui.Text(_list, Loc.T(key), new Vector2(0f, -_rows.Count * 78f), new Vector2(820f, 70f), 44, Ui.Cream, TextAnchor.MiddleLeft, true), key, a));
+        void Paint() { for (int i = 0; i < _rows.Count; i++) { _rows[i].t.color = i == _sel ? Ui.Gold : Ui.Cream; _rows[i].t.rectTransform.anchoredPosition = new Vector2(i == _sel ? 26f : 0f, -i * 78f); } }
+        protected override void OnInput()
+        {
+            var s = Step();
+            if (s.y != 0) { int to = Mathf.Clamp(_sel - s.y, 0, _rows.Count - 1); if (to != _sel) { _sel = to; Tick(); Paint(); } }
+            if (Yes || Inp.pause.WasPressedThisFrame()) { Click(); _rows[_sel].act(); }
+        }
+    }
+
+    /// <summary>The story without a word: still pictures, each turned with any button. The cake burns, the King opens his mouth, the hatch opens.</summary>
+    public class PrologueScreen : Modal
+    {
+        public Action done; int _i; UnityEngine.UI.Image _pic; float _t;
+        static readonly string[] Cue = { "fire_breath", "curse", "lift_spit", "toad_lick" };
+        protected override void Build()
+        {
+            var b = Ui.Fill(root, "bg").gameObject.AddComponent<UnityEngine.UI.Image>(); b.color = new Color(0.06f, 0.03f, 0.07f);
+            _pic = Ui.Img(root, null, Vector2.zero, new Vector2(1920f, 1080f)); Show();
+        }
+        void Show() { var s = Content.Spr("prologue_" + (_i + 1)); if (!s) { End(); return; } _pic.sprite = s; _t = 0f; Sfx.I?.Play(Cue[_i % Cue.Length], 0.7f, 1f, 0f); }
+        protected override void OnFrame() { _t += GameTime.RealDelta; _pic.color = new Color(1f, 1f, 1f, Mathf.Clamp01(_t / 0.35f)); _pic.rectTransform.localScale = Vector3.one * (1f + 0.02f * Mathf.Clamp01(_t / 5f)); if (_t > 6f) Turn(); }
+        void Turn() { _i++; Show(); }
+        bool _over;
+        void End() { if (_over) return; _over = true; done?.Invoke(); }
+        protected override void OnInput() { if (Inp.pause.WasPressedThisFrame()) { End(); return; } if (_t > 0.3f && (Yes || No || Inp.attack.WasPressedThisFrame())) Turn(); }
+    }
+}

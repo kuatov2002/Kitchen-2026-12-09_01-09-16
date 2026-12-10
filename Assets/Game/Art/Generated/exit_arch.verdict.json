@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the style, description, and play-layer rules with warm saturated tones, dark brown outlines, and properly banded dark steps without visible top planes.",
+ "frame": "The arch scales appropriately next to Tim and maintains strong readability in both color and greyscale against the dark background.",
+ "attempt": 4,
+ "sheet": "bigs_4.png"
+}

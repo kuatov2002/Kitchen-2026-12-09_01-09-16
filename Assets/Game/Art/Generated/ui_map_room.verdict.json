@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean white rounded square with a neat dark brown outline that reads clearly at its 1x1 game scale.",
+ "frame": "All passing UI pieces sit at the proper scale relative to Tim and maintain strong contrast against the dungeon background in both colour and greyscale, whereas ui_shine leaves a muddy grey halo on the parchment card.",
+ "attempt": 1,
+ "sheet": "plates_1.png"
+}

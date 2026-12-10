@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Warm amber palette, clear carved end scrolls, and a crisp upper-edge highlight without showing any top plane.",
+ "frame": "The planks scale properly against Tim and read clearly as solid play-layer platforms in both color and greyscale without competing with the characters.",
+ "attempt": 1,
+ "sheet": "planks_1.png"
+}

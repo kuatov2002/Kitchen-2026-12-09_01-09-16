@@ -1,0 +1,443 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace Kitchen
+{
+    /// <summary>A biome being played: builds the generated layout in the world, wakes rooms up as Tim comes near, counts them
+    /// cleared, locks the arena, keeps the run save in step. Every object and enemy has an id, so a reload finds the same level
+    /// with the same things already taken.</summary>
+    public class Level : Place
+    {
+        public static new Level I { get; private set; }
+
+        public class Spawn { public int id; public Vector2 pos; public EnemyData data; public bool elite; public int wave; }
+
+        public class Room
+        {
+            public RoomNode node;
+            public Rect rect;                         // the whole room, walls included
+            public Rect inner;                        // the air inside
+            public readonly List<Spawn> spawns = new();
+            public readonly List<Enemy> alive = new();
+            public bool awake, cleared;
+            public int hurtMark = -1;
+            public int wave = -1;                     // an arena's current wave
+            public bool locked;
+            public readonly List<Solid> gates = new();
+            public readonly List<GameObject> gateLooks = new();
+            public Vector2 reward;
+        }
+
+        public RunSave Run { get; private set; }
+        public BiomeData Biome { get; private set; }
+        public LevelLayout Layout { get; private set; }
+        public readonly List<Room> rooms = new();
+        public Room Current { get; private set; }
+        public int CleanStreak { get; private set; }
+        public float Time { get => Run.biomeTime; private set => Run.biomeTime = value; }
+
+        public const int ClearedId = 100000;
+        char[] _grid; int _w, _h; Vector2Int _origin;
+        Vector2 _safe; float _safeT;
+        Transform _root;
+
+        // ------------------------------------------------------------------ building
+        public void Build(RunSave run, BiomeData biome, bool firstRun)
+        {
+            I = this; Enter();
+            Run = run; Biome = biome;
+            _root = new GameObject("Biome").transform; _root.SetParent(transform, false);
+            var graphs = firstRun && !string.IsNullOrEmpty(biome.firstGraph) ? new[] { biome.firstGraph } : biome.graphs;
+            Layout = LevelGenerator.Generate(biome.id, Content.Rooms(biome.id), graphs, Seed(run, biome));
+            const int margin = 12;
+            _origin = new Vector2Int(Layout.bounds.xMin - margin, Layout.bounds.yMin - margin);
+            _w = Layout.bounds.width + margin * 2; _h = Layout.bounds.height + margin * 2;
+            _grid = new char[_w * _h];
+            for (int i = 0; i < _grid.Length; i++) _grid[i] = '#';
+            foreach (var n in Layout.rooms) Stamp(n);
+            BuildSolids();
+            LevelMesh.Build(_root, _grid, _w, _h, _origin, biome, Shader.Find("Kitchen/Level"));
+            foreach (var r in rooms) { Populate(r); LevelDecor.Dress(_root, r, biome, this); }
+            LevelDecor.Far(_root, biome, Layout.bounds);
+            Camera.main.backgroundColor = biome.dark * 0.55f + new Color(0, 0, 0, 1f);
+        }
+
+        static int Seed(RunSave run, BiomeData b) { int h = run.seed; foreach (char c in b.id) h = h * 31 + c; return h & 0x3fffffff; }
+
+        char Cell(int x, int y) { x -= _origin.x; y -= _origin.y; return x < 0 || y < 0 || x >= _w || y >= _h ? '#' : _grid[y * _w + x]; }
+        void Set(int x, int y, char c) { x -= _origin.x; y -= _origin.y; if (x >= 0 && y >= 0 && x < _w && y < _h) _grid[y * _w + x] = c; }
+        public bool Solid(int x, int y) => RoomTemplate.IsSolid(Cell(x, y));
+
+        void Stamp(RoomNode n)
+        {
+            var t = n.template;
+            for (int y = 0; y < t.h; y++)
+            for (int x = 0; x < t.w; x++)
+            {
+                char c = t[x, y];
+                if (RoomTemplate.IsSolid(c)) c = '#';
+                Set(n.pos.x + x, n.pos.y + y, c);
+            }
+            // the doors that are used: cut through the border and, under a hole in the floor, through the whole floor
+            foreach (var (d, _) in n.doors)
+                for (int i = 0; i < RoomDoor.Size; i++)
+                {
+                    var (x, y, dx, dy) = d.side switch
+                    {
+                        Side.Left => (0, d.at + i, 1, 0), Side.Right => (t.w - 1, d.at + i, -1, 0),
+                        Side.Bottom => (d.at + i, 0, 0, 1), _ => (d.at + i, t.h - 1, 0, -1)
+                    };
+                    for (int k = 0; k < 4 && RoomTemplate.IsSolid(t[x, y]); k++, x += dx, y += dy) Set(n.pos.x + x, n.pos.y + y, '.');
+                }
+            // under a hole in the ceiling hang shelves: the steps up into the room above
+            foreach (var (d, to) in n.doors)
+            {
+                if (d.side == Side.Top) foreach (int y in t.Ladder(d.at)) for (int i = 0; i < RoomDoor.Size; i++) if (t[d.at + i, y] == '.') Set(n.pos.x + d.at + i, n.pos.y + y, '-');
+                // a hole that only leads aside is boarded over: walking on does not drop Tim into it, down + jump does
+                if (d.side == Side.Bottom && !(n.main && to.main))
+                {
+                    int top = 0; while (top < 3 && RoomTemplate.IsSolid(t[d.at, top + 1])) top++;
+                    for (int i = 0; i < RoomDoor.Size; i++) { Set(n.pos.x + d.at + i, n.pos.y + top, '-'); if (top > 0) Set(n.pos.x + d.at + i, n.pos.y + top - 1, '-'); }
+                }
+            }
+            rooms.Add(new Room { node = n, rect = new Rect(n.pos.x, n.pos.y, t.w, t.h), inner = new Rect(n.pos.x + 1, n.pos.y + 1, t.w - 2, t.h - 2) });
+        }
+
+        /// <summary>Stone becomes as few rectangles as possible: whole rows first (a floor is one piece from wall to wall), equal rows joined downward.</summary>
+        void BuildSolids()
+        {
+            var a = Arena.I;
+            a.Clear();
+            a.bounds = new Rect(_origin.x + 1, _origin.y + 1, _w - 2, _h - 2);
+            bool NearAir(int i)
+            {
+                int x = i % _w, y = i / _w;
+                for (int dy = -2; dy <= 2; dy++) for (int dx = -2; dx <= 2; dx++)
+                { int nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < _w && ny < _h && !RoomTemplate.IsSolid(_grid[ny * _w + nx])) return true; }
+                return false;
+            }
+            var open = new Dictionary<(int, int), int>();      // run (x0, x1) -> top row it began on
+            for (int y = _h - 1; y >= -1; y--)
+            {
+                var row = new List<(int, int)>();
+                if (y >= 0)
+                    for (int x = 0; x < _w;)
+                    {
+                        int i = y * _w + x;
+                        if (!RoomTemplate.IsSolid(_grid[i]) || !NearAir(i)) { x++; continue; }
+                        int x0 = x;
+                        while (x < _w && RoomTemplate.IsSolid(_grid[y * _w + x]) && NearAir(y * _w + x)) x++;
+                        row.Add((x0, x));
+                    }
+                foreach (var k in open.Keys.Where(k => !row.Contains(k)).ToList())
+                {
+                    int top = open[k]; open.Remove(k);
+                    a.Add(new Rect(_origin.x + k.Item1, _origin.y + y + 1, k.Item2 - k.Item1, top - y), false, true, "stone");
+                }
+                foreach (var r in row) if (!open.ContainsKey(r)) open[r] = y;
+            }
+            for (int y = 0; y < _h; y++)
+            for (int x = 0; x < _w; x++)
+            {
+                char c = _grid[y * _w + x];
+                if (!RoomTemplate.IsShelf(c)) continue;
+                int x0 = x;
+                while (x < _w && _grid[y * _w + x] == c) x++;
+                var rect = new Rect(_origin.x + x0, _origin.y + y + 0.8f, x - x0, 0.2f);
+                a.Add(rect, true, false, c == '-' ? "shelf" : "plank");
+                LevelDecor.Shelf(_root, rect, c == '=', Biome, this);
+            }
+        }
+
+        // ------------------------------------------------------------------ what lives in a room
+        void Populate(Room r)
+        {
+            var n = r.node; var t = n.template;
+            var rng = new System.Random(Layout.seed ^ (n.id * 7919 + 13));
+            int last = Mathf.Max(1, Layout.rooms.Where(x => x.main).Max(x => x.depth));
+            float progress = n.depth / (float)last;
+            var marks = new List<(char c, Vector2 at, int id)>();
+            int serial = 0;
+            for (int y = 0; y < t.h; y++)
+            for (int x = 0; x < t.w; x++)
+            {
+                char c = t[x, y];
+                if (c == '.' || RoomTemplate.IsSolid(c) || RoomTemplate.IsShelf(c) || c == 'l') continue;
+                int id = n.id * 100 + serial++;
+                var at = new Vector2(n.pos.x + x + 0.5f, n.pos.y + y);
+                if (char.IsLetter(c) && (char.IsLower(c) && c is not ('p' or 'j' or 'h') || c == 'E')) { marks.Add((c, at, id)); continue; }
+                if (c == '^') { if (x > 0 && t[x - 1, y] == '^') continue; int x1 = x; while (t[x1, y] == '^') x1++; things.Add(new Spikes(this, r, id, at, x1 - x)); continue; }
+                var thing = Thing.Make(c, this, r, id, at, rng);
+                if (thing != null) things.Add(thing);
+            }
+            r.reward = new Vector2(r.rect.center.x, r.rect.yMin + 2f);
+            r.cleared = Run.done.Contains(ClearedId + n.id);
+
+            // beasts: more of them and more kinds the deeper the room; a species keeps to the places it likes
+            bool arena = n.type == RoomType.Arena;
+            int want = arena ? marks.Count : Mathf.Clamp(Mathf.RoundToInt(marks.Count * Mathf.Lerp(0.6f, 1f, progress)), Mathf.Min(1, marks.Count), 5);
+            if (n.type == RoomType.Combat && n.depth <= 2) want = Mathf.Min(want, 2);
+            while (marks.Count > want) marks.RemoveAt(rng.Next(marks.Count));
+            int k = 0;
+            foreach (var m in marks)
+            {
+                var data = Pick(m.c, progress, rng);
+                if (!data) continue;
+                r.spawns.Add(new Spawn { id = m.id, pos = m.at, data = data, elite = m.c == 'E', wave = arena ? (m.c == 'E' ? 2 : k++ / 2) : 0 });
+            }
+            foreach (var (d, to) in n.doors)
+                if (to.hidden && to.parent == n) things.Add(new CrackedWall(this, r, 90000 + to.id, DoorWorld(n, d)));
+            if (n.type == RoomType.Timed) foreach (var (d, to) in n.doors) if (to == n.parent) things.Add(new TimedGate(this, r, 91000 + n.id, DoorWorld(n, d)));
+        }
+
+        EnemyData Pick(char mark, float progress, System.Random rng)
+        {
+            var can = Biome.beasts.Where(b => b && b.minDepth <= progress + 0.001f).ToList();
+            var own = Biome.beasts.Where(b => b && b.likes.Contains(mark)).ToList();
+            if (mark is not ('e' or 'E') && own.Count > 0) return own[rng.Next(own.Count)];
+            can = can.Where(b => !b.flies).ToList();
+            if (can.Count == 0) can = Biome.beasts;
+            float total = can.Sum(b => b.frequency), v = (float)rng.NextDouble() * total;
+            foreach (var b in can) { v -= b.frequency; if (v <= 0f) return b; }
+            return can[^1];
+        }
+
+        /// <summary>The hole of a door in the world, both border walls included when it lies to the side of this room.</summary>
+        public static Rect DoorWorld(RoomNode n, RoomDoor d) => d.side switch
+        {
+            Side.Left => new Rect(n.pos.x - 1, n.pos.y + d.at, 2, 3),
+            Side.Right => new Rect(n.pos.x + n.template.w - 1, n.pos.y + d.at, 2, 3),
+            Side.Bottom => new Rect(n.pos.x + d.at, n.pos.y - 1, 3, 2),
+            _ => new Rect(n.pos.x + d.at, n.pos.y + n.template.h - 1, 3, 2),
+        };
+
+        // ------------------------------------------------------------------ entering
+        /// <summary>Where Tim stands when he starts in this room: his mark, or just inside the door he came through.</summary>
+        public Vector2 Entry(RoomNode n)
+        {
+            var t = n.template;
+            for (int y = 0; y < t.h; y++) for (int x = 0; x < t.w; x++) if (t[x, y] == '@') return new Vector2(n.pos.x + x + 0.5f, n.pos.y + y);
+            foreach (var (d, to) in n.doors)
+            {
+                if (to != n.parent) continue;
+                if (d.side is Side.Left or Side.Right) return new Vector2(n.pos.x + (d.side == Side.Left ? 1.6f : t.w - 1.6f), n.pos.y + d.at);
+                if (d.side == Side.Top) return new Vector2(n.pos.x + d.at + 1.5f, n.pos.y + t.h - 3f);
+                foreach (int x in new[] { d.at - 2, d.at + 4 }) if (x > 0 && x < t.w - 1) { int y = 1; while (y < t.h && RoomTemplate.IsSolid(t[x, y])) y++; return new Vector2(n.pos.x + x + 0.5f, n.pos.y + y); }
+            }
+            return new Vector2(n.pos.x + t.w * 0.5f, n.pos.y + 3f);
+        }
+
+        public void Begin()
+        {
+            var n = Layout.rooms[Mathf.Clamp(Run.room, 0, Layout.rooms.Count - 1)];
+            Tim.Init(Entry(n));
+            Tim.hp = Run.hp; Tim.snacks = Run.snacks;
+            _safe = Tim.body.pos;
+            Enter(rooms[n.id], false);
+            LevelCamera.I.Cut();
+        }
+
+        void Enter(Room r, bool save = true)
+        {
+            if (Current != null && Current != r && Current.hurtMark >= 0 && !Current.cleared) Current.hurtMark = -2;   // left a fight: no longer a clean room
+            Current = r;
+            if (r.hurtMark == -1) r.hurtMark = Tim.HurtCount;
+            Run.room = r.node.id;
+            if (!Run.seen.Contains(r.node.id)) { Run.seen.Add(r.node.id); Telemetry.Log("room", r.node.type.ToString(), r.node.template.name); }
+            var f = r.rect; float pad = 1.5f;
+            LevelCamera.I.frame = new Rect(f.x - pad, f.y - pad, f.width + pad * 2f, f.height + pad * 2f);
+            foreach (var other in rooms) if (!other.awake && Close(other)) Wake(other);
+            if (r.node.type == RoomType.Arena && !r.cleared) { /* locks once Tim is well inside: Tick */ }
+            if (save) SaveRun();
+        }
+
+        bool Close(Room r) => r == Current || r.node.parent == Current.node || Current.node.parent == r.node;
+
+        public void SaveRun()
+        {
+            if (Tim.state == Player.State.Dead || Run != Game.Run) return;   // the tavern is not part of a run
+            Run.hp = Tim.hp; Run.snacks = Tim.snacks;
+            SaveSystem.Save(Run);
+        }
+
+        // ------------------------------------------------------------------ beasts
+        void Wake(Room r)
+        {
+            r.awake = true;
+            if (r.node.type == RoomType.Arena) return;
+            var list = r.spawns.Where(s => !Run.done.Contains(s.id)).ToList();
+            // rooms won without a scratch bring something tougher: only for someone who is already winning
+            int elites = r.node.depth >= 3 && CleanStreak >= 2 && list.Count > 1 ? 1 : 0;
+            if (Run.vip == "elites" && list.Count > 0 && Run.vipLeft > 0) elites = Mathf.Max(elites, 1);
+            if (Stars.On("garnish") && list.Count > 1) elites++;
+            foreach (var s in list)
+            {
+                bool elite = s.elite || elites > 0 && r.node.type == RoomType.Combat;
+                if (elite && !s.elite) elites--;
+                Put(r, s, elite);
+            }
+            if (r.spawns.Count == 0 || list.Count == 0) Clear(r, false);
+        }
+
+        Enemy Put(Room r, Spawn s, bool elite)
+        {
+            var e = EnemyPool.I.Take(s.data);
+            if (!e) return null;
+            e.zone = r.inner; e.spawnId = s.id; e.elite = elite; e.facing = s.pos.x > r.rect.center.x ? -1 : 1;
+            var at = s.pos;
+            if (!s.data.flies) { var under = Arena.I.SurfaceBelow(at.x, at.y + 0.2f); if (under != null) at.y = under.Top; }
+            e.Init(at);
+            r.alive.Add(e);
+            return e;
+        }
+
+        public override void OnEnemyKilled(Enemy e)
+        {
+            Run.kills++; if (e.elite) Run.elites++;
+            Game.I?.OnKill(e);
+            if (e.spawnId >= 0) Run.done.Add(e.spawnId);
+            if (Run.curse > 0 && --Run.curse == 0) { Sfx.I?.Play("snack_done", 0.8f, 0.9f); Fx.I?.Spawn("vfx_pop-cloud", Tim.Center, 0, 0.8f, 1, 42); }
+            Coins.Drop(e.Center, e.elite ? 5 : 1);
+            if (e.elite) Loot.EliteBonus(this, e);
+            Vip.Killed(this, e);
+            var r = rooms.Find(x => x.alive.Contains(e));
+            if (r == null) return;
+            r.alive.Remove(e);
+            foreach (var o in r.alive) o.Alert();          // the pop wakes the rest of the room
+            if (r.alive.Count > 0) return;
+            if (r.node.type == RoomType.Arena) { _waveT = 0.9f; return; }
+            TimeManager.I?.SlowMo(FeelSettings.I.lastEnemySlowScale, FeelSettings.I.lastEnemySlowTime);
+            Sfx.I?.Play("wave_clear", 0.8f);
+            Clear(r, true);
+        }
+
+        void Clear(Room r, bool fought)
+        {
+            if (r.cleared) return;
+            r.cleared = true;
+            Run.done.Add(ClearedId + r.node.id);
+            if (!fought) return;
+            bool clean = r.hurtMark == Tim.HurtCount;
+            CleanStreak = clean ? CleanStreak + 1 : 0;
+            if (clean) { Run.cleanRooms++; Vip.CleanRoom(this); }
+            Telemetry.Log("cleared", r.node.template.name, clean ? "clean" : "");
+            SaveRun();
+        }
+
+        // ------------------------------------------------------------------ the locked arena
+        float _waveT;
+        readonly List<(Spawn s, float t)> _arriving = new();
+
+        void TickArena(float dt)
+        {
+            var r = Current;
+            if (r == null || r.node.type != RoomType.Arena || r.cleared) return;
+            if (!r.locked)
+            {
+                if (Tim.body.pos.x > r.inner.xMin + 3f && Tim.body.pos.x < r.inner.xMax - 3f && Tim.Grounded) Lock(r);
+                return;
+            }
+            for (int i = _arriving.Count - 1; i >= 0; i--)
+            {
+                var (s, t) = _arriving[i];
+                t += dt; _arriving[i] = (s, t);
+                if ((int)(t / 0.15f) != (int)((t - dt) / 0.15f)) Fx.I?.Spawn("vfx_dust", s.pos + new Vector2((int)(t / 0.15f) % 2 == 0 ? 0.3f : -0.3f, 0f), 0, s.elite ? 1.7f : 1.1f, 1, 18);
+                if (t < 0.6f) continue;
+                _arriving.RemoveAt(i);
+                var e = Put(r, s, s.elite);
+                if (e) { e.fx.Squash(1.4f, 0.6f); Sfx.I?.Play("spawn", 0.5f, x: s.pos.x); _alertT = 0.6f; }
+            }
+            if (_alertT > 0f && (_alertT -= dt) <= 0f) foreach (var e in r.alive) e.Alert();
+            if (r.alive.Count > 0 || _arriving.Count > 0) return;
+            if ((_waveT -= dt) > 0f) return;
+            r.wave++;
+            var next = r.spawns.Where(s => s.wave == r.wave).ToList();
+            if (next.Count == 0)
+            {
+                Unlock(r);
+                TimeManager.I?.SlowMo(FeelSettings.I.lastEnemySlowScale, FeelSettings.I.lastEnemySlowTime);
+                Sfx.I?.Play("wave_clear", 0.9f);
+                r.hurtMark = r.hurtMark == Tim.HurtCount ? r.hurtMark : -2;
+                Clear(r, true);
+                things.Add(new Chest(this, r, r.node.id * 100 + 99, r.reward, Chest.Kind.Arena) { fresh = true });
+                return;
+            }
+            foreach (var s in next)
+            {
+                var at = s;
+                if (Mathf.Abs(s.pos.x - Tim.body.pos.x) < 3f && Mathf.Abs(s.pos.y - Tim.body.pos.y) < 2f)      // never on top of Tim
+                    at = new Spawn { id = s.id, data = s.data, elite = s.elite, wave = s.wave, pos = new Vector2(Tim.body.pos.x > r.rect.center.x ? r.inner.xMin + 5f : r.inner.xMax - 5f, s.pos.y) };
+                _arriving.Add((at, 0f));
+                if (s.elite) Sfx.I?.Play("elite_in", 0.9f, 1f, 0f, x: s.pos.x);
+            }
+            Sfx.I?.Play("wave_start", 0.6f);
+        }
+        float _alertT;
+
+        void Lock(Room r)
+        {
+            r.locked = true; r.wave = -1; _waveT = 0.5f;
+            foreach (var (d, _) in r.node.doors)
+            {
+                var hole = DoorWorld(r.node, d);
+                r.gates.Add(Arena.I.Add(hole, false, false, "gate"));
+                r.gateLooks.Add(LevelDecor.Gate(_root, hole, d.side, Biome));
+            }
+            LevelCamera.I.still = true;
+            LevelCamera.I.frame = new Rect(r.rect.x + 0.3f, r.rect.y + 0.2f, r.rect.width - 0.6f, r.rect.height + 0.4f);
+            Sfx.I?.Play("gate_close", 0.9f); Fx.I?.Shake(0.2f, Vector2.down);
+            Telemetry.Log("arena", "locked");
+        }
+
+        void Unlock(Room r)
+        {
+            r.locked = false;
+            foreach (var g in r.gates) Arena.I.Remove(g);
+            foreach (var g in r.gateLooks) Destroy(g);
+            r.gates.Clear(); r.gateLooks.Clear();
+            LevelCamera.I.still = false;
+            Enter(r, false);
+            Sfx.I?.Play("gate_close", 0.6f, 1.25f);
+        }
+
+        // ------------------------------------------------------------------ the frame
+        public override void Tick(float dt)
+        {
+            if (dt > 0f && Tim.state != Player.State.Dead) { Run.time += dt; Run.biomeTime += dt; }
+            var c = Tim.Center;
+            if (Current == null || !Current.rect.Contains(c)) { var r = rooms.Find(x => x.rect.Contains(c)); if (r != null && r != Current) Enter(r); }
+            foreach (var e in Combat.Ticking) e.asleep = !e.dead && (Mathf.Abs(e.body.pos.x - c.x) > 26f || Mathf.Abs(e.body.pos.y - c.y) > 16f);
+            RoomDirector.SpreadEnemies(dt);
+            TickArena(dt);
+            // the last firm ground, for whoever lands on spikes
+            if (Tim.Grounded && Tim.state is Player.State.Move or Player.State.Attack)
+            {
+                _safeT += dt;
+                if (_safeT > 0.15f && Tim.body.ground != null && Tim.body.pos.x > Tim.body.ground.rect.xMin + 0.5f && Tim.body.pos.x < Tim.body.ground.rect.xMax - 0.5f && !NearSpikes(Tim.body.pos)) _safe = Tim.body.pos;
+            }
+            else _safeT = 0f;
+            base.Tick(dt);
+            Run.hp = Tim.hp; Run.snacks = Tim.snacks;
+        }
+
+        bool NearSpikes(Vector2 p) { foreach (var t in things) if (t is Spikes s && p.x > s.area.xMin - 0.6f && p.x < s.area.xMax + 0.6f && Mathf.Abs(p.y - s.area.yMin) < 1.5f) return true; return false; }
+
+        public void BackToSafety()
+        {
+            Fx.I?.Spawn("vfx_pop-cloud", Tim.Center, 0, 0.7f, 1, 42);
+            Tim.Relocate(_safe);
+            Fx.I?.Spawn("vfx_dust", _safe, 0, 1f, 1, 18);
+        }
+
+        public override void MarkLimits(float x0, float x1, out float lo, out float hi)
+        {
+            var c = Current != null ? Current.rect : new Rect(-1e5f, 0f, 2e5f, 0f);   // marks stop at the walls of the room
+            lo = c.xMin; hi = c.xMax;
+        }
+
+        public void MarkUsed(int id) { if (!Run.done.Contains(id)) Run.done.Add(id); }
+
+        protected override void OnDestroy() { base.OnDestroy(); if (I == this) I = null; }
+    }
+}

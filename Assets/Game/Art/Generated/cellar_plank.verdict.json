@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Follows the prompt accurately with neat rope wraps, olive moss restricted under the ends, no upward ropes, and strong dark colored outlines.",
+ "frame": "The planks scale properly against Tim and read clearly as solid play-layer platforms in both color and greyscale without competing with the characters.",
+ "attempt": 1,
+ "sheet": "planks_1.png"
+}

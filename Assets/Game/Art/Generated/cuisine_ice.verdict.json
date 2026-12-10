@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Bold simple snowflake with a dark blue colored outline and clean cel highlights that match the ice motifs in the reference art.",
+ "frame": "All icons sit cleanly in the mock frame at proper scale, maintaining strong contrast and readability in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "cuisines_1.png"
+}

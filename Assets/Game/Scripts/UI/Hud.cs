@@ -14,6 +14,10 @@ namespace Kitchen
         public Image filling;
         public Image chip;                        // pale soup just lost: stays a moment, then drains after the real level
         public Sprite basketFull, basketEmpty;
+        public HudGadget[] gadgets = System.Array.Empty<HudGadget>();
+        public GameObject body;                   // everything but the menus
+        public Text hpText;
+        public void Show(bool on) { if (body) body.SetActive(on); _lastHp = -1f; _lastSnacks = -1; }
         public float smoothTime = 0.25f;
 
         float _shown = 1f, _vel, _shakeT, _flashT;
@@ -22,7 +26,7 @@ namespace Kitchen
         Vector2 _ladleBase;
         Vector3 _ladleScale;
         float _hungryT, _chip = 1f, _chipT;
-        readonly float[] _pop = new float[4];
+        readonly float[] _pop = new float[8];
 
         public float ShownFill => _shown;
 
@@ -31,7 +35,8 @@ namespace Kitchen
         void Update()
         {
             if (!tim || FeelSettings.I == null) return;
-            float target = Mathf.Clamp01(tim.hp / FeelSettings.I.maxHp);
+            float target = Mathf.Clamp01(tim.hp / tim.MaxHp);
+            if (hpText) { hpText.enabled = GameSettings.HpNumbers; if (hpText.enabled) hpText.text = Mathf.CeilToInt(tim.hp) + "/" + Mathf.RoundToInt(tim.MaxHp); }
             if (_lastHp >= 0f && tim.hp < _lastHp - 0.01f) { _shakeT = 0.3f; _flashT = 0.2f; }
             if (_lastHp > 0f && tim.hp > _lastHp + 0.01f && tim.state != Player.State.Dead) _shakeT = -0.25f;
             _lastHp = tim.hp;
@@ -70,16 +75,17 @@ namespace Kitchen
                     bool full = i < tim.snacks;
                     if (baskets[i].sprite != (full ? basketFull : basketEmpty)) _pop[i] = 0.25f;
                     baskets[i].sprite = full ? basketFull : basketEmpty;
+                    baskets[i].enabled = i < Mathf.Max(tim.SnackMax, tim.snacks);
                 }
                 _lastSnacks = tim.snacks;
             }
             // hungry: the next basket hops now and then while the soup is low, so the food is remembered without a word
-            if (tim.snacks > 0 && tim.snacks <= baskets.Length && tim.state != Player.State.Dead && tim.hp < FeelSettings.I.maxHp * 0.45f && (_hungryT -= GameTime.RealDelta) <= 0f)
+            if (tim.snacks > 0 && tim.snacks <= baskets.Length && tim.state != Player.State.Dead && tim.hp < tim.MaxHp * 0.45f && (_hungryT -= GameTime.RealDelta) <= 0f)
             { _hungryT = 1.1f; _pop[tim.snacks - 1] = 0.25f; }
             // portions fill the next basket from the bottom
             if (filling)
             {
-                bool on = tim.snacks < baskets.Length && tim.portions > 0;
+                bool on = Game.Run == null && tim.snacks < baskets.Length && tim.portions > 0;
                 filling.enabled = on;
                 if (on)
                 {

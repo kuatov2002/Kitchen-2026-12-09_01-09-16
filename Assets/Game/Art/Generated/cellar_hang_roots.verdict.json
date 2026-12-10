@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean lineless silhouette with a straight horizontal top edge and a muted olive and violet-brown palette that recedes properly into the dark cellar ceiling. Inner shading is slightly soft up close but reads flat and cohesive at game scale.",
+ "frame": "Scale works well for both props and cellar_hang_roots sits quietly in the background, whereas kitchen_bg_tent is too light in value and crowds Tim's silhouette in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "bg_hang_1.png"
+}

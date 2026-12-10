@@ -24,6 +24,16 @@ namespace Kitchen
         public Enemy thrower;
         public static Sprite clodSprite;
 
+        bool _honey;
+        /// <summary>A gob of honey: an arc like the clod's, but where it lands the floor is sticky.</summary>
+        public static Projectile Honey(Vector2 at, Vector2 velocity, float gravity, AttackData atk, Enemy thrower)
+        {
+            var p = Lob(at, velocity, gravity, atk, thrower);
+            p._honey = true;
+            var s = Content.Spr("honey_gob"); if (s) p._sr.sprite = s;
+            return p;
+        }
+
         /// <summary>A lobbed clod: earth with the danger outline, not a magenta blob.</summary>
         public static Projectile Lob(Vector2 at, Vector2 velocity, float gravity, AttackData atk, Enemy thrower)
         {
@@ -46,10 +56,24 @@ namespace Kitchen
             _sr.SetPropertyBlock(_mpb);
         }
 
+        float _damage = 15f;
+        bool _mine;
+        /// <summary>A shot of Tim's own (toast from the toaster, a bottle cap): the first enemy stops it.</summary>
+        public static Projectile Shoot(Vector2 at, Vector2 velocity, float damage, Sprite look, float scale)
+        {
+            var p = Fire(at, velocity, null);
+            p.team = Team.Player; p._damage = damage; p._mine = true; p._life = 1.5f;
+            if (look) p._sr.sprite = look;
+            p._sr.color = Color.white;
+            p._go.transform.localScale = Vector3.one * scale;
+            p._go.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg);
+            return p;
+        }
+
         public static Projectile Fire(Vector2 at, Vector2 velocity, AttackData atk)
         {
             var p = Free.Count > 0 ? Free.Pop() : Create();
-            p.pos = at; p.vel = velocity; p.team = Team.Enemy; p._life = 4f; p.attack = atk; p.gravity = 0f; p.thrower = null;
+            p.pos = at; p.vel = velocity; p.team = Team.Enemy; p._life = 4f; p.attack = atk; p.gravity = 0f; p.thrower = null; p._damage = 15f; p._mine = false; p._honey = false;
             p._sr.sprite = sprite; p._go.transform.localScale = Vector3.one * 0.34f; p.Outline(0f);
             p._go.SetActive(true);
             p._go.transform.position = at;
@@ -85,11 +109,11 @@ namespace Kitchen
                 p._life -= dt;
                 p._go.transform.position = p.pos;
 
-                bool kill = p._life <= 0f || !Arena.I.bounds.Contains(p.pos);
+                bool kill = p._life <= 0f || !Arena.I.bounds.Contains(p.pos) || p._mine && Arena.I.Blocked(p.pos);
                 if (p.gravity > 0f && p.vel.y < 0f)
                 {
                     var under = Arena.I.SurfaceBelow(p.pos.x, p.pos.y + 0.3f);
-                    if (under != null && p.pos.y <= under.Top + 0.1f) { kill = true; Fx.I?.Spawn("vfx_dirt", new Vector2(p.pos.x, under.Top), 0, 0.7f, 1, 17); }
+                    if (under != null && p.pos.y <= under.Top + 0.1f) { kill = true; if (p._honey) { Patch.Put(Patch.Kind.Honey, new Vector2(p.pos.x, under.Top), 2.4f, 5f); Sfx.I?.Play("slime_land", 0.7f, 0.8f, x: p.pos.x); } else Fx.I?.Spawn("vfx_dirt", new Vector2(p.pos.x, under.Top), 0, 0.7f, 1, 17); }
                 }
                 // sent back at a mole under the floor: it is knocked out of the ground
                 if (!kill && p.team == Team.Player && p.thrower is Mole m && m.Underground && (m.body.pos + new Vector2(0f, 0.3f) - p.pos).sqrMagnitude < 0.6f)
@@ -116,8 +140,9 @@ namespace Kitchen
                     foreach (var e in Combat.Enemies)
                     {
                         if (!e.Targetable || !p.Box.Overlaps(e.Hurtbox)) continue;
-                        var info = new HitInfo { team = Team.Player, damage = 15f, point = p.pos, dir = Mathf.Sign(p.vel.x), knockDistance = 0.6f, knockTime = 0.15f, stun = 0.3f, hitstopFrames = 4, source = p };
+                        var info = new HitInfo { team = Team.Player, damage = p._damage, point = p.pos, dir = Mathf.Sign(p.vel.x), knockDistance = p._mine ? 0.35f : 0.6f, knockTime = 0.15f, stun = 0.3f, hitstopFrames = p._mine ? 2 : 4, source = p };
                         e.TakeHit(info);
+                        if (p._mine) { Fx.I?.Spawn("vfx_impact", p.pos, 0f, 0.45f, 1, 45); Sfx.I?.Play("body_thud", 0.5f, 1.2f, x: p.pos.x); }
                         kill = true;
                         break;
                     }

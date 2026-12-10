@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, bold wax seal with dark wine outlines, crisp glossy highlights, and a clearly readable fork and spoon icon at game scale.",
+ "frame": "All six assets sit cleanly at their intended scales relative to Tim, popping nicely against the dark background with strong value contrast in both color and greyscale without interfering with the magenta danger bar.",
+ "attempt": 1,
+ "sheet": "signs_1.png"
+}

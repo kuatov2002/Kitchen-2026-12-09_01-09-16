@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "The dumbwaiter matches the warm wood-and-stone palette, uses dark brown outlines, keeps a strict orthographic view with no visible top planes, and reads cleanly at game size.",
+ "frame": "Both pieces sit at an appropriate scale next to Tim and maintain clear value separation against the floor and dark backdrop in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "bigs_1.png"
+}

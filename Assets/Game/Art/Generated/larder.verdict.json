@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Warm saturated palette, dark brown outlines, and appetizing food shapes match the approved icon sheet closely and read clearly at game scale.",
+ "frame": "All three props sit cleanly on the play layer at proper scale relative to Tim, popping well against the dark background in both colour and greyscale without interfering with the danger bar.",
+ "attempt": 1,
+ "sheet": "larder_1.png"
+}

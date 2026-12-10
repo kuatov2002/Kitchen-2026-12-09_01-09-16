@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Reads clearly as a bricked-up stone archway in strict front-on side view, with well-controlled dark violet tones and subtle dull-ochre mushrooms at the base.",
+ "frame": "All three background props sit at the proper scale relative to Tim and push cleanly behind the characters, platforms, and danger bar in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "bg_mushrooms_1.png"
+}

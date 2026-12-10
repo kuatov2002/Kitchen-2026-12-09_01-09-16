@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean cel-shaded iron lantern with dark warm-grey outlines; it looks appropriately dim while remaining readable against the dungeon backdrop.",
+ "frame": "Proportions work well next to Tim and keep the characters and magenta danger bar readable, except for the dark truffle exterior losing its silhouette against the dark cave background.",
+ "attempt": 1,
+ "sheet": "jars_1.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Strong three-mushroom silhouette with flat, low-contrast dull purple fills and no outlines, matching the approved reference background props closely.",
+ "frame": "All three background props sit at the proper scale relative to Tim and push cleanly behind the characters, platforms, and danger bar in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "bg_mushrooms_1.png"
+}

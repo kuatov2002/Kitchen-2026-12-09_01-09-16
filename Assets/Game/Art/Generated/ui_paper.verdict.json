@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean cream parchment with notched corners, warm brown outlines, and a plain center that nine-slices cleanly and matches the reference UI style.",
+ "frame": "Both UI elements scale accurately, tint cleanly, and stand out clearly against the dimmed dungeon background in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "frames_1.png"
+}

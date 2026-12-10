@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the approved mimic design, warm tavern palette, dark brown outlines, and cel-shaded fills cleanly without extra background marks.",
+ "frame": "The portrait is omitted from the mock scene, leaving Tim and the environment clearly readable in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "mimic_1.png"
+}

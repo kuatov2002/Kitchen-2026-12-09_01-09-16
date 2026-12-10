@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Warm, appetizing colors, crisp cel-shading, and dark brown outlines match the approved food references closely and read clearly at game size.",
+ "frame": "All six play-layer props sit at an appropriate scale next to Tim, stand out clearly against the dark background and stone floor in both color and greyscale, and keep the magenta danger bar readable.",
+ "attempt": 1,
+ "sheet": "kitchenware_1.png"
+}

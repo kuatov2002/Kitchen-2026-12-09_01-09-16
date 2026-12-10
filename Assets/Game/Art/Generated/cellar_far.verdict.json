@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, low-contrast flat silhouettes that follow the exact arch and tier specification, match the dark violet-brown palette, and tile seamlessly across all four edges without visible seams.",
+ "frame": "The backdrop sits nicely far behind the midground props and foreground play elements, maintaining clear value separation and readability in both color and greyscale.",
+ "attempt": 2,
+ "sheet": "far_2.png"
+}

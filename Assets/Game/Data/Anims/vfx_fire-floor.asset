@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: vfx_fire-floor
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: vfx_fire-floor
+  frames:
+  - {fileID: 2104826399, guid: b6784e8925d5f47439d307f5ed06ff61, type: 3}
+  - {fileID: 352725925, guid: b6784e8925d5f47439d307f5ed06ff61, type: 3}
+  - {fileID: -1776042890, guid: b6784e8925d5f47439d307f5ed06ff61, type: 3}
+  - {fileID: 765549747, guid: b6784e8925d5f47439d307f5ed06ff61, type: 3}
+  - {fileID: -1414425704, guid: b6784e8925d5f47439d307f5ed06ff61, type: 3}
+  - {fileID: 580793740, guid: b6784e8925d5f47439d307f5ed06ff61, type: 3}
+  frameMs: 530000005300000053000000530000005300000053000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0703}
+  worldScale: 1
+  tops:
+  - {x: -0.175, y: 0.465016}
+  - {x: -0.14999999, y: 0.405016}
+  - {x: 0.42999998, y: 0.44501603}
+  - {x: 0.39499998, y: 0.460016}
+  - {x: 0.385, y: 0.380016}
+  - {x: -0.16499999, y: 0.42501602}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/vfx/vfx_fire-floor__placeholder.json

@@ -32,13 +32,20 @@ namespace Kitchen
         protected override void OnInit()
         {
             Underground = false; _bursts = 0; _awayT = 0f;
+            _floor = Arena.I.SurfaceBelow(body.pos.x, body.pos.y + 0.3f, true);
             body.passOneWay = true;   // playtest: an emerging mole landed on a shelf and stayed up there
             facing = Random.value < 0.5f ? -1 : 1;
             SetState("dig");
-            Play("moss-mole_dig");
+            Play(data.id + "_dig");
         }
 
-        bool TimOnFloor => TimAlive && Tim.body.pos.y < 0.6f;
+        // the stone it digs in: it never leaves that stretch of floor
+        Solid _floor;
+        float FloorTop => _floor != null ? _floor.Top : 0f;
+        float FloorMin => _floor != null ? Mathf.Max(_floor.rect.xMin, zone.xMin) : zone.xMin;
+        float FloorMax => _floor != null ? Mathf.Min(_floor.rect.xMax, zone.xMax) : zone.xMax;
+
+        bool TimOnFloor => TimAlive && Mathf.Abs(Tim.body.pos.y - FloorTop) < 0.6f && Tim.body.pos.x > FloorMin - 0.5f && Tim.body.pos.x < FloorMax + 0.5f;
 
         protected override void Think(float dt)
         {
@@ -49,7 +56,7 @@ namespace Kitchen
                     if (stateT >= 0.4f) Burrow();
                     break;
                 case "burrow":
-                    if (anim.Finished) { Underground = true; SetState("under"); Play("moss-mole_mound"); }
+                    if (anim.Finished) { Underground = true; SetState("under"); Play(data.id + "_mound"); }
                     break;
                 case "under": Under(dt); break;
                 case "windup": Windup(dt); break;
@@ -77,7 +84,7 @@ namespace Kitchen
             {
                 FaceTim();
                 SetState("notice");
-                Play("moss-mole_notice");
+                Play(data.id + "_notice");
                 fx.Squash(0.85f, 1.2f);
                 Sfx.I?.Play("mole_notice", 0.7f, x: body.pos.x);
             }
@@ -86,7 +93,7 @@ namespace Kitchen
         void Burrow()
         {
             SetState("burrow");
-            Play("moss-mole_burrow");
+            Play(data.id + "_burrow");
             Fx.I?.Spawn("vfx_dirt", body.pos, 0, 1f, facing, 17);
             Sfx.I?.Play("mole_dig", 0.6f, x: body.pos.x);
         }
@@ -99,7 +106,7 @@ namespace Kitchen
             if (_awayT > 1.4f && _cooldown <= 0f && clod && Combat.CanStartWindup(this, clod.Windup)) { StartAim(); return; }
             float dx = TimDx;
             // the mound only crawls along the stone floor; if Tim is up on a shelf it waits under him
-            float tx = Mathf.Clamp(Tim.body.pos.x, Arena.I.bounds.xMin + 1f, Arena.I.bounds.xMax - 1f);
+            float tx = Mathf.Clamp(Tim.body.pos.x, FloorMin + 1f, FloorMax - 1f);
             float ddx = tx - body.pos.x;
             facing = ddx >= 0 ? 1 : -1;
             body.vel.x = Mathf.Abs(ddx) < 0.12f ? 0f : facing * Mathf.Min(data.moveSpeed, Mathf.Abs(ddx) / Mathf.Max(dt, 0.001f));
@@ -120,9 +127,8 @@ namespace Kitchen
             body.vel.x = 0f;
             float w = WindupTime;
             BeginWindup(w);
-            var floor = Arena.I.Floor;
-            _stripe = Telegraphs.I?.Stripe(body.pos.x - 0.75f, body.pos.x + 0.75f, floor != null ? floor.Top : 0f);
-            if (_stripe != null) Telegraphs.I.Place(_stripe, new Rect(body.pos.x - 0.75f, (floor != null ? floor.Top : 0f) - 0.03f, 1.5f, 0.32f), 26);   // no body above ground: a taller footprint
+            _stripe = Telegraphs.I?.Stripe(body.pos.x - 0.75f, body.pos.x + 0.75f, FloorTop, _floor);
+            if (_stripe != null) Telegraphs.I.Place(_stripe, new Rect(body.pos.x - 0.75f, FloorTop - 0.03f, 1.5f, 0.32f), 26);   // no body above ground: a taller footprint
         }
 
         void Windup(float dt)
@@ -131,7 +137,7 @@ namespace Kitchen
             body.vel.x = 0f;
             fx.offset = new Vector2(Mathf.Sin(stateT * 70f) * 0.04f, 0f);
             if (_stripe != null) Telegraphs.I.Pulse(_stripe, stateT / w);
-            float top = Arena.I.Floor != null ? Arena.I.Floor.Top : 0f;
+            float top = FloorTop;
             _rise ??= Telegraphs.I?.Column(body.pos.x, 1.5f, top, top + 0.1f);
             if (_rise != null) { Telegraphs.I.Place(_rise, new Rect(body.pos.x - 0.75f, top, 1.5f, 0.1f + EmergeHeight * Mathf.Clamp01(stateT / w)), 6); Telegraphs.I.Pulse(_rise, stateT / w); }
             if (stateT >= w - 0.0005f) StartEmerge();
@@ -165,7 +171,7 @@ namespace Kitchen
             Fx.I?.Spawn("vfx_dirt", body.pos, 0, 1f, facing, 17);
             Sfx.I?.Play("toad_lick", 0.8f, 0.5f, x: body.pos.x);
             _cooldown = 1.6f; _awayT = 0.6f;
-            SetState("under"); Play("moss-mole_mound");
+            SetState("under"); Play(data.id + "_mound");
         }
 
         /// <summary>Its own clod came back: knocked out of the ground, dazed on the surface.</summary>
@@ -177,7 +183,7 @@ namespace Kitchen
             Underground = false; _bursts = 0;
             fx.outline = 0f; fx.hold = Vector2.one;
             body.vel = new Vector2(0f, 6f); body.grounded = false;
-            SetState("attack"); Play("moss-mole_emerge");
+            SetState("attack"); Play(data.id + "_emerge");
             _hitDone = true;         // thrown out, not attacking
             LastDamageWindowStart = LastDamageWindowEnd = GameTime.Now;
             Fx.I?.Spawn("vfx_dirt", body.pos, 0, 1.2f, 1, 17);
@@ -190,7 +196,7 @@ namespace Kitchen
             fx.offset = Vector2.zero;
             Underground = false;
             SetState("attack");
-            Play("moss-mole_emerge");
+            Play(data.id + "_emerge");
             body.vel = new Vector2(0f, Mathf.Sqrt(2f * 30f * EmergeHeight));
             body.grounded = false;
             _hitDone = false;
@@ -221,7 +227,7 @@ namespace Kitchen
                 _bursts = 0;
                 SetState("punish");
                 BeginPunish();
-                Play("moss-mole_stunned");
+                Play(data.id + "_stunned");
                 Stars(data.attack.punishWindow);
             }
         }
@@ -240,7 +246,7 @@ namespace Kitchen
             if (_rise != null) { Telegraphs.I?.Release(_rise); _rise = null; }
         }
 
-        public override void Alert() { if (stateName == "dig" && TimAlive) { FaceTim(); SetState("notice"); Play("moss-mole_notice"); } }
+        public override void Alert() { if (stateName == "dig" && TimAlive) { FaceTim(); SetState("notice"); Play(data.id + "_notice"); } }
 
         protected override void OnInterrupted()
         {
@@ -252,7 +258,7 @@ namespace Kitchen
         protected override void OnRecoverFromHit()
         {
             base.OnRecoverFromHit();
-            if (!dead && stateName == "punish" && stateT < data.attack.punishWindow) { Play("moss-mole_stunned"); return; }
+            if (!dead && stateName == "punish" && stateT < data.attack.punishWindow) { Play(data.id + "_stunned"); return; }
             EndPunish();
             if (_stars != null && _stars.active) Fx.I.Release(_stars);
             _stars = null;

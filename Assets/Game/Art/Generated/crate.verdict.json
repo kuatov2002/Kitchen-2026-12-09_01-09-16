@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Strict flat front view with no visible top plane, sturdy proportions, warm wood saturation, and dark brown outlines suited for a play-layer stand.",
+ "frame": "All six play-layer props sit at an appropriate scale next to Tim, stand out clearly against the dark background and stone floor in both color and greyscale, and keep the magenta danger bar readable.",
+ "attempt": 1,
+ "sheet": "kitchenware_1.png"
+}

@@ -32,11 +32,12 @@ namespace Kitchen
             public int seed = 1;
             public string replay = "";
             public bool noVideo;
+            public string save = "";      // a folder with an ordinary save to start from (a slice)
             public int width = 1280, height = 720;
         }
 
         [Serializable] public class Ev { public int f; public string kind; public string btn; public float x, y; }
-        [Serializable] public class Cmd { public string cmd; public int frames; public int effective; public Ev[] events; public int[] shots; }
+        [Serializable] public class Cmd { public string cmd, arg; public int frames; public int effective; public Ev[] events; public int[] shots; }
 
         public const string EditorConfigPath = "Temp/kitchen_playtest.json";
         public static Config Cfg;
@@ -97,6 +98,7 @@ namespace Kitchen
                         case "-playtestOut": Cfg.outDir = v; break;
                         case "-playtestSeed": Cfg.seed = int.Parse(v); break;
                         case "-playtestReplay": Cfg.replay = v; break;
+                        case "-playtestSave": Cfg.save = v; break;
                     }
                 }
                 Cfg.noVideo = Array.IndexOf(args, "-playtestNoVideo") >= 0;
@@ -105,6 +107,12 @@ namespace Kitchen
             else if (File.Exists(EditorConfigPath)) Cfg = JsonUtility.FromJson<Config>(File.ReadAllText(EditorConfigPath));
 #endif
             if (Cfg == null) return;
+            // the copy has its own saves: they start empty or from a slice, and never touch the player's
+            SaveSystem.Dir = Path.Combine(Cfg.outDir, Cfg.replay != "" ? "save_replay" : "save");
+            if (Directory.Exists(SaveSystem.Dir)) Directory.Delete(SaveSystem.Dir, true);
+            Directory.CreateDirectory(SaveSystem.Dir);
+            if (Cfg.save != "") foreach (var f in Directory.GetFiles(Cfg.save)) File.Copy(f, Path.Combine(SaveSystem.Dir, Path.GetFileName(f)));
+            Game.SeedOverride = Cfg.seed * 1000;
             BotHooks.Active = true;               // default settings, never saved to the player's own prefs
             Fx.NoRealPads = true;
             Application.runInBackground = true;
@@ -221,10 +229,11 @@ namespace Kitchen
                 Stop();
                 if (_finished) return;
             }
-            if (!_devicesSet && Combat.Player && Combat.Player.input != null)
+            var gi = Game.I ? Game.I.tim.input : Combat.Player ? Combat.Player.input : null;
+            if (!_devicesSet && gi != null)
             {
                 // the player's input map listens to the virtual pad only: a real pad or keyboard here does nothing
-                Combat.Player.input.map.devices = new InputDevice[] { _pad.pad };
+                gi.map.devices = new InputDevice[] { _pad.pad };
                 _devicesSet = true;
             }
             _cur = _frame;
@@ -353,6 +362,7 @@ namespace Kitchen
                 switch (cmd.cmd)
                 {
                     case "look": Reply(c, _lastObs); continue;
+                    case "dev": Reply(c, "{\"ok\":\"" + Esc(Dev(cmd.arg)) + "\"}"); continue;
                     case "finish": Finish(); Reply(c, "{\"ok\":true}"); Application.Quit(); return;
                     case "step":
                         if (cmd.frames < 1) { Reply(c, "{\"error\":\"frames < 1\"}"); continue; }
@@ -373,6 +383,28 @@ namespace Kitchen
             }
         }
 
+        /// <summary>The organiser's shortcuts during development (Tools/playtest/drive.py). The players' server never sends them.</summary>
+        static string Dev(string arg)
+        {
+            var p = (arg ?? "").Split(' '); var tim = Combat.Player; var run = Game.Run;
+            switch (p[0])
+            {
+                case "rooms": return Level.I ? string.Join(" ", Level.I.rooms.ConvertAll(r => r.node.id + ":" + r.node.template.name + (r.node.main ? "" : "*") + (r.cleared ? "+" : ""))) : "no level";
+                case "room": { var n = Level.I.Layout.rooms[int.Parse(p[1])]; tim.Relocate(Level.I.Entry(n)); return n.template.name; }
+                case "to": { char k = p[1][0]; foreach (var t in Level.I.things) if (t.GetType().Name.StartsWith(p[1]) && !t.gone && (p.Length < 3 || Level.I.Current == t.room)) { tim.Relocate(t.pos + new Vector2(p.Length > 3 ? float.Parse(p[3], CultureInfo.InvariantCulture) : -1f, 0.1f)); return t.GetType().Name + " " + t.pos; } return "none"; }
+                case "give": run.provision += int.Parse(p[1]); run.coins += 50; run.spice += 2; return "ok";
+                case "goods": foreach (var b in Content.I.biomes) foreach (var g in b.goods) { if (run != null) SaveSystem.Add(run.goods, g, 2); else SaveSystem.Add(Game.Meta.goods, g, 3); } if (run == null) Game.Meta.provision += 200; return "ok";
+                case "dish": Cookbook.Take(run, new RunDish { id = p[1], rarity = p.Length > 2 ? int.Parse(p[2]) : 0 }, Content.I.dishes); return "ok";
+                case "gadget": run.utensils[int.Parse(p[2])] = p[1]; return "ok";
+                case "hp": tim.hp = float.Parse(p[1], CultureInfo.InvariantCulture); return "ok";
+                case "kill": for (int i = Combat.Enemies.Count - 1; i >= 0; i--) if (!Combat.Enemies[i].asleep) Combat.Enemies[i].Scald(9999f); return "ok";
+                case "spawn": { var e = EnemyPool.I.Take(Content.Enemy(p[1])); e.zone = Level.I.Current.inner; e.elite = p.Length > 3; e.Init(tim.body.pos + new Vector2(float.Parse(p[2], CultureInfo.InvariantCulture), 0.2f)); return e.name; }
+                case "state": return $"hp {tim.hp} prov {run?.provision} coins {run?.coins} spice {run?.spice} room {run?.room} near {Combat.Near} state {tim.state} pos {tim.body.pos} focus {Place.I?.Focus?.GetType().Name} missing [{string.Join(",", Loc.Missing)}]";
+                case "die": tim.hp = 1f; tim.SetInvulnUntil(-99f); tim.TakeHit(new HitInfo { team = Team.Enemy, damage = 99f, dir = 1, source = "spikes" }); return "ok";
+            }
+            return "?";
+        }
+
         bool Held(string btn) => Buttons.TryGetValue(btn ?? "", out var b) && _pad.Get(b);
 
         string Observation()
@@ -389,6 +421,7 @@ namespace Kitchen
             sb.Append("],\"rumble\":[");
             for (int i = 0; i < _rumbles.Count; i++) sb.Append(i > 0 ? "," : "").Append('"').Append(Esc(_rumbles[i])).Append('"');
             // for the server only (stop conditions); never passed to the player
+            sb.Append("],\"place\":\"").Append(Game.I ? Game.I.Where : "room").Append("\",\"runs\":").Append(Game.Meta != null ? Game.Meta.runs : 0).Append(",\"x\":[0");
             sb.Append("],\"deaths\":").Append(_deaths).Append(",\"waves_cleared\":").Append(_wavesCleared)
               .Append(",\"cycle_waves\":").Append(_cycleWaves)
               .Append(",\"paused\":").Append(TimeManager.I && TimeManager.I.Paused ? "true" : "false")

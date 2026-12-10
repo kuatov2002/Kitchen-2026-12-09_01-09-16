@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Well-proportioned side-view awning and cookware with flat low-contrast plum and dull ochre fills that match the cellar background layer rules.",
+ "frame": "Both background props sit cleanly behind the play layer at believable scale relative to Tim, keeping the characters and floor danger bar clearly readable in both colour and greyscale.",
+ "attempt": 2,
+ "sheet": "bg_hang_2.png"
+}

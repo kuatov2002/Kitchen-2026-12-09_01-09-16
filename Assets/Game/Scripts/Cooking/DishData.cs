@@ -1,0 +1,21 @@
+using UnityEngine;
+
+namespace Kitchen
+{
+    /// <summary>A dish card: what it is called and says lives in the string table (dish.&lt;id&gt;.name / .desc), what it does in DishEffects.</summary>
+    [CreateAssetMenu(menuName = "Kitchen/Dish")]
+    public class DishData : ScriptableObject
+    {
+        public string id;
+        public Cuisine cuisine;
+        public DishSlot slot;
+        public Sprite icon;
+        [Tooltip("Numbers of the effect at rarity 1, level 1; the first one grows with rarity and level")] public float a, b, c;
+        public bool starter;             // in the pool from the first run
+        public bool fusion;              // needs dishes of both cuisines
+        public Cuisine second;
+        public bool signature;           // needs three dishes of the cuisine, the key one included
+        public string key;               // the key dish of a signature
+        public string Name => Loc.T($"dish.{id}.name");
+    }
+}

@@ -1,0 +1,39 @@
+# Блюда, утварь, деликатесы, гости: ключ;русский. В описании блюда {0} растёт с редкостью и добавкой
+dish.pepper_steak.name;Перцовый стейк
+dish.pepper_steak.desc;Тяжёлый удар поджигает врага: {0} урона в секунду
+dish.hot_roll.name;Жгучий перекат
+dish.hot_roll.desc;Перекат оставляет огненный след: {0} урона в секунду
+dish.adjika.name;Аджика дедова
+dish.adjika.desc;Особый приём выдыхает пламя вперёд: {0} урона в секунду
+dish.fiery_wings.name;Огненные крылышки
+dish.fiery_wings.desc;Горящие враги получают на {0}% больше урона, а лопаясь — поджигают соседей
+dish.sauerkraut.name;Боевая капуста
+dish.sauerkraut.desc;Удары раздувают врага. На третий раз он лопается: {0} урона всем рядом, соседи тоже бродят
+dish.kvass.name;Забористый квас
+dish.kvass.desc;Особый приём выпускает вперёд облако брожения: враги раздуваются и лопаются на {0} урона
+dish.pickled_utensil.name;Квашеная утварь
+dish.pickled_utensil.desc;Любая утварь оставляет облако брожения: враги раздуваются и лопаются на {0} урона
+dish.kombucha.name;Чайный гриб
+dish.kombucha.desc;Перекус лечит на {0} больше и выпускает облако брожения вокруг Тима
+utensil.mousetrap.name;Мышеловка
+utensil.mousetrap.desc;Капкан: держит первого, кто наступит, две секунды
+utensil.pressure_cooker.name;Скороварка
+utensil.pressure_cooker.desc;Секунду свистит, потом взрывается
+utensil.toaster.name;Тостер-турель
+utensil.toaster.desc;Восемь секунд стреляет тостами в ближайшего врага
+goods.truffle;Трюфель
+goods.truffle.dish;Паста с трюфелем: гость подарит блюдо своей кухни
+goods.mushroom_honey;Грибной мёд
+goods.mushroom_honey.dish;Медовик на грибном меду: гость подарит утварь или корзинку перекуса
+guest.tim;Тим
+guest.mimic;Мимик-сундук
+up.thick_soup.name;Суп погуще
+up.thick_soup.desc;Здоровья у Тима больше на 10
+up.basket.name;Ещё одна корзинка
+up.basket.desc;Перекусов в забеге на один больше
+up.mimic_belly.name;Мимик придержит
+up.mimic_belly.desc;После смерти домой доезжает на 15% больше провизии
+up.purse.name;Кошелёк у входа
+up.purse.desc;В забег с собой 15 медяков
+up.spice_shelf.name;Полка со специями
+up.spice_shelf.desc;В забег с собой баночка пряности

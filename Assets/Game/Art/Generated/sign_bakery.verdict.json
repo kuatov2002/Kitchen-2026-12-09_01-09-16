@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the style guide and layer rules well with rich warm hues, colored dark outlines, and an expressive fiery hen alongside the egg and pepper that all stay clearly legible at scale.",
+ "frame": "Both signs sit cleanly in the play layer at the proper scale relative to Tim, separating clearly from the darker background in both color and greyscale without interfering with characters or the magenta hazard bar.",
+ "attempt": 4,
+ "sheet": "signs_4.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean lineless silhouette and desaturated dusty-plum and ochre tones match the cellar background layer well. Keep an eye on the lighter stem blotches behind dark character parts in greyscale, though Tim remains readable.",
+ "frame": "All three background props sit at the proper scale relative to Tim and push cleanly behind the characters, platforms, and danger bar in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "bg_mushrooms_1.png"
+}

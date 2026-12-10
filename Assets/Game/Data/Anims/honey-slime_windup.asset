@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: honey-slime_windup
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: honey-slime_windup
+  frames:
+  - {fileID: -1828844704, guid: 110e89a4c85432e4987f0d7970c785fc, type: 3}
+  - {fileID: 113142132, guid: 110e89a4c85432e4987f0d7970c785fc, type: 3}
+  frameMs: 6400000090010000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0385}
+  worldScale: 1
+  tops:
+  - {x: -0.044999998, y: 0.91988}
+  - {x: 0.4075, y: 0.65988}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/honey-slime/honey-slime_windup__placeholder.json

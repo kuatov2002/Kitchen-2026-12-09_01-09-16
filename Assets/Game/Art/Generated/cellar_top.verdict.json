@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean side-view floor edge with the right olive-tan palette, dark colored outlines, dull moss drips, and invisible horizontal tiling.",
+ "frame": "The stone trim matches Tim's scale and the reference palette while keeping the characters and floor line clear without competing for attention.",
+ "attempt": 1,
+ "sheet": "strips_1.png"
+}

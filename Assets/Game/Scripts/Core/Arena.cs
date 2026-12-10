@@ -9,6 +9,7 @@ namespace Kitchen
         public bool oneWay;   // shelves: stand on top, jump through from below, drop through with down + jump
         public bool isFloor;  // the stone floor (moles travel only here)
         public string name;
+        internal int stamp;
         public float Top => rect.yMax;
     }
 
@@ -42,10 +43,42 @@ namespace Kitchen
 
         void Awake() { I = this; }
 
+        // a biome has hundreds of solids: bodies only look at the columns they stand in
+        const float ColW = 8f;
+        readonly Dictionary<int, List<Solid>> _cols = new();
+        readonly List<Solid> _near = new(64), _far = new(64);
+        int _stamp;
+
+        static int Col(float x) => Mathf.FloorToInt(x / ColW);
+
+        List<Solid> Near(float x0, float x1, List<Solid> into = null)
+        {
+            into ??= _near;
+            into.Clear(); _stamp++;
+            for (int c = Col(x0); c <= Col(x1); c++)
+                if (_cols.TryGetValue(c, out var l))
+                    foreach (var s in l) if (s.stamp != _stamp) { s.stamp = _stamp; into.Add(s); }
+            return into;
+        }
+
+        public void Clear() { solids.Clear(); _cols.Clear(); }
+
+        public void Remove(Solid s)
+        {
+            if (s == null) return;
+            solids.Remove(s);
+            foreach (var l in _cols.Values) l.Remove(s);
+        }
+
         public Solid Add(Rect r, bool oneWay, bool isFloor = false, string name = null)
         {
             var s = new Solid { rect = r, oneWay = oneWay, isFloor = isFloor, name = name };
             solids.Add(s);
+            for (int c = Col(r.xMin - 0.01f); c <= Col(r.xMax + 0.01f); c++)
+            {
+                if (!_cols.TryGetValue(c, out var l)) _cols[c] = l = new List<Solid>();
+                l.Add(s);
+            }
             return s;
         }
 
@@ -58,6 +91,8 @@ namespace Kitchen
             if (!b.collide) { b.pos += delta; return; }
             // X
             b.pos.x += delta.x;
+            float reach = b.size.x * 0.5f + 1f;
+            var solids = Near(b.pos.x - reach, b.pos.x + reach);
             // two passes: a fast body (a roll) can enter two abutting walls at once; the first one looks wedged until the second
             // has pushed the body out, so only a body still wedged on the second pass goes on top
             for (int pass = 0; pass < 2; pass++)
@@ -108,7 +143,7 @@ namespace Kitchen
         {
             var r = new Rect(x - b.size.x * 0.5f, b.pos.y, b.size.x, b.size.y);
             if (r.xMin < bounds.xMin || r.xMax > bounds.xMax) return false;
-            foreach (var o in solids)
+            foreach (var o in Near(r.xMin, r.xMax, _far))   // may be far from the body: the other side of a wide wall
             {
                 if (o == except || o.oneWay) continue;
                 if (r.xMax > o.rect.xMin + Eps && r.xMin < o.rect.xMax - Eps && r.yMax > o.rect.yMin + Eps && r.yMin < o.rect.yMax - Eps) return false;
@@ -120,13 +155,20 @@ namespace Kitchen
         public Solid SurfaceBelow(float x, float y, bool floorOnly = false)
         {
             Solid best = null;
-            foreach (var s in solids)
+            foreach (var s in Near(x, x))
             {
                 if (floorOnly && !s.isFloor) continue;
                 if (x < s.rect.xMin || x > s.rect.xMax || s.Top > y + 0.05f) continue;
                 if (best == null || s.Top > best.Top) best = s;
             }
             return best;
+        }
+
+        /// <summary>Is this point inside stone?</summary>
+        public bool Blocked(Vector2 p)
+        {
+            foreach (var s in Near(p.x, p.x)) if (!s.oneWay && s.rect.Contains(p)) return true;
+            return false;
         }
 
         public Solid Floor

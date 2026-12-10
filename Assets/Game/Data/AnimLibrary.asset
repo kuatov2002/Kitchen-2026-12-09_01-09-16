@@ -14,6 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Kitchen.Game::Kitchen.AnimLibrary
   anims:
   - {fileID: 11400000, guid: 5af124cb04f11f045b8aedf973b6fbdf, type: 2}
+  - {fileID: 11400000, guid: 9fe7226254a1c274984e408ae899e259, type: 2}
+  - {fileID: 11400000, guid: 394631c1f1fa65f45be6f9e3fa7fc7dd, type: 2}
+  - {fileID: 11400000, guid: 015c28983b8f07c4386240e81450b3cb, type: 2}
+  - {fileID: 11400000, guid: bc8c16b99eb81274585b80dc5fef277e, type: 2}
+  - {fileID: 11400000, guid: 37d61717a9d996247a8a66565c5d5e86, type: 2}
+  - {fileID: 11400000, guid: 7e49da49b1da06840bd8e84673a151ca, type: 2}
+  - {fileID: 11400000, guid: 919cc46e36f146a4f904bde7a1e76b9e, type: 2}
   - {fileID: 11400000, guid: 639902cf46f607c47ba5c8ab88bd7643, type: 2}
   - {fileID: 11400000, guid: 5693e1a53c909c14e81eb1d5dc28714a, type: 2}
   - {fileID: 11400000, guid: ead2170e3e6a5da49b8354c7ff00ea34, type: 2}
@@ -50,10 +57,20 @@ MonoBehaviour:
   - {fileID: 11400000, guid: db1f0770f852c55489607229369bca58, type: 2}
   - {fileID: 11400000, guid: bb7a294c5474beb4789a32eb1f1ccb8c, type: 2}
   - {fileID: 11400000, guid: 646575345eda62f46b21e3baf8f16600, type: 2}
+  - {fileID: 11400000, guid: bdcffe89fa82c17478e160a7313f6444, type: 2}
+  - {fileID: 11400000, guid: 97f156e785105d142adee1493f5c3e22, type: 2}
   - {fileID: 11400000, guid: 2c65556f50a581e47aa14481e4934ac9, type: 2}
+  - {fileID: 11400000, guid: da299ea9cefe9aa42845cd7cc4ff234b, type: 2}
   - {fileID: 11400000, guid: 1209fac35a17bb544a600c3e543737fd, type: 2}
+  - {fileID: 11400000, guid: 2f4baab091b372c448d1adacf50f9023, type: 2}
+  - {fileID: 11400000, guid: afcd876671cc5ba4085a9b35766f9a98, type: 2}
+  - {fileID: 11400000, guid: 62ee1149e800d084abf87661e29780e1, type: 2}
+  - {fileID: 11400000, guid: 2b863b3235a5f8b4080d8c7485055f73, type: 2}
+  - {fileID: 11400000, guid: 24c8270e977bff44b83ba4de7f361a72, type: 2}
   - {fileID: 11400000, guid: 6c57f982613ea7a4586b9af1c4a53800, type: 2}
+  - {fileID: 11400000, guid: b97df83719898224c955e9111fcef46c, type: 2}
   - {fileID: 11400000, guid: 9e6fda3104ec94143a07c456adeecab1, type: 2}
   - {fileID: 11400000, guid: 10843d61be6f2f9488a21e687774e1f5, type: 2}
   - {fileID: 11400000, guid: 1ded223a86efb4d40a12faa166f03266, type: 2}
+  - {fileID: 11400000, guid: 075a40d2779cccc439a6fb80dd68b664, type: 2}
   - {fileID: 11400000, guid: 947a5325503971b41b1806660f1c2b0d, type: 2}

@@ -6,6 +6,8 @@ namespace Kitchen
     /// <summary>A provision portion (warm gold with a glow): jumps out of the pop cloud, bounces once and flies to Tim.</summary>
     public class Provision
     {
+        public enum Kind { Portion, Coin, Spice, Goods }
+        Kind _kind; string _what;
         static readonly Stack<Provision> Free = new();
         static readonly List<Provision> Active = new();
         public static Sprite sprite, glowSprite;
@@ -21,6 +23,7 @@ namespace Kitchen
         float _t;
         bool _homing;
         int _bounces;
+        float _size = 0.75f;
 
         public static void Prewarm(int n) { for (int i = 0; i < n; i++) Free.Push(Create()); }
 
@@ -41,11 +44,15 @@ namespace Kitchen
             return p;
         }
 
-        public static void Spawn(Vector2 at)
+        public static void Spawn(Vector2 at, Kind kind = Kind.Portion, string what = "")
         {
             var p = Free.Count > 0 ? Free.Pop() : Create();
+            p._kind = kind; p._what = what;
+            p._sr.sprite = kind switch { Kind.Coin => Content.Spr("coin"), Kind.Spice => Content.Spr("spice"), Kind.Goods => Content.Spr("goods_" + what), _ => sprite };
+            p._size = kind == Kind.Coin ? 0.5f : kind == Kind.Portion ? 0.75f : 1f;
+            p._glow.enabled = kind != Kind.Coin;
             p._pos = at; p._t = 0f; p._homing = false; p._bounces = 0;
-            p._vel = new Vector2(Random.Range(-1.5f, 1.5f), Random.Range(7f, 8.5f));
+            p._vel = new Vector2(Random.Range(-2f, 2f), Random.Range(6.5f, 9f));
             p._go.SetActive(true);
             p._go.transform.position = at;
             Active.Add(p);
@@ -87,9 +94,11 @@ namespace Kitchen
                 }
                 float pulse = 1f + 0.08f * Mathf.Sin(p._t * 14f);
                 p._go.transform.position = p._pos;
-                p._go.transform.localScale = new Vector3(0.75f * pulse, 0.75f / pulse, 1f);
+                p._go.transform.localScale = new Vector3(_sz(p) * pulse, _sz(p) / pulse, 1f);
             }
         }
+
+        static float _sz(Provision p) => p._size;
 
         static void Collect(Provision p, int index)
         {
@@ -99,7 +108,7 @@ namespace Kitchen
             Collected++;
             Sfx.I?.Play("pickup", 0.45f);
             Combat.Player?.fx.Squash(1.12f, 0.92f);
-            Combat.Player?.AddPortion();
+            if (p._kind == Kind.Portion) Combat.Player?.AddPortion(); else Game.I?.Got(p._kind, p._what);
             OnCollected?.Invoke();
             if (CombatLog.Enabled) CombatLog.Add("provision", "pickup");
         }

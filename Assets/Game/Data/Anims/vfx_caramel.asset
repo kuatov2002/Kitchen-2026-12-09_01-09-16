@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: vfx_caramel
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: vfx_caramel
+  frames:
+  - {fileID: 694114218, guid: 552336bffafdecb4abc230ea1ec356a2, type: 3}
+  - {fileID: 1657046945, guid: 552336bffafdecb4abc230ea1ec356a2, type: 3}
+  - {fileID: -709612201, guid: 552336bffafdecb4abc230ea1ec356a2, type: 3}
+  - {fileID: -434430129, guid: 552336bffafdecb4abc230ea1ec356a2, type: 3}
+  - {fileID: -18083912, guid: 552336bffafdecb4abc230ea1ec356a2, type: 3}
+  - {fileID: 1767589438, guid: 552336bffafdecb4abc230ea1ec356a2, type: 3}
+  frameMs: 960000009600000096000000960000009600000096000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.5}
+  worldScale: 1
+  tops:
+  - {x: 0, y: 0.48}
+  - {x: 0.175, y: 0.375}
+  - {x: -0.2025, y: 0.42}
+  - {x: 0.3475, y: 0.415}
+  - {x: -0.355, y: 0.48499998}
+  - {x: 0.22, y: 0.48}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/vfx/vfx_caramel__placeholder.json

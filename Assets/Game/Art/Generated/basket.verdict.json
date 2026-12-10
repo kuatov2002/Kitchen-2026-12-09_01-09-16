@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Consistent with the approved basket style, with a clear red checkered napkin, warm brown outlines, and appetizing food inside.",
+ "frame": "All icons sit cleanly in the mock frame at proper scale, maintaining strong contrast and readability in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "cuisines_1.png"
+}

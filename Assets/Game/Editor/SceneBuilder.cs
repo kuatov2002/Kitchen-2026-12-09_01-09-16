@@ -171,7 +171,7 @@ namespace Kitchen.EditorTools
         // ---------------------------------------------------------------- helpers
         public struct Mats { public Material sprite, danger; }
 
-        static Mats Materials()
+        internal static Mats Materials()
         {
             Directory.CreateDirectory(DataDir + "/Materials");
             return new Mats { sprite = Mat("KitchenSprite", "Kitchen/Sprite"), danger = Mat("KitchenDanger", "Kitchen/Danger") };
@@ -199,7 +199,7 @@ namespace Kitchen.EditorTools
             return go;
         }
 
-        static SpriteRenderer Child(GameObject parent, string name, int order, Material mat)
+        internal static SpriteRenderer Child(GameObject parent, string name, int order, Material mat)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent.transform, false);
@@ -208,7 +208,7 @@ namespace Kitchen.EditorTools
             return sr;
         }
 
-        static T MakeEnemy<T>(Transform root, string name, EnemyData data, AnimLibrary lib, Material mat, int order) where T : Enemy
+        internal static T MakeEnemy<T>(Transform root, string name, EnemyData data, AnimLibrary lib, Material mat, int order) where T : Enemy
         {
             var go = new GameObject(name);
             go.transform.SetParent(root);
@@ -219,9 +219,9 @@ namespace Kitchen.EditorTools
             return e;
         }
 
-        static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
+        internal static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
 
-        static GameObject BuildUi(Player tim, out ScreenFader fader)
+        internal static GameObject BuildUi(Player tim, out ScreenFader fader, bool wholeGame = false)
         {
             var canvasGo = new GameObject("UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var canvas = canvasGo.GetComponent<Canvas>();
@@ -259,8 +259,8 @@ namespace Kitchen.EditorTools
             hud.ladle = ladle; hud.soupFill = fill;
             hud.basketFull = GameReadyImporter.ImportSingle($"{P}/hud/basket_full.png", 100, true);
             hud.basketEmpty = GameReadyImporter.ImportSingle($"{P}/hud/basket_empty.png", 100, true);
-            hud.baskets = new Image[3];   // two to start with, the third is earned with provision
-            for (int i = 0; i < 3; i++)
+            hud.baskets = new Image[wholeGame ? 6 : 3];   // two to start with, more are earned
+            for (int i = 0; i < hud.baskets.Length; i++)
             {
                 var b = Img(hudRt, "basket" + i, hud.basketFull, new Vector2(340 + i * 74, -2), new Vector2(72, 72));
                 b.rectTransform.pivot = new Vector2(0.5f, 0.5f);
@@ -272,6 +272,18 @@ namespace Kitchen.EditorTools
             hud.filling.type = Image.Type.Filled; hud.filling.fillMethod = Image.FillMethod.Vertical; hud.filling.fillOrigin = (int)Image.OriginVertical.Bottom;
             hud.filling.fillAmount = 0f; hud.filling.enabled = false;
 
+            if (!wholeGame) BuildPause(canvasGo, tim);
+
+            var fadeGo = new GameObject("Fader", typeof(RectTransform), typeof(Image));
+            fadeGo.transform.SetParent(canvasGo.transform, false);
+            Stretch((RectTransform)fadeGo.transform);
+            var fi = fadeGo.GetComponent<Image>(); fi.color = new Color(0.06f, 0.03f, 0.07f, 0f); fi.raycastTarget = false;
+            fader = fadeGo.AddComponent<ScreenFader>(); fader.image = fi; fader.enabled = false;
+            return canvasGo;
+        }
+
+        static void BuildPause(GameObject canvasGo, Player tim)
+        {
             // pause with combat settings
             var pause = new GameObject("Pause", typeof(RectTransform), typeof(Image));
             pause.transform.SetParent(canvasGo.transform, false);
@@ -296,16 +308,9 @@ namespace Kitchen.EditorTools
             vlg.spacing = 10; vlg.childControlHeight = false; vlg.childControlWidth = false; vlg.childForceExpandHeight = false;
             var pm = canvasGo.AddComponent<PauseMenu>();
             pm.tim = tim; pm.panel = pause; pm.list = lrt; pm.font = font;
-
-            var fadeGo = new GameObject("Fader", typeof(RectTransform), typeof(Image));
-            fadeGo.transform.SetParent(canvasGo.transform, false);
-            Stretch((RectTransform)fadeGo.transform);
-            var fi = fadeGo.GetComponent<Image>(); fi.color = new Color(0.06f, 0.03f, 0.07f, 0f); fi.raycastTarget = false;
-            fader = fadeGo.AddComponent<ScreenFader>(); fader.image = fi; fader.enabled = false;
-            return canvasGo;
         }
 
-        static Image Img(Transform parent, string name, Sprite s, Vector2 pos, Vector2 size)
+        internal static Image Img(Transform parent, string name, Sprite s, Vector2 pos, Vector2 size)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image));
             go.transform.SetParent(parent, false);
@@ -316,6 +321,6 @@ namespace Kitchen.EditorTools
             return img;
         }
 
-        static void Stretch(RectTransform rt) { rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero; }
+        internal static void Stretch(RectTransform rt) { rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero; }
     }
 }

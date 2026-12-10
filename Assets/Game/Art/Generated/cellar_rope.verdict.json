@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, warm golden-tan twisted rope with a rich dark brown outline that tiles vertically without any visible seam. Reads clearly at game scale, though slightly softer in shading than pure hard-edged cel fill, which disappears completely in-game.",
+ "frame": "The tiled ropes sit cleanly on the hanging platform at an appropriate thickness relative to Tim and maintain strong contrast against the dark cellar background in both color and greyscale.",
+ "attempt": 3,
+ "sheet": "uprights_3.png"
+}

@@ -21,13 +21,13 @@ PLAN_DOC = (
     "- stick_changes: [{\"at_ms\": 300, \"x\": 0, \"y\": 0}] — смены стика по времени;\n"
     "- press: [{\"button\": \"A\", \"at_ms\": 0, \"hold_ms\": 50}] — нажать кнопку в момент at_ms и держать hold_ms (по умолчанию 50);\n"
     "- hold: [\"RT\"] — зажать кнопки и держать, пока не отпустишь; release: [\"RT\"] — отпустить;\n"
-    "- look_in_ms: через сколько посмотреть снова (от твоего минимального хода до 1000).\n"
+    "- look_in_ms: через сколько посмотреть снова (от твоего минимального хода до 5000: в бою смотри часто, в пути и в меню можно реже).\n"
     "Кнопки геймпада Xbox: A, B, X, Y, LB, RB, LT, RT, VIEW (две полоски), MENU (три полоски), LS, RS (нажатие стиков), "
     "крестовина UP, DOWN, LEFT, RIGHT."
 )
 
 TOOLS = [
-    {"name": "look", "description": "Посмотреть на экран ещё раз, не делая хода (игра стоит).",
+    {"name": "look", "description": "Посмотреть на экран ещё раз, не делая хода (игра стоит). Кадр приходит крупно: так читается мелкий текст.",
      "inputSchema": {"type": "object", "properties": {"session": {"type": "string"}}, "required": ["session"]}},
     {"name": "play", "description": "Сделать ход: игра проиграет время до следующего взгляда с твоим вводом и покажет, что было. " + PLAN_DOC,
      "inputSchema": {"type": "object", "properties": {"session": {"type": "string"}, "plan": {"type": "object"}},
@@ -56,14 +56,8 @@ def log_turn(s, rec):
 
 
 def over_reason(s, st, obs):
-    if obs.get("cycle_waves", 0) >= 4:
-        return "Ты прошёл все четыре волны. Сессия окончена — вызови finish с отчётом."
-    if obs.get("deaths", 0) >= 2:
-        return "Ты умер второй раз. Сессия окончена — вызови finish с отчётом."
     if st["turns"] >= s["max_turns"]:
         return "Ходы кончились. Сессия окончена — вызови finish с отчётом."
-    if obs.get("waves_cleared", 0) >= s.get("max_waves", 99):
-        return "Эта пробная сессия окончена — вызови finish с отчётом."
     return None
 
 
@@ -78,7 +72,8 @@ def respond(s, st, obs, extra=()):
     if reason:
         extra.append(reason)
         st["over"] = reason
-    st["obs"] = {"turn": obs["turn"], "frame": obs["frame"], "paths": paths, "text": None}
+    st["obs"] = {"turn": obs["turn"], "frame": obs["frame"], "paths": paths, "text": None,
+                 "full": max(obs.get("shots", []), key=lambda x: x["f"])["path"] if obs.get("shots") else None}
     t = stand.observation_text(obs, left, extra)
     st["obs"]["text"] = t
     return [text(t)] + [image(p) for p in paths]
@@ -88,7 +83,8 @@ def tool_look(args):
     s = stand.session(args["session"])
     st = stand.load_state(s)
     if st.get("obs") and st["obs"].get("text"):
-        return [text(st["obs"]["text"])] + [image(p) for p in st["obs"]["paths"] if os.path.exists(p)]
+        full = st["obs"].get("full")     # the last frame at the size it was recorded
+        return [text(st["obs"]["text"])] + [image(p) for p in ([full] if full and os.path.exists(full) else st["obs"]["paths"]) if os.path.exists(p)]
     obs = stand.send(s["port"], {"cmd": "look"})
     out = respond(s, st, obs)
     stand.save_state(s, st)

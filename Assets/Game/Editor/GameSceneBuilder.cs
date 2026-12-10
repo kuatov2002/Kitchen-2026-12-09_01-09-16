@@ -1,0 +1,163 @@
+using System.Linq;
+using Unity.Cinemachine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
+
+namespace Kitchen.EditorTools
+{
+    /// <summary>Builds Assets/Scenes/Game.unity: the one scene of the game. Places themselves are built at run time.</summary>
+    public static class GameSceneBuilder
+    {
+        public const string ScenePath = "Assets/Scenes/Game.unity";
+
+        [MenuItem("Kitchen/Build game scene")]
+        public static void BuildMenu() => Build();
+
+        public static string Build()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            GameReadyImporter.Rebuild();
+            var mixer = MixerBuilder.Ensure();
+            var lib = AssetDatabase.LoadAssetAtPath<AnimLibrary>(GameReadyImporter.LibraryPath);
+            var mats = SceneBuilder.Materials();
+            var d = DataBuilder.Build(false);
+            var content = ContentBuilder.Build(d);
+            Sprite Pic(string n) => content.sprites.Find(s => s.name == n);
+
+            // ---------------------------------------------------------------- camera
+            var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
+            var cam = camGo.AddComponent<Camera>();
+            cam.orthographic = true; cam.orthographicSize = LevelCamera.Size; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = SceneBuilder.Hex("#150c18");
+            cam.transform.position = new Vector3(0f, 0f, -10f);
+            var urp = camGo.AddComponent<UniversalAdditionalCameraData>(); urp.renderPostProcessing = false; urp.antialiasing = AntialiasingMode.None;
+            camGo.AddComponent<AudioListener>();
+            camGo.AddComponent<CinemachineBrain>().IgnoreTimeScale = true;
+            var rig = new GameObject("LevelCamera").AddComponent<LevelCamera>();
+            var vcam = new GameObject("Cam").AddComponent<CinemachineCamera>(); vcam.transform.SetParent(rig.transform);
+            vcam.Lens = new LensSettings { OrthographicSize = LevelCamera.Size, NearClipPlane = -1, FarClipPlane = 100 };
+            vcam.gameObject.AddComponent<CinemachineImpulseListener>();
+            rig.cam = vcam;
+
+            // ---------------------------------------------------------------- systems
+            var sys = new GameObject("Systems");
+            sys.AddComponent<TimeManager>(); sys.AddComponent<Arena>();
+            var fxGo = new GameObject("Fx");
+            var fx = fxGo.AddComponent<Fx>(); fx.library = lib; fx.spriteMaterial = mats.sprite; fx.prewarm = 80;
+            var imp = fxGo.AddComponent<CinemachineImpulseSource>();
+            imp.ImpulseDefinition.ImpulseShape = CinemachineImpulseDefinition.ImpulseShapes.Explosion; imp.ImpulseDefinition.ImpulseDuration = 0.2f;
+            imp.ImpulseDefinition.ImpulseType = CinemachineImpulseDefinition.ImpulseTypes.Uniform; imp.DefaultVelocity = Vector3.down;
+            fx.impulse = imp;
+            var sfx = new GameObject("Sfx").AddComponent<Sfx>();
+            sfx.clips = AssetDatabase.FindAssets("t:AudioClip", new[] { SfxSynth.Dir }).Select(g => AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(g))).ToList();
+            sfx.sfxGroup = MixerBuilder.Group(mixer, "SFX"); sfx.ambientGroup = MixerBuilder.Group(mixer, "Ambient"); sfx.musicGroup = MixerBuilder.Group(mixer, "Music");
+            var tele = new GameObject("Telegraphs").AddComponent<Telegraphs>(); tele.white = SceneBuilder.Spr("props/white", 8f); tele.dangerMaterial = mats.danger;
+            new GameObject("Floaters").AddComponent<Floaters>();
+
+            // ---------------------------------------------------------------- Tim
+            var timGo = new GameObject("Tim");
+            var timSr = SceneBuilder.Child(timGo, "sprite", 20, mats.sprite);
+            var tim = timGo.AddComponent<Player>();
+            tim.lib = lib; tim.spriteRenderer = timSr; tim.combo = new[] { d.pan1, d.pan2, d.pan3 }; tim.plop = d.plop; tim.counter = d.counter; tim.toss = d.toss;
+            timSr.sprite = lib.Get("tim_idle").frames[0];
+            var packGo = new GameObject("Backpack"); packGo.transform.SetParent(timGo.transform, false);
+            var pack = packGo.AddComponent<Backpack>(); pack.tim = tim; pack.sr = packGo.AddComponent<SpriteRenderer>(); pack.sr.sprite = Pic("backpack"); pack.sr.sharedMaterial = mats.sprite;
+            rig.tim = tim;
+
+            var pool = new GameObject("Enemies").AddComponent<EnemyPool>();
+            foreach (var e in content.enemies) pool.templates.Add(Beast(pool.transform, e, lib, mats.sprite, d));
+
+            // ---------------------------------------------------------------- UI
+            var ui = SceneBuilder.BuildUi(tim, out var fader, true);
+            var hud = ui.GetComponentInChildren<Hud>();
+            var hudRt = (RectTransform)hud.transform;
+            hud.body = hud.gameObject;
+            hud.hpText = Label(hudRt, new Vector2(160f, -86f));
+            hud.gadgets = new HudGadget[2];
+            for (int i = 0; i < 2; i++)
+            {
+                var rt = new GameObject("Gadget" + i, typeof(RectTransform)).GetComponent<RectTransform>();
+                rt.SetParent(hudRt, false); rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f); rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition = new Vector2(52f + i * 124f, -948f); rt.sizeDelta = new Vector2(104f, 104f);
+                var g = rt.gameObject.AddComponent<HudGadget>(); g.tim = tim; g.slot = i;
+                g.dim = Picture(rt, new Color(0.35f, 0.3f, 0.36f, 0.8f)); g.full = Picture(rt, Color.white);
+                g.full.type = Image.Type.Filled; g.full.fillMethod = Image.FillMethod.Vertical; g.full.fillOrigin = (int)Image.OriginVertical.Bottom;
+                hud.gadgets[i] = g;
+            }
+            var num = new GameObject("DamageNumbers", typeof(RectTransform)); num.transform.SetParent(ui.transform, false);
+            SceneBuilder.Stretch((RectTransform)num.transform); num.transform.SetAsFirstSibling(); num.AddComponent<DamageNumbers>();
+
+            // ---------------------------------------------------------------- the game
+            var world = sys.AddComponent<CombatWorld>();
+            world.feel = d.feel; world.tim = tim; world.spriteMaterial = mats.sprite; world.loadPlayerSettings = false;
+            var provision = SceneBuilder.Spr("props/provision");
+            content.sprites.Add(provision); EditorUtility.SetDirty(content);
+            world.provisionSprite = provision; world.glowSprite = SceneBuilder.Spr("props/glow"); world.projectileSprite = SceneBuilder.Spr("props/white", 8f); world.clodSprite = SceneBuilder.Spr("props/clod");
+            var game = sys.AddComponent<Game>();
+            game.content = content; game.tim = tim; game.fader = fader; game.canvas = ui.GetComponent<Canvas>(); game.hud = hud;
+
+            EnsureIncluded("Kitchen/Level", "Kitchen/Sprite", "Kitchen/Danger");
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            var list = EditorBuildSettings.scenes.Where(s => s.path != ScenePath).ToList();
+            list.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
+            EditorBuildSettings.scenes = list.ToArray();
+            AssetDatabase.SaveAssets();
+            return ScenePath;
+        }
+
+        static Enemy Beast(Transform root, EnemyData e, AnimLibrary lib, Material mat, DataBuilder.Set d)
+        {
+            switch (e.id)
+            {
+                case "truffle-slime":
+                case "honey-slime":
+                    return SceneBuilder.MakeEnemy<Slime>(root, e.id, e, lib, mat, 12);
+                case "spore-toad":
+                    var t = SceneBuilder.MakeEnemy<Toad>(root, e.id, e, lib, mat, 11);
+                    t.flySprite0 = SceneBuilder.Spr("props/fly_0"); t.flySprite1 = SceneBuilder.Spr("props/fly_1"); t.tongueSprite = SceneBuilder.Spr("props/tongue"); t.spriteMaterial = mat;
+                    return t;
+                case "moss-mole":
+                    var m = SceneBuilder.MakeEnemy<Mole>(root, e.id, e, lib, mat, 10); m.clod = d.moleClod;
+                    return m;
+                default: throw new System.Exception("no class for " + e.id);
+            }
+        }
+
+        static Image Picture(RectTransform p, Color c)
+        {
+            var go = new GameObject("pic", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(p, false); SceneBuilder.Stretch((RectTransform)go.transform);
+            var i = go.GetComponent<Image>(); i.color = c; i.raycastTarget = false; i.preserveAspect = true; i.enabled = false;
+            return i;
+        }
+
+        static Text Label(RectTransform p, Vector2 pos)
+        {
+            var go = new GameObject("hp", typeof(RectTransform), typeof(Text), typeof(Outline));
+            go.transform.SetParent(p, false);
+            var rt = (RectTransform)go.transform; rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f); rt.anchoredPosition = pos; rt.sizeDelta = new Vector2(240f, 44f);
+            var t = go.GetComponent<Text>();
+            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); t.fontSize = 28; t.fontStyle = FontStyle.Bold; t.alignment = TextAnchor.MiddleCenter; t.color = new Color(1f, 0.957f, 0.878f); t.enabled = false;
+            return t;
+        }
+
+        /// <summary>Shaders that only code asks for must be named, or a build drops them.</summary>
+        static void EnsureIncluded(params string[] names)
+        {
+            var so = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset")[0]);
+            var arr = so.FindProperty("m_AlwaysIncludedShaders");
+            foreach (var n in names)
+            {
+                var s = Shader.Find(n);
+                bool has = !s;
+                for (int i = 0; i < arr.arraySize; i++) has |= arr.GetArrayElementAtIndex(i).objectReferenceValue == s;
+                if (has) continue;
+                arr.InsertArrayElementAtIndex(arr.arraySize);
+                arr.GetArrayElementAtIndex(arr.arraySize - 1).objectReferenceValue = s;
+            }
+            so.ApplyModifiedProperties();
+        }
+    }
+}

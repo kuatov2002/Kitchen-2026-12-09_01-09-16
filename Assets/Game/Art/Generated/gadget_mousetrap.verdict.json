@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the side-view requirement, style guide, and colored outline rules cleanly.",
+ "frame": "Both traps sit at an appropriate scale next to Tim and maintain clear readability against the background and danger bar in both color and greyscale.",
+ "attempt": 3,
+ "sheet": "kitchenware_3.png"
+}

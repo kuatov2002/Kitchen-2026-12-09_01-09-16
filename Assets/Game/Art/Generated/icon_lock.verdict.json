@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, bold hand-drawn scroll icon with warm cream, gold, and red cel-shaded fills and dark brown outlines that match the approved UI style. The silhouette and pot-stamped wax seal read clearly even at small button size.",
+ "frame": "The icon sits cleanly inside the circular UI button with strong contrast and clear readability in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "icons_1.png"
+}

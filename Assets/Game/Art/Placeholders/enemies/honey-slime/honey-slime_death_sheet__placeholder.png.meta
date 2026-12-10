@@ -1,0 +1,341 @@
+fileFormatVersion: 2
+guid: 3fcd5674953424c4a8f88724d3c1cf28
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2059976563236075808
+    second: honey-slime_death_sheet__placeholder_0
+  - first:
+      213: -8313415961983071621
+    second: honey-slime_death_sheet__placeholder_1
+  - first:
+      213: -4282824717804553348
+    second: honey-slime_death_sheet__placeholder_2
+  - first:
+      213: -5008262476926380117
+    second: honey-slime_death_sheet__placeholder_3
+  - first:
+      213: 2878856046007099984
+    second: honey-slime_death_sheet__placeholder_4
+  - first:
+      213: -7986172152345516493
+    second: honey-slime_death_sheet__placeholder_5
+  - first:
+      213: -330686662253879948
+    second: honey-slime_death_sheet__placeholder_6
+  - first:
+      213: -4454908600041746665
+    second: honey-slime_death_sheet__placeholder_7
+  - first:
+      213: 1303990974521697324
+    second: honey-slime_death_sheet__placeholder_8
+  - first:
+      213: 5563213308518950586
+    second: honey-slime_death_sheet__placeholder_9
+  - first:
+      213: 3028470037316685278
+    second: honey-slime_death_sheet__placeholder_10
+  - first:
+      213: -5604440156857544760
+    second: honey-slime_death_sheet__placeholder_11
+  - first:
+      213: -9007060879736812494
+    second: honey-slime_death_sheet__placeholder_12
+  - first:
+      213: -8012053132747229730
+    second: honey-slime_death_sheet__placeholder_13
+  - first:
+      213: -5047938286526958028
+    second: honey-slime_death_sheet__placeholder_14
+  - first:
+      213: 3085999508387226419
+    second: honey-slime_death_sheet__placeholder_15
+  - first:
+      213: 34358682007056375
+    second: honey-slime_death_sheet__placeholder_16
+  - first:
+      213: 9096424708232037837
+    second: honey-slime_death_sheet__placeholder_17
+  - first:
+      213: 1080256111465955271
+    second: honey-slime_death_sheet__placeholder_18
+  - first:
+      213: 2266756425630639369
+    second: honey-slime_death_sheet__placeholder_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 16384
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: honey-slime_death_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 624
+        height: 624
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa9659e20426e494cbbf537f61167355
+      internalID: -446654167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: honey-slime_death_1
+      rect:
+        serializedVersion: 2
+        x: 624
+        y: 0
+        width: 624
+        height: 624
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85e1c1489a0f71a4a93d626227f91c01
+      internalID: -1571919575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: honey-slime_death_2
+      rect:
+        serializedVersion: 2
+        x: 1248
+        y: 0
+        width: 624
+        height: 624
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43cc54e12df7c6948b69505c3844c9ae
+      internalID: 1597009677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: honey-slime_death_3
+      rect:
+        serializedVersion: 2
+        x: 1872
+        y: 0
+        width: 624
+        height: 624
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e37d2736ceb8fa5438e9dcc8a31f7cdb
+      internalID: 1818466167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: honey-slime_death_4
+      rect:
+        serializedVersion: 2
+        x: 2496
+        y: 0
+        width: 624
+        height: 624
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 740d7f639a979764484ce34d080c5b0d
+      internalID: 1493683126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: honey-slime_death_5
+      rect:
+        serializedVersion: 2
+        x: 3120
+        y: 0
+        width: 624
+        height: 624
+      alignment: 9
+      pivot: {x: 0.5, y: 0.0385}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87e62ac4f0558fd428354c017c2aa714
+      internalID: -1788172206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 89f932c425fc78f45b124734c009c3f3
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      honey-slime_death_0: -446654167
+      honey-slime_death_1: -1571919575
+      honey-slime_death_2: 1597009677
+      honey-slime_death_3: 1818466167
+      honey-slime_death_4: 1493683126
+      honey-slime_death_5: -1788172206
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

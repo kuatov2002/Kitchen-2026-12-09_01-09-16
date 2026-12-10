@@ -20,5 +20,10 @@ MonoBehaviour:
   attackRange: 0.2
   bodySize: {x: 1.1, y: 1}
   attack: {fileID: 11400000, guid: 512b93518714895439074df3f40fd6c4, type: 2}
+  attack2: {fileID: 0}
+  likes: m
+  flies: 0
+  minDepth: 0.3
+  frequency: 0.8
   provision: 1
   scale: 1

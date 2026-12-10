@@ -153,14 +153,14 @@ namespace Kitchen.EditorTools
             return w;
         }
 
-        static AttackData Atk(string n, bool reset, System.Action<AttackData> set)
+        internal static AttackData Atk(string n, bool reset, System.Action<AttackData> set)
         {
             var a = Get<AttackData>(n, reset, out bool fresh);
             if (fresh) { set(a); EditorUtility.SetDirty(a); }
             return a;
         }
 
-        static EnemyData En(string n, bool reset, System.Action<EnemyData> set)
+        internal static EnemyData En(string n, bool reset, System.Action<EnemyData> set)
         {
             var e = Get<EnemyData>(n, reset, out bool fresh);
             if (fresh) { set(e); EditorUtility.SetDirty(e); }

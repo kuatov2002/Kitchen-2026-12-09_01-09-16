@@ -4,10 +4,11 @@ public static class BuildPlaytest
     // Development Windows build for the agent playtest stand (Tools/playtest): run with -batchmode -playtest ...
     public static string Run()
     {
+        if (System.IO.Directory.Exists("Builds/Playtest")) System.IO.Directory.Delete("Builds/Playtest", true);
         var o = new BuildPlayerOptions
         {
-            scenes = new[] { "Assets/Scenes/CombatPrototype.unity" },
-            locationPathName = "Builds/Playtest/KitchenCombat.exe",
+            scenes = new[] { "Assets/Scenes/Game.unity" },
+            locationPathName = "Builds/Playtest/Kitchen.exe",
             target = BuildTarget.StandaloneWindows64,
             options = BuildOptions.Development
         };

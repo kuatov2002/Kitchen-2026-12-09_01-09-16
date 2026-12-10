@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Reads immediately as a hazardous mouldy chest at game size, with dark brown coloured outlines, crisp glossy slime highlights, and clean cel shading that matches the approved style.",
+ "frame": "Both chests sit cleanly on the floor plane at the proper scale next to Tim and maintain strong value contrast against the dark background in both colour and greyscale.",
+ "attempt": 4,
+ "sheet": "chests_4.png"
+}

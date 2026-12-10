@@ -44,6 +44,11 @@ namespace Kitchen
         /// <summary>A light 35% white glint (e.g. "roll ready"), clearly weaker than the impact fill.</summary>
         public void Glint(float seconds) { _glintUntil = Mathf.Max(_glintUntil, GameTime.RealNow + seconds); }
 
+        static readonly int DangerId = Shader.PropertyToID("_DangerColor");
+        bool _cream;
+        /// <summary>The outline of something to use: cream, never the danger colour.</summary>
+        public void Cream() { _cream = true; }
+
         public void Squash(float sx, float sy) { squash = new Vector2(sx, sy); }
 
         public void Tick()
@@ -67,6 +72,7 @@ namespace Kitchen
             _mpb.SetFloat(OutlineWidthId, outlineWidth);
             _mpb.SetFloat(AlphaId, alpha);
             _mpb.SetColor(TintId, tint);
+            if (_cream) _mpb.SetColor(DangerId, new Color(1f, 0.93f, 0.72f));
             renderer.SetPropertyBlock(_mpb);
         }
     }

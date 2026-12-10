@@ -15,6 +15,11 @@ namespace Kitchen
         public float attackRange = 3f;
         public Vector2 bodySize = new(1.0f, 0.9f);
         public AttackData attack;
+        public AttackData attack2;       // a variant's or a garnished enemy's own attack
+        public string likes = "e";       // the room marker this species prefers (RoomTemplate)
+        public bool flies;
+        [Tooltip("How far into its biome it first appears, 0..1")] public float minDepth;
+        public float frequency = 1f;
         public int provision = 1;
         public float scale = 1f;
     }

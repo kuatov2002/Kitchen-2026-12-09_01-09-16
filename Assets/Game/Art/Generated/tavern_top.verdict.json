@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the style guide with warm flat wood tones, dark brown outlines, and seamless horizontal tiling.",
+ "frame": "The floor beam fits the character scale and maintains strong readability in both color and greyscale.",
+ "attempt": 2,
+ "sheet": "tavern_top_2.png"
+}

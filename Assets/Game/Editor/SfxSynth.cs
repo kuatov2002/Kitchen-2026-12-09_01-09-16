@@ -217,6 +217,62 @@ namespace Kitchen.EditorTools
             d["counter_ready"] = Mix((Metal(1320f, 0.35f, new[] { 1f, 2.01f, 3.02f }, new[] { 1f, 0.5f, 0.25f }, new[] { 0.14f, 0.08f, 0.04f }), 0.8f, 0f), (Env(Sweep(0.09f, 900f, 2400f), Decay(0.05f)), 0.4f, 0f));
             d["fed_up"] = Mix((Env(Svf(Noise(0.22f), 900f, 380f, 0.8f, 1), Decay(0.07f, 0.012f)), 0.9f, 0f), (Env(Sweep(0.2f, 150f, 95f, 1f, 1), Decay(0.08f, 0.01f)), 0.6f, 0f));
             d["elite_in"] = Mix((Env(Sweep(0.18f, 392f, 392f, 1f, 1), Decay(0.1f, 0.003f)), 0.6f, 0f), (Env(Sweep(0.18f, 466f, 466f, 1f, 1), Decay(0.1f, 0.003f)), 0.6f, 0.14f), (Env(Sweep(0.5f, 311f, 311f, 1f, 1), Decay(0.22f, 0.003f)), 0.7f, 0.28f));
+
+            // ---------------------------------------------------------------- the whole game: cooking, gadgets, furniture, voices
+            float[] Boil(float dur, float f0, float f1, int n)
+            {
+                var parts = new (float[], float, float)[n];
+                for (int i = 0; i < n; i++) { float a = f0 + (f1 - f0) * (float)_rnd.NextDouble(); parts[i] = (Env(Sweep(0.07f, a, a * 1.9f, 0.6f), Decay(0.03f)), 0.5f + 0.5f * (float)_rnd.NextDouble(), dur * i / n); }
+                return Mix(parts);
+            }
+            float[] Chord(float at, float len, params float[] notes)
+            {
+                var parts = new (float[], float, float)[notes.Length];
+                for (int i = 0; i < notes.Length; i++) parts[i] = (Env(Sweep(len, notes[i], notes[i], 1f, 1), Decay(len * 0.4f, 0.004f)), 0.5f, at * i);
+                return Mix(parts);
+            }
+            d["burn"] = Mix((Env(Svf(Noise(0.35f), 900f, 2600f, 0.6f, 1), Bell(0.35f)), 0.9f, 0f), (Env(Svf(Brown(0.3f), 400f, 900f, 0.5f, 0), Decay(0.1f, 0.02f)), 3f, 0f));
+            d["bubble"] = Boil(0.16f, 260f, 420f, 3);
+            d["ferment_pop"] = Mix((Env(Sweep(0.12f, 120f, 520f, 0.5f), Decay(0.06f)), 1f, 0f), (Env(Svf(Noise(0.3f), 1800f, 500f, 0.6f, 0), Decay(0.09f)), 0.8f, 0.02f), (Boil(0.3f, 300f, 700f, 6), 0.6f, 0.06f));
+            d["freeze"] = Mix((Metal(1900f, 0.4f, new[] { 1f, 1.47f, 2.09f }, new[] { 1f, 0.6f, 0.4f }, new[] { 0.12f, 0.09f, 0.05f }), 0.6f, 0f), (Env(Svf(Noise(0.3f), 5000f, 7000f, 0.5f, 1), Bell(0.3f)), 0.5f, 0f));
+            d["shatter"] = Mix((Env(Svf(Noise(0.2f), 6000f, 3000f, 0.5f, 2), Decay(0.04f)), 0.9f, 0f), (Metal(2400f, 0.35f, new[] { 1f, 1.31f, 1.77f, 2.6f }, new[] { 1f, 0.8f, 0.6f, 0.4f }, new[] { 0.08f, 0.07f, 0.05f, 0.04f }), 0.6f, 0.01f));
+            d["fire_breath"] = Mix((Env(Svf(Noise(0.5f), 500f, 1800f, 0.6f, 1), Bell(0.5f)), 1f, 0f), (Env(Svf(Brown(0.5f), 300f, 200f, 0.5f, 0), Bell(0.5f)), 4f, 0f));
+            d["trap_snap"] = Mix((Env(Svf(Noise(0.03f), 4000f, 1500f, 0.5f, 0), Decay(0.008f)), 1f, 0f), (Metal(420f, 0.2f, new[] { 1f, 2.6f }, new[] { 1f, 0.5f }, new[] { 0.06f, 0.03f }), 0.6f, 0f), (Env(Sweep(0.08f, 170f, 80f), Decay(0.03f)), 0.9f, 0f));
+            d["cooker_whistle"] = Env(Mix((Sweep(1f, 900f, 2300f, 0.8f), 0.5f, 0f), (Svf(Noise(1f), 3000f, 5000f, 0.4f, 1), 0.35f, 0f)), t => Mathf.Clamp01(t / 0.2f));
+            d["cooker_boom"] = Mix((Env(Sweep(0.4f, 110f, 34f, 0.6f), Decay(0.16f)), 1f, 0f), (Env(Svf(Noise(0.4f), 2400f, 300f, 0.5f, 0), Decay(0.1f)), 1f, 0f), (Metal(260f, 0.5f, panR, new[] { 1f, 0.5f, 0.3f, 0.15f, 0.08f }, new[] { 0.2f, 0.14f, 0.1f, 0.06f, 0.03f }), 0.4f, 0.02f));
+            d["toaster"] = Mix((Env(Sweep(0.05f, 500f, 1300f), Decay(0.02f)), 0.8f, 0f), (Metal(900f, 0.15f, new[] { 1f, 2.2f }, new[] { 1f, 0.4f }, new[] { 0.05f, 0.03f }), 0.5f, 0f));
+            d["spit"] = Mix((Env(Sweep(0.1f, 600f, 220f, 0.6f), Decay(0.04f)), 0.9f, 0f), (Env(Svf(Noise(0.08f), 1600f, 700f, 0.5f, 1), Decay(0.03f)), 0.6f, 0f));
+            d["jar_break"] = Mix((Env(Svf(Noise(0.12f), 7000f, 4000f, 0.5f, 2), Decay(0.03f)), 0.8f, 0f), (Metal(1600f, 0.25f, new[] { 1f, 1.4f, 2.2f }, new[] { 1f, 0.7f, 0.5f }, new[] { 0.05f, 0.04f, 0.03f }), 0.5f, 0f), (Env(Svf(Noise(0.14f), 900f, 300f, 0.5f, 0), Decay(0.05f)), 0.9f, 0.03f));
+            d["wall_crack"] = Mix((Env(Svf(Noise(0.1f), 1500f, 500f, 0.5f, 0), Decay(0.03f)), 1f, 0f), (Env(Sweep(0.1f, 140f, 70f), Decay(0.04f)), 0.8f, 0f), (crunch, 0.4f, 0.04f));
+            d["wall_fall"] = Mix((Env(Svf(Brown(0.8f), 500f, 120f, 0.5f, 0), Decay(0.3f)), 5f, 0f), (Env(Svf(Noise(0.6f), 1400f, 300f, 0.5f, 0), Decay(0.18f)), 0.8f, 0f));
+            d["chest_open"] = Mix((Env(Svf(Noise(0.22f), 500f, 1100f, 0.3f, 1), Bell(0.22f)), 0.6f, 0f), (Chord(0.07f, 0.4f, 659f, 831f, 988f), 0.7f, 0.12f));
+            d["curse"] = Mix((Env(Sweep(0.7f, 220f, 98f, 1f, 1), t => 0.6f + 0.4f * Mathf.Sin(t * 40f)), 0.8f, 0f), (Boil(0.6f, 120f, 240f, 7), 0.6f, 0f));
+            d["goods_get"] = Chord(0.08f, 0.5f, 784f, 988f, 1175f, 1568f);
+            d["gadget_get"] = Mix((Metal(700f, 0.3f, new[] { 1f, 2.4f }, new[] { 1f, 0.4f }, new[] { 0.1f, 0.05f }), 0.5f, 0f), (Chord(0.09f, 0.4f, 523f, 784f), 0.7f, 0.05f));
+            d["gadget_ready"] = Mix((Env(Sweep(0.05f, 1100f, 1500f), Decay(0.02f)), 0.6f, 0f), (Metal(1400f, 0.15f, new[] { 1f, 2f }, new[] { 1f, 0.3f }, new[] { 0.05f, 0.03f }), 0.3f, 0f));
+            var shake = Env(Svf(Noise(0.06f), 5000f, 4000f, 0.5f, 1), Bell(0.06f));
+            d["spice_shake"] = Mix((shake, 1f, 0f), (shake, 0.9f, 0.1f), (shake, 0.9f, 0.2f));
+            d["fire_open"] = Mix((Env(Svf(Noise(0.4f), 700f, 1500f, 0.6f, 1), Bell(0.4f)), 0.7f, 0f), (Chord(0.06f, 0.3f, 392f, 523f), 0.4f, 0.05f));
+            d["sizzle"] = Mix((Env(Svf(Noise(0.9f), 5500f, 4200f, 0.5f, 1), t => Mathf.Clamp01(t / 0.03f) * Mathf.Exp(-t / 0.4f) * (0.75f + 0.25f * Mathf.Sin(t * 90f))), 1f, 0f), (Chord(0.1f, 0.5f, 523f, 659f, 784f, 1047f), 0.45f, 0.15f));
+            d["coin_pay"] = Mix((Metal(2100f, 0.2f, new[] { 1f, 1.5f }, new[] { 1f, 0.5f }, new[] { 0.06f, 0.04f }), 0.6f, 0f), (Metal(2500f, 0.2f, new[] { 1f, 1.5f }, new[] { 1f, 0.5f }, new[] { 0.06f, 0.04f }), 0.6f, 0.08f));
+            d["ui_refuse"] = Mix((Env(Sweep(0.08f, 240f, 190f, 1f, 2), Decay(0.04f)), 0.6f, 0f), (Env(Sweep(0.1f, 200f, 150f, 1f, 2), Decay(0.05f)), 0.6f, 0.09f));
+            d["map_open"] = Env(Svf(Noise(0.2f), 2200f, 3600f, 0.4f, 1), Bell(0.2f));
+            d["lift"] = Mix((Env(Svf(Brown(0.9f), 250f, 350f, 0.4f, 0), Bell(0.9f)), 4f, 0f), (Metal(330f, 0.3f, new[] { 1f, 2.7f }, new[] { 1f, 0.4f }, new[] { 0.1f, 0.05f }), 0.5f, 0.7f));
+            d["lift_spit"] = Mix((Env(Svf(Brown(0.4f), 250f, 500f, 0.4f, 0), Bell(0.4f)), 3f, 0f), (Env(Sweep(0.1f, 200f, 900f, 0.5f), Decay(0.05f)), 1f, 0.3f), (Env(Svf(Noise(0.2f), 900f, 300f, 0.5f, 0), Decay(0.07f)), 0.8f, 0.32f));
+            d["upgrade"] = Chord(0.09f, 0.7f, 392f, 523f, 659f, 784f, 1047f);
+            // voices: one syllable per guest, the pitch wanders with every letter
+            float[] Syllable(float f, float len, float formant, int shape) => Env(Formant(Sweep(len, f, f * 0.86f, 1f, shape), formant, 0.35f), Bell(len));
+            d["voice_mimic"] = Mix((Syllable(150f, 0.09f, 620f, 3), 1f, 0f), (Env(Svf(Noise(0.03f), 2000f, 1200f, 0.5f, 1), Decay(0.01f)), 0.3f, 0f));
+            float[] Room(float hum, float crackle)
+            {
+                var r = Mix((Env(Svf(Brown(8f), 220f, 220f, 0.6f, 0), t => 1f), 2.4f, 0f), (Env(Sweep(8f, hum, hum), t => 0.5f + 0.5f * Mathf.Sin(t * 2f * Mathf.PI / 8f)), 0.12f, 0f));
+                for (int i = 0; i < crackle * 8; i++) { int at = _rnd.Next(r.Length - 2000); for (int k = 0; k < 500; k++) r[at + k] += N() * 0.5f * Mathf.Exp(-k / 60f); }
+                for (int i = 0; i < xf; i++) { float k = i / (float)xf; r[i] = r[i] * k + r[r.Length - xf + i] * (1 - k); }
+                Array.Resize(ref r, r.Length - xf);
+                return r;
+            }
+            d["ambient_tavern"] = Room(98f, 6f);
+            d["ambient_kitchen"] = Room(73f, 4f);
             return d;
         }
 

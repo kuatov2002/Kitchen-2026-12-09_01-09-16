@@ -1,0 +1,149 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Kitchen
+{
+    /// <summary>The still picture around the action: shelves and planks, what stands against the back wall, lanterns over the way on,
+    /// and the dark far layers that lag behind the camera. Nothing is ever drawn in front of the play.</summary>
+    public static class LevelDecor
+    {
+        static Material Mat => CombatWorld.I.spriteMaterial;
+
+        public static SpriteRenderer Put(Transform root, string sprite, Vector2 at, int order, float scale = 1f, bool flip = false)
+        {
+            var s = Content.Spr(sprite);
+            if (!s) return null;
+            var go = new GameObject(sprite);
+            go.transform.SetParent(root, false);
+            go.transform.position = at;
+            go.transform.localScale = new Vector3(flip ? -scale : scale, scale, 1f);
+            var r = go.AddComponent<SpriteRenderer>();
+            r.sprite = s; r.sortingOrder = order; r.sharedMaterial = Mat;
+            return r;
+        }
+
+        static SpriteRenderer Stretch(Transform root, string sprite, Rect r, int order)
+        {
+            var sr = Put(root, sprite, r.center, order);
+            if (!sr) return null;
+            sr.drawMode = SpriteDrawMode.Sliced;
+            sr.size = r.size;
+            return sr;
+        }
+
+        /// <summary>A shelf or a hanging plank. Its drawn top is the surface Tim stands on.</summary>
+        public static void Shelf(Transform root, Rect r, bool hanging, BiomeData b, Level level)
+        {
+            string name = b.id + (hanging ? "_plank" : "_shelf");
+            var s = Content.Spr(name);
+            float h = s ? s.bounds.size.y : 0.4f;
+            Stretch(root, name, new Rect(r.x - 0.06f, r.yMax + 0.05f - h, r.width + 0.12f, h), 2);
+            // ropes go up to the ceiling, posts go down to the floor: a platform never floats
+            foreach (float x in new[] { r.xMin + 0.3f, r.xMax - 0.3f })
+            {
+                int cx = Mathf.FloorToInt(x), y = Mathf.FloorToInt(r.yMax);
+                if (hanging) { int top = y; while (top < y + 30 && !level.Solid(cx, top)) top++; Tile(root, b.id + "_rope", x, r.yMax - 0.1f, top + 0.1f, -3); }
+                else { int bottom = y - 1; while (bottom > y - 30 && !level.Solid(cx, bottom)) bottom--; Tile(root, b.id + "_post", x, bottom + 0.95f, r.yMax - 0.1f, -3); }
+            }
+        }
+
+        static void Tile(Transform root, string sprite, float x, float y0, float y1, int order)
+        {
+            var s = Content.Spr(sprite);
+            if (!s || y1 - y0 < 0.1f) return;
+            var sr = Put(root, sprite, new Vector2(x, (y0 + y1) * 0.5f), order);
+            sr.drawMode = SpriteDrawMode.Tiled; sr.size = new Vector2(s.bounds.size.x, y1 - y0);
+        }
+
+        public static GameObject Gate(Transform root, Rect hole, Side side, BiomeData b)
+        {
+            bool lying = side is Side.Top or Side.Bottom;
+            var sr = Put(root, "gate", hole.center, 1);
+            if (!sr) return new GameObject("gate");
+            var size = sr.sprite.bounds.size;
+            if (lying) { sr.transform.rotation = Quaternion.Euler(0f, 0f, 90f); sr.transform.localScale = new Vector3(hole.height / size.x, hole.width / size.y, 1f); }
+            else sr.transform.localScale = new Vector3(Mathf.Min(1.2f, hole.width / size.x), hole.height / size.y, 1f);
+            return sr.gameObject;
+        }
+
+        /// <summary>The back wall of a room: big still things on the floor and on the wall, lanterns where the way goes on.</summary>
+        public static void Dress(Transform root, Level.Room r, BiomeData b, Level level)
+        {
+            var t = r.node.template; var rng = new System.Random(level.Layout.seed ^ (r.node.id * 104729 + 5));
+            var p = r.node.pos;
+            var back = Content.Spr(b.id + "_wall");
+            if (back)
+            {
+                // the wall itself: one picture tiled behind the room, its joints hidden under the stone
+                var sr = Put(root, b.id + "_wall", r.rect.center, -20);
+                sr.drawMode = SpriteDrawMode.Tiled; sr.size = r.rect.size; sr.tileMode = SpriteTileMode.Continuous;
+            }
+            var floor = new List<string>(); var wall = new List<string>();
+            foreach (var s in Content.I.sprites) { if (!s) continue; if (s.name.StartsWith(b.id + "_bg_")) floor.Add(s.name); else if (s.name.StartsWith(b.id + "_hang_")) wall.Add(s.name); }
+            if (floor.Count > 0)
+            {
+                float x = p.x + 2f + (float)rng.NextDouble() * 3f;
+                string last = "";
+                while (x < p.x + t.w - 2)
+                {
+                    string name = floor[rng.Next(floor.Count)];
+                    if (name == last) name = floor[rng.Next(floor.Count)];
+                    last = name;
+                    var s = Content.Spr(name);
+                    float half = s.bounds.size.x * 0.5f;
+                    int y = Ground(t, Mathf.Clamp(Mathf.RoundToInt(x + half - p.x), 1, t.w - 2));
+                    if (x + half * 2f < p.x + t.w - 0.8f && p.y + y + s.bounds.size.y < p.y + t.h + 1.5f) Put(root, name, new Vector2(x + half, p.y + y - 0.05f), -10, 1f, rng.Next(2) == 0);
+                    x += half * 2f + 0.6f + (float)rng.NextDouble() * 3.5f;
+                }
+            }
+            if (wall.Count > 0)
+                for (float x = p.x + 3f + (float)rng.NextDouble() * 4f; x < p.x + t.w - 3; x += 6f + (float)rng.NextDouble() * 6f)
+                {
+                    int cx = Mathf.Clamp(Mathf.RoundToInt(x - p.x), 1, t.w - 2), y = t.h - 1;
+                    while (y > 0 && RoomTemplate.IsSolid(t[cx, y])) y--;
+                    if (y > 5) Put(root, wall[rng.Next(wall.Count)], new Vector2(x, p.y + y + 1f), -9, 1f, rng.Next(2) == 0);
+                }
+            for (int y = 0; y < t.h; y++) for (int x = 0; x < t.w; x++) if (t[x, y] == 'l') Put(root, "lantern", new Vector2(p.x + x + 0.5f, p.y + y + 0.5f), -4);
+            // a lit lantern over every door of the main path that leads on: the way out is never a guess
+            foreach (var (d, to) in r.node.doors)
+            {
+                if (!to.main || to.parent != r.node) continue;
+                var hole = Level.DoorWorld(r.node, d);
+                float lx = d.side == Side.Right ? hole.xMin - 0.1f : d.side == Side.Left ? hole.xMax + 0.1f : hole.xMax + 0.6f;
+                float ly = d.side == Side.Top ? r.rect.yMax - 1.9f : d.side == Side.Bottom ? hole.yMax + 1.6f : hole.yMax + 0.7f;
+                var l = Put(root, "lantern_way", new Vector2(lx, ly), 3);
+                if (l && d.side is Side.Right or Side.Left) l.transform.localScale = new Vector3(d.side == Side.Right ? 1f : -1f, 1f, 1f);
+            }
+        }
+
+        static int Ground(RoomTemplate t, int x) { int y = 1; while (y < t.h - 1 && RoomTemplate.IsSolid(t[x, y])) y++; return y; }
+
+        /// <summary>Far layers: flat dark silhouettes tiled across the biome, lagging behind the camera.</summary>
+        public static void Far(Transform root, BiomeData b, RectInt bounds)
+        {
+            var s = Content.Spr(b.id + "_far");
+            if (!s) return;
+            var go = new GameObject("far");
+            go.transform.SetParent(root, false);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = s; sr.sharedMaterial = Mat; sr.sortingOrder = -30;
+            sr.drawMode = SpriteDrawMode.Tiled; sr.size = new Vector2(s.bounds.size.x * 5f, s.bounds.size.y * 5f);
+            go.AddComponent<Parallax>().tile = s.bounds.size;
+        }
+    }
+
+    /// <summary>A tiled backdrop that follows the camera at a fraction of its speed; wraps by whole tiles, so it never ends.</summary>
+    [DefaultExecutionOrder(200)]
+    public class Parallax : MonoBehaviour
+    {
+        public Vector2 tile; public float lag = 0.6f;
+        void LateUpdate()
+        {
+            var cam = Camera.main; if (!cam) return;
+            Vector2 c = cam.transform.position, at = c * lag;
+            var d = c - at;
+            at += new Vector2(Mathf.Round(d.x / tile.x) * tile.x, Mathf.Round(d.y / tile.y) * tile.y);
+            transform.position = at;
+        }
+    }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Warm saturated glaze, glossy highlights, dark brown outlines, and clean cel shading match the approved food references and read clearly at card size.",
+ "frame": "Both dishes sit well inside the recipe cards at a consistent angle and scale, reading clearly in both color and greyscale.",
+ "attempt": 2,
+ "sheet": "dishes_2.png"
+}

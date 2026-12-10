@@ -1,0 +1,359 @@
+fileFormatVersion: 2
+guid: 552336bffafdecb4abc230ea1ec356a2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5998114500529028894
+    second: vfx_caramel_sheet__placeholder_0
+  - first:
+      213: -8019759805035127925
+    second: vfx_caramel_sheet__placeholder_1
+  - first:
+      213: -2372187071449722094
+    second: vfx_caramel_sheet__placeholder_2
+  - first:
+      213: 8267601674683199874
+    second: vfx_caramel_sheet__placeholder_3
+  - first:
+      213: -1005089738093594304
+    second: vfx_caramel_sheet__placeholder_4
+  - first:
+      213: 5902031103421134099
+    second: vfx_caramel_sheet__placeholder_5
+  - first:
+      213: 3730645362809970948
+    second: vfx_caramel_sheet__placeholder_6
+  - first:
+      213: -3722778043242367170
+    second: vfx_caramel_sheet__placeholder_7
+  - first:
+      213: -307273099144566468
+    second: vfx_caramel_sheet__placeholder_8
+  - first:
+      213: -3348514938561699780
+    second: vfx_caramel_sheet__placeholder_9
+  - first:
+      213: -3481905364188794563
+    second: vfx_caramel_sheet__placeholder_10
+  - first:
+      213: 1809935243021337612
+    second: vfx_caramel_sheet__placeholder_11
+  - first:
+      213: -7342228844302478910
+    second: vfx_caramel_sheet__placeholder_12
+  - first:
+      213: -8169963299132948912
+    second: vfx_caramel_sheet__placeholder_13
+  - first:
+      213: -2634713926500600068
+    second: vfx_caramel_sheet__placeholder_14
+  - first:
+      213: -3507718586594073804
+    second: vfx_caramel_sheet__placeholder_15
+  - first:
+      213: 2535954961499393844
+    second: vfx_caramel_sheet__placeholder_16
+  - first:
+      213: 3166193786280358550
+    second: vfx_caramel_sheet__placeholder_17
+  - first:
+      213: 8060715542491893787
+    second: vfx_caramel_sheet__placeholder_18
+  - first:
+      213: -3196546408915443102
+    second: vfx_caramel_sheet__placeholder_19
+  - first:
+      213: 7315261826990169958
+    second: vfx_caramel_sheet__placeholder_20
+  - first:
+      213: 4724508785537984898
+    second: vfx_caramel_sheet__placeholder_21
+  - first:
+      213: 11762650442941314
+    second: vfx_caramel_sheet__placeholder_22
+  - first:
+      213: 4771388273252109709
+    second: vfx_caramel_sheet__placeholder_23
+  - first:
+      213: 627486448423100868
+    second: vfx_caramel_sheet__placeholder_24
+  - first:
+      213: 3462684702296864527
+    second: vfx_caramel_sheet__placeholder_25
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 16384
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: vfx_caramel_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78cae73d4f13d444f8acce1c65d54fc4
+      internalID: 694114218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_caramel_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff9b76307446bba4e8cc29bb38e70359
+      internalID: 1657046945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_caramel_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc47f4af656726c40a2ea8fcdead2e76
+      internalID: -709612201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_caramel_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7e85091e69cb5f4a9793597feef2a76
+      internalID: -434430129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_caramel_4
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84f8668f819866546be087b4636f6b2a
+      internalID: -18083912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_caramel_5
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16f0a2f7a826a86408d1cf821cf721cf
+      internalID: 1767589438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 7efe832d2d7fc75438c76da06d1e41b9
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      vfx_caramel_0: 694114218
+      vfx_caramel_1: 1657046945
+      vfx_caramel_2: -709612201
+      vfx_caramel_3: -434430129
+      vfx_caramel_4: -18083912
+      vfx_caramel_5: 1767589438
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Consistent cel-shaded caramel colors, dark brown outline, and glossy highlights read well from a strict side view.",
+ "frame": "Both puddles sit cleanly on the floor at accurate scale against Tim while keeping good contrast in color and greyscale.",
+ "attempt": 1,
+ "sheet": "puddles_1.png"
+}

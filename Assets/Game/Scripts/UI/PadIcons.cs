@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Kitchen
 {
@@ -11,7 +13,35 @@ namespace Kitchen
         public static readonly Color Green = new(0.42f, 0.66f, 0.3f), Red = new(0.82f, 0.33f, 0.24f),
             Blue = new(0.33f, 0.52f, 0.8f), Yellow = new(0.92f, 0.73f, 0.25f);
 
-        public enum Shape { Face, Trigger, Stick, StickDown, StickUp, Menu }
+        public enum Shape { Face, Trigger, Stick, StickDown, StickUp, Menu, View }
+
+        static readonly Dictionary<string, Sprite> Cache = new();
+        static Sprite Get(Shape s, Color c) { string k = s + ColorUtility.ToHtmlStringRGB(c); if (!Cache.TryGetValue(k, out var v) || !v) Cache[k] = v = Make(s, c); return v; }
+
+        /// <summary>The pad button an action sits on now, as a short name ("A", "RT", "UP"…).</summary>
+        public static string KeyOf(UnityEngine.InputSystem.InputAction a)
+        {
+            var b = a.bindings[GameInput.PadBinding(a)];
+            string p = b.effectivePath; p = p.Substring(p.IndexOf('/') + 1);
+            return p switch
+            {
+                "buttonSouth" => "A", "buttonEast" => "B", "buttonWest" => "X", "buttonNorth" => "Y", "leftShoulder" => "LB", "rightShoulder" => "RB", "leftTrigger" => "LT", "rightTrigger" => "RT",
+                "select" => "VIEW", "start" => "MENU", "dpad/up" => "UP", "dpad/down" => "DOWN", "dpad/left" => "LEFT", "dpad/right" => "RIGHT", "leftStickPress" => "LS", "rightStickPress" => "RS", _ => p
+            };
+        }
+
+        /// <summary>One drawn button: Xbox colours on the face buttons, letters in ink.</summary>
+        public static void Draw(Transform parent, string key, Vector2 pos, float size)
+        {
+            var (shape, ring, letter) = key switch
+            {
+                "A" => (Shape.Face, Green, "A"), "B" => (Shape.Face, Red, "B"), "X" => (Shape.Face, Blue, "X"), "Y" => (Shape.Face, Yellow, "Y"),
+                "L" => (Shape.Stick, Cream, ""), "down" => (Shape.StickDown, Cream, ""), "up" => (Shape.StickUp, Cream, ""), "MENU" => (Shape.Menu, Cream, ""), "UP" => (Shape.StickUp, Cream, ""), "DOWN" => (Shape.StickDown, Cream, ""),
+                "VIEW" => (Shape.View, Cream, ""), _ => (Shape.Trigger, Cream, key)
+            };
+            var i = Ui.Img(parent, Get(shape, ring), pos, new Vector2(size, size));
+            if (letter != "") Ui.Text(i.transform, letter, Vector2.zero, new Vector2(size, size), Mathf.RoundToInt(size * (letter.Length > 1 ? 0.36f : 0.48f)), Ink);
+        }
 
         const int S = 128;
 
@@ -41,6 +71,7 @@ namespace Kitchen
                         bool head = p.y <= -0.02f && p.y > -0.58f && Mathf.Abs(p.x) < (p.y + 0.58f) * 0.8f;
                         if (shaft || head) c = Ink;
                     }
+                    if (shape == Shape.View && (Frame(p - new Vector2(-0.12f, 0.1f)) || Frame(p - new Vector2(0.14f, -0.12f)))) c = Ink;
                     if (shape == Shape.Menu && Mathf.Abs(p.x) < 0.42f && (Mathf.Abs(p.y) < 0.06f || Mathf.Abs(Mathf.Abs(p.y) - 0.24f) < 0.06f)) c = Ink;
                 }
                 px[y * S + x] = c;
@@ -49,6 +80,8 @@ namespace Kitchen
             tex.Apply(false, true);
             return Sprite.Create(tex, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), 100f);
         }
+
+        static bool Frame(Vector2 p) { float d = Mathf.Max(Mathf.Abs(p.x) - 0.28f, Mathf.Abs(p.y) - 0.22f); return d < 0f && d > -0.09f; }
 
         static float Dist(Shape shape, Vector2 p)
         {

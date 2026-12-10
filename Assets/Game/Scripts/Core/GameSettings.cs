@@ -13,6 +13,9 @@ namespace Kitchen
         public static bool BongToggle;               // false = hold
         public static bool NoBurn;                   // "Без пригорания"
         public static float NoBurnCap = 0.8f;        // max resistance
+        public static bool AutoAim = true;           // bottle caps and throws lean toward a target
+        public static float SoundVolume = 1f, TextScale = 1f;
+        public static bool HpNumbers, DamageNumbers, Telemetry = true;
         public static int Deaths;                    // deaths this session (No-burn grows +2% per death)
 
         public static readonly float[] TelegraphSteps = { 1f, 1.25f, 1.5f };
@@ -32,6 +35,11 @@ namespace Kitchen
             BongToggle = PlayerPrefs.GetInt("k.bongt", 0) == 1;
             NoBurn = PlayerPrefs.GetInt("k.noburn", 0) == 1;
             NoBurnCap = PlayerPrefs.GetFloat("k.noburncap", 0.8f);
+            Deaths = PlayerPrefs.GetInt("k.deaths", 0);
+            AutoAim = PlayerPrefs.GetInt("k.aim", 1) == 1;
+            SoundVolume = PlayerPrefs.GetFloat("k.sound", 1f); AudioListener.volume = SoundVolume;
+            TextScale = PlayerPrefs.GetFloat("k.text", 1f);
+            HpNumbers = PlayerPrefs.GetInt("k.hpn", 0) == 1; DamageNumbers = PlayerPrefs.GetInt("k.dmgn", 0) == 1; Telemetry = PlayerPrefs.GetInt("k.tel", 1) == 1;
         }
 
         public static void Save()
@@ -45,6 +53,10 @@ namespace Kitchen
             PlayerPrefs.SetInt("k.bongt", BongToggle ? 1 : 0);
             PlayerPrefs.SetInt("k.noburn", NoBurn ? 1 : 0);
             PlayerPrefs.SetFloat("k.noburncap", NoBurnCap);
+            PlayerPrefs.SetInt("k.deaths", Deaths);
+            PlayerPrefs.SetInt("k.aim", AutoAim ? 1 : 0);
+            PlayerPrefs.SetFloat("k.sound", SoundVolume); PlayerPrefs.SetFloat("k.text", TextScale);
+            PlayerPrefs.SetInt("k.hpn", HpNumbers ? 1 : 0); PlayerPrefs.SetInt("k.dmgn", DamageNumbers ? 1 : 0); PlayerPrefs.SetInt("k.tel", Telemetry ? 1 : 0);
             PlayerPrefs.Save();
         }
 
@@ -52,6 +64,7 @@ namespace Kitchen
         public static void ResetDefaults()
         {
             ShakeAndFlash = true; Vibration = true; TelegraphMult = 1f; GameSpeed = 1f; DamageTakenMult = 1f;
+            AutoAim = true; SoundVolume = TextScale = 1f; HpNumbers = DamageNumbers = false; Telemetry = true;
             BongToggle = false; NoBurn = false; NoBurnCap = 0.8f; Deaths = 0;
         }
     }

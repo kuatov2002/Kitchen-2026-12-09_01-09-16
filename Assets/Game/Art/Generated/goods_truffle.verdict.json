@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean cel-shaded marbling and dark brown linework match the approved food sheet, and the requested golden rim keeps the dark silhouette readable against the dungeon backdrop.",
+ "frame": "Both items sit at the proper scale next to Tim and remain clearly readable against the dark background and floor hazard bar in both colour and greyscale.",
+ "attempt": 2,
+ "sheet": "jars_2.png"
+}

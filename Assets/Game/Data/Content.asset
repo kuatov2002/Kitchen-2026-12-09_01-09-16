@@ -1,0 +1,287 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb88f40f52a077d4c9047b4cb44a6603, type: 3}
+  m_Name: Content
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.Content
+  dishes:
+  - {fileID: 11400000, guid: 32f0bf2b0ecd8eb46a4aa8cb1ff7c705, type: 2}
+  - {fileID: 11400000, guid: 219f6ecf779af7148bad29ea2053100e, type: 2}
+  - {fileID: 11400000, guid: bd1cd15092289fa479e71ff4f7252bc4, type: 2}
+  - {fileID: 11400000, guid: e1ce9cc692f1a5547863c6d33b15a54b, type: 2}
+  - {fileID: 11400000, guid: 66bd4c8edbd6ee44e9131dcb74680482, type: 2}
+  - {fileID: 11400000, guid: b4e2a5c9020c56e4d9165e63eeddcf16, type: 2}
+  - {fileID: 11400000, guid: 9c520fd4ffeb5654ca167ca49d8d66a4, type: 2}
+  - {fileID: 11400000, guid: 8d1eec6954b0618469535c7e26bc1e57, type: 2}
+  utensils:
+  - {fileID: 11400000, guid: c687537d3512f854f9758d5b83e98a23, type: 2}
+  - {fileID: 11400000, guid: e2be8653d3e1fd941b22dd50f2067375, type: 2}
+  - {fileID: 11400000, guid: e7757f6d39513fd47b80fbe630d9594d, type: 2}
+  enemies:
+  - {fileID: 11400000, guid: 98bb2dcac26517848a5d38011879af7c, type: 2}
+  - {fileID: 11400000, guid: 05cba515581ec1b4287a260ed97f6eb5, type: 2}
+  - {fileID: 11400000, guid: d8c4b186b6c56c94580542f8fefacd59, type: 2}
+  - {fileID: 11400000, guid: 1ec7d33bb47300e45a4580f56b119b98, type: 2}
+  biomes:
+  - id: cellar
+    tier: 1
+    rooms: {fileID: 4900000, guid: fdc58fabc8016ba4281ebcaac8515f91, type: 3}
+    graphs:
+    - start combat climb campfire:*secret combat:treasure combat:cursed climb combat/utensil
+      campfire:arena event combat:timed combat exit
+    - start combat campfire:*secret combat:timed climb combat/utensil combat:arena
+      campfire shop combat:treasure event combat exit
+    - start combat climb:timed combat campfire:*secret combat:treasure climb combat:?cursed
+      campfire event combat:arena combat/utensil exit
+    firstGraph: start intro/toad combat campfire:*secret intro/climb combat/utensil
+      combat:treasure climb campfire combat:arena shop combat exit
+    beasts:
+    - {fileID: 11400000, guid: 98bb2dcac26517848a5d38011879af7c, type: 2}
+    - {fileID: 11400000, guid: 05cba515581ec1b4287a260ed97f6eb5, type: 2}
+    - {fileID: 11400000, guid: d8c4b186b6c56c94580542f8fefacd59, type: 2}
+    - {fileID: 11400000, guid: 1ec7d33bb47300e45a4580f56b119b98, type: 2}
+    goods:
+    - truffle
+    - mushroom_honey
+    next: []
+    boss: 
+    timedDoor: 150
+    dark: {r: 0.13, g: 0.075, b: 0.15, a: 1}
+  - id: kitchen
+    tier: 1
+    rooms: {fileID: 4900000, guid: 70964b1b623bada46b35c4168c3a36cb, type: 3}
+    graphs:
+    - fieldkitchen
+    firstGraph: 
+    beasts: []
+    goods: []
+    next: []
+    boss: 
+    timedDoor: 150
+    dark: {r: 0.13, g: 0.075, b: 0.15, a: 1}
+  - id: tavern
+    tier: 1
+    rooms: {fileID: 4900000, guid: 0a5a1e91093643e4f81b1b97c0223f0d, type: 3}
+    graphs:
+    - fieldkitchen
+    firstGraph: 
+    beasts: []
+    goods: []
+    next: []
+    boss: 
+    timedDoor: 150
+    dark: {r: 0.12, g: 0.07, b: 0.1, a: 1}
+  upgrades:
+  - id: thick_soup
+    provision: 15
+    goods: []
+    max: 3
+    guest: mimic
+    needs: 
+    kind: 
+    gives: 
+    icon: icon_second
+  - id: basket
+    provision: 30
+    goods:
+    - id: truffle
+      n: 1
+    max: 1
+    guest: mimic
+    needs: 
+    kind: 
+    gives: 
+    icon: basket
+  - id: mimic_belly
+    provision: 20
+    goods:
+    - id: mushroom_honey
+      n: 1
+    max: 2
+    guest: mimic
+    needs: 
+    kind: 
+    gives: 
+    icon: portrait_mimic
+  - id: purse
+    provision: 15
+    goods: []
+    max: 2
+    guest: mimic
+    needs: 
+    kind: 
+    gives: 
+    icon: coin
+  - id: spice_shelf
+    provision: 20
+    goods:
+    - id: mushroom_honey
+      n: 1
+    max: 1
+    guest: mimic
+    needs: 
+    kind: 
+    gives: 
+    icon: spice
+  - id: r_kombucha
+    provision: 20
+    goods:
+    - id: mushroom_honey
+      n: 1
+    max: 1
+    guest: mimic
+    needs: 
+    kind: recipe
+    gives: kombucha
+    icon: 
+  - id: r_fiery_wings
+    provision: 25
+    goods:
+    - id: truffle
+      n: 1
+    max: 1
+    guest: mimic
+    needs: 
+    kind: recipe
+    gives: fiery_wings
+    icon: 
+  - id: u_toaster
+    provision: 35
+    goods:
+    - id: truffle
+      n: 1
+    max: 1
+    guest: mimic
+    needs: 
+    kind: utensil
+    gives: toaster
+    icon: 
+  guests:
+  - mimic
+  strings:
+  - {fileID: 4900000, guid: fc556c0b72060984594509309b130e57, type: 3}
+  - {fileID: 4900000, guid: f42c990786681464db1d2342b9d8e8b7, type: 3}
+  lines: {fileID: 4900000, guid: 05c1c12b43e0e024cba1080055ef5394, type: 3}
+  sprites:
+  - {fileID: 21300000, guid: c249745b5b6684b459eb7c41223606fc, type: 3}
+  - {fileID: 21300000, guid: 31ce01c2320522f48adbb3893b6a466c, type: 3}
+  - {fileID: 21300000, guid: f2ae741428fc6144d9722b2dcb0e7135, type: 3}
+  - {fileID: 21300000, guid: 216fdec109e1b414581f9e04593d8c40, type: 3}
+  - {fileID: 21300000, guid: 8d1060bd7073c2348a1ac199e8fc2097, type: 3}
+  - {fileID: 21300000, guid: 3a6335532be8c3f45bf50e176747dbc9, type: 3}
+  - {fileID: 21300000, guid: 2c61ac84264501449b81ac93cda0c876, type: 3}
+  - {fileID: 21300000, guid: bbe4b208758fb8548bce18c32210e9ab, type: 3}
+  - {fileID: 21300000, guid: 6179791aacc319a4fb9addb94de670cb, type: 3}
+  - {fileID: 21300000, guid: b61b04d9b80f95e4e940fc831ecccfd3, type: 3}
+  - {fileID: 21300000, guid: 628b2abc9ad65b14abef0cc746a0056a, type: 3}
+  - {fileID: 21300000, guid: 7441955a5d8ee1346af94ee4aa3f793f, type: 3}
+  - {fileID: 21300000, guid: 306f56d6a2db9394b833705a0249859e, type: 3}
+  - {fileID: 21300000, guid: b6531722f035cdb49809c5d5268acebb, type: 3}
+  - {fileID: 21300000, guid: 0fec8d1207bb7eb4a8798e0b5fb34351, type: 3}
+  - {fileID: 21300000, guid: 814da9f6fd061f3419c0b489e0482b42, type: 3}
+  - {fileID: 21300000, guid: e80f625779b02554783d268c59a501b2, type: 3}
+  - {fileID: 21300000, guid: 2c7cdc048c2b3944794acdde3d99430d, type: 3}
+  - {fileID: 21300000, guid: 8332918bbbd74344899f9d024275cab3, type: 3}
+  - {fileID: 21300000, guid: e4d97cd2bc4052e46b819b32a0af118c, type: 3}
+  - {fileID: 21300000, guid: 00364002839371c42a68ce73baafc7e7, type: 3}
+  - {fileID: 21300000, guid: 574f314ad62f0634786c8b33921c84dc, type: 3}
+  - {fileID: 21300000, guid: 8acfe13a035360442a4f26b7c1127209, type: 3}
+  - {fileID: 21300000, guid: a1f8cdae776e6c5418b5fca2c4594ec1, type: 3}
+  - {fileID: 21300000, guid: 3163e07a10acfd2409ff34e9bda1d664, type: 3}
+  - {fileID: 21300000, guid: f6ab665602bba594b8f8dee57ec5214f, type: 3}
+  - {fileID: 21300000, guid: 9a44c7a1fea2549439ed862599ae2402, type: 3}
+  - {fileID: 21300000, guid: 01e05f407811b8544a1c663562ef6084, type: 3}
+  - {fileID: 21300000, guid: 0e5401c08bf1869418d583730bfdf6eb, type: 3}
+  - {fileID: 21300000, guid: 4fdcc97b5b9c7334c85ffe0a9758ad9a, type: 3}
+  - {fileID: 21300000, guid: 9d318b2c48a02ac48a54ed144485cb8d, type: 3}
+  - {fileID: 21300000, guid: 304c84994a3b48143859c230598fb4c5, type: 3}
+  - {fileID: 21300000, guid: fd7429775c4bb3a419370091632ab20d, type: 3}
+  - {fileID: 21300000, guid: 684cb888392f03d418679001afc20e9b, type: 3}
+  - {fileID: 21300000, guid: d0dd460d0f4630e4fac2a2cb93f43687, type: 3}
+  - {fileID: 21300000, guid: 282fc105f67ce424a898f40c76bb057f, type: 3}
+  - {fileID: 21300000, guid: 9d514172f27942a41ab320e497e1b815, type: 3}
+  - {fileID: 21300000, guid: 87587c8cd035ca844bcea463f773df17, type: 3}
+  - {fileID: 21300000, guid: dc511aff5708c4740b1435e01f3b6f27, type: 3}
+  - {fileID: 21300000, guid: 0bfef1809f833304d81543635d8d6908, type: 3}
+  - {fileID: 21300000, guid: 890c09c69f69a474384ed406f345da79, type: 3}
+  - {fileID: 21300000, guid: c23b3e02047a538458457b9bff8fe2f1, type: 3}
+  - {fileID: 21300000, guid: 3459f83af42ac50479e108acae9a6f26, type: 3}
+  - {fileID: 21300000, guid: 734b059d7468bcc4eb474af0a0d9d7ec, type: 3}
+  - {fileID: 21300000, guid: 96f15f3148e066b4cad0a1e4f9cdbe3e, type: 3}
+  - {fileID: 21300000, guid: 7248ba6a1e1afac499108f852c1dfc32, type: 3}
+  - {fileID: 21300000, guid: 79180889fe8ee454db031b3b357418a6, type: 3}
+  - {fileID: 21300000, guid: 042c45be698f508428b2414751187cc0, type: 3}
+  - {fileID: 21300000, guid: eb4af53c03cf5e747a288e34ee29de3e, type: 3}
+  - {fileID: 21300000, guid: ca69256e61422044c989522e5363f307, type: 3}
+  - {fileID: 21300000, guid: 4fbb41aeace700f4a8e4bbff20cf9d79, type: 3}
+  - {fileID: 21300000, guid: 7bbffcdab7abbe04090ce5a0a3113682, type: 3}
+  - {fileID: 21300000, guid: 1565a864341229b4b9df184b90074f03, type: 3}
+  - {fileID: 21300000, guid: 65e2fbf079d764647a81a0aba9073b0b, type: 3}
+  - {fileID: 21300000, guid: 763462c9258024a4bb9941900c990ae7, type: 3}
+  - {fileID: 21300000, guid: 2cfea54e08f51ec4da9e244b9a5c8c41, type: 3}
+  - {fileID: 21300000, guid: b05d0f1bf1929a04ca3579023d82df5b, type: 3}
+  - {fileID: 21300000, guid: 3a2e50d714d73c448bc50dbe76ee09de, type: 3}
+  - {fileID: 21300000, guid: 83ded38e1c4529645b7a53844e799f61, type: 3}
+  - {fileID: 21300000, guid: 0a2caec23e313524ba0294151d0105dd, type: 3}
+  - {fileID: 21300000, guid: 4f65e08227a16ae4db3067e319d01e13, type: 3}
+  - {fileID: 21300000, guid: 02718876bc0a7634b91ed539758c9e89, type: 3}
+  - {fileID: 21300000, guid: 9c768bee47c52e748afe79a2a8edbbdc, type: 3}
+  - {fileID: 21300000, guid: c7ae26ec52f309d409c485cd6e942676, type: 3}
+  - {fileID: 21300000, guid: e3edc11548cf35646a110842be1191cf, type: 3}
+  - {fileID: 21300000, guid: 8ffc8547de5b41b4aa39aaf64a108454, type: 3}
+  - {fileID: 21300000, guid: 92bdc8f07e7dcc2489dbcf801d84c8a3, type: 3}
+  - {fileID: 21300000, guid: ae91d9398f0c8e04f847a8020a3f437b, type: 3}
+  - {fileID: 21300000, guid: 437bd93255439724a8e66df9fac48cc7, type: 3}
+  - {fileID: 21300000, guid: a90eea3c704faec4bb9e2800764de91b, type: 3}
+  - {fileID: 21300000, guid: 0f114b1b0bd1d0d4c98f199530d52317, type: 3}
+  - {fileID: 21300000, guid: b7df2d749be47ff4d9d3154a000c2ec1, type: 3}
+  - {fileID: 21300000, guid: a08d04ed689f3de4098e5e6ad1d07cc1, type: 3}
+  - {fileID: 21300000, guid: 59e85c4411374bf43b9d02bf940f34e1, type: 3}
+  - {fileID: 21300000, guid: 0a9216fda8dbdb54381a5bffb8562dfa, type: 3}
+  - {fileID: 21300000, guid: 2aee4355573b54643abe025936fe0b04, type: 3}
+  - {fileID: 21300000, guid: 184e14a5904d9d54fb150844b91f1c08, type: 3}
+  - {fileID: 21300000, guid: 780de32516b0ea54cb5fae1627282000, type: 3}
+  - {fileID: 21300000, guid: b14f8e7b118886b49b95b8d478d75e8e, type: 3}
+  - {fileID: 21300000, guid: 61c4e6c1f7d9c9f40a28dbfbeccc0676, type: 3}
+  - {fileID: 21300000, guid: 3df73963d65b8e84f9badf40d8fd3a79, type: 3}
+  - {fileID: 21300000, guid: 32b48e108a76e3a47bde00d17261c3a6, type: 3}
+  - {fileID: 21300000, guid: 6cd3326459a3f6b43a26938158ee1641, type: 3}
+  - {fileID: 21300000, guid: eb1356a911478024c8a871828fc8e2ce, type: 3}
+  - {fileID: 21300000, guid: 10d42be4a9fefb344923f399e56a3d14, type: 3}
+  - {fileID: 21300000, guid: 3bf7091f544d03c46be78c0f361bc575, type: 3}
+  - {fileID: 21300000, guid: 1fcd6a9f8d94d6d4abebbfa731176aa9, type: 3}
+  - {fileID: 21300000, guid: ebd1dad261e70de4d94bda8bce39e773, type: 3}
+  - {fileID: 21300000, guid: c44d7530f9c10d6469067f8235afa82e, type: 3}
+  - {fileID: 21300000, guid: 7ddce017cebda184baaf1eead74d4f44, type: 3}
+  - {fileID: 21300000, guid: b933a18890bed5d48ae8b6f849818eab, type: 3}
+  - {fileID: 21300000, guid: b300ae1aab367f54dafec0486083a817, type: 3}
+  - {fileID: 21300000, guid: 9e3de4ab1f16cb8409c00247d0e2dec8, type: 3}
+  - {fileID: 21300000, guid: 5c3d5de11abae784d87083f5a397b269, type: 3}
+  - {fileID: 21300000, guid: 114aa83a3d25f8b44992f4473b2e5048, type: 3}
+  - {fileID: 21300000, guid: e0b7a4021db169a499f3eafbd27ba0c4, type: 3}
+  - {fileID: 21300000, guid: 43e84bb47e2dc0c4b863a742b9457a86, type: 3}
+  - {fileID: 21300000, guid: a7ef2ca5ceb4e774a819cad77dab7d2e, type: 3}
+  - {fileID: 21300000, guid: d1edca20cee6cb244a985e27e0f5cea7, type: 3}
+  - {fileID: 21300000, guid: bfd9ed2c5571fb4409c8c04f05dd1356, type: 3}
+  - {fileID: 21300000, guid: 391728d4407d5584a966c59b938dca31, type: 3}
+  - {fileID: 21300000, guid: 76744386cccb9f041aa7d90e9c90e32f, type: 3}
+  - {fileID: 21300000, guid: e8a0c1f8ee420f144902869545d1b901, type: 3}
+  - {fileID: 21300000, guid: 6751e759ee68c704fb45d771ad67bec5, type: 3}
+  - {fileID: 21300000, guid: 81b2acb285473b2418514d804f8fa08d, type: 3}
+  - {fileID: 21300000, guid: d134881d0dac876439c4826635f13c70, type: 3}
+  textures:
+  - {fileID: 2800000, guid: 6d57b247d2921214f865dba574666163, type: 3}
+  - {fileID: 2800000, guid: 5788a5ef7981a114d956c660ee7d8068, type: 3}
+  - {fileID: 2800000, guid: 1b61bd26d7630e0478c78cda9e69aa55, type: 3}
+  - {fileID: 2800000, guid: 48bf314cdbf44df41b1eaf95b3864140, type: 3}
+  - {fileID: 2800000, guid: 6792352ee9f708d43987c3675eede68d, type: 3}
+  - {fileID: 2800000, guid: 6116785a600073e47a5b05074d3230e0, type: 3}
+  font: {fileID: 0}

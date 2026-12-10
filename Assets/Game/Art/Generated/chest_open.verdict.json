@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Consistent with the closed state, with slight opening visibility allowed for props.",
+ "frame": "All three chests sit at an appropriate scale next to Tim and maintain clear value contrast against the background in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "chests_1.png"
+}

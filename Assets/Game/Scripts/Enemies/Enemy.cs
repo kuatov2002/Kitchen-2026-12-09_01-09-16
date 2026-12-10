@@ -11,6 +11,11 @@ namespace Kitchen
         public SpriteRenderer spriteRenderer;
 
         public Body body = new();
+        public readonly Status status;
+        protected Enemy() { status = new Status(this); }
+        public float Swell = 1f;        // a fermenting body is bigger
+        public bool asleep;             // far from Tim: neither moves nor counts
+        public int spawnId = -1;        // its place in the biome (a popped enemy stays popped after a reload)
         public SpriteFx fx;
         public FramePlayer anim;
         public float hp;
@@ -20,6 +25,7 @@ namespace Kitchen
         public bool elite;          // "with garnish": bigger, tougher, armoured, one new attack (set before Init)
         public Sprite garnishSprite;
         SpriteRenderer _garnish;
+        public Rect zone = new(-1000f, -1000f, 2000f, 2000f);   // the room it lives in: it never leaves it
         public float stateT;
         public string stateName = "";
 
@@ -40,7 +46,7 @@ namespace Kitchen
         /// <summary>Share of the windup after which the attack is coming: the mark on the floor stops moving and light hits no
         /// longer break it. Before it, mashing works; after it, get out, block, or answer with something heavier.</summary>
         public const float CommitAt = 0.6f;
-        public bool Committed => stateName == "attack" || InWindup && GameTime.Now - LastWindupStart >= CommitAt * _plannedWindup - 0.0005f;
+        public bool Committed => stateName == "attack" || InWindup && _windupT >= CommitAt * _plannedWindup - 0.0005f;
         /// <summary>Fed up: once the string has stunned it or broken its windup, the enemy answers. It goes straight for an attack that
         /// only the answer or the plop can stop, and nothing but those stuns it again until that attack is over. Mashing buys one opening, not a lock.</summary>
         public bool FedUp { get; private set; }
@@ -85,7 +91,8 @@ namespace Kitchen
             if (fx == null) { fx = new SpriteFx(spriteRenderer); anim = new FramePlayer(spriteRenderer); }
             body.size = data.bodySize * (elite ? EliteSize : 1f);
             body.pos = pos; body.vel = Vector2.zero;
-            hp = data.hp * (elite ? EliteHp : 1f); dead = false; FedUp = Spiked = false; _bowls = false; _airHits = 0; _popped = false; dummy = false;
+            status.Reset(); Swell = 1f; asleep = false;
+            hp = data.hp * (elite ? EliteHp : 1f) * HpMult; dead = false; FedUp = Spiked = false; _bowls = false; _airHits = 0; _popped = false; dummy = false;
             stateT = 0f; hitstunLeft = stunLeft = 0f; _knockT = _knockTime = 0f;
             fx.baseScale = data.scale * (elite ? EliteSize : 1f); fx.alpha = 1f; fx.outline = 0f; fx.outlineWidth = 34f; fx.tint = Color.white; fx.offset = Vector2.zero; _jitterUntil = -1f; _jittering = false; fx.squash = fx.hold = Vector2.one;
             spriteRenderer.enabled = true;
@@ -109,7 +116,7 @@ namespace Kitchen
 
         protected float TimDx => Tim ? Tim.body.pos.x - body.pos.x : 999f;
         protected float TimDy => Tim ? Tim.body.pos.y - body.pos.y : 999f;
-        protected bool TimAlive => Tim && Tim.state != Player.State.Dead;
+        protected bool TimAlive => Tim && Tim.state != Player.State.Dead && !status.Blind;
 
         protected void FaceTim() { if (Tim && Mathf.Abs(TimDx) > 0.05f) facing = TimDx > 0 ? 1 : -1; }
 
@@ -119,6 +126,11 @@ namespace Kitchen
         {
             if (dt > 0f)
             {
+                status.Tick(dt);
+                float pace = dead ? 1f : status.Pace;
+                if (pace <= 0f) { body.vel.x = 0f; Gravity(dt); Arena.I.Move(body, body.vel * dt); goto drawn; }   // ice: nothing moves but the fall
+                if (stunLeft <= 0f && hitstunLeft <= 0f) dt *= pace;
+                if (InWindup) _windupT += dt;
                 stateT += dt;
                 if (dead) TickDeath(dt);
                 else if (stunLeft > 0f)
@@ -135,8 +147,10 @@ namespace Kitchen
                 }
                 else if (dummy) { body.vel.x = 0f; Gravity(dt); Arena.I.Move(body, body.vel * dt); }
                 else Think(dt);
+                KeepHome();
                 anim.Tick(dt);
             }
+            drawn:
             // the struck body shudders through the hit-stop freeze
             if (GameTime.Frozen && GameTime.RealNow < _jitterUntil)
             {
@@ -153,6 +167,7 @@ namespace Kitchen
             }
             fx.outlineWidth = InWindup && !FedUp && !Committed ? 20f : 34f + (InWindup ? 8f * Mathf.Sin(GameTime.Now * 40f) : 0f);
             fx.facing = facing;
+            fx.baseScale = data.scale * (elite ? EliteSize : 1f) * Swell;
             transform.position = body.pos;
             fx.Tick();
             if (_stars != null && _stars.active) _stars.go.transform.position = (Vector3)(body.pos + new Vector2(0, StarsHeight));
@@ -165,6 +180,15 @@ namespace Kitchen
                 _garnish.transform.rotation = Quaternion.Euler(0f, 0f, 8f * Mathf.Sin(GameTime.Now * 5f));
             }
         }
+
+        /// <summary>It lives in its room: the doorway is as far as it goes.</summary>
+        void KeepHome()
+        {
+            float half = body.size.x * 0.5f;
+            if (zone.width > body.size.x) body.pos.x = Mathf.Clamp(body.pos.x, zone.xMin + half, zone.xMax - half);
+        }
+
+        public static float HpMult = 1f;   // Michelin stars
 
         // the stun stars hang above the silhouette, not inside the toad's mushrooms
         float StarsHeight => data.weight == Weight.Heavy ? body.size.y * 1.75f : body.size.y + 0.25f;
@@ -226,12 +250,16 @@ namespace Kitchen
         {
             if (dead || !Targetable) return HitResult.Ignored;
             // the string bounces off a boiling enemy: waiting the attack out is faster than hammering through it
-            hp -= h.damage * (FedUp && InWindup && h.power < 2 ? 0.4f : 1f);
+            float dealt = h.damage * (FedUp && InWindup && h.power < 2 ? 0.4f : 1f) * status.Shatter();
+            if (h.team == Team.Player) dealt = DishEffects.DamageTo(this, dealt);
+            hp -= dealt;
+            LastDamage = dealt;
+            Damaged?.Invoke(this, dealt);
             fx.Flash(F.impactFlashFrames);
             _jitterUntil = GameTime.RealNow + (Mathf.Max(h.hitstopFrames, 4) + 2) / 60f;
             bool strong = h.power >= 2, calms = h.power >= 3;
             bool stuns = h.stunsHeavy && (calms || !FedUp || strong && InWindup);   // the plop breaks a boiling attack, but only the answer cools the enemy down
-            bool breaks = Armoured ? stuns && (!Committed || strong) : strong || !(FedUp && InWindup) && (!Committed || h.power >= 1);
+            bool breaks = Armoured ? stuns && (!Committed || strong) : strong || !(FedUp && InWindup) && (!Committed || h.power >= 1 || status.Wet);   // a wet one slips out of any attack
             Bounced = !breaks && InWindup;
             bool opened = breaks && !calms && (stuns || InWindup);
             if (hp <= 0f)
@@ -260,7 +288,7 @@ namespace Kitchen
                 // light: flies back along the knock curve, attack interrupted
                 Interrupt();
                 fx.Squash(0.78f, 1.2f);
-                StartKnock(h.dir, h.knockDistance, h.knockTime);
+                StartKnock(h.dir, h.knockDistance * (status.Wet ? 1.6f : 1f), h.knockTime * (status.Wet ? 1.3f : 1f));
                 bool airborne = !body.grounded;
                 if (stuns) { Stun(h.stun); body.vel.y = 4.5f; }
                 else { hitstunLeft = Mathf.Max(hitstunLeft, Mathf.Min(h.stun, 0.8f)); if (h.stunsHeavy) hitstunLeft = 0.35f; Play(data.id + "_hurt"); body.vel.y = 1.5f; }
@@ -274,6 +302,24 @@ namespace Kitchen
             if (CombatLog.Enabled) CombatLog.Add(data.id, "hit hp=" + hp.ToString("0"));
             return HitResult.Hit;
         }
+
+        public float LastDamage { get; private set; }
+        public static event System.Action<Enemy, float> Damaged;   // the HUD's damage numbers (off by default)
+
+        /// <summary>Damage over time: no freeze, no flinch, but it can finish the enemy.</summary>
+        public void Scald(float dmg)
+        {
+            if (dead) return;
+            hp -= dmg; Damaged?.Invoke(this, dmg);
+            fx.Glint(0.06f);
+            if (hp <= 0f) Die(new HitInfo { team = Team.Player, dir = facing == 0 ? 1 : -facing, knockDistance = 0.2f, knockTime = 0.1f });
+        }
+
+        /// <summary>A trap has it by the leg.</summary>
+        public void StunFor(float t) { if (dead) return; Interrupt(); body.vel.x = 0f; stunLeft = 0f; Stun(t); }
+
+        /// <summary>Frozen solid: whatever it was doing is over.</summary>
+        public void Freeze() { if (dead) return; Interrupt(); fx.Flash(2); fx.Squash(0.9f, 1.1f); }
 
         void StartKnock(float dir, float dist, float time) { _knockDir = dir; _knockDist = dist; _knockTime = Mathf.Max(0.01f, time); _knockT = 0f; }
 
@@ -333,6 +379,7 @@ namespace Kitchen
         }
 
         // ------------------------------------------------------------------ death
+        protected virtual bool PopsItself => false;   // its own death sheet draws the cloud
         protected virtual string TossedAnim => data.id + "_hurt";
         protected virtual float PrePopTime => 0f;
         protected virtual string PrePopAnim => null;
@@ -377,8 +424,7 @@ namespace Kitchen
             _popped = true; _deathT = 0f;
             fx.hold = Vector2.one;
             var c = Center;
-            string own = data.id + "_death";
-            var ownAnim = data.id == "truffle-slime" ? lib.Get(own) : null;
+            var ownAnim = PopsItself ? lib.Get(data.id + "_death") : null;
             if (ownAnim) { anim.Play(ownAnim); }
             else
             {
@@ -388,8 +434,10 @@ namespace Kitchen
             Sfx.I?.Play("pop", 1f, x: body.pos.x);
             if (_garnish) _garnish.enabled = false;
             for (int i = 0; i < Portions; i++) Provision.Spawn(c + new Vector2(0, 0.2f));
+            DishEffects.Killed(this);
+            status.Reset();
             Combat.Enemies.Remove(this);
-            RoomDirector.I?.OnEnemyKilled(this);
+            Stage.I?.OnEnemyKilled(this);
             if (CombatLog.Enabled) CombatLog.Add(data.id, "pop");
         }
 
@@ -405,6 +453,7 @@ namespace Kitchen
 
         public void ForceRemove()
         {
+            status.Reset();
             OnInterrupted();
             if (_stars != null && _stars.active) Fx.I?.Release(_stars);
             _stars = null;
@@ -432,14 +481,14 @@ namespace Kitchen
 
         protected void BeginWindup(float seconds)
         {
-            InWindup = true; LastWindupStart = GameTime.Now; LastWindupDuration = seconds; _plannedWindup = seconds;
+            InWindup = true; LastWindupStart = GameTime.Now; LastWindupDuration = seconds; _plannedWindup = seconds; _windupT = 0f;
             if (CombatLog.Enabled) CombatLog.Add(data.id, "windup_start " + seconds.ToString("0.000"));
             Sfx.I?.Play(data.attack.warnSfx, 0.9f, 1f, 0.03f, 1.4f, x: body.pos.x);
             Sfx.I?.Duck(0.2f);
         }
 
-        public float WindupEndsAt => InWindup ? LastWindupStart + _plannedWindup : -1f;
-        float _plannedWindup;
+        public float WindupEndsAt => InWindup ? GameTime.Now + (_plannedWindup - _windupT) / Mathf.Max(0.2f, status.Pace) : -1f;
+        float _plannedWindup, _windupT;
 
         protected void EndWindup(bool interrupted = false)
         {

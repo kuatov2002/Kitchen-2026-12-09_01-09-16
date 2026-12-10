@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Kitchen
 {
     /// <summary>Runs the locked Cellar room: intro corridor, gate lock, waves in a loop, fast restart after death.</summary>
-    public class RoomDirector : MonoBehaviour
+    public class RoomDirector : MonoBehaviour, IStage
     {
         public static RoomDirector I { get; private set; }
 
@@ -38,13 +38,13 @@ namespace Kitchen
 
         void Awake()
         {
-            I = this;
+            I = this; Stage.I = this;
             Pool(slimeTemplate, _slimes, 5);
             Pool(toadTemplate, _toads, 3);
             Pool(moleTemplate, _moles, 4);
         }
 
-        void OnDestroy() { if (I == this) I = null; }
+        void OnDestroy() { if (I == this) I = null; if (ReferenceEquals(Stage.I, this)) Stage.I = null; }
 
         static void Pool<T>(T template, List<T> list, int n) where T : Enemy
         {
@@ -80,6 +80,9 @@ namespace Kitchen
             if (autoWaves) StartWave(0); else phase = Phase.Manual;
         }
 
+        public void OnTimDied() => Restart();
+        public float SniffX(Enemy e, int i) => TruffleX(i);
+        public void MarkLimits(float x0, float x1, out float lo, out float hi) { lo = RoomLayout.RoomMinX; hi = RoomLayout.RoomMaxX; }
         public float TruffleX(int i) => RoomLayout.Truffles[i % RoomLayout.Truffles.Length];
 
         // ------------------------------------------------------------------ gate
@@ -102,7 +105,7 @@ namespace Kitchen
         void Unlock()
         {
             Locked = false;
-            if (_gateSolid != null) { Arena.I.solids.Remove(_gateSolid); _gateSolid = null; }
+            if (_gateSolid != null) { Arena.I.Remove(_gateSolid); _gateSolid = null; }
             if (gateVisual) gateVisual.gameObject.SetActive(false);
         }
 
@@ -186,7 +189,7 @@ namespace Kitchen
 
         /// <summary>Enemies (moles underground too) edge apart instead of merging into one sprite: each body keeps at least
         /// 70% of itself visible. Attacks, windups and hits are left alone.</summary>
-        static void SpreadEnemies(float dt)
+        public static void SpreadEnemies(float dt)
         {
             var all = Combat.Enemies;
             // Tim does not stand inside a toad: nobody can tell which side of it he is on. Rolling through still works
@@ -239,6 +242,7 @@ namespace Kitchen
             };
             if (!e) { Debug.LogError("[Room] no pooled enemy for " + data.id); return null; }
             e.data = data;
+            e.zone = new Rect(RoomLayout.RoomMinX, -1f, RoomLayout.RoomMaxX - RoomLayout.RoomMinX, 16f);
             e.gameObject.SetActive(true);
             e.facing = facing; e.elite = elite;
             e.Init(pos);

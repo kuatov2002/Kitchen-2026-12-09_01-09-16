@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, low-contrast cel-shaded stone pattern that tiles seamlessly in both directions without visible seams or distracting focal points. The muted violet-brown palette matches the approved reference foundation closely.",
+ "frame": "The stone foundation sits naturally beneath the floor at an appropriate scale relative to Tim, keeping low contrast in both color and greyscale so gameplay elements remain clearly readable.",
+ "attempt": 1,
+ "sheet": "tavern_fill_1.png"
+}

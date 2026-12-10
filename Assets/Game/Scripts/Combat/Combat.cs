@@ -14,12 +14,42 @@ namespace Kitchen
         HitResult TakeHit(in HitInfo hit);
     }
 
+    /// <summary>Whoever runs the place Tim is in: the prototype's locked room, a biome, the tavern.</summary>
+    public interface IStage
+    {
+        void Tick(float dt);
+        void OnEnemyKilled(Enemy e);
+        /// <summary>Called every frame once the death pose has been held.</summary>
+        void OnTimDied();
+        /// <summary>Where a wandering slime goes to sniff next.</summary>
+        float SniffX(Enemy e, int i);
+        /// <summary>How far a danger mark that starts between x0 and x1 may reach (the walls of the room).</summary>
+        void MarkLimits(float x0, float x1, out float lo, out float hi);
+        /// <summary>A swing or plop through the furniture: jars, cracked walls. True when something was struck.</summary>
+        bool Struck(Rect hitbox, AttackData a, int dir) => false;
+        /// <summary>B beside a campfire, a chest, a guest. True when the press was used, so it does not roll.</summary>
+        bool Interact(Player p) => false;
+    }
+
+    public static class Stage { public static IStage I; }
+
     /// <summary>Registry of combatants and the shared impact feedback (hit-stop, sparks, shake, rumble, sound).</summary>
     public static class Combat
     {
         public static readonly List<Enemy> Enemies = new();   // alive and hittable
         public static readonly List<Enemy> Ticking = new();   // active objects (alive + dying)
         public static Player Player;
+
+        /// <summary>Enemies of the fight Tim is in: awake and on his screen.</summary>
+        public static int Near
+        {
+            get
+            {
+                int n = 0;
+                foreach (var e in Enemies) if (!e.dead && !e.asleep && (!Player || Mathf.Abs(e.body.pos.x - Player.body.pos.x) < 15f && Mathf.Abs(e.body.pos.y - Player.body.pos.y) < 9f)) n++;
+                return n;
+            }
+        }
 
         /// <summary>Attack token: an enemy may start a windup only if its strike would not land within
         /// <paramref name="spacing"/> seconds of another enemy's pending strike, so mixed waves stay readable.</summary>
@@ -51,7 +81,7 @@ namespace Kitchen
         {
             var feel = FeelSettings.I;
             int frames = atk.hitstopFrames;
-            if (r == HitResult.Killed) frames += Enemies.Count == 0 ? feel.killExtraHitstopFrames : feel.killExtraHitstopFramesBusy;
+            if (r == HitResult.Killed) frames += Near == 0 ? feel.killExtraHitstopFrames : feel.killExtraHitstopFramesBusy;
             if (r == HitResult.Killed && target && target.data.weight == Weight.Heavy) frames = Mathf.Max(frames, feel.heavyKillMinHitstopFrames);
             TimeManager.I?.HitStop(frames);
             if (Fx.I)

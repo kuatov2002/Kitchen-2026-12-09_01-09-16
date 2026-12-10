@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Warm amber tones, colored outline, and crisp highlights match the play layer style and read clearly at game scale.",
+ "frame": "Both puddles sit cleanly on the floor at accurate scale against Tim while keeping good contrast in color and greyscale.",
+ "attempt": 1,
+ "sheet": "puddles_1.png"
+}

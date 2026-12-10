@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Appetizing grilled steak with clear grill marks, peppercorns, chili, sizzling pan oil, and cream steam wisps that match the reference style and dark brown outlines.",
+ "frame": "All three dish icons sit cleanly inside the recipe cards at the proper scale relative to Tim, with strong contrast and readability in both colour and greyscale.",
+ "attempt": 4,
+ "sheet": "dishes_4.png"
+}

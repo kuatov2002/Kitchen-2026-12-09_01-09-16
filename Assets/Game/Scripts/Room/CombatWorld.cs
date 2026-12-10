@@ -38,11 +38,14 @@ namespace Kitchen
 #else
             QualitySettings.vSyncCount = 0;
 #endif
-            RoomLayout.Build(Arena.I ? Arena.I : FindFirstObjectByType<Arena>());
+            Patch.ResetStatics(); Patch.material = spriteMaterial; Patch.root = transform;
+            Utensils.ResetStatics(); Utensils.material = spriteMaterial; Utensils.root = transform;
+            if (director) RoomLayout.Build(Arena.I ? Arena.I : FindFirstObjectByType<Arena>());
         }
 
         void Start()
         {
+            if (!director) return;      // the whole game: Game runs the place
             Sfx.I?.Ambient("ambient_cellar", 0.55f);
             if (!BotHooks.SuppressAutoStart) director.Begin();
         }
@@ -51,16 +54,20 @@ namespace Kitchen
 
         void Update()
         {
+            if (!director && Stage.I == null) return;   // the title, or a place being changed
             float dt = GameTime.Delta;
             tim.Tick(dt);
             for (int i = Combat.Ticking.Count - 1; i >= 0; i--)
             {
                 if (i >= Combat.Ticking.Count) continue;
-                Combat.Ticking[i].Tick(dt);
+                if (!Combat.Ticking[i].asleep) Combat.Ticking[i].Tick(dt);
             }
             Projectile.TickAll(dt);
             Provision.TickAll(dt);
-            director.Tick(dt);
+            Patch.TickAll(dt);
+            Utensils.TickAll(dt);
+            DishEffects.Tick(dt);
+            Stage.I?.Tick(dt);
         }
     }
 

@@ -1,0 +1,192 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Kitchen
+{
+    /// <summary>Tim's two slots and the gadgets standing in the world.</summary>
+    public static class Utensils
+    {
+        public static readonly float[] Ready = new float[2];       // game time when the slot is ready again
+        static readonly List<Gadget> Active = new();
+        static readonly Stack<Gadget> Free = new();
+        public static Transform root;
+        public static Material material;
+        public static int Used;
+
+        public static void Reset() { Ready[0] = Ready[1] = -1f; ClearAll(); }
+        public static void ResetStatics() { Active.Clear(); Free.Clear(); Ready[0] = Ready[1] = -1f; Used = 0; }
+        public static void ClearAll() { foreach (var g in Active) { g.Hide(); Free.Push(g); } Active.Clear(); }
+
+        public static float Cooldown(int slot)
+        {
+            var u = In(slot);
+            return u == null ? 0f : Mathf.Clamp01((Ready[slot] - GameTime.Now) / u.cooldown);
+        }
+
+        public static UtensilData In(int slot)
+        {
+            var r = Game.Run;
+            return r == null || string.IsNullOrEmpty(r.utensils[slot]) ? null : Content.Utensil(r.utensils[slot]);
+        }
+
+        public static bool Any => Game.Run != null && (Game.Run.utensils[0] != "" || Game.Run.utensils[1] != "");
+
+        /// <summary>Uses a slot. False when it is empty or still cooling down (the HUD shakes the icon then).</summary>
+        public static bool Use(int slot, Player p)
+        {
+            var u = In(slot);
+            if (u == null || GameTime.Now < Ready[slot]) return false;
+            Ready[slot] = GameTime.Now + u.cooldown;
+            Used++;
+            var g = Free.Count > 0 ? Free.Pop() : new Gadget();
+            g.Start(u, p);
+            Active.Add(g);
+            Telemetry.Log("utensil", u.id);
+            return true;
+        }
+
+        public static void TickAll(float dt)
+        {
+            if (dt <= 0f) return;
+            for (int i = Active.Count - 1; i >= 0; i--)
+            {
+                if (i >= Active.Count) continue;
+                var g = Active[i];
+                g.Tick(dt);
+                if (!g.done) continue;
+                g.Hide(); Active.RemoveAt(i); Free.Push(g);
+            }
+        }
+
+        public static void Blast(Vector2 at, float radius, float damage, float stun, int power, System.Action<Enemy> then = null, float knock = 1.2f)
+        {
+            for (int i = Combat.Enemies.Count - 1; i >= 0; i--)
+            {
+                if (i >= Combat.Enemies.Count) continue;
+                var e = Combat.Enemies[i];
+                if (e.dead || !e.Targetable) continue;
+                var c = e.Hurtbox; float dx = Mathf.Max(c.xMin - at.x, 0f, at.x - c.xMax), dy = Mathf.Max(c.yMin - at.y, 0f, at.y - c.yMax);
+                if (dx * dx + dy * dy > radius * radius) continue;
+                if (damage > 0f) e.TakeHit(new HitInfo { team = Team.Player, damage = damage, point = e.Center, dir = e.Center.x >= at.x ? 1 : -1, knockDistance = knock, knockTime = 0.22f, stun = stun, stunsHeavy = power >= 2, power = power, hitstopFrames = 4, source = "utensil" });
+                if (!e.dead) then?.Invoke(e);
+            }
+        }
+
+        class Gadget
+        {
+            UtensilData _u; GameObject _go; SpriteRenderer _sr; SpriteFx _fx;
+            Vector2 _pos, _vel; int _dir; float _t, _next; bool _armed; int _stage;
+            public bool done;
+
+            public void Start(UtensilData u, Player p)
+            {
+                if (_go == null)
+                {
+                    _go = new GameObject("gadget");
+                    if (root) _go.transform.SetParent(root, false);
+                    var child = new GameObject("sprite"); child.transform.SetParent(_go.transform, false);
+                    _sr = child.AddComponent<SpriteRenderer>(); _sr.sharedMaterial = material; _sr.sortingOrder = 15;
+                    _fx = new SpriteFx(_sr);
+                }
+                _u = u; _dir = p.facing; _t = 0f; _next = 0f; done = false; _armed = false; _stage = 0;
+                _pos = p.body.pos + new Vector2(_dir * 0.7f, 0.7f);
+                _vel = new Vector2(_dir * 6f, 4.5f);
+                _sr.sprite = Content.Spr("gadget_" + u.id) ?? u.icon;
+                _fx.baseScale = 1f; _fx.facing = _dir; _fx.alpha = 1f; _fx.tint = Color.white; _fx.hold = _fx.squash = Vector2.one; _fx.offset = Vector2.zero;
+                _go.SetActive(true);
+                Sfx.I?.Play("swing", 0.6f, 1.2f);
+                p.fx.Squash(1.1f, 0.92f);
+            }
+
+            public void Hide() { if (_go) _go.SetActive(false); }
+
+            /// <summary>Flies in a short arc, lands, then does its work where it stands.</summary>
+            public void Tick(float dt)
+            {
+                _t += dt;
+                if (!_armed)
+                {
+                    _vel.y -= 30f * dt;
+                    var from = _pos;
+                    _pos += _vel * dt;
+                    if (Arena.I.Blocked(_pos + new Vector2(_dir * 0.25f, 0.3f))) { _pos.x = from.x; _vel.x = 0f; }
+                    var s = Arena.I.SurfaceBelow(_pos.x, from.y + 0.05f);
+                    if (s != null && _pos.y <= s.Top && _vel.y < 0f)
+                    {
+                        _pos.y = s.Top; _armed = true; _t = 0f;
+                        _fx.Squash(1.35f, 0.65f);
+                        Sfx.I?.Play("land", 0.6f, 1.3f, x: _pos.x);
+                        Fx.I?.Spawn("vfx_dust", _pos, 0, 0.7f, _dir, 18);
+                        DishEffects.UtensilUsed(_pos);
+                    }
+                    if (_t > 3f) done = true;
+                }
+                else Work();
+                _go.transform.position = _pos;
+                _fx.Tick();
+            }
+
+            Vector2 Mid => _pos + new Vector2(0f, 0.5f);
+
+            void Work()
+            {
+                switch (_u.id)
+                {
+                    case "mousetrap": Mousetrap(); break;
+                    case "pressure_cooker": PressureCooker(); break;
+                    case "toaster": Toaster(); break;
+                    default: done = true; break;
+                }
+            }
+
+            void Mousetrap()
+            {
+                if (_stage == 1) { if (_t > _u.time + 0.2f) done = true; return; }
+                if (_t > 12f) { done = true; return; }
+                foreach (var e in Combat.Enemies)
+                {
+                    if (e.dead || !e.Targetable || !new Rect(_pos.x - 0.5f, _pos.y - 0.1f, 1f, 0.7f).Overlaps(e.Hurtbox)) continue;
+                    _stage = 1; _t = 0f;
+                    _sr.sprite = Content.Spr("gadget_mousetrap_shut") ?? _sr.sprite;
+                    _fx.Squash(0.7f, 1.5f);
+                    Sfx.I?.Play("trap_snap", 1f, x: _pos.x);
+                    Fx.I?.Shake(0.2f, Vector2.down); TimeManager.I?.HitStop(4);
+                    e.TakeHit(new HitInfo { team = Team.Player, damage = _u.damage, point = Mid, dir = e.Center.x >= _pos.x ? 1 : -1, knockDistance = 0.02f, knockTime = 0.05f, stun = _u.time, stunsHeavy = true, power = 2, hitstopFrames = 4, source = "utensil" });
+                    if (!e.dead) e.StunFor(_u.time);
+                    return;
+                }
+            }
+
+            void PressureCooker()
+            {
+                float k = Mathf.Clamp01(_t / _u.time);
+                _fx.hold = Vector2.one * (1f + 0.3f * k);
+                _fx.offset = new Vector2(Mathf.Sin(_t * 90f) * 0.05f * k, 0f);
+                if (_stage == 0) { _stage = 1; Sfx.I?.Play("cooker_whistle", 0.8f, x: _pos.x); }
+                if (_t >= _next) { _next = _t + 0.12f; Fx.I?.Spawn("vfx_dust", _pos + new Vector2(Random.Range(-0.2f, 0.2f), 0.9f), 0, 0.5f, 1, 42); }
+                if (_t < _u.time) return;
+                done = true; _fx.hold = Vector2.one; _fx.offset = Vector2.zero;
+                Fx.I?.Spawn("vfx_pop-cloud", Mid, 0, 1.9f, 1, 42);
+                for (int i = 0; i < 5; i++) Fx.I?.Spawn("vfx_impact", Mid + Random.insideUnitCircle * 1.3f, Random.Range(0f, 360f), 0.9f, 1, 45);
+                Fx.I?.Shake(0.8f, Vector2.up); Fx.I?.Rumble(0.6f, 0.9f, 0.2f);
+                Sfx.I?.Play("cooker_boom", 1f, x: _pos.x);
+                TimeManager.I?.HitStop(6);
+                Blast(Mid, 2.8f, _u.damage, 0.8f, 2);
+            }
+
+            void Toaster()
+            {
+                if (_t >= _u.time) { done = true; Fx.I?.Spawn("vfx_pop-cloud", Mid, 0, 0.6f, 1, 42); Sfx.I?.Play("pop", 0.5f, x: _pos.x); return; }
+                if (_t < _next) return;
+                Enemy best = null; float bd = 9f;
+                foreach (var e in Combat.Enemies) { if (e.dead || !e.Targetable) continue; float d = Vector2.Distance(e.Center, Mid); if (d < bd && Mathf.Abs(e.Center.y - Mid.y) < 3.2f) { bd = d; best = e; } }
+                if (!best) { _next = _t + 0.1f; return; }
+                _next = _t + 0.55f;
+                _dir = best.Center.x >= _pos.x ? 1 : -1; _fx.facing = _dir;
+                _fx.Squash(1.2f, 0.75f);
+                Sfx.I?.Play("toaster", 0.7f, x: _pos.x);
+                Projectile.Shoot(Mid + new Vector2(0f, 0.35f), (best.Center - Mid - new Vector2(0f, 0.35f)).normalized * 15f, _u.damage, Content.Spr("toast"), 0.8f);
+            }
+        }
+    }
+}

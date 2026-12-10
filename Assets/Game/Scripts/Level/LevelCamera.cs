@@ -1,0 +1,71 @@
+using Unity.Cinemachine;
+using UnityEngine;
+
+namespace Kitchen
+{
+    /// <summary>One camera for biomes and the tavern: follows Tim with look-ahead and the ground he stands on, stays inside the room
+    /// he is in (a small room stands still), holds a locked arena whole, leans in at a campfire. Shake comes only from Impulse.</summary>
+    [DefaultExecutionOrder(50)]
+    public class LevelCamera : MonoBehaviour
+    {
+        public static LevelCamera I { get; private set; }
+        public CinemachineCamera cam;
+        public Player tim;
+        public float lookAhead = 2.2f, lookAheadDamping = 4f, heightOffset = 2.2f;
+        public const float Size = 7.3f;
+
+        public Rect frame = new(-1000f, -1000f, 2000f, 2000f);   // what may be shown
+        public bool still;                                       // a locked arena: the whole frame, no following
+        public float wantSize = Size;
+        public Transform closeUp;                                // a campfire's meal: lean in to this
+        float _ahead, _groundY, _size = Size;
+        Vector2 _pos;
+
+        void Awake() { I = this; }
+        void OnDestroy() { if (I == this) I = null; }
+
+        public void Cut()
+        {
+            if (!tim) return;
+            _ahead = tim.facing * lookAhead; _groundY = tim.body.pos.y; _size = wantSize;
+            _pos = Target();
+            Apply();
+            cam.PreviousStateIsValid = false;
+            var brain = Camera.main ? Camera.main.GetComponent<CinemachineBrain>() : null;
+            if (brain) { brain.ResetState(); brain.transform.position = new Vector3(_pos.x, _pos.y, brain.transform.position.z); }
+        }
+
+        float Aspect => Camera.main ? Camera.main.aspect : 16f / 9f;
+
+        Vector2 Target()
+        {
+            float hy = _size, hx = _size * Aspect;
+            if (closeUp) return (Vector2)closeUp.position + new Vector2(0f, 1.6f);
+            if (still) return frame.center;
+            var p = new Vector2(tim.body.pos.x + _ahead, _groundY + heightOffset);
+            // a frame smaller than the screen is centred, a larger one scrolls to its edges
+            p.x = frame.width <= hx * 2f ? frame.center.x : Mathf.Clamp(p.x, frame.xMin + hx, frame.xMax - hx);
+            p.y = frame.height <= hy * 2f ? frame.center.y : Mathf.Clamp(p.y, frame.yMin + hy, frame.yMax - hy);
+            return p;
+        }
+
+        void LateUpdate()
+        {
+            if (!tim) return;
+            float dt = GameTime.RealDelta;
+            _ahead = Mathf.Lerp(_ahead, tim.facing * lookAhead, 1f - Mathf.Exp(-lookAheadDamping * dt));
+            float y = tim.body.pos.y;
+            if (tim.Grounded || y < _groundY) _groundY = Mathf.Lerp(_groundY, y, 1f - Mathf.Exp((y < _groundY ? -9f : -6f) * dt));
+            float want = closeUp ? wantSize * 0.72f : still ? Mathf.Max(frame.height * 0.5f, frame.width * 0.5f / Aspect) : wantSize;
+            _size = Mathf.Lerp(_size, want, 1f - Mathf.Exp(-4f * dt));
+            _pos = Vector2.Lerp(_pos, Target(), 1f - Mathf.Exp(-(closeUp ? 5f : 6.5f) * dt));
+            Apply();
+        }
+
+        void Apply()
+        {
+            var lens = cam.Lens; lens.OrthographicSize = _size; cam.Lens = lens;
+            cam.transform.position = new Vector3(_pos.x, _pos.y, -10f);
+        }
+    }
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Rich wine and plum tones, dark colored outlines, and crisp glossy highlights match the approved jar references and read clearly at game size.",
+ "frame": "Both items sit at the proper scale next to Tim and remain clearly readable against the dark background and floor hazard bar in both colour and greyscale.",
+ "attempt": 2,
+ "sheet": "jars_2.png"
+}

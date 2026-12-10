@@ -30,7 +30,7 @@ namespace Kitchen
 
         public static void Build(Arena a)
         {
-            a.solids.Clear();
+            a.Clear();
             a.bounds = Bounds;
             a.Add(Floor, false, true, "floor");
             a.Add(CorridorCeiling, false, false, "corridor_ceiling");

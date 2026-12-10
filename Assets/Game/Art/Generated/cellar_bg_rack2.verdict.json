@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean lineless flat shapes in the correct muted dusty-plum, dull olive, and ochre palette with strict side-view perspective and low internal contrast.",
+ "frame": "The low rack sits comfortably behind Tim at an accurate scale, keeping the character silhouette clearly readable in both colour and greyscale.",
+ "attempt": 5,
+ "sheet": "bg_racks_5.png"
+}

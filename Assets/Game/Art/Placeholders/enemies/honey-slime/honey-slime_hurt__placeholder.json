@@ -1,0 +1,23 @@
+{
+ "name": "honey-slime_hurt",
+ "frame_ms": [
+  100
+ ],
+ "fps": 10,
+ "loop": false,
+ "hit_frame": null,
+ "cell_size": [
+  624,
+  624
+ ],
+ "sheet": "honey-slime_hurt_sheet__placeholder.png",
+ "sheet_layout": "1 row, Grid by Cell Size",
+ "pivot": {
+  "x_px": 312.0,
+  "y_px_from_top": 600,
+  "x_norm": 0.5,
+  "y_norm_from_bottom": 0.0385
+ },
+ "world_scale": 1.0,
+ "placeholder": true
+}

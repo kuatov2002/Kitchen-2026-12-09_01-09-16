@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the prompt description, warm palette, dark brown outlines, and cel-shaded style accurately while reading clearly at game size.",
+ "frame": "The mimic scales well alongside Tim and maintains clear silhouette readability in both color and greyscale.",
+ "attempt": 2,
+ "sheet": "mimic_2.png"
+}

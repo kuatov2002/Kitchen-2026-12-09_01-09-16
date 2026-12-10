@@ -1,12 +1,15 @@
 """Game copies and sessions for a playtest round. The players are Claude Code subagents
 (.claude/agents/playtest-<persona>.md: only the `playtest` MCP tools, no CLAUDE.md), started by the organiser's
-Claude Code session with the prompt "Твоя игровая сессия: <round>-<persona>. Начинай."
+Claude Code session with the player's task and the session id.
 
-  python Tools/playtest/launch.py start --round round-2 --seed 201     # copies + sessions, then returns
-  python Tools/playtest/launch.py close --round round-2                # finishes what is left, muxes the videos
+  python Tools/playtest/launch.py start --round slice/round-1 --plan Recordings/game/slice/round-1.json
+  python Tools/playtest/launch.py close --round slice/round-1        # finishes what is left, muxes the videos
 
-`start` copies the build into the round's folder first, so the round's sessions stay replayable after rebuilds."""
+The plan: {"novice": {"turns": 900, "save": ""}, "career": {"turns": 1200, "save": "Recordings/game/saves/after-3-runs"}, …}.
+`save` is a folder with an ordinary save of the game (a slice); empty means a new game. The session id is
+"<round with a dash>-<persona>". `start` copies the build into the round's folder first, so sessions stay replayable."""
 import argparse
+import json
 import os
 import shutil
 import sys
@@ -14,30 +17,32 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 import stand  # noqa: E402
 
+GAME = os.path.join(stand.ROOT, "Recordings", "game")
 # reaction (ms), shortest turn (ms)
 PERSONAS = {
-    "novice": (350, 250),
-    "master": (170, 100),
-    "cautious": (250, 150),
-    "masher": (220, 150),
-    "breaker": (250, 100),
-    "assist": (350, 250),
+    "novice": (350, 250), "master": (170, 100), "cautious": (250, 150), "masher": (220, 150), "breaker": (250, 100),
+    "assist": (350, 250), "career": (250, 150), "explorer": (300, 200), "host": (350, 250), "theorist": (250, 150),
 }
 
 
-def start_session(round_name, persona, port, seed, max_turns, max_waves):
-    sid = f"{round_name}-{persona}"
-    d = os.path.join(stand.REC, round_name, persona)
+def sid_of(round_name, persona):
+    return round_name.replace("/", "-") + "-" + persona
+
+
+def start_session(round_name, persona, port, seed, turns, save):
+    sid = sid_of(round_name, persona)
+    d = os.path.join(GAME, *round_name.split("/"), persona)
     if os.path.exists(d):
         shutil.rmtree(d)
     os.makedirs(d)
-    proc = stand.launch_copy(d, port, seed, exe=stand.round_exe(d))
+    extra = ("-playtestSave", os.path.abspath(os.path.join(stand.ROOT, save))) if save else ()
+    proc = stand.launch_copy(d, port, seed, extra=extra, exe=stand.round_exe(d))
     reaction, min_turn = PERSONAS[persona]
     reg = stand.registry()
     reg[sid] = {"dir": d, "port": port, "seed": seed, "persona": persona, "reaction_ms": reaction,
-                "min_turn_ms": min_turn, "max_turns": max_turns, "max_waves": max_waves, "pid": proc.pid}
+                "min_turn_ms": min_turn, "max_turns": turns, "save": save, "pid": proc.pid}
     stand.save_registry(reg)
-    stand.send(port, {"cmd": "look"}, timeout=120)   # waits until the copy listens
+    stand.send(port, {"cmd": "look"}, timeout=180)   # waits until the copy listens
     return sid
 
 
@@ -63,26 +68,36 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["start", "close"])
     ap.add_argument("--round", required=True)
-    ap.add_argument("--personas", default=",".join(PERSONAS))
-    ap.add_argument("--max-turns", type=int, default=300)
-    ap.add_argument("--max-waves", type=int, default=99)
+    ap.add_argument("--plan")
+    ap.add_argument("--only", default="")
     ap.add_argument("--base-port", type=int, default=9201)
     ap.add_argument("--seed", type=int, default=100)
     a = ap.parse_args()
-    personas = [p.strip() for p in a.personas.split(",") if p.strip()]
-    free = shutil.disk_usage(stand.REC).free / 2**30
-    if a.cmd == "start" and free < 3:
-        raise SystemExit(f"на диске {free:.1f} ГБ, раунду нужно 3: при полном диске игры встают посреди хода")
+    rd = os.path.join(GAME, *a.round.split("/"))
+    plan_path = a.plan or os.path.join(rd, "plan.json")
+    with open(plan_path, encoding="utf-8") as f:
+        plan = json.load(f)
+    only = [p for p in a.only.split(",") if p]
     if a.cmd == "close":
-        for p in personas:
-            st = close_session(f"{a.round}-{p}")
-            print(f"{a.round}-{p}: turns {st.get('turns')}, {st.get('over') or 'not over'}", flush=True)
+        for p in plan:
+            if only and p not in only:
+                continue
+            st = close_session(sid_of(a.round, p))
+            print(f"{sid_of(a.round, p)}: turns {st.get('turns')}, {st.get('over') or 'not over'}", flush=True)
         return
-    bd = os.path.join(stand.REC, a.round, "build")
+    free = shutil.disk_usage(stand.ROOT).free / 2**30
+    if free < 8:
+        raise SystemExit(f"на диске {free:.1f} ГБ, раунду нужно 8: при полном диске игры встают посреди хода")
+    os.makedirs(rd, exist_ok=True)
+    if os.path.abspath(plan_path) != os.path.abspath(os.path.join(rd, "plan.json")):
+        shutil.copy(plan_path, os.path.join(rd, "plan.json"))
+    bd = os.path.join(rd, "build")
     if not os.path.exists(bd):
         shutil.copytree(os.path.dirname(stand.EXE), bd, ignore=shutil.ignore_patterns("*DoNotShip*"))
-    for i, p in enumerate(personas):
-        sid = start_session(a.round, p, a.base_port + i, a.seed + i, a.max_turns, a.max_waves)
+    for i, (p, o) in enumerate(plan.items()):
+        if only and p not in only:
+            continue
+        sid = start_session(a.round, p, a.base_port + i, a.seed + i, o.get("turns", 600), o.get("save", ""))
         print("started", sid, "port", a.base_port + i, flush=True)
 
 

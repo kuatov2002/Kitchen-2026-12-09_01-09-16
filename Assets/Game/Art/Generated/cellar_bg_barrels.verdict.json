@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean lineless silhouette and muted violet-brown to dull ochre palette match the cellar background rules and read clearly as barrels and sacks. The front ochre sack is slightly light in greyscale, but low internal contrast keeps it cleanly behind the outlined foreground characters.",
+ "frame": "The barrel pile sits at a believable scale behind Tim, blending naturally with the other cellar background props while leaving the characters and magenta danger bar clearly readable in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "bg_racks_1.png"
+}

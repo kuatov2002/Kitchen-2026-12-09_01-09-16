@@ -1,0 +1,11 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Crisp white tintable border with subtle cel shading at the bottom edge, dark brown outlines, and a plain pale cream center that matches the spec and references.",
+ "frame": "Both UI elements scale accurately, tint cleanly, and stand out clearly against the dimmed dungeon background in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "frames_1.png",
+ "cut_from": "ui_card"
+}

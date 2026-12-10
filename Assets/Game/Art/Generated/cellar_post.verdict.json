@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, readable vertical wood post that matches the exact specification, tiles seamlessly without visible joints, and uses the proper warm palette and dark brown outlines.",
+ "frame": "The wooden posts integrate naturally with the existing horizontal beam and play-layer palette while maintaining clear contrast against the background and characters in both colour and greyscale.",
+ "attempt": 4,
+ "sheet": "uprights_4.png"
+}

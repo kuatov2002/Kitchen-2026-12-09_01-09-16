@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Warm amber palette, colored outline, and cel highlights match the style guide and read clearly as an appetizing honey blob at game size.",
+ "frame": "The honey gob sits at the right scale relative to Tim and reads well against the dark background in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "jars_1.png"
+}

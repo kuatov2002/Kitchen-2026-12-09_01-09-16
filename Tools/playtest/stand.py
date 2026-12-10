@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 REC = os.path.join(ROOT, "Recordings", "playtest")
 REGISTRY = os.path.join(REC, "sessions.json")
-EXE = os.path.join(ROOT, "Builds", "Playtest", "KitchenCombat.exe")
+EXE = os.path.join(ROOT, "Builds", "Playtest", "Kitchen.exe")
 SYNTH = os.path.join(ROOT, "Assets", "Game", "Audio", "Synth")
 FPS = 60
 
@@ -80,6 +80,35 @@ SOUNDS = {
     "ui_click": "щелчок меню",
     "ui_open": "звук открытия меню",
     "ui_close": "звук закрытия меню",
+    "burn": "«фух», что-то занялось огнём",
+    "bubble": "бульканье пузырьков",
+    "ferment_pop": "пенный хлопок с бульканьем, как пробка из бутылки кваса",
+    "freeze": "хрустальный звон, что-то замёрзло",
+    "shatter": "лёд рассыпался со звоном",
+    "fire_breath": "гудящий выдох пламени",
+    "trap_snap": "резкий щелчок капкана",
+    "cooker_whistle": "нарастающий свист скороварки",
+    "cooker_boom": "взрыв с металлическим гулом",
+    "toaster": "«дзынь» тостера",
+    "spit": "смачный плевок",
+    "jar_break": "банка разбилась, что-то липкое шлёпнулось",
+    "wall_crack": "треск камня",
+    "wall_fall": "грохот осыпающейся кладки",
+    "chest_open": "скрип крышки и радостный аккорд",
+    "curse": "нехорошее урчание в животе",
+    "goods_get": "четыре звонкие ноты вверх, находка",
+    "gadget_get": "металлический звяк и две ноты вверх",
+    "gadget_ready": "тихое короткое «динь»",
+    "spice_shake": "потрясли баночку специй",
+    "fire_open": "треск костра и две тёплые ноты",
+    "sizzle": "аппетитное шкварчание и мажорный аккорд",
+    "coin_pay": "звякнули монетки",
+    "ui_refuse": "глухое «не-а»",
+    "map_open": "шорох разворачиваемой бумаги",
+    "lift": "скрип и стук лифта",
+    "lift_spit": "лифт загудел и выплюнул что-то с хлопком",
+    "upgrade": "пять нот вверх, торжественно",
+    "voice_mimic": "хриплая скороговорка",
 }
 
 
@@ -146,7 +175,7 @@ def send(port, cmd, timeout=600):
 
 def round_exe(session_dir):
     """The build a session was played with: each round keeps its own copy (sessions stay replayable after a rebuild)."""
-    exe = os.path.join(os.path.dirname(session_dir), "build", "KitchenCombat.exe")
+    exe = os.path.join(os.path.dirname(session_dir), "build", "Kitchen.exe")
     return exe if os.path.exists(exe) else EXE
 
 
@@ -186,7 +215,7 @@ def plan_to_step(plan, reaction_ms, min_turn_ms, held):
         look = float(look)
     except (TypeError, ValueError):
         look = min_turn_ms
-    look = max(min_turn_ms, min(1000.0, look))
+    look = max(min_turn_ms, min(5000.0, look))
     frames = max(1, ms2f(look))
     ev = []
     held = set(held)
@@ -367,7 +396,7 @@ def observation_text(obs, turns_left, extra=()):
     elif shots:
         lines.append("Картинка: последний кадр (" + tsec(shots[-1]["f"]) + ").")
     snd = describe_sounds(obs.get("sounds", []))
-    lines.append("Звуки за ход: " + ("; ".join(snd) if snd else "тишина, только фоновый гул подвала") + ".")
+    lines.append("Звуки за ход: " + ("; ".join(snd) if snd else "тишина, только фоновый гул") + ".")
     rum = describe_rumble(obs.get("rumble", []))
     lines.append("Вибрация геймпада: " + ("; ".join(rum) if rum else "нет") + ".")
     lines.extend(extra)
