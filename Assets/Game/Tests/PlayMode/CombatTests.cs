@@ -1118,6 +1118,7 @@ public class CombatTests : InputTestFixture
         for (int i = 0; i < 400 && Tim.hp >= hp && !e.dead; i++) { if (i % 10 == 0) Down(_pad.buttonWest); if (i % 10 == 5) Up(_pad.buttonWest); yield return null; }
         Up(_pad.buttonWest);
         Assert.Less(Tim.hp, hp, "the toad got its answer in");
+        Assert.Greater(e.hp, 18f, "and hammering through the steam did not pay");
     }
 
     /// <summary>Playtest round 6: the slime hurt Tim on its way over him, far from the mark it was leaping to.</summary>
@@ -1132,6 +1133,25 @@ public class CombatTests : InputTestFixture
         float hp = Tim.hp;
         for (int i = 0; i < 120 && e.stateName != "punish"; i++) yield return null;
         Assert.AreEqual(hp, Tim.hp);
+    }
+
+    /// <summary>Playtest round 7: plop, string, plop, string: the toad never got up. Now only the answer cools an enemy down.</summary>
+    [UnityTest]
+    public IEnumerator FedUp_ThePlopBreaksTheAttackButOnlyTheAnswerCalms([Values(2, 3)] int power)
+    {
+        yield return Boot();
+        Dir.ManualMode(new Vector2(-1f, 0f));
+        Tim.SetInvulnUntil(999f);
+        var e = Dir.Spawn(DataBy(1), new Vector2(1.2f, 0f), -1);
+        e.hp = 9999f;
+        HitInfo Hit(int p) => new() { team = Team.Player, damage = 1f, dir = 1f, point = e.Center, stun = 0.5f, knockTime = 0.1f, power = p, stunsHeavy = true };
+        e.TakeHit(Hit(1));
+        Assert.IsTrue(e.FedUp);
+        for (int i = 0; i < 200 && !e.InWindup; i++) yield return null;
+        e.TakeHit(Hit(power));
+        yield return null;
+        Assert.IsFalse(e.InWindup, "either one breaks the attack");
+        Assert.AreEqual(power == 2, e.FedUp);
     }
 
     [UnityTest]

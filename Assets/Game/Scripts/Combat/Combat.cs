@@ -59,7 +59,10 @@ namespace Kitchen
                 float rot = (dir > 0 ? 0f : 180f) + Random.Range(-feel.sparkRotJitter, feel.sparkRotJitter);
                 float sc = feel.sparkScale * (atk.stunsHeavy ? 1.3f : 1f) * (r == HitResult.Killed ? 1.15f : 1f)
                            * (1f + Random.Range(-feel.sparkScaleJitter, feel.sparkScaleJitter));
-                var spark = Fx.I.Spawn("vfx_impact", point, rot, sc, Random.value < 0.5f ? 1 : -1, 45);
+                // a hit that changes nothing must not look like one that does: a grey puff flung back at Tim instead of the golden burst
+                bool bounced = r == HitResult.Hit && target && target.Bounced;
+                if (bounced) Fx.I.Spawn("vfx_dust", point + new Vector2(-dir * 0.15f, 0f), 0f, 1f, -dir, 45);
+                var spark = bounced ? null : Fx.I.Spawn("vfx_impact", point, rot, sc, Random.value < 0.5f ? 1 : -1, 45);
                 if (spark != null) spark.unscaled = true;   // the burst plays through the hit-stop freeze
                 bool heavyTarget = target && target.data.weight == Weight.Heavy;
                 Fx.I.Shake(atk.shake * (r == HitResult.Killed ? 1.3f : 1f) * (heavyTarget ? 1.15f : 1f), new Vector2(dir * 0.8f, -0.2f));
@@ -67,7 +70,7 @@ namespace Kitchen
             }
             if (Sfx.I)
             {
-                Sfx.I.Play(atk.hitSfx, 0.95f * Sfx.I.DuckMult, 1f, -1f, 1.35f);
+                Sfx.I.Play(atk.hitSfx, (target && target.Bounced && r == HitResult.Hit ? 0.4f : 0.95f) * Sfx.I.DuckMult, 1f, -1f, 1.35f);
                 if (atk.stunsHeavy || r == HitResult.Killed) Sfx.I.Play("sub_thud", 0.9f);
                 Sfx.I.Play(target && target.data.weight == Weight.Heavy ? "body_thud_heavy" : atk.bodySfx, 0.85f);
             }

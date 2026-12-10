@@ -82,6 +82,7 @@ namespace Kitchen
         [Header("Provision")]
         public int snackMax = 3;
         public int portionsPerSnack = 5;
+        public float portionSip = 3f;             // what a portion gives when every basket is full
         [Header("Mercy")]
         public float mercyHp = 40f;               // below this the enemies leave more time between their strikes
         public float mercySpacing = 0.8f;

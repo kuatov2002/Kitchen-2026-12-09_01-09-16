@@ -26,7 +26,7 @@ MonoBehaviour:
   knockTime: 0.26
   stun: 1
   stunsHeavy: 1
-  power: 2
+  power: 3
   launch: 0
   bowls: 1
   hitboxOffset: {x: 1.1, y: 0.9}

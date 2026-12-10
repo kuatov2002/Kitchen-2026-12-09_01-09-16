@@ -15,6 +15,7 @@ namespace Kitchen
         float _punishBonus;
         int _leaps;                 // elite: two leaps in a row
         Solid _lockSurf; float _lockX;
+        protected override string TossedAnim => "truffle-slime_leap";   // stretched in flight, not flat as if on an invisible shelf
 
         protected override void OnInit()
         {
@@ -79,7 +80,7 @@ namespace Kitchen
             // move only on the airborne frames of the hop cycle: short hops
             int f = anim.Frame;
             bool air = f == 2 || f == 3;
-            body.vel.x = air ? facing * data.moveSpeed * 1.6f : 0f;
+            body.vel.x = air ? facing * data.moveSpeed * (Mathf.Abs(TimDx) > 5f ? 3.4f : 1.6f) : 0f;   // long hops from across the room, short ones up close
             if (anim.Frame != (int)_hopPhase) { _hopPhase = anim.Frame; if (f == 4) Sfx.I?.Play("slime_hop", 0.3f, x: body.pos.x); }
             // slimes take turns: no two windups start within 0.35 s of each other
             if (_cooldown <= 0f && body.grounded && !air && Mathf.Abs(TimDx) <= Reach && Mathf.Abs(TimDy) < 6f && GameTime.Now - _groupWindup >= 0.35f && Combat.CanStartWindup(this, WindupTime))

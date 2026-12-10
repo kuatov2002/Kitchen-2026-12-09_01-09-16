@@ -75,7 +75,7 @@ namespace Kitchen.EditorTools
             s.counter = Atk("Attacks/pan-counter", reset, a =>
             {
                 a.anim = "tim_pan-attack-1"; a.activeMs = 100; a.comboFromMs = 300;
-                a.damage = 24; a.hitstopFrames = 7; a.knockDistance = 1.5f; a.knockTime = 0.26f; a.stun = 1.0f; a.stunsHeavy = true; a.power = 2; a.bowls = true;
+                a.damage = 24; a.hitstopFrames = 7; a.knockDistance = 1.5f; a.knockTime = 0.26f; a.stun = 1.0f; a.stunsHeavy = true; a.power = 3; a.bowls = true;
                 a.hitboxOffset = new Vector2(1.1f, 0.9f); a.hitboxSize = new Vector2(2.2f, 1.9f);
                 a.lungeDistance = 0.5f; a.lungeMs = 125; a.magnetRange = 3f;
                 a.shake = 0.5f; a.rumbleLow = 0.5f; a.rumbleHigh = 0.9f; a.rumbleTime = 0.18f;

@@ -20,7 +20,7 @@ namespace Kitchen
         public Sprite white;
         public Material dangerMaterial;
         public float stripeHeight = 0.22f;   // ~1/8 of Tim's height
-        public float columnAlpha = 0.24f;   // blended in linear space: reads as ~38% on screen
+        public float columnAlpha = 0.32f;   // blended in linear space: reads as ~48% on screen
 
         readonly Stack<DangerShape> _free = new();
         public readonly List<DangerShape> active = new();

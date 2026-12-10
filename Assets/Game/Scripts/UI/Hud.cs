@@ -12,6 +12,7 @@ namespace Kitchen
         public Image soupFill;
         public Image[] baskets;
         public Image filling;
+        public Image chip;                        // pale soup just lost: stays a moment, then drains after the real level
         public Sprite basketFull, basketEmpty;
         public float smoothTime = 0.25f;
 
@@ -20,7 +21,7 @@ namespace Kitchen
         int _lastSnacks = -1;
         Vector2 _ladleBase;
         Vector3 _ladleScale;
-        float _hungryT;
+        float _hungryT, _chip = 1f, _chipT;
         readonly float[] _pop = new float[4];
 
         public float ShownFill => _shown;
@@ -36,6 +37,12 @@ namespace Kitchen
             _lastHp = tim.hp;
             _shown = Mathf.SmoothDamp(_shown, target, ref _vel, smoothTime, Mathf.Infinity, GameTime.RealDelta);
             soupFill.fillAmount = _shown <= 0.002f ? 0f : Mathf.Lerp(0.15f, 1f, _shown);   // the bowl's rim hides the last 15% of the bar: some soup always shows while Tim lives
+            if (chip)
+            {
+                if (_shown < _chip - 0.001f) { _chipT += GameTime.RealDelta; if (_chipT > 0.45f) _chip = Mathf.Max(_shown, _chip - 0.5f * GameTime.RealDelta); }
+                else { _chip = _shown; _chipT = 0f; }
+                chip.fillAmount = _chip <= 0.002f ? 0f : Mathf.Lerp(0.15f, 1f, _chip);
+            }
             // the soup flashes pale when Tim is hit, so the loss reads even in the corner of the eye
             if (_flashT > 0f && GameSettings.ShakeAndFlash) { _flashT -= GameTime.RealDelta; soupFill.color = new Color(1f, 1f, 1f, Mathf.Repeat(_flashT * 15f, 1f) < 0.5f ? 0.6f : 1f); }
             else soupFill.color = Color.white;

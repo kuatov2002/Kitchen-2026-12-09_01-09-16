@@ -28,7 +28,8 @@ namespace Kitchen
             utensil1 = Button("Utensil1", "<Gamepad>/leftShoulder", "<Keyboard>/q");
             utensil2 = Button("Utensil2", "<Gamepad>/rightShoulder", "<Keyboard>/r");
             snack = Button("Snack", "<Gamepad>/leftTrigger", "<Keyboard>/f");
-            snack.AddBinding("<Gamepad>/dpad/up");   // where a player who has not opened the controls looks for food
+            // where players who have not opened the controls look for food; LB and RB go to the utensils once there are any
+            snack.AddBinding("<Gamepad>/dpad/up"); snack.AddBinding("<Gamepad>/leftShoulder"); snack.AddBinding("<Gamepad>/rightShoulder");
             interact = Button("Interact", "<Gamepad>/buttonEast", "<Keyboard>/e");
             mapView = Button("Map", "<Gamepad>/select", "<Keyboard>/tab");
             pause = Button("Pause", "<Gamepad>/start", "<Keyboard>/escape");

@@ -66,6 +66,7 @@ MonoBehaviour:
   counterLunge: 2.4
   snackMax: 3
   portionsPerSnack: 5
+  portionSip: 3
   mercyHp: 40
   mercySpacing: 0.8
   stunnedMagnetRange: 3.4

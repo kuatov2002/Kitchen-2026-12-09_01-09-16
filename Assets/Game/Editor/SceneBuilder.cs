@@ -249,6 +249,9 @@ namespace Kitchen.EditorTools
             var spFill = GameReadyImporter.ImportSingle($"{P}/hud/soup_fill.png", 100, true);
             var spFrame = GameReadyImporter.ImportSingle($"{P}/hud/ladle_frame.png", 100, true);
             Img(ladle, "back", spBack, Vector2.zero, new Vector2(520, 120));
+            var chip = Img(ladle, "chip", Spr("props/white", 8f), new Vector2(30, -22), new Vector2(478, 76));
+            chip.type = Image.Type.Filled; chip.fillMethod = Image.FillMethod.Horizontal; chip.fillOrigin = (int)Image.OriginHorizontal.Right;
+            chip.color = Hex("#fff3e6"); hud.chip = chip;
             var fill = Img(ladle, "soup", spFill, new Vector2(30, -22), new Vector2(478, 76));
             fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Horizontal; fill.fillOrigin = (int)Image.OriginHorizontal.Right;   // the bowl keeps the soup longest: half health never reads as empty
             fill.fillAmount = 1f;

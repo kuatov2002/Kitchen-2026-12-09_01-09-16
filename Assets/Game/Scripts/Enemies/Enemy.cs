@@ -55,6 +55,8 @@ namespace Kitchen
             hitstunLeft = Mathf.Max(hitstunLeft, 0.3f);
         }
         float _nextHuff;
+        /// <summary>The last hit did not stop the attack that is coming.</summary>
+        public bool Bounced { get; private set; }
         public bool Armoured => elite || data.weight == Weight.Heavy;
         public int Portions => elite ? 5 : data.provision;
         /// <summary>This enemy's windup: data x assist, never under 0.8 s for an elite.</summary>
@@ -223,12 +225,15 @@ namespace Kitchen
         public virtual HitResult TakeHit(in HitInfo h)
         {
             if (dead || !Targetable) return HitResult.Ignored;
-            hp -= h.damage;
+            // the string bounces off a boiling enemy: waiting the attack out is faster than hammering through it
+            hp -= h.damage * (FedUp && InWindup && h.power < 2 ? 0.4f : 1f);
             fx.Flash(F.impactFlashFrames);
             _jitterUntil = GameTime.RealNow + (Mathf.Max(h.hitstopFrames, 4) + 2) / 60f;
-            bool strong = h.power >= 2, stuns = h.stunsHeavy && (strong || !FedUp);
+            bool strong = h.power >= 2, calms = h.power >= 3;
+            bool stuns = h.stunsHeavy && (calms || !FedUp || strong && InWindup);   // the plop breaks a boiling attack, but only the answer cools the enemy down
             bool breaks = Armoured ? stuns && (!Committed || strong) : strong || !(FedUp && InWindup) && (!Committed || h.power >= 1);
-            bool opened = breaks && !strong && (stuns || InWindup);
+            Bounced = !breaks && InWindup;
+            bool opened = breaks && !calms && (stuns || InWindup);
             if (hp <= 0f)
             {
                 Die(h);
@@ -259,13 +264,13 @@ namespace Kitchen
                 bool airborne = !body.grounded;
                 if (stuns) { Stun(h.stun); body.vel.y = 4.5f; }
                 else { hitstunLeft = Mathf.Max(hitstunLeft, Mathf.Min(h.stun, 0.8f)); if (h.stunsHeavy) hitstunLeft = 0.35f; Play(data.id + "_hurt"); body.vel.y = 1.5f; }
-                if (h.launch > 0f) { body.vel.y = h.launch; _airHits = 0; }
+                if (h.launch > 0f) { body.vel.y = h.launch; _airHits = 0; Play(TossedAnim); }
                 // a juggled enemy hangs for the next swing, a little lower every time
                 else if (airborne && h.power < 2) { body.vel.y = 6f * Mathf.Pow(0.82f, _airHits++); hitstunLeft = Mathf.Max(hitstunLeft, 0.45f); }
                 _bowls = h.bowls;
                 body.grounded = false;
             }
-            if (breaks && strong) FedUp = false; else FedUp |= opened;
+            if (breaks && calms) FedUp = false; else FedUp |= opened;
             if (CombatLog.Enabled) CombatLog.Add(data.id, "hit hp=" + hp.ToString("0"));
             return HitResult.Hit;
         }
@@ -328,6 +333,7 @@ namespace Kitchen
         }
 
         // ------------------------------------------------------------------ death
+        protected virtual string TossedAnim => data.id + "_hurt";
         protected virtual float PrePopTime => 0f;
         protected virtual string PrePopAnim => null;
 

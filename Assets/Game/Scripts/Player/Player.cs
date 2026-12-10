@@ -403,6 +403,7 @@ namespace Kitchen
                 else if (x != 0 && (target = NearestInFront(F.runMagnetRange)) != null) pull = F.runLunge;
                 else target = null;
             }
+            if (target == null && x != 0) dist *= 1.8f;   // the stick held forward walks the string toward the enemy
             if (target != null)
             {
                 float gap = Mathf.Abs(target.Center.x - body.pos.x) - (target.Hurtbox.width * 0.5f + 0.55f);
@@ -532,7 +533,7 @@ namespace Kitchen
                 if (_hitThisSwing.Contains(e) || !hb.Overlaps(e.Hurtbox)) continue;
                 if (e is Mole { Underground: true, dead: false } mole)
                 {
-                    if (a != plop) { _hitThisSwing.Add(e); mole.KnockOnMound(); continue; }
+                    if (a != plop) { _hitThisSwing.Add(e); _missChecked = true; mole.KnockOnMound(); continue; }   // a thud, not a thud and a miss
                     mole.Unearth();   // a whole cook landing on the mound: the mole pops out, dazed
                 }
                 if (!e.Targetable) continue;
@@ -690,7 +691,7 @@ namespace Kitchen
         /// <summary>Every few portions fill one more snack basket (the HUD shows the basket filling up).</summary>
         public void AddPortion()
         {
-            if (snacks >= F.snackMax) return;   // all baskets full: nothing to fill
+            if (snacks >= F.snackMax) { if (state != State.Dead) hp = Mathf.Min(F.maxHp, hp + F.portionSip); return; }   // all baskets full: straight into the soup
             if (++portions < F.portionsPerSnack) return;
             portions = 0; snacks++;
             Sfx.I?.Play("snack_done", 0.8f, 1.2f);
