@@ -51,7 +51,7 @@ namespace Kitchen
         public static readonly string[] Kinds = { "elites", "goods", "clean" };
         public static int Need(string kind) => kind == "goods" ? 2 : 3;
 
-        public static void Accept(string kind, string from) { var r = Game.Run; r.vip = kind; r.vipFrom = from; r.vipLeft = Need(kind); Telemetry.Log("vip", "taken", kind); }
+        public static void Accept(string kind, string from) { var r = Game.Run; r.vip = kind; r.vipFrom = from; r.vipLeft = kind == "goods" ? Mathf.Max(1, Need(kind) - SaveSystem.Total(r.goods)) : Need(kind); if (kind == "elites") Level.I.Garnish(); Telemetry.Log("vip", "taken", kind); }
         public static void Killed(Level l, Enemy e) { if (Game.Run.vip == "elites" && e.elite) Step(); }
         public static void Found() { if (Game.Run.vip == "goods") Step(); }
         public static void CleanRoom(Level l) { if (Game.Run.vip == "clean") Step(); }

@@ -216,6 +216,16 @@ namespace Kitchen
             if (s != null) s.followOffset = new Vector2(facing * 0.35f, 1.55f);
         }
 
+        float _queasy;
+        /// <summary>Indigestion: green bubbles rise from Tim as long as every blow hurts twice.</summary>
+        void CurseCue()
+        {
+            if (Game.Run == null || Game.Run.curse <= 0 || state == State.Dead || GameTime.Now < _queasy) return;
+            _queasy = GameTime.Now + 0.7f;
+            var e = Fx.I?.Spawn("vfx_bubbles", Center, 0, 0.9f, facing, 23);
+            if (e != null) { e.life = 0.75f; e.fadeFrom = 0.4f; e.follow = transform; e.followOffset = new Vector2(0f, 0.9f); }
+        }
+
         void Log(string e)
         {
             OnEvent?.Invoke(e);
@@ -231,6 +241,7 @@ namespace Kitchen
             if (TimeManager.I && DefensivePressed()) TimeManager.I.EndSlowMo();   // the last kill's slow motion gives way to whoever wants to move on
             if (GameTime.Frozen && TimeManager.I && DefensivePressed() && TimeManager.I.CutHitStop(F.freezeCutMinFrames)) Log("freeze_cut");
             RollReadyCue();
+            CurseCue();
             CounterCue();
             if (dt > 0f)
             {

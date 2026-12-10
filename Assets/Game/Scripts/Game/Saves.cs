@@ -10,7 +10,7 @@ namespace Kitchen
     /// <summary>A dish cooked in this run. Rarity 0 plain, 1 fresh, 2 masterpiece; level grows with second helpings.</summary>
     [Serializable] public class RunDish { public string id; public int rarity; public int level = 1; }
 
-    [Serializable] public class GuestSave { public string id; public int scene; public int fed; public int arrivedRun; }
+    [Serializable] public class GuestSave { public string id; public int scene; public int fed; public int arrivedRun; public int second; }   // second: how many times it was served a biome's second delicacy
 
     /// <summary>What stays between runs.</summary>
     [Serializable]
@@ -47,6 +47,9 @@ namespace Kitchen
         public GuestSave Guest(string id) => guests.Find(g => g.id == id);
     }
 
+    /// <summary>Something left lying in a room of this biome: a gadget put down or bought over full hands.</summary>
+    [Serializable] public class Drop { public int room, id; public string what; public float x, y; }
+
     /// <summary>One run. Saved whenever Tim enters a room, so leaving in the middle of a run loses nothing but the room he was in.</summary>
     [Serializable]
     public class RunSave
@@ -68,14 +71,15 @@ namespace Kitchen
         public int fires;                              // campfires used: the first is free
         public int rerolls;
         public float time, biomeTime;
-        public int kills, elites, hurts, cleanRooms;
+        public int kills, elites, cleanRooms;
         public int curse;                              // kills left until the indigestion passes
         public string vip = "", vipFrom = "";          // "elites", "goods", "clean"
         public int vipLeft;
         public int room;                               // where Tim is
         public List<int> done = new();                 // used objects and cleared rooms of this biome
         public List<int> seen = new();                 // rooms on the map
-        public string offer = "";                      // the offer of the campfire that is open, so a reload does not change it
+        public List<Drop> drops = new();
+        public string offer = "";                      // "fire id:dishes": what this campfire has already shown, so spice brings others even after a reload
         public List<string> bosses = new();
         public string shop = "";
 
@@ -98,7 +102,7 @@ namespace Kitchen
         public static RunSave LoadRun() => Read<RunSave>(RunPath);
         public static void Save(MetaSave m) => Write(MetaPath, JsonUtility.ToJson(m, true));
         public static void Save(RunSave r) => Write(RunPath, JsonUtility.ToJson(r, true));
-        public static void DropRun() { if (File.Exists(RunPath)) File.Delete(RunPath); }
+        public static void DropRun() { foreach (var p in new[] { RunPath, RunPath + ".bak", RunPath + ".tmp" }) if (File.Exists(p)) File.Delete(p); }   // the copy too: a finished run must not come back
         public static void DropAll() { DropRun(); if (File.Exists(MetaPath)) File.Delete(MetaPath); if (File.Exists(MetaPath + ".bak")) File.Delete(MetaPath + ".bak"); }
 
         static T Read<T>(string path) where T : class

@@ -154,7 +154,8 @@ namespace Kitchen
         void UpdateFootprint()
         {
             if (!TimAlive || Telegraphs.I == null || (_footprint != null && Committed)) return;
-            float x = Mathf.Clamp(Tim.body.pos.x, zone.xMin + 1f, zone.xMax - 1f);
+            float past = stateName == "spit" ? 3f : -1f;      // a gob flies into the doorway, the slime itself stays in its room
+            float x = Mathf.Clamp(Tim.body.pos.x, zone.xMin - past, zone.xMax + past);
             var surf = Tim.body.grounded && Tim.body.ground != null ? Tim.body.ground : Arena.I.SurfaceBelow(x, Tim.body.pos.y + 0.1f);
             float top = surf != null ? surf.Top : 0f;
             _lockX = x; _lockSurf = surf;

@@ -134,6 +134,7 @@ namespace Kitchen
         {
             if (Busy) return;
             if (Run == null) { if (next == "run") StartRun(); return; }
+            Provision.CollectAll();
             if (Run.place == "kitchen") next = Run.nextBiome;
             if (Run.place == "biome")
             {
@@ -142,7 +143,7 @@ namespace Kitchen
             }
             else if (next == "home") { EndRun("win"); return; }
             else { Run.place = "biome"; Run.biome = next; Run.route.Add(next); }
-            Run.room = 0; Run.done.Clear(); Run.seen.Clear(); Run.biomeTime = 0f; Run.shop = ""; Run.vip = Run.vip != "" ? "" : Run.vip;
+            Run.room = 0; Run.done.Clear(); Run.seen.Clear(); Run.drops.Clear(); Run.biomeTime = 0f; Run.shop = ""; Run.vip = Run.vip != "" ? "" : Run.vip;
             StartCoroutine(Go(() => EnterPlace(true)));
         }
 
@@ -160,6 +161,7 @@ namespace Kitchen
         /// <summary>What comes home: everything after a win, half of the backpack after a death, and whatever the lift already took.</summary>
         public void EndRun(string how)
         {
+            Provision.CollectAll();
             var r = Run; var m = Meta;
             bool win = how == "win";
             float keep = win ? 1f : how == "left" ? 0.5f : 0.5f + 0.15f * m.Upgrade("mimic_belly");
@@ -170,6 +172,7 @@ namespace Kitchen
             m.playTime += r.time;
             Telemetry.Log("run_end", how, $"{home};{r.kills};{Mathf.RoundToInt(r.time)}");
             SaveSystem.DropRun();
+            GameSettings.Save();                     // "No burning" counts deaths across sessions
             Run = null;
             Guests.Arrivals(m);
             SaveSystem.Save(m);
@@ -214,15 +217,17 @@ namespace Kitchen
 
         public void SaveAndQuit()
         {
+            Provision.CollectAll();
             if (Run != null && Level && tim.state != Player.State.Dead) Level.SaveRun();
             if (Meta != null) SaveSystem.Save(Meta);
             StartCoroutine(Go(Title));
         }
 
         // ------------------------------------------------------------------ pickups
-        public void Got(Provision.Kind kind, string what)
+        public void Got(Provision.Kind kind, string what, bool quiet = false)
         {
             if (Run == null) return;
+            if (quiet) { if (kind == Provision.Kind.Coin) Run.coins++; else if (kind == Provision.Kind.Spice) Run.spice++; else SaveSystem.Add(Run.goods, what, 1); return; }
             switch (kind)
             {
                 case Provision.Kind.Coin: Run.coins++; break;
@@ -239,7 +244,13 @@ namespace Kitchen
         public void OpenCampfire(Campfire fire)
         {
             int cards = Stars.On("fussy") ? 2 : 3;
-            List<RunDish> Roll() => Cookbook.Offer(Run, Content.I.dishes, Meta.recipes, new System.Random(Run.seed + Run.fires * 101 + Run.rerolls * 7919), cards);
+            // every fire shows its own cards, the same after a reload; spice brings ones that were not on the table yet
+            var seen = new HashSet<string>(Run.offer.StartsWith(fire.id + ":") ? Run.offer.Substring(Run.offer.IndexOf(':') + 1).Split(',') : Array.Empty<string>());
+            List<RunDish> Roll()
+            {
+                var o = Cookbook.Offer(Run, Content.I.dishes, Meta.recipes, new System.Random(Run.seed + fire.id * 101 + Run.rerolls * 7919), cards, seen);
+                return o;
+            }
             var offer = Roll();
             Telemetry.Log("offer", string.Join(",", offer.Select(o => o.id + ":" + o.rarity)));
             LevelCamera.I.closeUp = tim.transform;
@@ -247,10 +258,10 @@ namespace Kitchen
             Modal.Open<CampfireScreen>(s =>
             {
                 s.offer = offer; s.roll = Roll; s.free = Run.fires == 0;
-                s.spice = () => { if (Run.spice <= 0) return false; Run.spice--; Run.rerolls++; Telemetry.Log("reroll"); return true; };
+                s.spice = () => { if (Run.spice <= 0) return false; foreach (var o in s.offer) seen.Add(o.id); Run.offer = fire.id + ":" + string.Join(",", seen); Run.spice--; Run.rerolls++; Telemetry.Log("reroll"); return true; };
                 s.take = d => { if (d != null) Cook(d); else Sizzle(null); Finish(fire); };
                 s.rest = () => { Rest(); Finish(fire); };
-                s.left = () => LevelCamera.I.closeUp = null;
+                s.left = () => { LevelCamera.I.closeUp = null; Level.SaveRun(); };
             });
         }
 
@@ -328,7 +339,7 @@ namespace Kitchen
         {
             Sfx.I?.Play("wave_clear", 0.9f, 1.1f);
             string g = Loot.Gadget(new System.Random(Run.seed + Run.kills));
-            if (kind != "elites" && g != "") Level.things.Add(new GadgetStand(tim.body.pos + new Vector2(tim.facing * 1.6f, 0f), g));
+            if (kind != "elites" && g != "") GadgetStand.PutDown(Level, tim.body.pos + new Vector2(tim.facing * 1.6f, 0f), g);
             else StartCoroutine(Later(0.8f, () => { if (Run != null && !Modal.Any) OpenGift(1); }));
             Run.coins += 10;
         }
@@ -355,7 +366,7 @@ namespace Kitchen
                         var p = item.Split(':'); var id = p[0].Split('.'); int price = Mathf.RoundToInt(int.Parse(p[1]) * k);
                         bool sold = p.Length > 2;
                         string name = id[0] switch { "spice" => Loc.T("shop.spice"), "snack" => Loc.T("shop.snack"), "food" => Loc.T("shop.food"), "gadget" => Content.Utensil(id[1]).Name, _ => Content.Dish(id[1]).Name };
-                        string note = id[0] switch { "spice" => Loc.T("shop.spice.note"), "snack" => Loc.T("shop.snack.note"), "food" => Loc.T("shop.food.note"), "gadget" => Content.Utensil(id[1]).Desc, _ => Cookbook.Describe(Content.Dish(id[1]), int.Parse(id[2])) };
+                        string note = id[0] switch { "spice" => Loc.T("shop.spice.note"), "snack" => Loc.T("shop.snack.note"), "food" => Loc.T("shop.food.note"), "gadget" => Content.Utensil(id[1]).Desc, _ => Cookbook.Describe(Content.Dish(id[1]), int.Parse(id[2])) + ". " + Loc.T("slot." + Content.Dish(id[1]).slot) + (Cookbook.InSlot(Run, Content.Dish(id[1]).slot, Content.I.dishes) is { } was ? ", " + Loc.T("card.replaces", was.Name) : "") };
                         string icon = id[0] switch { "spice" => "spice", "snack" => "basket", "food" => "bundle", "gadget" => "gadget_" + id[1], _ => "dish_" + id[1] };
                         s.Add(() => sold ? Loc.T("shop.sold") : name, sold ? null : () =>
                         {
@@ -369,7 +380,7 @@ namespace Kitchen
                                 case "snack": tim.snacks++; break;
                                 case "food": Run.provision += 8; break;
                                 case "dish": Cook(new RunDish { id = id[1], rarity = int.Parse(id[2]) }); break;
-                                case "gadget": int slot = Run.utensils[0] == "" ? 0 : Run.utensils[1] == "" ? 1 : -1; if (slot >= 0) { Run.utensils[slot] = id[1]; Utensils.Ready[slot] = -1f; } else Level.things.Add(new GadgetStand(who.pos + new Vector2(-1.8f, 0f), id[1])); break;
+                                case "gadget": int slot = Run.utensils[0] == "" ? 0 : Run.utensils[1] == "" ? 1 : -1; if (slot >= 0) { Run.utensils[slot] = id[1]; Utensils.Ready[slot] = -1f; } else GadgetStand.PutDown(Level, who.pos + new Vector2(-1.8f, 0f), id[1]); break;
                             }
                             Level.SaveRun();
                             Fill(); s.Rebuild();
@@ -430,7 +441,7 @@ namespace Kitchen
 
         void OnApplicationQuit()
         {
-            if (Run != null && Level && tim && tim.state != Player.State.Dead) Level.SaveRun();
+            if (Run != null && Level && tim && tim.state != Player.State.Dead) { Provision.CollectAll(); Level.SaveRun(); }
             if (Meta != null) SaveSystem.Save(Meta);
         }
     }

@@ -30,9 +30,11 @@ namespace Kitchen
 
         /// <summary>Cards for a campfire: cuisines of the menu and a new one while the menu has room, one dish of each once it is full,
         /// something for an empty main slot, heavier odds for dishes that go on with what is already cooked.</summary>
-        public static List<RunDish> Offer(RunSave run, IReadOnlyList<DishData> all, ICollection<string> pool, System.Random rng, int count)
+        public static List<RunDish> Offer(RunSave run, IReadOnlyList<DishData> all, ICollection<string> pool, System.Random rng, int count, ICollection<string> seen = null)
         {
             var can = all.Where(d => !d.fusion && !d.signature && pool.Contains(d.id) && run.Dish(d.id) == null).ToList();
+            // a gadget dish without a gadget is an empty promise: only when there is nothing else
+            if (run.utensils.All(u => u == "") && can.Count(d => d.slot != DishSlot.Utensil) >= count) can.RemoveAll(d => d.slot == DishSlot.Utensil);
             var picks = new List<DishData>();
             var menu = run.menu.Select(m => (Cuisine)m).ToList();
 
@@ -47,6 +49,7 @@ namespace Kitchen
                     if (d.slot != DishSlot.Passive && run.dishes.Any(o => all.FirstOrDefault(x => x.id == o.id)?.slot == d.slot)) w *= 0.45f;   // would replace a dish
                     if (picks.Any(p => p.cuisine == d.cuisine)) w *= 0.25f;
                     if (picks.Any(p => p.slot == d.slot)) w *= 0.5f;
+                    if (seen != null && seen.Contains(d.id)) w *= 0.02f;       // spice was paid for other dishes
                     return w;
                 }
                 float total = from.Sum(Weight), r = (float)rng.NextDouble() * total;
@@ -77,12 +80,22 @@ namespace Kitchen
             var special = all.Where(d => (d.fusion || d.signature) && pool.Contains(d.id) && run.Dish(d.id) == null && Ready(d, run, all)).ToList();
             if (special.Count > 0 && picks.Count > 0 && rng.NextDouble() < 0.65) picks[rng.Next(picks.Count)] = special[rng.Next(special.Count)];
 
-            return picks.Select(d => new RunDish { id = d.id, rarity = Rarity(run, rng) }).ToList();
+            bool spiced = seen != null && seen.Count > 0;
+            var offer = picks.Select(d => new RunDish { id = d.id, rarity = Rarity(run, rng, spiced) }).ToList();
+            // the pool is nearly eaten through: the same dish made better fills the empty place
+            foreach (var own in run.dishes.Where(o => o.rarity < 2 && all.Any(d => d.id == o.id && !d.fusion && !d.signature)).OrderBy(_ => rng.Next()))
+            {
+                if (offer.Count >= count && !(spiced && offer.All(o => seen.Contains(o.id)))) break;
+                if (offer.Count >= count) offer.RemoveAt(offer.Count - 1);
+                offer.Add(new RunDish { id = own.id, rarity = own.rarity + 1, level = own.level });
+                if (offer.Count >= count) break;
+            }
+            return offer;
         }
 
-        static int Rarity(RunSave run, System.Random rng)
+        static int Rarity(RunSave run, System.Random rng, bool spiced)
         {
-            double r = rng.NextDouble(), luck = 0.08 * run.route.Count;
+            double r = rng.NextDouble(), luck = 0.08 * run.route.Count + (spiced ? 0.2 : 0.0);
             return r < 0.06 + luck * 0.5 ? 2 : r < 0.28 + luck ? 1 : 0;
         }
 
@@ -97,6 +110,7 @@ namespace Kitchen
         {
             var d = all.First(x => x.id == dish.id);
             DishData replaced = null;
+            run.dishes.RemoveAll(o => o.id == d.id);      // the same dish made better takes its own place
             if (d.slot != DishSlot.Passive)
             {
                 var old = run.dishes.Find(o => all.FirstOrDefault(x => x.id == o.id)?.slot == d.slot);

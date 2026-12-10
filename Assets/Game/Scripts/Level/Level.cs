@@ -59,11 +59,12 @@ namespace Kitchen
             BuildSolids();
             LevelMesh.Build(_root, _grid, _w, _h, _origin, biome, Shader.Find("Kitchen/Level"));
             foreach (var r in rooms) { Populate(r); LevelDecor.Dress(_root, r, biome, this); }
+            foreach (var d in run.drops) if (d.room < rooms.Count) things.Add(new GadgetStand(this, rooms[d.room], d));
             LevelDecor.Far(_root, biome, Layout.bounds);
             Camera.main.backgroundColor = biome.dark * 0.55f + new Color(0, 0, 0, 1f);
         }
 
-        static int Seed(RunSave run, BiomeData b) { int h = run.seed; foreach (char c in b.id) h = h * 31 + c; return h & 0x3fffffff; }
+        public static int Seed(RunSave run, BiomeData b) { int h = run.seed; foreach (char c in b.id) h = h * 31 + c; return h & 0x3fffffff; }
 
         char Cell(int x, int y) { x -= _origin.x; y -= _origin.y; return x < 0 || y < 0 || x >= _w || y >= _h ? '#' : _grid[y * _w + x]; }
         void Set(int x, int y, char c) { x -= _origin.x; y -= _origin.y; if (x >= 0 && y >= 0 && x < _w && y < _h) _grid[y * _w + x] = c; }
@@ -146,10 +147,13 @@ namespace Kitchen
                 int x0 = x;
                 while (x < _w && _grid[y * _w + x] == c) x++;
                 var rect = new Rect(_origin.x + x0, _origin.y + y + 0.8f, x - x0, 0.2f);
-                a.Add(rect, true, false, c == '-' ? "shelf" : "plank");
+                a.Add(rect, true, false, c == '-' ? "shelf" : "plank").hatch = InFloor(_origin.x + x0, _origin.y + y);
                 LevelDecor.Shelf(_root, rect, c == '=', Biome, this);
             }
         }
+
+        /// <summary>Boards that close a hole in a floor (stone on both sides of them).</summary>
+        bool InFloor(int x, int y) => Solid(x - 1, y) && Solid(x + RoomDoor.Size, y);
 
         // ------------------------------------------------------------------ what lives in a room
         void Populate(Room r)
@@ -174,6 +178,7 @@ namespace Kitchen
             }
             r.reward = new Vector2(r.rect.center.x, r.rect.yMin + 2f);
             r.cleared = Run.done.Contains(ClearedId + n.id);
+            if (n.type == RoomType.Arena && r.cleared) things.Add(new Chest(this, r, n.id * 100 + 99, r.reward, Chest.Kind.Arena));   // won before the reload, maybe not opened
 
             // beasts: more of them and more kinds the deeper the room; a species keeps to the places it likes
             bool arena = n.type == RoomType.Arena;
@@ -289,6 +294,18 @@ namespace Kitchen
             if (r.spawns.Count == 0 || list.Count == 0) Clear(r, false);
         }
 
+        /// <summary>An order for garnished beasts: every fight still ahead has one, the rooms that are already awake too.</summary>
+        public void Garnish()
+        {
+            foreach (var r in rooms)
+            {
+                if (!r.awake || r.cleared || r == Current || r.node.type != RoomType.Combat || r.alive.Count == 0 || r.alive.Any(e => e.elite)) continue;
+                var e = r.alive[0]; var s = r.spawns.Find(x => x.id == e.spawnId);
+                r.alive.Remove(e); e.ForceRemove();
+                if (s != null) Put(r, s, true);
+            }
+        }
+
         Enemy Put(Room r, Spawn s, bool elite)
         {
             var e = EnemyPool.I.Take(s.data);
@@ -360,8 +377,9 @@ namespace Kitchen
             if (_alertT > 0f && (_alertT -= dt) <= 0f) foreach (var e in r.alive) e.Alert();
             if (r.alive.Count > 0 || _arriving.Count > 0) return;
             if ((_waveT -= dt) > 0f) return;
-            r.wave++;
-            var next = r.spawns.Where(s => s.wave == r.wave).ToList();
+            int last = r.spawns.Count > 0 ? r.spawns.Max(s => s.wave) : -1;
+            List<Spawn> next;
+            do { r.wave++; next = r.spawns.Where(s => s.wave == r.wave && !Run.done.Contains(s.id)).ToList(); } while (next.Count == 0 && r.wave <= last);   // waves beaten before a reload stay beaten
             if (next.Count == 0)
             {
                 Unlock(r);

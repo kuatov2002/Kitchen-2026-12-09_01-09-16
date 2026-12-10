@@ -9,6 +9,7 @@ namespace Kitchen
         public bool oneWay;   // shelves: stand on top, jump through from below, drop through with down + jump
         public bool isFloor;  // the stone floor (moles travel only here)
         public string name;
+        public bool hatch;    // boards over a hole between two rooms: Tim may drop through, beasts stay at home
         internal int stamp;
         public float Top => rect.yMax;
     }
@@ -27,6 +28,7 @@ namespace Kitchen
         public Solid wallSolid;
         public bool collide = true;
         public const float FootHalf = 0.15f;   // standing needs the middle of the body over the edge, not a corner
+        public bool homebody;        // a beast: boards between rooms are solid for it
         public bool passOneWay;      // never lands on shelves (moles live in the floor)
 
         public Rect Rect => new(pos.x - size.x * 0.5f, pos.y, size.x, size.y);
@@ -125,7 +127,7 @@ namespace Kitchen
                 if (delta.y <= 0f && prevBottom >= s.Top - 0.02f && b.pos.y <= s.Top + Eps)
                 {
                     if (!Stands(b, s)) continue;
-                    if (s.oneWay && (s == b.ignore || b.passOneWay)) continue;
+                    if (s.oneWay && (s == b.ignore || b.passOneWay) && !(s.hatch && b.homebody)) continue;
                     b.pos.y = s.Top; b.grounded = true; b.ground = s;
                     if (b.vel.y < 0f) b.vel.y = 0f;
                 }

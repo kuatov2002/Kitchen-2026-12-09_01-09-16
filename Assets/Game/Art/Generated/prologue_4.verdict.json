@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clear, funny staging that hits every beat of the prompt while keeping Tim completely on-model and deadpan. Outlines, flat cel shading, dark plum cellar shadows, and warm amber lantern light match the approved style guide closely.",
+ "frame": "As a full-screen story illustration, the composition fills the frame cleanly with strong foreground-to-background value separation and clear readability.",
+ "attempt": 1,
+ "sheet": "prologue4_1.png"
+}

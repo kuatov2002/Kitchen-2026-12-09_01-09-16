@@ -40,9 +40,19 @@ public class GameTests : InputTestFixture
     }
 
     /// <summary>A run in its first room. <paramref name="runs"/> runs behind: 0 is the teaching level.</summary>
-    IEnumerator StartRun(int runs = 3)
+    IEnumerator StartRun(int runs = 3, RoomType? with = null, System.Func<RoomTemplate, bool> room = null)
     {
         yield return Boot();
+        if (with != null || room != null)       // a seed whose level has the room the test is about
+        {
+            var b = Content.Biome("cellar");
+            for (int s = 5000; ; s++)
+            {
+                Assert.Less(s, 5400, "no level with " + with);
+                var l = LevelGenerator.Generate("cellar", Content.Rooms("cellar"), b.graphs, Level.Seed(new RunSave { seed = s + runs + 1 }, b));
+                if ((with == null || l.rooms.Any(r => r.type == with)) && (room == null || l.rooms.Any(r => room(r.template)))) { Game.SeedOverride = s; break; }
+            }
+        }
         Game.Meta = Game.Fresh();
         Game.Meta.runs = runs;
         foreach (var t in new[] { "campfire", "chest", "guest", "merchant", "larder", "lift", "hatch", "vip" }) Game.Meta.SetFlag("used:" + t);
@@ -112,7 +122,7 @@ public class GameTests : InputTestFixture
         foreach (var t in new[] { "hatch" }) Game.Meta.SetFlag("used:" + t);
         Modal.CloseAll();
         yield return GoTo(Find<Hatch>());
-        yield return Tap(_pad.buttonEast);
+        yield return Tap(_pad.buttonEast); Assert.IsInstanceOf<AskScreen>(Modal.Top, "the first descent asks"); yield return Frames(2); yield return Tap(_pad.buttonSouth);
         yield return Until(() => Game.I.Where == "biome" && !Game.I.Busy, 5f, "down again");
         Assert.AreEqual(2, Game.Meta.runs);
     }
@@ -128,6 +138,7 @@ public class GameTests : InputTestFixture
         Assert.AreEqual(1, SaveSystem.Get(Game.Meta.goods, "truffle"));
         Assert.AreEqual("death:spore-toad", Game.Meta.lastEnd);
         Assert.AreEqual(Tim.MaxHp, Tim.hp, 0.1f);
+        Assert.IsNull(SaveSystem.LoadRun(), "a finished run never comes back, not even from its copy");
     }
 
     [UnityTest] public IEnumerator Save_LeavingMidRunRestoresTheLevel()
@@ -191,9 +202,10 @@ public class GameTests : InputTestFixture
             {
                 var o = Cookbook.Offer(run, all, pool, rng, 3);
                 Assert.AreEqual(o.Count, o.Select(x => x.id).Distinct().Count(), "no dish twice");
-                Assert.IsTrue(o.All(x => run.Dish(x.id) == null), "never what is already cooked");
-                int kinds = all.Where(d => run.Dish(d.id) == null).Select(d => d.cuisine).Distinct().Count();
-                Assert.AreEqual(Mathf.Min(3, all.Count - run.dishes.Count), o.Count);
+                Assert.IsTrue(o.All(x => run.Dish(x.id) == null || x.rarity > run.Dish(x.id).rarity), "what is already cooked only comes back better");
+                int kinds = all.Where(d => run.Dish(d.id) == null && d.slot != DishSlot.Utensil).Select(d => d.cuisine).Distinct().Count();
+                if (all.Count - run.dishes.Count >= 3 || run.dishes.Any(x => x.rarity < 2)) Assert.AreEqual(3, o.Count, "three cards");
+                if (run.utensils.All(u => u == "")) Assert.IsFalse(o.Any(x => Content.Dish(x.id).slot == DishSlot.Utensil) && fire < 3, "no gadget dish without a gadget");
                 Assert.GreaterOrEqual(o.Select(x => Content.Dish(x.id).cuisine).Distinct().Count(), Mathf.Min(2, kinds), "different cuisines");
                 bool freeMain = new[] { DishSlot.Strike, DishSlot.Special, DishSlot.Roll }.Any(s => Cookbook.InSlot(run, s, all) == null && all.Any(d => d.slot == s && run.Dish(d.id) == null));
                 if (freeMain) Assert.IsTrue(o.Any(x => { var d = Content.Dish(x.id); return d.slot is DishSlot.Strike or DishSlot.Special or DishSlot.Roll && Cookbook.InSlot(run, d.slot, all) == null; }), "a card for an empty main slot");
@@ -202,6 +214,30 @@ public class GameTests : InputTestFixture
                 foreach (DishSlot s in System.Enum.GetValues(typeof(DishSlot))) if (s != DishSlot.Passive) Assert.LessOrEqual(run.dishes.Count(x => Content.Dish(x.id).slot == s), 1, "one dish per slot");
             }
         }
+    }
+
+    [UnityTest] public IEnumerator Campfire_SpiceBringsOtherDishes_AndAReloadDoesNotUndoIt()
+    {
+        yield return StartRun(); Run.spice = 1; var f = L.things.OfType<Campfire>().First();
+        yield return GoTo(f); yield return Tap(_pad.buttonEast); yield return Frames(3);
+        var s = (CampfireScreen)Modal.Top; var first = s.offer.Select(o => o.id).ToList();
+        yield return Tap(_pad.dpad.down); yield return Tap(_pad.dpad.left); yield return Tap(_pad.buttonSouth);
+        Assert.AreEqual(0, Run.spice); var second = s.offer.Select(o => o.id).ToList();
+        Assert.GreaterOrEqual(second.Count(x => !first.Contains(x)), 2, "other dishes: " + string.Join(",", first) + " -> " + string.Join(",", second));
+        yield return Tap(_pad.buttonEast); Assert.IsFalse(Modal.Any);
+        yield return Tap(_pad.buttonEast); yield return Frames(3);
+        Assert.AreEqual(string.Join(",", second), string.Join(",", ((CampfireScreen)Modal.Top).offer.Select(o => o.id)), "leaving and coming back changes nothing");
+    }
+
+    [UnityTest] public IEnumerator Save_AGadgetPutDownAndTheArenaChestStay()
+    {
+        yield return StartRun(with: RoomType.Arena);
+        GadgetStand.PutDown(L, Tim.body.pos + Vector2.right * 2f, "toaster");
+        var arena = RoomOf(RoomType.Arena); Run.done.Add(Level.ClearedId + arena.node.id);
+        Game.I.SaveAndQuit(); yield return Until(() => Modal.Top is TitleScreen && !Game.I.Busy, 4f, "title");
+        Game.I.Continue(); yield return Until(() => Level.I && Game.I.Where == "biome" && !Game.I.Busy, 5f, "back");
+        Assert.IsTrue(L.things.OfType<GadgetStand>().Any(g => g.gadget == "toaster"), "the toaster still lies there");
+        Assert.IsTrue(L.things.OfType<Chest>().Any(c => c.room.node.type == RoomType.Arena && c.Usable), "the golden chest waits");
     }
 
     [UnityTest] public IEnumerator Dish_PepperSteak_HeavySwingSetsFire()
@@ -294,6 +330,38 @@ public class GameTests : InputTestFixture
         yield return null;
     }
 
+    [UnityTest] public IEnumerator Room_CrackedWallFeelsASwingOnce()
+    {
+        yield return StartRun(); var w = L.things.OfType<CrackedWall>().First(); var box = new Rect(w.pos.x - 1f, w.pos.y, 2f, 2f);
+        Tim.ForceState(Player.State.Attack);
+        for (int i = 0; i < 6; i++) w.Struck(box, Tim.combo[0], 1);
+        Assert.IsFalse(w.gone, "six frames of one swing are one blow"); Tim.ForceState(Player.State.Move);
+    }
+
+    [UnityTest] public IEnumerator Room_LootInTheAirIsNotLost()
+    {
+        yield return StartRun(); int had = Run.provision;
+        for (int i = 0; i < 7; i++) Provision.Spawn(Tim.Center); Provision.Spawn(Tim.Center, Provision.Kind.Goods, "truffle");
+        Game.I.SaveAndQuit(); yield return Until(() => Modal.Top is TitleScreen && !Game.I.Busy, 4f, "title");
+        var r = SaveSystem.LoadRun(); Assert.AreEqual(had + 7, r.provision); Assert.AreEqual(1, SaveSystem.Get(r.goods, "truffle"));
+    }
+
+    [UnityTest] public IEnumerator Vip_ElitesWaitAhead()
+    {
+        yield return StartRun(); Vip.Accept("elites", "mimic");
+        foreach (var room in L.rooms.Where(x => x.node.type == RoomType.Combat).ToList()) { Tim.Relocate(L.Entry(room.node)); Tim.SetInvulnUntil(99999f); yield return Frames(12); }
+        int n = L.rooms.Where(x => x.node.type == RoomType.Combat).Sum(x => x.alive.Count(e => e.elite));
+        Assert.GreaterOrEqual(n, 3, "enough garnish for the order");
+    }
+
+    [UnityTest] public IEnumerator Gadget_AutoAimReachesTheEnemy_AndCanBeSwitchedOff()
+    {
+        yield return StartRun(); Run.utensils[0] = "mousetrap"; var e = Beast("spore-toad", 5f);
+        Tim.facing = 1; yield return Tap(_pad.leftShoulder); yield return Seconds(1.2f); Assert.IsTrue(e.Stunned, "the trap flew to the enemy");
+        yield return Seconds(3f); GameSettings.AutoAim = false; Utensils.Reset();
+        yield return Tap(_pad.leftShoulder); yield return Seconds(1.2f); Assert.IsFalse(e.Stunned, "without it the trap falls near Tim");
+    }
+
     [UnityTest] public IEnumerator Room_ChestPays_CursedDoublesDamage()
     {
         yield return StartRun(); var c = L.things.OfType<Chest>().First(x => x.room.node.type == RoomType.Treasure);
@@ -306,9 +374,8 @@ public class GameTests : InputTestFixture
 
     [UnityTest] public IEnumerator Room_SpikesHurtAndReturn()
     {
-        yield return StartRun();
-        var s = L.things.OfType<Spikes>().FirstOrDefault();
-        if (s == null) { Assert.Ignore("no spikes in this layout"); yield break; }
+        yield return StartRun(room: t => t.cells.Contains('^'));
+        var s = Find<Spikes>();
         Tim.Relocate(new Vector2(s.area.xMin - 2f, s.area.yMin + 1.1f)); yield return Seconds(0.6f);
         var safe = Tim.body.pos; float hp = Tim.hp;
         Tim.Relocate(new Vector2(s.area.center.x, s.area.yMin + 1f)); yield return Seconds(0.5f);
@@ -318,7 +385,7 @@ public class GameTests : InputTestFixture
 
     [UnityTest] public IEnumerator Room_ArenaLocksFightsAndPays()
     {
-        yield return StartRun(); var r = RoomOf(RoomType.Arena);
+        yield return StartRun(with: RoomType.Arena); var r = RoomOf(RoomType.Arena);
         Tim.Relocate(new Vector2(r.rect.center.x, r.rect.yMin + 2.1f)); yield return Seconds(0.3f);
         Assert.IsTrue(r.locked); Assert.Greater(r.gates.Count, 0);
         Tim.SetInvulnUntil(9999f);
@@ -329,8 +396,7 @@ public class GameTests : InputTestFixture
 
     [UnityTest] public IEnumerator Room_TimedDoorShuts()
     {
-        yield return StartRun(); var g = L.things.OfType<TimedGate>().FirstOrDefault();
-        if (g == null) { Assert.Ignore("no timed door in this layout"); yield break; }
+        yield return StartRun(with: RoomType.Timed); var g = Find<TimedGate>();
         Assert.IsFalse(Arena.I.Blocked(Level.DoorWorld(g.room.node, g.room.node.doors[0].door).center), "open while hot");
         Run.biomeTime = L.Biome.timedDoor + 1f; yield return Frames(3);
         Assert.IsTrue(Arena.I.Blocked(Level.DoorWorld(g.room.node, g.room.node.doors[0].door).center), "cold");
@@ -389,7 +455,7 @@ public class GameTests : InputTestFixture
     {
         yield return Boot();
         var m = Game.Meta = Game.Fresh(); m.runs = 1; m.lastEnd = "win"; m.wins = 1; m.provision = 60; SaveSystem.Add(m.goods, "truffle", 2);
-        m.guests.Add(new GuestSave { id = "mimic" }); foreach (var t in new[] { "guest", "hatch" }) m.SetFlag("used:" + t);
+        m.guests.Add(new GuestSave { id = "mimic" }); foreach (var t in new[] { "guest", "hatch" }) m.SetFlag("used:" + t); m.SetFlag("down");
         Game.I.ToTavern();
         yield return Until(() => Level.I && !Game.I.Busy, 4f, "the tavern"); yield return Seconds(2f);
         var g = Find<Guest>(); yield return GoTo(g);

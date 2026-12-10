@@ -91,7 +91,7 @@ namespace Kitchen
         {
             if (fx == null) { fx = new SpriteFx(spriteRenderer); anim = new FramePlayer(spriteRenderer); }
             body.size = data.bodySize * (elite ? EliteSize : 1f);
-            body.pos = pos; body.vel = Vector2.zero;
+            body.pos = pos; body.vel = Vector2.zero; body.homebody = true;
             status.Reset(); Swell = 1f; asleep = false;
             hp = data.hp * (elite ? EliteHp : 1f) * HpMult; dead = false; FedUp = Spiked = false; _bowls = false; _airHits = 0; _popped = false; dummy = false;
             stateT = 0f; hitstunLeft = stunLeft = 0f; _knockT = _knockTime = 0f;
@@ -311,6 +311,7 @@ namespace Kitchen
         public void Scald(float dmg)
         {
             if (dead) return;
+            dmg = DishEffects.DamageTo(this, dmg);
             hp -= dmg; Damaged?.Invoke(this, dmg);
             fx.Glint(0.06f);
             if (hp <= 0f) Die(new HitInfo { team = Team.Player, dir = facing == 0 ? 1 : -facing, knockDistance = 0.2f, knockTime = 0.1f });

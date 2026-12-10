@@ -21,6 +21,10 @@ namespace Kitchen
         public bool Blind => _blindT > 0f;       // flour in the eyes: it has lost Tim
         public bool Any => Burning || Wet || Sticky || Frozen || _ferm > 0 || _frost > 0f;
 
+        float _cloudT = -99f;
+        /// <summary>A cloud ferments a body in steps of half a second.</summary>
+        public bool CloudReady { get { if (GameTime.Now - _cloudT < 0.45f) return false; _cloudT = GameTime.Now; return true; } }
+
         public const int FermentMax = 3;
         public const float FrostMax = 100f;
 
@@ -49,12 +53,11 @@ namespace Kitchen
             if (_e.dead) return;
             if (!Burning) Sfx.I?.Play("burn", 0.45f, x: _e.body.pos.x);
             _burnDps = Mathf.Max(dps, Burning ? _burnDps : 0f); _burnT = Mathf.Max(_burnT, time);
-            DishEffects.OnStatus(_e, Cuisine.Spicy);
         }
 
-        public void Wetten(float time) { if (_e.dead) return; _wetT = Mathf.Max(_wetT, time); DishEffects.OnStatus(_e, Cuisine.Sea); }
+        public void Wetten(float time) { if (_e.dead) return; _wetT = Mathf.Max(_wetT, time); }
 
-        public void Caramelize(float time, float pace = 0.55f) { if (_e.dead) return; _caramelK = Sticky ? Mathf.Min(_caramelK, pace) : pace; _caramelT = Mathf.Max(_caramelT, time); DishEffects.OnStatus(_e, Cuisine.Sweet); }
+        public void Caramelize(float time, float pace = 0.55f) { if (_e.dead) return; _caramelK = Sticky ? Mathf.Min(_caramelK, pace) : pace; _caramelT = Mathf.Max(_caramelT, time); }
 
         public void Slow(float time, float pace) { _slowK = pace; _slowT = Mathf.Max(_slowT, time); }
         public void Blinded(float time) { _blindT = Mathf.Max(_blindT, time); }
@@ -66,7 +69,6 @@ namespace Kitchen
             _ferm = Mathf.Min(FermentMax, _ferm + steps); _fermT = 6f; _fermPower = Mathf.Max(_fermPower, power);
             _e.fx.Squash(1.18f, 1.18f);
             Sfx.I?.Play("bubble", 0.5f, 0.85f + 0.15f * _ferm, x: _e.body.pos.x);
-            DishEffects.OnStatus(_e, Cuisine.Ferment);
             if (_ferm >= FermentMax) Burst();
         }
 
@@ -83,12 +85,10 @@ namespace Kitchen
             if (_e.dead || Frozen) return;
             if (Wet && DishEffects.Has("stroganina")) amount = FrostMax;
             _frost = Mathf.Min(FrostMax, _frost + amount * (_e.Armoured ? 0.6f : 1f)); _frostT = 3f;
-            DishEffects.OnStatus(_e, Cuisine.Ice);
             if (_frost < FrostMax) return;
             _frost = 0f; _frozenT = _e.Armoured ? 1.3f : 2.2f;
             _e.Freeze();
             Sfx.I?.Play("freeze", 0.8f, x: _e.body.pos.x);
-            DishEffects.OnFrozen(_e);
         }
 
         /// <summary>A blow on a frozen body cracks the ice: it pays out at once and the ice is gone.</summary>
@@ -111,7 +111,7 @@ namespace Kitchen
             if (Burning)
             {
                 _burnT -= dt; _burnTick += dt;
-                if (_burnTick >= 0.5f) { _burnTick -= 0.5f; _e.Scald(_burnDps * 0.5f * DishEffects.BurnMult); if (_e.dead) return; }
+                if (_burnTick >= 0.5f) { _burnTick -= 0.5f; _e.Scald(_burnDps * 0.5f); if (_e.dead) return; }
             }
             Look();
         }

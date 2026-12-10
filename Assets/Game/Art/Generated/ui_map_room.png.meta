@@ -51,8 +51,8 @@ TextureImporter:
   spriteMeshType: 0
   alignment: 9
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 200
-  spriteBorder: {x: 28, y: 28, z: 28, w: 28}
+  spritePixelsToUnits: 400
+  spriteBorder: {x: 56, y: 56, z: 56, w: 56}
   spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
   alphaIsTransparency: 1
@@ -164,6 +164,6 @@ TextureImporter:
       ui_map_room_0: 6362203982342496606
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData: 200|(0.50, 0.50)|(28.00, 28.00, 28.00, 28.00)|False|(200, 200)
+  userData: 400|(0.50, 0.50)|(56.00, 56.00, 56.00, 56.00)|False|(400, 400)
   assetBundleName: 
   assetBundleVariant: 

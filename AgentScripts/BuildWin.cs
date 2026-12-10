@@ -2,13 +2,13 @@ using UnityEditor;
 using UnityEditor.Build.Reporting;
 public static class BuildWin
 {
-    // Release (non-development) Windows build of the combat prototype: feel and latency are judged here, not in the Editor.
+    // Release (non-development) Windows build of the game: feel and latency are judged here, not in the Editor.
     public static string Run()
     {
         var o = new BuildPlayerOptions
         {
-            scenes = new[] { "Assets/Scenes/CombatPrototype.unity" },
-            locationPathName = "Builds/Windows/KitchenCombat.exe",
+            scenes = new[] { "Assets/Scenes/Game.unity" },
+            locationPathName = "Builds/Windows/Kitchen.exe",
             target = BuildTarget.StandaloneWindows64,
             options = BuildOptions.None
         };

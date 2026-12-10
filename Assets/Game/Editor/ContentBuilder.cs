@@ -85,12 +85,14 @@ namespace Kitchen.EditorTools
             c.biomes.Add(new BiomeData
             {
                 id = "cellar", tier = 1, rooms = Text(Rooms + "/cellar.txt"), goods = new[] { "truffle", "mushroom_honey" }, timedDoor = 150f, dark = new Color(0.13f, 0.075f, 0.15f),
-                firstGraph = "start intro/toad combat campfire:*secret intro/climb combat/utensil combat:treasure climb campfire combat:arena shop combat exit",
+                firstGraph = "start intro/toad combat campfire:*secret intro/climb combat/utensil combat:treasure climb campfire/lift combat:arena shop combat exit",
                 graphs = new[]
                 {
-                    "start combat climb campfire:*secret combat:treasure combat:cursed climb combat/utensil campfire:arena event combat:timed combat exit",
-                    "start combat campfire:*secret combat:timed climb combat/utensil combat:arena campfire shop combat:treasure event combat exit",
-                    "start combat climb:timed combat campfire:*secret combat:treasure climb combat:?cursed campfire event combat:arena combat/utensil exit",
+                    // the order board and the hot door stand early: there must be a biome left to carry out an order in, and time to reach the pie
+                    "start combat event campfire:*secret combat:timed climb combat/utensil combat:treasure climb combat:arena campfire/lift combat exit",
+                    "start combat:timed climb event combat campfire:*secret combat/utensil combat:arena shop climb combat:treasure campfire/lift combat exit",
+                    "start climb combat campfire:*secret event combat:treasure combat/utensil climb combat:?cursed campfire/lift combat:arena combat exit",
+                    "start combat event combat:timed campfire:*secret climb combat:cursed combat/utensil shop combat campfire/lift combat:treasure exit",
                 },
                 beasts = new List<EnemyData>(c.enemies)
             });

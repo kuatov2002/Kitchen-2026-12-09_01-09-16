@@ -47,7 +47,7 @@ namespace Kitchen
 
         public bool Interact(Player p)
         {
-            if (Focus == null || Focus.gone || !Focus.Usable) return false;
+            if (Focus == null || Focus.gone || !Focus.Usable || Tavern.Supper) return false;
             var f = Focus;
             if (f.teach != "") Game.Meta.SetFlag("used:" + f.teach);
             f.Use(p);

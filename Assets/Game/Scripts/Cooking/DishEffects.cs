@@ -36,8 +36,6 @@ namespace Kitchen
             return dmg * m;
         }
 
-        public static float BurnMult => 1f;
-
         public static float DamageTaken(float dmg) => Run != null && Run.curse > 0 ? dmg * 2f : dmg;
 
         // ------------------------------------------------------------------ Strike
@@ -68,7 +66,7 @@ namespace Kitchen
             if (Has("kvass") && Ready("kvass", 1.6f))
             {
                 Proc("kvass");
-                Patch.Put(Patch.Kind.Ferment, Feet(p) + new Vector2(p.facing * 1.6f, 0f), 2.8f, 1.2f, A("kvass") / 10f);
+                Patch.Put(Patch.Kind.Ferment, Feet(p) + new Vector2(p.facing * 1.6f, 0f), 2.8f, 1.7f, A("kvass") / 10f);
                 Sfx.I?.Play("bubble", 0.7f, 0.8f);
             }
         }
@@ -130,9 +128,5 @@ namespace Kitchen
             if (e.status.Ferment > 0) e.status.Burst();
         }
 
-        public static void OnStatus(Enemy e, Cuisine c) { }
-        public static void OnFrozen(Enemy e) { }
-
-        public static void Tick(float dt) { }
     }
 }

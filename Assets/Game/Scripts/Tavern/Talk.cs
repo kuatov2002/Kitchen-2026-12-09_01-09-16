@@ -42,6 +42,8 @@ namespace Kitchen
         public static bool Holds(string c, string who, MetaSave m)
         {
             if (c.StartsWith("!")) return !Holds(c.Substring(1), who, m);
+            int le = c.IndexOf("<=", StringComparison.Ordinal);
+            if (le > 0) return !Holds(c.Substring(0, le) + ">=" + (int.Parse(c.Substring(le + 2)) + 1), who, m);
             int ge = c.IndexOf(">=", StringComparison.Ordinal);
             if (ge > 0)
             {
@@ -75,10 +77,11 @@ namespace Kitchen
         protected override void Build()
         {
             Dim(0.25f);
-            var p = Ui.Panel(root, "ui_bubble", new Vector2(150f, -350f), new Vector2(1180f, 260f));
+            float big = (GameSettings.TextScale - 1f) * 2f;      // 0..1
+            var p = Ui.Panel(root, "ui_bubble", new Vector2(150f, -350f + 50f * big), new Vector2(1180f, 260f + 130f * big));
             _face = Ui.Img(root, null, new Vector2(-620f, -300f), new Vector2(380f, 380f));
-            _name = Ui.Text(p.transform, "", new Vector2(30f, 86f), new Vector2(1060f, 44f), 28, new Color(0.6f, 0.34f, 0.22f), TextAnchor.MiddleLeft);
-            _text = Ui.Text(p.transform, "", new Vector2(30f, -22f), new Vector2(1020f, 160f), Mathf.RoundToInt(34 * GameSettings.TextScale), Ui.Ink, TextAnchor.UpperLeft);
+            _name = Ui.Text(p.transform, "", new Vector2(30f, 86f + 65f * big), new Vector2(1060f, 44f), 28, new Color(0.6f, 0.34f, 0.22f), TextAnchor.MiddleLeft);
+            _text = Ui.Text(p.transform, "", new Vector2(30f, -22f), new Vector2(1020f, 160f + 125f * big), Mathf.RoundToInt(34 * GameSettings.TextScale), Ui.Ink, TextAnchor.UpperLeft);
             _parts = line.text.Split(new[] { " | " }, StringSplitOptions.RemoveEmptyEntries);
             if (!Game.Meta.said.Contains(line.id)) Game.Meta.said.Add(line.id);
             Show();

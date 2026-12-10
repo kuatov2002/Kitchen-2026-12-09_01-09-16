@@ -66,7 +66,6 @@ namespace Kitchen
             Provision.TickAll(dt);
             Patch.TickAll(dt);
             Utensils.TickAll(dt);
-            DishEffects.Tick(dt);
             Stage.I?.Tick(dt);
         }
     }

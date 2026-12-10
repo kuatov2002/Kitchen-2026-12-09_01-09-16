@@ -57,6 +57,9 @@ namespace Kitchen
             return t;
         }
 
+        /// <summary>The text shrinks until it fits its box: a long line never runs over its neighbour.</summary>
+        public static Text Fit(Text t) { t.resizeTextForBestFit = true; t.resizeTextMinSize = 14; t.resizeTextMaxSize = t.fontSize; t.verticalOverflow = VerticalWrapMode.Truncate; return t; }
+
         /// <summary>An icon with a number beside it: a price, a stock.</summary>
         public static (Image icon, Text text) Tally(Transform parent, string icon, string text, Vector2 pos, float size = 56f, Color? color = null)
         {
@@ -168,7 +171,7 @@ namespace Kitchen
         int _sel, _first;
         Text _note; RectTransform _list, _stock;
         float RowH => rows.Count > 9 ? 64f : 74f;
-        int Visible => Mathf.Min(rows.Count, 10);
+        int Visible => Mathf.Min(rows.Count, 9);
 
         public ListScreen Add(Func<string> text, Action press = null, Action<int> change = null, Func<string> note = null, Func<string> icon = null, Func<List<(string, int, bool)>> price = null, Func<bool> dim = null)
         { rows.Add(new Row { text = text, press = press, change = change, note = note, icon = icon, price = price, dim = dim }); return this; }
@@ -198,6 +201,13 @@ namespace Kitchen
                 if (pic) r.pic = Ui.Img(r.bg.transform, Content.Spr(r.icon()), new Vector2(-width * 0.5f + 46f, 0f), new Vector2(RowH - 14f, RowH - 14f));
                 r.label = Ui.Text(r.bg.transform, "", new Vector2(pic ? 40f : 0f, 0f), new Vector2(width - (pic ? 130f : 50f), RowH), 30, Ui.Cream, TextAnchor.MiddleLeft, true);
                 r.tags = Ui.Box(r.bg.transform, "price", new Vector2(width * 0.5f - 30f, 0f), Vector2.zero);
+            }
+            // more rows beyond the edge peek out, dim: the list goes on
+            foreach (var (i, y) in new[] { (_first - 1, 340f + RowH), (_first + Visible, 340f - Visible * RowH) })
+            {
+                if (i < 0 || i >= rows.Count) continue;
+                var p = Ui.Panel(_list, "ui_row", new Vector2(0f, y), new Vector2(width * 0.97f, RowH - 10f), new Color(0.3f, 0.19f, 0.27f, 0.35f));
+                Ui.Text(p.transform, rows[i].text(), Vector2.zero, new Vector2(width - 90f, RowH), 26, new Color(1f, 0.957f, 0.878f, 0.35f), TextAnchor.MiddleLeft);
             }
             Refresh();
         }

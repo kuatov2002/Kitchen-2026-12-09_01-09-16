@@ -89,13 +89,13 @@ namespace Kitchen
             }
             else Ui.Img(sign.transform, Content.Spr(Ui.CuisineIcon[(int)d.cuisine]), Vector2.zero, new Vector2(w * 0.17f, w * 0.17f));
             for (int i = 0; i < dish.rarity; i++) Ui.Img(frame.transform, Content.Spr("sprig"), new Vector2(w * 0.5f - 46f - i * 34f, h * 0.5f - 60f), new Vector2(44f, 44f));
-            Ui.Text(frame.transform, d.Name, new Vector2(0f, -h * 0.095f), new Vector2(w - 80f, 70f), w > 360f ? 30 : w > 300f ? 25 : 20, Ui.Ink);
-            Ui.Text(frame.transform, Cookbook.Describe(d, dish.rarity, dish.level), new Vector2(0f, -h * 0.25f), new Vector2(w - 100f, h * 0.25f), w > 360f ? 24 : w > 300f ? 21 : 18, Ui.Ink);
+            Ui.Fit(Ui.Text(frame.transform, d.Name, new Vector2(0f, -h * 0.075f), new Vector2(w - 80f, h * 0.09f), w > 360f ? 30 : w > 300f ? 25 : 20, Ui.Ink));
+            Ui.Fit(Ui.Text(frame.transform, Cookbook.Describe(d, dish.rarity, dish.level), new Vector2(0f, -h * 0.225f), new Vector2(w - 92f, h * 0.205f), w > 360f ? 24 : w > 300f ? 22 : 19, Ui.Ink));
             string slot = Loc.T("slot." + d.slot);
             var old = from == 0 ? Cookbook.InSlot(run, d.slot, Content.I.dishes) : null;
             if (old != null) slot += " · " + Loc.T("card.replaces", old.Name);
             else if (from > 0) slot += " · " + Loc.T("card.level", from, from + 1);
-            Ui.Text(frame.transform, slot, new Vector2(0f, -h * 0.5f + 62f), new Vector2(w - 70f, 50f), 21, new Color(0.55f, 0.33f, 0.24f));
+            Ui.Fit(Ui.Text(frame.transform, slot, new Vector2(0f, -h * 0.5f + h * 0.125f), new Vector2(w - 96f, h * 0.08f), 21, new Color(0.55f, 0.33f, 0.24f)));
             if (price > 0)
             {
                 bool ok = run.provision >= price;
@@ -125,7 +125,7 @@ namespace Kitchen
             if (No || Inp.pause.WasPressedThisFrame())
             {
                 if (_second) { _second = false; _row = 0; Draw(); Tick(); return; }
-                if (gift) { Refuse(); return; }         // a gift is taken, not left
+                if (gift) { Open<AskScreen>(a => { a.icon = "icon_cards"; a.text = Loc.T("ask.gift"); a.answers.Add((Loc.T("ask.gift.stay"), null)); a.answers.Add((Loc.T("ask.gift.go"), () => Close())); a.safe = 0; }); return; }
                 Close(); left?.Invoke(); return;
             }
             if (!Yes) return;
@@ -250,7 +250,7 @@ namespace Kitchen
             var i = Inp;
             void Row(string key, UnityEngine.InputSystem.InputAction a = null, string icons = "") => _rows.Add((new InputRow { key = key, action = a, icons = icons }, null, null));
             Row("run", null, keys ? "A+D" : "L"); Row("jump", i.jump); Row("drop", null, "down+jump"); Row("attack", i.attack); Row("toss", null, "up+attack"); Row("plop", null, "down+attack"); Row("answer", null, "attack");
-            Row("special", i.special); Row("roll", i.roll); Row("gadget1", i.utensil1); Row("gadget2", i.utensil2); Row("snack", i.snack); Row("use", i.interact); Row("map", i.mapView); Row("pause", null, "pause");
+            Row("special", i.special); Row("roll", i.roll, keys ? "" : "B"); Row("gadget1", i.utensil1); Row("gadget2", i.utensil2); Row("snack", i.snack, keys ? "" : "UP"); Row("use", i.interact); Row("map", i.mapView); Row("pause", null, "pause");
             _note = Ui.Text(root, "", new Vector2(0f, -500f), new Vector2(1300f, 50f), 26, Ui.Cream, TextAnchor.MiddleCenter, true);
             Draw();
         }
@@ -269,6 +269,11 @@ namespace Kitchen
                 {
                     string p = part switch { "jump" => PadIcons.KeyOf(Inp.jump, keys), "attack" => PadIcons.KeyOf(Inp.attack, keys), "pause" => keys ? "Esc" : "MENU", "down" when keys => "S", "up" when keys => "W", _ => part };
                     x += PadIcons.Draw(bg.transform, p, new Vector2(x, 0f), 46f, keys) + 16f;
+                }
+                if (r.action != null && r.icons != "" && PadIcons.KeyOf(r.action) != r.icons)      // a second button that does the same
+                {
+                    Ui.Text(bg.transform, Loc.T("controls.or"), new Vector2(x + 4f, 0f), new Vector2(60f, 54f), 24, Ui.Cream, TextAnchor.MiddleCenter, true);
+                    PadIcons.Draw(bg.transform, r.icons, new Vector2(x + 62f, 0f), 46f);
                 }
                 string key = "controls." + r.key + (r.key == "special" ? "." + (Game.Run != null ? Game.Run.weapon : Game.Meta != null ? Game.Meta.weapon : "pan") + (GameSettings.BongToggle && (Game.Run == null || Game.Run.weapon == "pan") ? ".toggle" : "") : "");
                 Ui.Text(bg.transform, Loc.T(key), new Vector2(90f, 0f), new Vector2(1000f, 54f), 27, Ui.Cream, TextAnchor.MiddleLeft, true);

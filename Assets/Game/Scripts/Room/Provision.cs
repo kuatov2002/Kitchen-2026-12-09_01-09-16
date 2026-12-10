@@ -113,6 +113,18 @@ namespace Kitchen
             if (CombatLog.Enabled) CombatLog.Add("provision", "pickup");
         }
 
+        /// <summary>Everything still flying lands in the backpack: leaving a place never costs what was already won.</summary>
+        public static void CollectAll()
+        {
+            for (int i = Active.Count - 1; i >= 0; i--)
+            {
+                var p = Active[i];
+                if (p._kind == Kind.Portion) Combat.Player?.AddPortion(); else Game.I?.Got(p._kind, p._what, true);
+                p._go.SetActive(false); Free.Push(p);
+            }
+            Active.Clear();
+        }
+
         public static int ActiveCount => Active.Count;
 
         public static void ClearAll()

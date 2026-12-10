@@ -122,7 +122,7 @@ namespace Kitchen
     /// <summary>The wall of a hidden room: crumbles after three blows, or one plop.</summary>
     public class CrackedWall : Thing
     {
-        Solid _solid; readonly Rect _hole; int _hp = 3; float _draught;
+        Solid _solid; readonly Rect _hole; int _hp = 3, _swing = -1; float _draught;
         public CrackedWall(Level l, Level.Room r, int id, Rect hole) : base(l, r, id, new Vector2(hole.center.x, hole.yMin))
         {
             _hole = hole;
@@ -136,6 +136,7 @@ namespace Kitchen
         {
             var box = new Rect(_hole.x - 0.35f, _hole.y - 0.35f, _hole.width + 0.7f, _hole.height + 0.7f);
             if (!hb.Overlaps(box)) return false;
+            if (a != Tim.plop && Tim.state == Player.State.Attack) { if (_swing == Tim.LastAttackStartFrame) return true; _swing = Tim.LastAttackStartFrame; }   // a swing lasts several frames, the wall feels it once
             _hp -= Mathf.Max(1, a.power + (a.power >= 1 ? 1 : 0));
             fx.Squash(0.94f, 1.05f); fx.Flash(2);
             Fx.I?.Spawn("vfx_dirt", new Vector2(dir > 0 ? _hole.xMin : _hole.xMax, _hole.center.y), 0, 0.9f, dir, 24);
@@ -296,7 +297,18 @@ namespace Kitchen
             pos = at + new Vector2(0f, 0.95f);
             Look("gadget_" + gadget, 8);
         }
-        public GadgetStand(Vector2 at, string id) : base(Level.I, Level.I ? Level.I.Current : null, 95000 + Random.Range(0, 4999), at) { gadget = id; Look("gadget_" + id, 8); _left = true; }
+        public GadgetStand(Level l, Level.Room r, Drop d) : base(l, r, d.id, new Vector2(d.x, d.y)) { gadget = d.what; Look("gadget_" + gadget, 8); _left = true; }
+
+        /// <summary>Puts a gadget down here and remembers it: it lies there after a reload too.</summary>
+        public static void PutDown(Level l, Vector2 at, string gadget)
+        {
+            var under = Arena.I.SurfaceBelow(at.x, at.y + 0.3f);
+            if (under != null) at.y = under.Top;
+            var d = new Drop { room = l.Current.node.id, id = 95000 + l.Run.drops.Count + l.Run.done.Count, what = gadget, x = at.x, y = at.y };
+            while (l.Run.done.Contains(d.id) || l.Run.drops.Exists(o => o.id == d.id)) d.id++;
+            l.Run.drops.Add(d);
+            l.things.Add(new GadgetStand(l, l.Current, d));
+        }
         public override bool Usable => !Done && Run.utensils[0] != "" && Run.utensils[1] != "";
         public override void Use(Player p) => Game.I.AskGadget(this);
         public override void Tick(float dt)
@@ -316,8 +328,9 @@ namespace Kitchen
             Sfx.I?.Play("gadget_get", 0.9f); Tim.fx.Squash(1.15f, 0.9f);
             Floaters.Show(Content.Spr("gadget_" + gadget), Tim.Center + new Vector2(0f, 1.1f));
             Telemetry.Log("gadget", gadget, old);
-            Done = true; SetFocus(false); Remove();
-            if (old != "") level.things.Add(new GadgetStand(pos, old));
+            Done = true; SetFocus(false); Remove(); Run.drops.RemoveAll(d => d.id == id);
+            if (old != "") PutDown(level, pos, old);
+            level.SaveRun();
         }
     }
 

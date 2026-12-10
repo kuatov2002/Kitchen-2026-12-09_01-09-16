@@ -91,6 +91,17 @@ namespace Kitchen
                 _u = u; _dir = p.facing; _t = 0f; _next = 0f; done = false; _armed = false; _stage = 0;
                 _pos = p.body.pos + new Vector2(_dir * 0.7f, 0.7f);
                 _vel = new Vector2(_dir * 6f, 4.5f);
+                if (GameSettings.AutoAim)
+                {
+                    // the throw lands at the feet of the nearest enemy ahead, when it is within a throw's reach
+                    float best = 8f;
+                    foreach (var e in Combat.Enemies)
+                    {
+                        float dx = (e.body.pos.x - _pos.x) * _dir;
+                        if (e.dead || dx < 0.6f || dx > best || Mathf.Abs(e.body.pos.y - p.body.pos.y) > 1.2f) continue;
+                        best = dx; _vel.x = _dir * Mathf.Clamp(dx / 0.42f, 3f, 17f);      // the arc lasts about 0.42 s
+                    }
+                }
                 _sr.sprite = Content.Spr("gadget_" + u.id) ?? u.icon;
                 _fx.baseScale = 1f; _fx.facing = _dir; _fx.alpha = 1f; _fx.tint = Color.white; _fx.hold = _fx.squash = Vector2.one; _fx.offset = Vector2.zero;
                 _go.SetActive(true);

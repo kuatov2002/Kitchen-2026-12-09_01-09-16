@@ -74,7 +74,8 @@
   {"id": "title", "names": ["title_screen"], "layer": "screen", "opaque": true, "size": "2560x1440", "refs": ["tim_ingame-sheet__approved.png"]},
   {"id": "prologue1", "names": ["prologue_1"], "layer": "screen", "opaque": true, "size": "2560x1440", "refs": ["tim_ingame-sheet__approved.png"]},
   {"id": "prologue2", "names": ["prologue_2"], "layer": "screen", "opaque": true, "size": "2560x1440", "refs": ["tim_ingame-sheet__approved.png"]},
-  {"id": "prologue3", "names": ["prologue_3"], "layer": "screen", "opaque": true, "size": "2560x1440", "refs": ["tim_ingame-sheet__approved.png"]}
+  {"id": "prologue3", "names": ["prologue_3"], "layer": "screen", "opaque": true, "size": "2560x1440", "refs": ["tim_ingame-sheet__approved.png"]},
+  {"id": "prologue4", "names": ["prologue_4"], "layer": "screen", "opaque": true, "size": "2560x1440", "refs": ["tim_ingame-sheet__approved.png", "guests_portraits__approved.png"]}
  ],
  "items": {
   "sprig": {"text": "a fresh sprig of parsley with three curly leaves: flat fresh green with one darker green cel-shadow tone, a few thin dark veins, one single crisp dark green outline, no soft spots, no gradients, no second border"},

@@ -57,7 +57,7 @@ TextureImporter:
   spriteMeshType: 0
   alignment: 9
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 200
+  spritePixelsToUnits: 400
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
@@ -216,6 +216,6 @@ TextureImporter:
       cuisine_ice_2: 2758774520552471722
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData: 200|(0.50, 0.50)|(0.00, 0.00, 0.00, 0.00)|False|(200, 205)
+  userData: 400|(0.50, 0.50)|(0.00, 0.00, 0.00, 0.00)|False|(400, 400)
   assetBundleName: 
   assetBundleVariant: 
