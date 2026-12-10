@@ -1,5 +1,8 @@
 {
- "stage": {"name": "demo", "from": "bakery_fill"},
+ "stage": {
+  "name": "ea",
+  "from": "mine_fill"
+ },
  "rules": {
   "all": "Strict orthographic side view, as in a 2D platformer: things are seen straight from the side, the top plane of floors, shelves and tables is never visible, no perspective, no three-quarter view. No magenta, no hot pink, no fuchsia anywhere, not even as small accents: that colour is reserved. Purple may only be a dull dark plum. No text, letters, numbers, watermarks. No lens flares, vignette, light rays, depth of field or drop shadows.",
   "game": "These are objects of the play layer: fully saturated warm colours, a thick dark outline in a deep shade of the object's own colour (dark brown for wood, dark wine for jam, never pure black), flat fill with one or two cel-shadow tones and crisp glossy highlights. Bold readable shapes that still read at 40 pixels. Only the object itself: no burst marks, sparkles, stars, motion lines, shine wedges, steam or loose bits floating around it.",
@@ -13,233 +16,2346 @@
   "tavern": "These are objects of a cosy night tavern in the play layer: amber and reddish-brown wood, copper, warm light, fully saturated, a thick dark brown outline in a deep shade of the object's own colour, never pure black, flat fill with one or two cel-shadow tones. Only the object itself: no burst marks, sparkles, stars or motion lines around it.",
   "tavern_wall": "This is the back wall of a cosy night tavern behind the play: dark violet-brown wood and plum shadows, darker and about 40% less saturated than the characters, no outlines or only thin coloured ones, flat shapes, low contrast; small warm lights only.",
   "ui": "These are interface pictures for a warm hand-drawn cooking game: cream parchment, dark brown outline, gold. Clean simple shapes with a thick outline, readable at 48 pixels.",
-  "screen": "This is a full-screen wordless illustration of a cartoon game: flat cel shading, dark plum shadows and warm amber light, clear simple staging, one idea. Tim the cook is tall, skinny and stooped, with a yellow bandana knotted at the back, shaggy brown hair, half-closed calm eyes, clean-shaven, a cream shirt with rolled sleeves, a rust-brown singed apron with a patch, brown trousers and heavy boots, a big black cast-iron frying pan. He never wears a chef's hat and has no moustache. He always looks calm, whatever happens."
+  "screen": "This is a full-screen wordless illustration of a cartoon game: flat cel shading, dark plum shadows and warm amber light, clear simple staging, one idea. Tim the cook is tall, skinny and stooped, with a yellow bandana knotted at the back, shaggy brown hair, half-closed calm eyes, clean-shaven, a cream shirt with rolled sleeves, a rust-brown singed apron with a patch, brown trousers and heavy boots, a big black cast-iron frying pan. He never wears a chef's hat and has no moustache. He always looks calm, whatever happens.",
+  "mine": "These are objects of the play layer of a flooded mine: saturated colours, a thick dark outline in a deep shade of the object's own colour (dark teal-brown for wood, dark slate for iron, never pure black), flat fill with one or two cel-shadow tones and crisp glossy highlights. Bold readable shapes that still read at 40 pixels. Only the object itself: no sparkles, motion lines or loose bits around it. Palette: weathered teal-grey timber (#5f7d7c, #476062), wet slate blue stone (#4f6f80, #3b5666), rusty dull iron (#8a6a52), brass lamps. No pink, no magenta, no red.",
+  "mine_wall": "These are background objects against the far wall of a dark flooded mine behind the play: flat shapes with NO outline, two or three tones only, dark desaturated blue-teal, clearly darker and duller than play objects, low contrast. No highlights, no glow, no light. Approximate colours: #17272f, #1e333c, #27414a, rare dull #3a5358. No pink, no purple.",
+  "mine_tex": "These are parts of the walls and floor of an old flooded mine: flat cartoon shading, calm, they must not compete with the characters. Wet slate blue and teal-grey stone, never green moss everywhere, never bright.",
+  "pantry": "These are objects of the play layer of a frozen pantry: clean cold colours, a thick dark outline in a deep shade of the object's own colour (dark blue-violet for ice and stone, dark brown-violet for wood, never pure black), flat fill with one or two cel-shadow tones and crisp glossy highlights. Bold readable shapes that still read at 40 pixels. Only the object itself: no sparkles, snowflakes or loose bits around it. Palette: pale ice blue (#bfe3f2, #8fc3dd), grey-lilac stone (#8b87a6, #6d6a8a), frosted dull wood (#8a7688), white frost. No pink, no magenta.",
+  "pantry_wall": "These are background objects against the far wall of a dark frozen pantry behind the play: flat shapes with NO outline, two or three tones only, dark desaturated grey-lilac and blue, clearly darker and duller than play objects, low contrast. No highlights, no glow, no light. Approximate colours: #23233a, #2c2d47, #383a57, rare dull #4b5070. No pink, no magenta.",
+  "pantry_tex": "These are parts of the walls and floor of a frozen royal pantry: flat cartoon shading, calm, they must not compete with the characters. Grey-lilac stone with pale blue frost, never white all over."
  },
  "judge_refs": {
-  "game": ["gameplay_cellar__approved.png", "food_sheet__approved.png"],
-  "dish": ["food_sheet__approved.png", "gameplay_campfire__approved.png"],
-  "wall": ["gameplay_cellar__approved.png"],
-  "tex": ["gameplay_cellar__approved.png"],
-  "bakery": ["gameplay_bakeries__approved.png", "food_sheet__approved.png"],
-  "bakery_wall": ["gameplay_bakeries__approved.png"],
-  "bakery_tex": ["gameplay_bakeries__approved.png"],
-  "hud": ["gameplay_bakeries__approved.png", "gameplay_campfire__approved.png"],
-  "tavern": ["gameplay_tavern-hub__approved.png", "guests_portraits__approved.png"],
-  "tavern_wall": ["gameplay_tavern-hub__approved.png"],
-  "ui": ["gameplay_campfire__approved.png", "food_sheet__approved.png"],
-  "screen": ["key-art__approved.png", "tim_sheet__approved.png"]
+  "game": [
+   "gameplay_cellar__approved.png",
+   "food_sheet__approved.png"
+  ],
+  "dish": [
+   "food_sheet__approved.png",
+   "gameplay_campfire__approved.png"
+  ],
+  "wall": [
+   "gameplay_cellar__approved.png"
+  ],
+  "tex": [
+   "gameplay_cellar__approved.png"
+  ],
+  "bakery": [
+   "gameplay_bakeries__approved.png",
+   "food_sheet__approved.png"
+  ],
+  "bakery_wall": [
+   "gameplay_bakeries__approved.png"
+  ],
+  "bakery_tex": [
+   "gameplay_bakeries__approved.png"
+  ],
+  "hud": [
+   "gameplay_bakeries__approved.png",
+   "gameplay_campfire__approved.png"
+  ],
+  "tavern": [
+   "gameplay_tavern-hub__approved.png",
+   "guests_portraits__approved.png"
+  ],
+  "tavern_wall": [
+   "gameplay_tavern-hub__approved.png"
+  ],
+  "ui": [
+   "gameplay_campfire__approved.png",
+   "food_sheet__approved.png"
+  ],
+  "screen": [
+   "key-art__approved.png",
+   "tim_sheet__approved.png"
+  ],
+  "mine": [
+   "gameplay_boss-crab__approved.png",
+   "food_sheet__approved.png"
+  ],
+  "mine_wall": [
+   "gameplay_boss-crab__approved.png"
+  ],
+  "mine_tex": [
+   "gameplay_boss-crab__approved.png"
+  ],
+  "pantry": [
+   "biomes_strip__approved.png",
+   "food_sheet__approved.png"
+  ],
+  "pantry_wall": [
+   "biomes_strip__approved.png"
+  ],
+  "pantry_tex": [
+   "biomes_strip__approved.png"
+  ]
  },
  "judge": "You are a strict but practical art director of the 2D game Kitchen of the Dungeon. Decide for every new picture whether it can go into the game.\n\nStyle guide:\n{style}\n\nRules of this layer:\n{layer}\n\nPictures:\n{items}\n\nCheck each one:\n1. It shows what its description says and reads at once at game size.\n2. Style and palette match the approved references and the rules of its layer (outline or no outline, flat fill with 1-2 shadow tones, saturation). The outline must not be pure black.\n3. No magenta or hot pink in the picture itself. The flat magenta bar on the floor of the mock frame is the game's danger mark, and the approved toad has pink spots: neither belongs to the new art.\n4. No text, letters, digits, watermark, cut-off edges, leftovers of neighbours, halos or dirty pixels.\n5. Strict side view: no visible top plane of floors, shelves or platforms. Small props, dishes and icons may show a little of their opening.\n6. Repeating pictures: no visible joints, ghosting or an eye-catching detail that makes the repeat obvious.\n7. In the mock frame: the scale agrees with Tim, the characters and the magenta bar stay readable in colour and in greyscale, background things stay behind them.\n8. Food is appetising.\n\nPass what is good enough to ship; refuse for a real defect, not for taste. For a refusal name the defect and the exact change that fixes it.\nAnswer with JSON only: {\"items\": {\"<name>\": {\"pass\": true, \"score\": 8, \"notes\": \"one or two sentences\"}}, \"frame\": \"one sentence on how the pictures sit in the mock frame\"}. Score is from 1 to 10, 7 and up passes.",
  "group_defaults": {
-  "cellar": {"layer": "game", "refs": ["food_sheet__approved.png"]},
-  "common": {"layer": "game", "refs": ["food_sheet__approved.png"]},
-  "gadget": {"layer": "game", "refs": ["food_sheet__approved.png"]},
-  "cellar_bg": {"layer": "wall"},
-  "bakery": {"layer": "bakery", "refs": ["food_sheet__approved.png"]},
-  "bakery_bg": {"layer": "bakery_wall"},
-  "far": {"layer": "wall", "opaque": true},
-  "tex": {"layer": "tex", "opaque": true},
-  "ui": {"layer": "ui", "refs": ["food_sheet__approved.png"]},
-  "dish": {"layer": "dish", "refs": ["food_sheet__approved.png"]},
-  "tavern": {"layer": "tavern", "refs": ["food_sheet__approved.png"]},
-  "portrait": {"layer": "tavern", "refs": ["guests_portraits__approved.png"]},
-  "tavern_bg": {"layer": "tavern_wall", "opaque": true},
-  "screen": {"layer": "screen", "refs": ["tim_ingame-sheet__approved.png"], "opaque": true}
+  "cellar": {
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  "common": {
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  "gadget": {
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  "cellar_bg": {
+   "layer": "wall"
+  },
+  "bakery": {
+   "layer": "bakery",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  "bakery_bg": {
+   "layer": "bakery_wall"
+  },
+  "far": {
+   "layer": "wall",
+   "opaque": true
+  },
+  "tex": {
+   "layer": "tex",
+   "opaque": true
+  },
+  "ui": {
+   "layer": "ui",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  "dish": {
+   "layer": "dish",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  "tavern": {
+   "layer": "tavern",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  "portrait": {
+   "layer": "tavern",
+   "refs": [
+    "guests_portraits__approved.png"
+   ]
+  },
+  "tavern_bg": {
+   "layer": "tavern_wall",
+   "opaque": true
+  },
+  "screen": {
+   "layer": "screen",
+   "refs": [
+    "tim_ingame-sheet__approved.png"
+   ],
+   "opaque": true
+  },
+  "mine": {
+   "layer": "mine",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  "mine_bg": {
+   "layer": "mine_wall"
+  },
+  "pantry": {
+   "layer": "pantry",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  "pantry_bg": {
+   "layer": "pantry_wall"
+  }
  },
  "pairs": [
-  ["pie_hot", "pie_cold"],
-  ["chest", "chest_open"],
-  ["chest_gold", "chest_gold_open"],
-  ["chest_spoiled", "chest_spoiled_open"],
-  ["gadget_mousetrap", "gadget_mousetrap_shut"],
-  ["vip_board", "vip_board_empty"],
-  ["larder", "larder_empty"],
-  ["cart", "cart_burnt"]
+  [
+   "pie_hot",
+   "pie_cold"
+  ],
+  [
+   "chest",
+   "chest_open"
+  ],
+  [
+   "chest_gold",
+   "chest_gold_open"
+  ],
+  [
+   "chest_spoiled",
+   "chest_spoiled_open"
+  ],
+  [
+   "gadget_mousetrap",
+   "gadget_mousetrap_shut"
+  ],
+  [
+   "vip_board",
+   "vip_board_empty"
+  ],
+  [
+   "larder",
+   "larder_empty"
+  ],
+  [
+   "cart",
+   "cart_burnt"
+  ]
  ],
  "jobs": [
-  {"id": "fill", "names": ["cellar_fill"], "layer": "tex", "opaque": true, "size": "2048x2048"},
-  {"id": "strips", "names": ["cellar_top", "cellar_side", "cellar_under"], "layer": "tex", "full": true, "stack": true},
-  {"id": "far", "names": ["cellar_far"], "layer": "wall", "opaque": true, "size": "2560x1920"},
-  {"id": "uprights", "names": ["cellar_rope", "cellar_post", "tavern_post", "gate"], "layer": "game", "row": true, "extra": "Four tall narrow things side by side, each running almost the full height of the canvas and perfectly vertical and straight, with even thickness from top to bottom."},
-  {"id": "planks", "names": ["cellar_shelf", "cellar_plank", "tavern_shelf"], "layer": "game", "stack": true, "extra": "Three long horizontal planks under each other, each almost as wide as the canvas, perfectly level. The middle part of every plank is plain, because the game stretches it."},
-  {"id": "cracks", "names": ["cracked_wall", "cracked_floor"], "layer": "tex"},
-  {"id": "b_cracks", "names": ["bakery_cracked_wall", "bakery_cracked_floor"], "layer": "bakery"},
-  {"id": "jars", "names": ["jam_jar0", "jam_jar1", "jam_jar2", "lantern", "lantern_way", "spice", "goods_truffle", "goods_mushroom_honey", "honey_gob"], "layer": "game", "refs": ["food_sheet__approved.png"]},
-  {"id": "bg_mushrooms", "names": ["cellar_bg_mushroom1", "cellar_bg_mushroom2", "cellar_bg_arch"], "layer": "wall"},
-  {"id": "bg_racks", "names": ["cellar_bg_rack1", "cellar_bg_rack2", "cellar_bg_barrels"], "layer": "wall"},
-  {"id": "bg_hang", "names": ["cellar_hang_roots", "cellar_hang_hams", "kitchen_bg_tent"], "layer": "wall"},
-  {"id": "chests", "names": ["chest", "chest_gold", "chest_spoiled", "chest_open", "chest_gold_open", "chest_spoiled_open"], "layer": "game", "refs": ["food_sheet__approved.png"], "extra": "Every open chest is exactly the same chest as its closed twin: the same body, size, colours and fittings, only the lid is raised."},
-  {"id": "kitchenware", "names": ["pie_hot", "pie_cold", "bundle", "gadget_mousetrap", "gadget_mousetrap_shut", "toast", "gadget_pressure_cooker", "gadget_toaster", "crate"], "layer": "game", "refs": ["food_sheet__approved.png"]},
-  {"id": "signs", "names": ["sign_home", "sign_bakery", "vip_mark", "vip_board", "vip_board_empty", "bubble_new", "spikes", "campfire_logs", "coin"], "layer": "game", "refs": ["food_sheet__approved.png"]},
-  {"id": "bigs", "names": ["merchant", "exit_arch", "lift"], "layer": "game", "refs": ["food_sheet__approved.png"]},
-  {"id": "puddles", "names": ["puddle_jam", "puddle_honey", "puddle_caramel"], "layer": "game", "stack": true, "extra": "Three very flat wide puddles under each other, each almost as wide as the canvas. Seen exactly from the side at floor level: a thin glossy lens with a perfectly flat straight bottom, never an oval seen from above."},
-  {"id": "larder", "names": ["larder", "larder_empty", "backpack"], "layer": "game", "refs": ["food_sheet__approved.png"], "extra": "The empty hamper is exactly the same hamper as the full one."},
-  {"id": "dishes", "names": ["dish_pepper_steak", "dish_hot_roll", "dish_adjika", "dish_fiery_wings", "dish_sauerkraut", "dish_kvass", "dish_pickled_utensil", "dish_kombucha"], "layer": "dish", "refs": ["food_sheet__approved.png"], "size": "3456x1728"},
-  {"id": "icons", "names": ["icon_rest", "icon_cards", "icon_second", "icon_fire", "icon_exit", "icon_swords", "icon_tim", "icon_tavern", "icon_lock"], "layer": "ui", "refs": ["food_sheet__approved.png", "tim_ingame-sheet__approved.png"], "extra": "Nine icons of one set: the same outline thickness, each about as wide as tall, big simple shapes."},
-  {"id": "cuisines", "names": ["cuisine_spicy", "cuisine_sea", "cuisine_sweet", "cuisine_ferment", "cuisine_ice", "basket", "sprig"], "layer": "ui", "refs": ["food_sheet__approved.png"], "extra": "Icons of one set: the same outline thickness, big simple shapes."},
-  {"id": "frames", "names": ["ui_card", "ui_paper"], "layer": "ui", "extra": "Two flat interface frames seen straight from the front, perfectly symmetrical, with straight even borders and identical corners, because the game cuts them into nine parts and stretches the middle."},
-  {"id": "plates", "names": ["ui_badge", "ui_round", "ui_bubble", "ui_map_room", "ui_row", "ui_shine"], "layer": "ui", "extra": "Flat interface shapes seen straight from the front, clean and simple, nothing drawn inside them."},
-  {"id": "mimic", "names": ["guest_mimic", "portrait_mimic"], "layer": "tavern", "refs": ["guests_portraits__approved.png"], "extra": "Both pictures show the same character: the Mimic chest guest, top right on the attached sheet. Keep its design: the wooden barrel-lid chest with golden bands, round white eyes on the lid, white fangs, small brown paws. Its tongue here is brick-red coral, not pink."},
-  {"id": "tavern", "names": ["hatch", "stove", "storeroom", "recipe_book"], "layer": "tavern", "refs": ["food_sheet__approved.png"]},
-  {"id": "tavern_room", "names": ["tavern_room"], "layer": "tavern_wall", "opaque": true, "size": "3840x1280"},
-  {"id": "tavern_fill", "names": ["tavern_fill"], "layer": "tavern_wall", "opaque": true, "size": "2048x2048"},
-  {"id": "tavern_top", "names": ["tavern_top"], "layer": "tavern", "full": true, "stack": true},
-  {"id": "title", "names": ["title_screen"], "layer": "screen", "opaque": true, "size": "2560x1440", "refs": ["tim_ingame-sheet__approved.png"]},
-  {"id": "prologue1", "names": ["prologue_1"], "layer": "screen", "opaque": true, "size": "2560x1440", "refs": ["tim_ingame-sheet__approved.png"]},
-  {"id": "prologue2", "names": ["prologue_2"], "layer": "screen", "opaque": true, "size": "2560x1440", "refs": ["tim_ingame-sheet__approved.png"]},
-  {"id": "prologue3", "names": ["prologue_3"], "layer": "screen", "opaque": true, "size": "2560x1440", "refs": ["tim_ingame-sheet__approved.png"]},
-  {"id": "prologue4", "names": ["prologue_4"], "layer": "screen", "opaque": true, "size": "2560x1440", "refs": ["tim_ingame-sheet__approved.png", "guests_portraits__approved.png"]},
-  {"id": "b_fill", "names": ["bakery_fill"], "layer": "bakery_tex", "opaque": true, "size": "2048x2048"},
-  {"id": "b_strips", "names": ["bakery_top", "bakery_side", "bakery_under"], "layer": "bakery_tex", "full": true, "stack": true},
-  {"id": "b_far", "names": ["bakery_far"], "layer": "bakery_wall", "opaque": true, "size": "2560x1920"},
-  {"id": "b_uprights", "names": ["bakery_rope", "bakery_post"], "layer": "bakery", "row": true, "extra": "Two tall narrow things side by side, each running almost the full height of the canvas and perfectly vertical and straight, with even thickness from top to bottom."},
-  {"id": "b_planks", "names": ["bakery_shelf", "bakery_plank", "conveyor"], "layer": "bakery", "stack": true, "extra": "Three long horizontal things under each other, each almost as wide as the canvas, perfectly level. They are walked on: the upper side of each is one straight level line."},
-  {"id": "b_oven", "names": ["oven"], "layer": "bakery", "refs": ["food_sheet__approved.png"]},
-  {"id": "b_things", "names": ["dough_lump", "flour_sack", "alarm_bell", "gadget_flour_bag", "gadget_gong", "gadget_whisk"], "layer": "bakery", "refs": ["food_sheet__approved.png"]},
-  {"id": "b_carts", "names": ["cart", "cart_burnt"], "layer": "bakery", "refs": ["food_sheet__approved.png"], "extra": "The burnt cart is the same cart as its twin: the same frame, wheels and shelves, after a fire."},
-  {"id": "b_bg1", "names": ["bakery_bg_ovens", "bakery_bg_racks", "bakery_bg_pipes"], "layer": "bakery_wall"},
-  {"id": "b_bg2", "names": ["bakery_bg_sacks", "bakery_bg_mixer", "bakery_hang_peels", "bakery_hang_chains"], "layer": "bakery_wall"},
-  {"id": "b_goods", "names": ["goods_fire_egg", "goods_salamander_pepper", "trophy_basilisk", "fire_egg", "fire_gob"], "layer": "bakery", "refs": ["food_sheet__approved.png", "bosses_lineup__approved.png"], "extra": "From the second sheet only the scales and the colours of the lizard with the brick oven on its back matter, for the trophy scale. Do not draw any creature."},
-  {"id": "b_puddle", "names": ["puddle_dough"], "layer": "bakery", "stack": true, "extra": "One very flat wide puddle almost as wide as the canvas. Seen exactly from the side at floor level: a thin glossy lens with a perfectly flat straight bottom, never an oval seen from above."},
-  {"id": "b_signs", "names": ["sign_boss", "sign_cellar"], "layer": "bakery", "refs": ["food_sheet__approved.png"], "extra": "Two signs of one set: the same wide low wooden board with the same two hooks."},
-  {"id": "dishes_hot", "names": ["dish_kharcho", "dish_mustard", "dish_brine", "dish_starter", "dish_caramel_kvass", "dish_kimchi_bomb"], "layer": "dish", "refs": ["food_sheet__approved.png"]},
-  {"id": "dishes_sweet", "names": ["dish_caramel_apple", "dish_taffy", "dish_lollipop", "dish_cotton_candy", "dish_donut", "dish_meringue"], "layer": "dish", "refs": ["food_sheet__approved.png"]},
-  {"id": "skeleton", "names": ["guest_skeleton", "portrait_skeleton"], "layer": "tavern", "refs": ["guests_portraits__approved.png"], "extra": "Both pictures show the same character: the Skeleton sharpener guest, middle row, left, on the attached sheet. Keep his design: a round cream skull with happy closed arched eyes and a broad toothy smile, a brick-red neckerchief, a cream shirt with rolled sleeves, a brown leather apron with one brass button, bony hands."},
-  {"id": "goblin", "names": ["guest_goblin", "portrait_goblin"], "layer": "tavern", "refs": ["guests_portraits__approved.png"], "extra": "Both pictures show the same character: the Goblin firefighter guest, middle row, right, on the attached sheet. Keep his design: olive green skin, long pointed ears, round white eyes, a brown nose, gritted teeth, a big brass fire helmet with a plain shield, a rust-brown canvas fire coat with ochre bands, brown gloves."},
-  {"id": "rack", "names": ["weapon_rack", "dummy"], "layer": "tavern", "refs": ["food_sheet__approved.png"]},
-  {"id": "weapons", "names": ["weapon_pan", "weapon_cleaver"], "layer": "tavern", "refs": ["weapons_poses__approved.png", "tim_ingame-sheet__approved.png"], "extra": "Only the two kitchen weapons lying alone, with no hands and no people: the black-brown cast-iron frying pan and the kitchen cleaver that the cook holds on the attached sheets."},
-  {"id": "hud_boss", "names": ["hud_boss"], "layer": "hud", "stack": true}
+  {
+   "id": "fill",
+   "names": [
+    "cellar_fill"
+   ],
+   "layer": "tex",
+   "opaque": true,
+   "size": "2048x2048"
+  },
+  {
+   "id": "strips",
+   "names": [
+    "cellar_top",
+    "cellar_side",
+    "cellar_under"
+   ],
+   "layer": "tex",
+   "full": true,
+   "stack": true
+  },
+  {
+   "id": "far",
+   "names": [
+    "cellar_far"
+   ],
+   "layer": "wall",
+   "opaque": true,
+   "size": "2560x1920"
+  },
+  {
+   "id": "uprights",
+   "names": [
+    "cellar_rope",
+    "cellar_post",
+    "tavern_post",
+    "gate"
+   ],
+   "layer": "game",
+   "row": true,
+   "extra": "Four tall narrow things side by side, each running almost the full height of the canvas and perfectly vertical and straight, with even thickness from top to bottom."
+  },
+  {
+   "id": "planks",
+   "names": [
+    "cellar_shelf",
+    "cellar_plank",
+    "tavern_shelf"
+   ],
+   "layer": "game",
+   "stack": true,
+   "extra": "Three long horizontal planks under each other, each almost as wide as the canvas, perfectly level. The middle part of every plank is plain, because the game stretches it."
+  },
+  {
+   "id": "cracks",
+   "names": [
+    "cracked_wall",
+    "cracked_floor"
+   ],
+   "layer": "tex"
+  },
+  {
+   "id": "b_cracks",
+   "names": [
+    "bakery_cracked_wall",
+    "bakery_cracked_floor"
+   ],
+   "layer": "bakery"
+  },
+  {
+   "id": "jars",
+   "names": [
+    "jam_jar0",
+    "jam_jar1",
+    "jam_jar2",
+    "lantern",
+    "lantern_way",
+    "spice",
+    "goods_truffle",
+    "goods_mushroom_honey",
+    "honey_gob"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "bg_mushrooms",
+   "names": [
+    "cellar_bg_mushroom1",
+    "cellar_bg_mushroom2",
+    "cellar_bg_arch"
+   ],
+   "layer": "wall"
+  },
+  {
+   "id": "bg_racks",
+   "names": [
+    "cellar_bg_rack1",
+    "cellar_bg_rack2",
+    "cellar_bg_barrels"
+   ],
+   "layer": "wall"
+  },
+  {
+   "id": "bg_hang",
+   "names": [
+    "cellar_hang_roots",
+    "cellar_hang_hams",
+    "kitchen_bg_tent"
+   ],
+   "layer": "wall"
+  },
+  {
+   "id": "chests",
+   "names": [
+    "chest",
+    "chest_gold",
+    "chest_spoiled",
+    "chest_open",
+    "chest_gold_open",
+    "chest_spoiled_open"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ],
+   "extra": "Every open chest is exactly the same chest as its closed twin: the same body, size, colours and fittings, only the lid is raised."
+  },
+  {
+   "id": "kitchenware",
+   "names": [
+    "pie_hot",
+    "pie_cold",
+    "bundle",
+    "gadget_mousetrap",
+    "gadget_mousetrap_shut",
+    "toast",
+    "gadget_pressure_cooker",
+    "gadget_toaster",
+    "crate"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "signs",
+   "names": [
+    "sign_home",
+    "sign_bakery",
+    "vip_mark",
+    "vip_board",
+    "vip_board_empty",
+    "bubble_new",
+    "spikes",
+    "campfire_logs",
+    "coin"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "bigs",
+   "names": [
+    "merchant",
+    "exit_arch",
+    "lift"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "puddles",
+   "names": [
+    "puddle_jam",
+    "puddle_honey",
+    "puddle_caramel"
+   ],
+   "layer": "game",
+   "stack": true,
+   "extra": "Three very flat wide puddles under each other, each almost as wide as the canvas. Seen exactly from the side at floor level: a thin glossy lens with a perfectly flat straight bottom, never an oval seen from above."
+  },
+  {
+   "id": "larder",
+   "names": [
+    "larder",
+    "larder_empty",
+    "backpack"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ],
+   "extra": "The empty hamper is exactly the same hamper as the full one."
+  },
+  {
+   "id": "dishes",
+   "names": [
+    "dish_pepper_steak",
+    "dish_hot_roll",
+    "dish_adjika",
+    "dish_fiery_wings",
+    "dish_sauerkraut",
+    "dish_kvass",
+    "dish_pickled_utensil",
+    "dish_kombucha"
+   ],
+   "layer": "dish",
+   "refs": [
+    "food_sheet__approved.png"
+   ],
+   "size": "3456x1728"
+  },
+  {
+   "id": "icons",
+   "names": [
+    "icon_rest",
+    "icon_cards",
+    "icon_second",
+    "icon_fire",
+    "icon_exit",
+    "icon_swords",
+    "icon_tim",
+    "icon_tavern",
+    "icon_lock"
+   ],
+   "layer": "ui",
+   "refs": [
+    "food_sheet__approved.png",
+    "tim_ingame-sheet__approved.png"
+   ],
+   "extra": "Nine icons of one set: the same outline thickness, each about as wide as tall, big simple shapes."
+  },
+  {
+   "id": "cuisines",
+   "names": [
+    "cuisine_spicy",
+    "cuisine_sea",
+    "cuisine_sweet",
+    "cuisine_ferment",
+    "cuisine_ice",
+    "basket",
+    "sprig"
+   ],
+   "layer": "ui",
+   "refs": [
+    "food_sheet__approved.png"
+   ],
+   "extra": "Icons of one set: the same outline thickness, big simple shapes."
+  },
+  {
+   "id": "frames",
+   "names": [
+    "ui_card",
+    "ui_paper"
+   ],
+   "layer": "ui",
+   "extra": "Two flat interface frames seen straight from the front, perfectly symmetrical, with straight even borders and identical corners, because the game cuts them into nine parts and stretches the middle."
+  },
+  {
+   "id": "plates",
+   "names": [
+    "ui_badge",
+    "ui_round",
+    "ui_bubble",
+    "ui_map_room",
+    "ui_row",
+    "ui_shine"
+   ],
+   "layer": "ui",
+   "extra": "Flat interface shapes seen straight from the front, clean and simple, nothing drawn inside them."
+  },
+  {
+   "id": "mimic",
+   "names": [
+    "guest_mimic",
+    "portrait_mimic"
+   ],
+   "layer": "tavern",
+   "refs": [
+    "guests_portraits__approved.png"
+   ],
+   "extra": "Both pictures show the same character: the Mimic chest guest, top right on the attached sheet. Keep its design: the wooden barrel-lid chest with golden bands, round white eyes on the lid, white fangs, small brown paws. Its tongue here is brick-red coral, not pink."
+  },
+  {
+   "id": "tavern",
+   "names": [
+    "hatch",
+    "stove",
+    "storeroom",
+    "recipe_book"
+   ],
+   "layer": "tavern",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "tavern_room",
+   "names": [
+    "tavern_room"
+   ],
+   "layer": "tavern_wall",
+   "opaque": true,
+   "size": "3840x1280"
+  },
+  {
+   "id": "tavern_fill",
+   "names": [
+    "tavern_fill"
+   ],
+   "layer": "tavern_wall",
+   "opaque": true,
+   "size": "2048x2048"
+  },
+  {
+   "id": "tavern_top",
+   "names": [
+    "tavern_top"
+   ],
+   "layer": "tavern",
+   "full": true,
+   "stack": true
+  },
+  {
+   "id": "title",
+   "names": [
+    "title_screen"
+   ],
+   "layer": "screen",
+   "opaque": true,
+   "size": "2560x1440",
+   "refs": [
+    "tim_ingame-sheet__approved.png"
+   ]
+  },
+  {
+   "id": "prologue1",
+   "names": [
+    "prologue_1"
+   ],
+   "layer": "screen",
+   "opaque": true,
+   "size": "2560x1440",
+   "refs": [
+    "tim_ingame-sheet__approved.png"
+   ]
+  },
+  {
+   "id": "prologue2",
+   "names": [
+    "prologue_2"
+   ],
+   "layer": "screen",
+   "opaque": true,
+   "size": "2560x1440",
+   "refs": [
+    "tim_ingame-sheet__approved.png"
+   ]
+  },
+  {
+   "id": "prologue3",
+   "names": [
+    "prologue_3"
+   ],
+   "layer": "screen",
+   "opaque": true,
+   "size": "2560x1440",
+   "refs": [
+    "tim_ingame-sheet__approved.png"
+   ]
+  },
+  {
+   "id": "prologue4",
+   "names": [
+    "prologue_4"
+   ],
+   "layer": "screen",
+   "opaque": true,
+   "size": "2560x1440",
+   "refs": [
+    "tim_ingame-sheet__approved.png",
+    "guests_portraits__approved.png"
+   ]
+  },
+  {
+   "id": "b_fill",
+   "names": [
+    "bakery_fill"
+   ],
+   "layer": "bakery_tex",
+   "opaque": true,
+   "size": "2048x2048"
+  },
+  {
+   "id": "b_strips",
+   "names": [
+    "bakery_top",
+    "bakery_side",
+    "bakery_under"
+   ],
+   "layer": "bakery_tex",
+   "full": true,
+   "stack": true
+  },
+  {
+   "id": "b_far",
+   "names": [
+    "bakery_far"
+   ],
+   "layer": "bakery_wall",
+   "opaque": true,
+   "size": "2560x1920"
+  },
+  {
+   "id": "b_uprights",
+   "names": [
+    "bakery_rope",
+    "bakery_post"
+   ],
+   "layer": "bakery",
+   "row": true,
+   "extra": "Two tall narrow things side by side, each running almost the full height of the canvas and perfectly vertical and straight, with even thickness from top to bottom."
+  },
+  {
+   "id": "b_planks",
+   "names": [
+    "bakery_shelf",
+    "bakery_plank",
+    "conveyor"
+   ],
+   "layer": "bakery",
+   "stack": true,
+   "extra": "Three long horizontal things under each other, each almost as wide as the canvas, perfectly level. They are walked on: the upper side of each is one straight level line."
+  },
+  {
+   "id": "b_oven",
+   "names": [
+    "oven"
+   ],
+   "layer": "bakery",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "b_things",
+   "names": [
+    "dough_lump",
+    "flour_sack",
+    "alarm_bell",
+    "gadget_flour_bag",
+    "gadget_gong",
+    "gadget_whisk"
+   ],
+   "layer": "bakery",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "b_carts",
+   "names": [
+    "cart",
+    "cart_burnt"
+   ],
+   "layer": "bakery",
+   "refs": [
+    "food_sheet__approved.png"
+   ],
+   "extra": "The burnt cart is the same cart as its twin: the same frame, wheels and shelves, after a fire."
+  },
+  {
+   "id": "b_bg1",
+   "names": [
+    "bakery_bg_ovens",
+    "bakery_bg_racks",
+    "bakery_bg_pipes"
+   ],
+   "layer": "bakery_wall"
+  },
+  {
+   "id": "b_bg2",
+   "names": [
+    "bakery_bg_sacks",
+    "bakery_bg_mixer",
+    "bakery_hang_peels",
+    "bakery_hang_chains"
+   ],
+   "layer": "bakery_wall"
+  },
+  {
+   "id": "b_goods",
+   "names": [
+    "goods_fire_egg",
+    "goods_salamander_pepper",
+    "trophy_basilisk",
+    "fire_egg",
+    "fire_gob"
+   ],
+   "layer": "bakery",
+   "refs": [
+    "food_sheet__approved.png",
+    "bosses_lineup__approved.png"
+   ],
+   "extra": "From the second sheet only the scales and the colours of the lizard with the brick oven on its back matter, for the trophy scale. Do not draw any creature."
+  },
+  {
+   "id": "b_puddle",
+   "names": [
+    "puddle_dough"
+   ],
+   "layer": "bakery",
+   "stack": true,
+   "extra": "One very flat wide puddle almost as wide as the canvas. Seen exactly from the side at floor level: a thin glossy lens with a perfectly flat straight bottom, never an oval seen from above."
+  },
+  {
+   "id": "b_signs",
+   "names": [
+    "sign_boss",
+    "sign_cellar"
+   ],
+   "layer": "bakery",
+   "refs": [
+    "food_sheet__approved.png"
+   ],
+   "extra": "Two signs of one set: the same wide low wooden board with the same two hooks."
+  },
+  {
+   "id": "dishes_hot",
+   "names": [
+    "dish_kharcho",
+    "dish_mustard",
+    "dish_brine",
+    "dish_starter",
+    "dish_caramel_kvass",
+    "dish_kimchi_bomb"
+   ],
+   "layer": "dish",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "dishes_sweet",
+   "names": [
+    "dish_caramel_apple",
+    "dish_taffy",
+    "dish_lollipop",
+    "dish_cotton_candy",
+    "dish_donut",
+    "dish_meringue"
+   ],
+   "layer": "dish",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "skeleton",
+   "names": [
+    "guest_skeleton",
+    "portrait_skeleton"
+   ],
+   "layer": "tavern",
+   "refs": [
+    "guests_portraits__approved.png"
+   ],
+   "extra": "Both pictures show the same character: the Skeleton sharpener guest, middle row, left, on the attached sheet. Keep his design: a round cream skull with happy closed arched eyes and a broad toothy smile, a brick-red neckerchief, a cream shirt with rolled sleeves, a brown leather apron with one brass button, bony hands."
+  },
+  {
+   "id": "goblin",
+   "names": [
+    "guest_goblin",
+    "portrait_goblin"
+   ],
+   "layer": "tavern",
+   "refs": [
+    "guests_portraits__approved.png"
+   ],
+   "extra": "Both pictures show the same character: the Goblin firefighter guest, middle row, right, on the attached sheet. Keep his design: olive green skin, long pointed ears, round white eyes, a brown nose, gritted teeth, a big brass fire helmet with a plain shield, a rust-brown canvas fire coat with ochre bands, brown gloves."
+  },
+  {
+   "id": "rack",
+   "names": [
+    "weapon_rack",
+    "dummy"
+   ],
+   "layer": "tavern",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "weapons",
+   "names": [
+    "weapon_pan",
+    "weapon_cleaver"
+   ],
+   "layer": "tavern",
+   "refs": [
+    "weapons_poses__approved.png",
+    "tim_ingame-sheet__approved.png"
+   ],
+   "extra": "Only the two kitchen weapons lying alone, with no hands and no people: the black-brown cast-iron frying pan and the kitchen cleaver that the cook holds on the attached sheets."
+  },
+  {
+   "id": "hud_boss",
+   "names": [
+    "hud_boss"
+   ],
+   "layer": "hud",
+   "stack": true
+  },
+  {
+   "id": "mine_fill",
+   "names": [
+    "mine_fill"
+   ],
+   "layer": "mine_tex",
+   "opaque": true,
+   "size": "2048x2048"
+  },
+  {
+   "id": "mine_strips",
+   "names": [
+    "mine_top",
+    "mine_side",
+    "mine_under"
+   ],
+   "layer": "mine_tex",
+   "full": true,
+   "stack": true
+  },
+  {
+   "id": "mine_far",
+   "names": [
+    "mine_far"
+   ],
+   "layer": "mine_wall",
+   "opaque": true,
+   "size": "2560x1920"
+  },
+  {
+   "id": "mine_uprights",
+   "names": [
+    "mine_rope",
+    "mine_post"
+   ],
+   "layer": "mine",
+   "row": true,
+   "extra": "Two tall narrow things side by side, each running almost the full height of the canvas and perfectly vertical and straight, with even thickness from top to bottom."
+  },
+  {
+   "id": "mine_planks",
+   "names": [
+    "mine_shelf",
+    "mine_plank",
+    "rotten_board"
+   ],
+   "layer": "mine",
+   "stack": true,
+   "extra": "Long horizontal things under each other, each almost as wide as the canvas, perfectly level. They are walked on: the upper side of each is one straight level line."
+  },
+  {
+   "id": "mine_cracks",
+   "names": [
+    "mine_cracked_wall",
+    "mine_cracked_floor"
+   ],
+   "layer": "mine"
+  },
+  {
+   "id": "pantry_fill",
+   "names": [
+    "pantry_fill"
+   ],
+   "layer": "pantry_tex",
+   "opaque": true,
+   "size": "2048x2048"
+  },
+  {
+   "id": "pantry_strips",
+   "names": [
+    "pantry_top",
+    "pantry_side",
+    "pantry_under"
+   ],
+   "layer": "pantry_tex",
+   "full": true,
+   "stack": true
+  },
+  {
+   "id": "pantry_far",
+   "names": [
+    "pantry_far"
+   ],
+   "layer": "pantry_wall",
+   "opaque": true,
+   "size": "2560x1920"
+  },
+  {
+   "id": "pantry_uprights",
+   "names": [
+    "pantry_rope",
+    "pantry_post"
+   ],
+   "layer": "pantry",
+   "row": true,
+   "extra": "Two tall narrow things side by side, each running almost the full height of the canvas and perfectly vertical and straight, with even thickness from top to bottom."
+  },
+  {
+   "id": "pantry_planks",
+   "names": [
+    "pantry_shelf",
+    "pantry_plank",
+    "ice_top"
+   ],
+   "layer": "pantry",
+   "stack": true,
+   "extra": "Long horizontal things under each other, each almost as wide as the canvas, perfectly level. They are walked on: the upper side of each is one straight level line."
+  },
+  {
+   "id": "pantry_cracks",
+   "names": [
+    "pantry_cracked_wall",
+    "pantry_cracked_floor"
+   ],
+   "layer": "pantry"
+  },
+  {
+   "id": "mine_things",
+   "names": [
+    "mine_cart",
+    "ore_barrel",
+    "angler_lure",
+    "bog_bubble",
+    "goods_lantern_caviar",
+    "goods_crayfish_necks",
+    "trophy_crab"
+   ],
+   "layer": "mine",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "mine_water",
+   "names": [
+    "water_top"
+   ],
+   "layer": "mine_tex",
+   "stack": true,
+   "full": true
+  },
+  {
+   "id": "mine_waterbody",
+   "names": [
+    "water_body"
+   ],
+   "layer": "mine_tex",
+   "opaque": true
+  },
+  {
+   "id": "pantry_things",
+   "names": [
+    "freezer",
+    "icicle",
+    "icicle_small",
+    "icicle_stuck",
+    "snowdrift",
+    "snowball",
+    "puddle_ice"
+   ],
+   "layer": "pantry"
+  },
+  {
+   "id": "pantry_goods",
+   "names": [
+    "goods_ice_shrimp",
+    "goods_eternal_salt",
+    "trophy_mammoth"
+   ],
+   "layer": "pantry",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "mine_bg1",
+   "names": [
+    "mine_bg_timber",
+    "mine_bg_cart",
+    "mine_bg_pump",
+    "mine_bg_barrels"
+   ],
+   "layer": "mine_wall"
+  },
+  {
+   "id": "mine_bg2",
+   "names": [
+    "mine_bg_shrine",
+    "mine_hang_nets",
+    "mine_hang_lamps"
+   ],
+   "layer": "mine_wall"
+  },
+  {
+   "id": "pantry_bg1",
+   "names": [
+    "pantry_bg_shelves",
+    "pantry_bg_fridge",
+    "pantry_bg_crates",
+    "pantry_bg_blocks"
+   ],
+   "layer": "pantry_wall"
+  },
+  {
+   "id": "pantry_bg2",
+   "names": [
+    "pantry_bg_fish",
+    "pantry_hang_hams",
+    "pantry_hang_icicles"
+   ],
+   "layer": "pantry_wall"
+  },
+  {
+   "id": "ea_dish0",
+   "names": [
+    "dish_fish_slap",
+    "dish_broth_wave",
+    "dish_slippery_roll",
+    "dish_sushi"
+   ],
+   "layer": "dish",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "ea_dish1",
+   "names": [
+    "dish_octopus",
+    "dish_oysters",
+    "dish_seaweed",
+    "dish_fish_oil"
+   ],
+   "layer": "dish",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "ea_dish2",
+   "names": [
+    "dish_frost_strike",
+    "dish_compote",
+    "dish_popsicle",
+    "dish_frozen_veg"
+   ],
+   "layer": "dish",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "ea_dish3",
+   "names": [
+    "dish_ice_cream",
+    "dish_iceberg",
+    "dish_crushed_ice",
+    "dish_aspic"
+   ],
+   "layer": "dish",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "ea_dish4",
+   "names": [
+    "dish_tikka",
+    "dish_wasabi",
+    "dish_blue_cheese",
+    "dish_stinky_tofu"
+   ],
+   "layer": "dish",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "ea_dish5",
+   "names": [
+    "dish_honey_cake",
+    "dish_syrup",
+    "dish_fire_ukha",
+    "dish_pepper_ice_cream"
+   ],
+   "layer": "dish",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "ea_dish6",
+   "names": [
+    "dish_stroganina",
+    "dish_sundae",
+    "dish_dragon_chili",
+    "dish_king_barrel"
+   ],
+   "layer": "dish",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "ea_gadgets",
+   "names": [
+    "gadget_mixer",
+    "gadget_freezer_box",
+    "gadget_skewers",
+    "gadget_mustard_jar",
+    "gadget_kitchen_timer",
+    "gadget_grater"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "ea_weapons",
+   "names": [
+    "weapon_siphon",
+    "weapon_rolling_pin",
+    "rolling_pin",
+    "cap",
+    "cap_big"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png",
+    "weapon_soda-siphon__approved.png"
+   ]
+  },
+  {
+   "id": "ea_things",
+   "names": [
+    "star_board",
+    "star_plain",
+    "star_gold",
+    "key_mitts",
+    "lift_stop"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "frog",
+   "names": [
+    "guest_frog",
+    "portrait_frog"
+   ],
+   "layer": "tavern",
+   "refs": [
+    "guests_portraits__approved.png"
+   ],
+   "extra": "Both pictures show the same character: the Frog courier guest from the attached sheet. Keep his design."
+  },
+  {
+   "id": "troll",
+   "names": [
+    "guest_troll",
+    "portrait_troll"
+   ],
+   "layer": "tavern",
+   "refs": [
+    "guests_portraits__approved.png"
+   ],
+   "extra": "Both pictures show the same character: the Troll critic guest from the attached sheet. Keep his design."
+  },
+  {
+   "id": "ghost",
+   "names": [
+    "guest_ghost",
+    "portrait_ghost"
+   ],
+   "layer": "tavern",
+   "refs": [
+    "guests_portraits__approved.png"
+   ],
+   "extra": "Both pictures show the same character: the Ghost librarian guest from the attached sheet. Keep his design."
+  },
+  {
+   "id": "ea_signs",
+   "names": [
+    "sign_mine",
+    "sign_pantry",
+    "sign_crab",
+    "sign_mammoth"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  }
  ],
  "items": {
-  "sprig": {"text": "a fresh sprig of parsley with three curly leaves: flat fresh green with one darker green cel-shadow tone, a few thin dark veins, one single crisp dark green outline, no soft spots, no gradients, no second border"},
-  "cellar_bg_barrels": {"grade": {"sat": 0.75, "val": 0.85}},
-  "cuisine_ice": {"text": "a pale blue six-pointed snowflake with short thick branches, one flat light tone and one blue shadow tone, one single dark brown outline like every other icon of the set, no second border"},
-  "goods_mushroom_honey": {"text": "a small round jar of amber honey whose lid is a tiny brown mushroom cap, with a thin clean golden rim all around the silhouette outside the dark outline, a delicacy; crisp flat shadows"},
-  "vip_board_empty": {"text": "exactly the same small wooden notice board as the other one: the same outline, the same three planks, cracks, post and yellow pin, only the parchment is gone"},
-  "vip_board": {"text": "a small wooden notice board of three planks on a post with one yellow pin at the top, a cream parchment with a drawn cloche and a star hangs on the pin, no nails, no text"},
-  "lift": {"text": "a wooden dumbwaiter kitchen lift in a stone frame, seen exactly from the front: grey-brown stones around a dark shaft, a pulley with two ropes at the top, and on the ropes a little open wooden cabin: only its frame of four boards, its front is open and shows an empty dark inside, no door, no shelf top visible"},
-  "stove": {"loose": true, "tolerance": 1.35, "text": "a brick kitchen stove as a flat front elevation: a rectangular wall of warm bricks with an arched opening and fire inside, a thick stone slab on top that is seen edge-on as a plain horizontal bar, a big copper pot with a ladle stands on the slab and is seen exactly from the side with a little cream steam above it. No top surface of the slab, stove or pot is visible"},
-  "recipe_book": {"tolerance": 1.35, "text": "a tall narrow carved wooden lectern seen from the front with a thick open recipe book leaning on its top, a red ribbon hanging from the book, a drawn steaming pot and a few wavy lines on the pages, no letters; the post and foot of the lectern take more than half of the height"},
-  "cellar_fill": {"tile": "xy", "opaque": true, "grade": {"mean": "#65573f"}, "text": "a flat wall of old cellar masonry seen exactly from the front, filling the canvas edge to edge: irregular rounded stone blocks of different sizes laid in rough rows, about nine blocks across and nine rows high, olive-brown grey (#6b5f45, #5f533d, #574a3a), mortar lines a little darker (#4a3d33), thin and soft. Every block is one flat tone with at most one soft shadow tone and a couple of tiny chips. Very low contrast, even lighting everywhere, no moss, no plants, no outstanding stone. It is a seamless repeating texture: the pattern continues over the left and right edges and over the top and bottom edges"},
-  "cellar_top": {"tile": "x", "band": "top", "tolerance": 2, "text": "the top edge of a stone floor: one row of flat paving stones of different widths, olive-tan (#92774b, #8a7046), each with a thin light rim (#b59a66) on its upper side and a dark olive-brown outline, the upper side forms one straight level line; here and there dull olive green moss lies on the edge and drips down over the stones; the lower side is the uneven lower contour of the stones, nothing under it. Seen strictly from the side, seamless from left to right"},
-  "cellar_side": {"tile": "x", "band": "top", "tolerance": 2, "text": "one row of rough flat stones of different widths, the edge of a masonry wall: olive-brown (#7d6a48, #6f5d42), a thin light rim along the upper side, a dark olive-brown outline, the lower side is the uneven contour of the stones, no moss. Seen strictly from the side, seamless from left to right"},
-  "cellar_under": {"tile": "x", "band": "under", "tolerance": 2.2, "text": "the underside of a stone ceiling: one row of darker olive-brown stones (#66563f, #574939) of different widths whose lower side forms one nearly straight level line, and under it very short thin roots and small drips of dull olive moss hang here and there, no longer than a quarter of the height of the stones. Seen strictly from the side, seamless from left to right"},
-  "cellar_far": {"tile": "xy", "as_drawn": true, "flat": ["#2c1d2c", "#332334", "#3d2a3a"], "opaque": true, "text": "a seamless repeating backdrop of a dark cellar seen flat from the front: ONE single tier of exactly four very tall narrow vault arches of equal width on equal round pillars; the arches fill nearly the whole height of the canvas. Through every arch a smaller, slightly different far arcade is seen. Only the top twentieth and the bottom twentieth of the canvas are one plain flat area of the darkest tone #2d1e2d without any line, cornice or ledge, so that when the picture repeats upward there is calm darkness between the tiers and no horizontal line. Every big pillar and the big arch band above it are ONE single continuous silhouette in exactly one tone #3d2a3a, without any change of tone, patch or stain on it; the far arcade is entirely #352433. All pillars are the same width: exactly half a pillar at the left edge and the other half at the right edge. Flat silhouettes in only three very close, very dark, dull violet-brown tones: #2d1e2d, #352433, #3d2a3a. No objects, no lights, no bricks, no texture, no noise, no outlines, no gradients"},
-  "cellar_rope": {"tile": "y", "trim": 0.06, "grade": {"sat": 0.8, "val": 0.95}, "tolerance": 2.5, "text": "a vertical piece of thick twisted hemp rope, the same twist all along, golden tan with a dark brown outline on the left and right sides, no knots, no frayed ends"},
-  "cellar_post": {"tile": "y", "trim": 0.06, "grade": {"sat": 0.72, "val": 0.85}, "tolerance": 2, "text": "a vertical square wooden post, warm reddish brown wood: three thin darker grain lines that are perfectly straight and vertical and run unbroken from the top end to the bottom end, a straight lighter stripe along the left edge and a straight darker stripe along the right edge, each of even width all along, a dark brown outline on the left and right sides. Every horizontal slice of the post is the same as any other: no bolts, no knots, no caps, no joints, no wavy lines, no change of tone from top to bottom"},
-  "tavern_post": {"tile": "y", "trim": 0.06, "tolerance": 2, "text": "a vertical square wooden post of a tavern, rich amber brown wood: three thin darker grain lines that are perfectly straight and vertical and run unbroken from the top end to the bottom end, a straight lighter stripe along the left edge and a straight darker stripe along the right edge, each of even width all along, a dark brown outline on the left and right sides. Every horizontal slice of the post is the same as any other: no bolts, no knots, no caps, no joints, no wavy lines, no change of tone from top to bottom"},
-  "gate": {"exact": true, "tolerance": 1.5, "text": "a tall narrow closed gate: a wooden frame with three vertical dark iron bars inside, each bar ends at the top in the tines of a fork, two iron cross bands, warm brown wood, grey iron"},
-  "cellar_shelf": {"tolerance": 2, "grade": {"sat": 0.75, "val": 0.95}, "text": "a long horizontal thick wooden shelf plank, warm orange-brown, one big round iron bolt at each end, a few long grain lines, seen strictly from the side as a plain long bar with no top surface visible"},
-  "cellar_plank": {"tolerance": 2, "grade": {"sat": 0.75, "val": 0.95}, "text": "a long horizontal wooden plank hung on ropes: a tight rope knot wrapped around it near each end, warm brown wood, a little dull olive moss dripping under the ends only, no ropes going up, seen strictly from the side as a plain long bar with no top surface visible"},
-  "tavern_shelf": {"tolerance": 2, "text": "a long horizontal thick wooden gallery beam, warm amber wood with a lighter upper edge, a simple carved scroll at each end, a few long grain lines, seen strictly from the side as a plain long bar with no top surface visible"},
-  "cracked_wall": {"opaque": false, "exact": true, "tolerance": 1.4, "text": "a tall rectangular patch of olive-brown grey cellar masonry, the stones fill the rectangle up to its four straight edges, a net of big dark cracks runs from the middle, a few stones sit loose and crooked with dark gaps around them; it must be obvious that one good hit breaks it"},
-  "bakery_cracked_wall": {"opaque": false, "exact": true, "tolerance": 1.4, "text": "a tall rectangular patch of warm ochre-brown bakery brickwork (#7c4f36, #8a5a3c, #6d4431), the bricks fill the rectangle up to its four straight edges, a net of big dark cracks runs from the middle, a few bricks sit loose and crooked with dark gaps around them; it must be obvious that one good hit breaks it"},
-  "cracked_floor": {"opaque": false, "exact": true, "tolerance": 1.4, "text": "a wide rectangular patch of olive-brown grey cellar masonry, the stones fill the rectangle up to its four straight edges, a net of big dark cracks runs from the middle of the upper edge down, a few stones sit loose and crooked with dark gaps around them; it must be obvious that one good hit breaks it"},
-  "bakery_cracked_floor": {"opaque": false, "exact": true, "tolerance": 1.4, "text": "a wide rectangular patch of warm ochre-brown bakery brickwork (#7c4f36, #8a5a3c, #6d4431), the bricks fill the rectangle up to its four straight edges, a net of big dark cracks runs from the middle of the upper edge down, a few bricks sit loose and crooked with dark gaps around them; it must be obvious that one good hit breaks it"},
-  "cellar_bg_mushroom1": {"text": "one giant cellar mushroom with a wide domed cap with a few pale spots and a thick tall stem, flat dull plum and dusty brown, no outline"},
-  "cellar_bg_arch": {"text": "a bricked-up cellar archway: a stone arch whose opening is closed with darker masonry, a few small mushrooms at its foot, flat dark violet, no outline"},
-  "cellar_hang_roots": {"text": "a clump of roots and moss hanging down from a ceiling, its upper side is a flat straight horizontal line, flat dark olive and violet-brown, no outline"},
-  "cellar_hang_hams": {"text": "strings of dried mushrooms and garlic heads hanging from one straight horizontal wooden rail at the very top, flat dark desaturated tones, no outline"},
-  "puddle_jam": {"exact": true, "tolerance": 2.2, "text": "a flat wide low puddle of plum jam seen exactly from the side, deep prune red (#7a2436) with a brighter cherry-red rim (#b23a3f) and cream highlights, dark wine outline, glossy; red and not pink"},
-  "puddle_honey": {"exact": true, "tolerance": 2.2},
-  "puddle_caramel": {"exact": true, "tolerance": 2.2},
-  "jam_jar0": {"text": "a glass jar full of dark plum jam (#5a2340, wine and prune tones, not pink) with a cream cloth lid tied by a string, glossy"},
-  "lantern_way": {"text": "a brightly lit brass lantern with a warm yellow flame hanging from a small hook, warm glowing glass, no halo around it"},
-  "chest_gold_open": {"tolerance": 1.3},
-  "honey_gob": {"tolerance": 1.35, "text": "a round glossy blob of amber honey in flight, one compact lump"},
-  "bubble_new": {"text": "a small cream speech bubble with a thick dark brown outline, a short tail at the bottom and three small crumb-brown dots inside"},
-  "pie_hot": {"tolerance": 1.6, "text": "a low wide round pie with a golden lattice crust in a tin, standing on a wider small wooden wall shelf, the shelf is a plain board seen edge-on with two small brackets under it; warm golden colours, no steam, no glow"},
-  "chest_spoiled": {"tolerance": 1.35, "text": "a spoiled pantry chest, wide and low: greenish mouldy wood, rusty fittings, one lock plate, a bulging lid with green slime oozing from under it, it looks nauseous and is clearly a bad idea to open"},
-  "chest_spoiled_open": {"tolerance": 1.35, "text": "the same spoiled mouldy green pantry chest with the lid raised, one lock plate on the body, only dark green slime inside"},
-  "sign_home": {"tolerance": 1.35, "text": "a wide low wooden board with a painted cosy tavern house and a steaming pot, two very short iron hooks on its upper edge, no chains, no post"},
-  "sign_bakery": {"tolerance": 1.35, "text": "a wide low wooden board with a painted orange fiery hen silhouette, an egg and a red pepper side by side, two very short iron hooks on its upper edge, no chains, no post"},
-  "pie_cold": {"tolerance": 1.6, "text": "the same low wide pie in the same tin on the same shelf, gone cold: the crust is grey-blue, dull and sunken in the middle"},
-  "gadget_mousetrap": {"tolerance": 2, "text": "a big wooden mousetrap seen from the side: a low thick wooden board, a steel spring and a raised steel bow pulled back, a wedge of yellow cheese as bait, armed"},
-  "gadget_mousetrap_shut": {"tolerance": 2, "text": "the same wooden mousetrap seen from the side after it has snapped: the steel bow is shut flat on the board, the cheese is squashed"},
-  "crate": {"text": "a simple sturdy wooden crate used as a stand, planks and a few nails, its flat bottom turned up, seen exactly from the front with no top plane visible"},
-  "spikes": {"tolerance": 1.4, "text": "three old roasting skewers and two-pronged forks sticking straight up out of a thin heap of dirt, sharp, rusty brown and dull grey iron"},
-  "campfire_logs": {"tolerance": 1.5, "text": "a burnt-out campfire seen from the side: a low row of grey stones with charred crossed logs on it, no flames, no smoke"},
-  "exit_arch": {"text": "a massive stone archway with mossy olive-brown stones, a pitch dark passage inside where the first stone steps going down are drawn as three flat dark bands, each lower and darker, no top plane of a step is lit; a thin warm rim light on the inner stones, seen from the front, flat bottom; the whole arch is clearly higher than wide"},
-  "merchant": {"text": "a travelling spice merchant: a plump hedgehog standing upright on two legs in a striped ochre and teal robe and a wrapped scarf on its head, a huge wooden rack of spice jars and dried red peppers on its back, a friendly sly smile, in side view facing left"},
-  "larder": {"text": "a big wicker picnic hamper seen from the front, its lid open at the back, full of sandwiches, bread and cheese, a red checkered napkin hanging over the rim"},
-  "larder_empty": {"text": "the same big wicker picnic hamper with the open lid and the red checkered napkin, completely empty: only the dark wicker inside is seen"},
-  "ui_row": {"tolerance": 2, "text": "a long plain rounded plate for a menu line, one flat light warm grey, nearly white (#e8e2da), with a thin dark brown outline, nothing on it"},
-  "ui_paper": {"tolerance": 1.3, "text": "a square sheet of cream parchment (#fbe3bd) with notched concave corners, a thin brown ornamental line runs inside along the border, the middle is completely plain"},
-  "ui_card": {"tolerance": 1.3, "text": "a tall rounded card: a thick plain pure white border with a dark brown outline outside and a thin dark brown line inside, the middle is plain pale cream. The border is flat white with only a very light grey shade at its lower edge, because the game tints it"},
-  "ui_badge": {"tolerance": 1.4, "text": "a small badge shaped like a soft cloud with six round lobes: a plain white ring with a dark brown outline, the middle is plain pale cream"},
-  "ui_round": {"text": "a round plain cream button with a golden rim and a dark brown outline, the middle is completely empty"},
-  "cellar_bg_rack2": {"tolerance": 1.55},
-  "cuisine_sea": {"text": "a small plump blue fish in profile: flat sky blue body with one darker blue shadow tone, a pale belly, one round eye, one fin, two short gill lines, no scales. It has one single dark brown outline like every other icon of the set and nothing outside that outline: no second border, no sticker edge, no glow"},
-  "ui_shine": {"exact": true, "tolerance": 1.3, "text": "a flat cartoon sunburst: sixteen separate long wedge-shaped rays, alternately long and short, with rounded outer ends, all pointing away from one centre, one flat solid pale gold colour (#ffd479) with crisp edges, fully opaque, the gaps between the rays are completely empty, the centre is a plain small disc of the same gold, no outline, no shading, no glow, no fading, nothing else"},
-  "ui_bubble": {"tolerance": 1.5, "text": "a wide rounded cream speech bubble with a dark brown outline and one short pointed tail on the left side pointing left, empty"},
-  "ui_map_room": {"text": "a plain flat white square with slightly rounded corners and a thin dark brown outline, empty"},
-  "icon_tim": {"text": "the head of Tim the cook from the attached sheet in profile to the right: yellow bandana knotted at the back, shaggy brown hair, calm half-closed eye, no hat"},
-  "icon_rest": {"text": "an open hand warming over a small campfire"},
-  "icon_cards": {"text": "three cream recipe cards fanned out, each with a tiny drawn pot, no text"},
-  "guest_mimic": {"text": "the Mimic chest guest in full figure, sitting on a low wooden stool, a checkered napkin tied around it, tongue out, greedy smile, in side view facing right"},
-  "portrait_mimic": {"text": "a bust portrait of the Mimic chest guest, large, turned to the right, tongue out, a greedy friendly grin, both paws on the lower edge, nothing behind it"},
-  "hatch": {"tolerance": 1.5, "text": "an open cellar hatch as a flat front elevation, like a window frame lying low on the floor: a low wide rectangle made of two short wooden posts with brass caps and two horizontal amber beams, inside it a dark brown opening with three reddish-brown horizontal boards one below another, each narrower and darker: the steps going down. Every beam and board is a flat bar, no top surface of anything is visible"},
-  "tavern_fill": {"tile": "xy", "opaque": true, "grade": {"mean": "#5c3546"}, "text": "a flat foundation wall of big rounded stones seen exactly from the front, filling the canvas edge to edge, irregular stones of different sizes in rough rows, about eight across and eight rows high, dark violet-brown (#5b3345, #6b3c4a, #623748), mortar lines a little darker (#4a2a3b). Every stone is one flat tone with at most one soft shadow tone. Very low contrast, even lighting, no outstanding stone. It is a seamless repeating texture: the pattern continues over the left and right edges and over the top and bottom edges"},
-  "tavern_top": {"tile": "x", "band": "top", "tolerance": 2, "grade": {"sat": 0.85}, "text": "the edge of a wooden floor: one long level beam of warm amber-brown wood seen strictly from the side, a light golden rim along its straight upper side, three thin darker grain lines that are perfectly straight and horizontal and run unbroken from the left edge to the right edge, a darker reddish-brown stripe along the lower side, a dark warm-brown outline above and below; NO vertical joints or dividers anywhere, one uninterrupted beam; seamless from left to right"},
-  "tavern_room": {"opaque": true, "exact": true, "crop": 0.28, "text": "a very wide flat front elevation of the inner wall of a big old tavern at night, seen from afar, like a stage set. A grown man standing at the lower edge would be 200 px high, so everything is small on this 3840x1280 canvas: five heavy dark wooden posts 110 px wide from the upper edge to the lower edge, one long beam across them 330 px below the upper edge with short braces, dark vertical wall panelling down to the lower edge. At the far left a low stone fireplace 360 px wide and 330 px high stands right on the lower edge of the canvas, with a small fire inside and a straight stone chimney going up behind the beam to the upper edge. On the wall between the posts, at 550 to 850 px below the upper edge: two arched night windows in dull blue, each 190 px wide and 270 px high, a few short shelves with dark bottles and jars 50 to 70 px high, dark copper pans on a rail, one dull wine-red banner 170 px wide and 290 px high with a drawn steaming pot. Six small lanterns 70 px high with a warm light hang from the beam. Everything else is drawn in close dark plum and violet-brown tones (#311d2f, #3b2031, #472538, #5d353d), flat, with no dark outlines. No people, no tables, no candles, no floor. The lowest 380 px are only posts, panelling and the fireplace. The uppermost 260 px are only posts, panelling and the chimney"},
-  "title_screen": {"text": "the title picture: in the right third Tim the cook stands in strict profile, clean-shaven, his hand holds the handle of the frying pan and the pan itself rests on his shoulder behind his neck. Next to him is an open cellar hatch: only its raised wooden door and the low edge of its frame are seen above the floor line, the opening is not visible from above, warm steam and an amber glow rise behind the edge. Behind him a tavern window glows amber. The floor is a plain horizontal band at the lower edge, seen edge-on. The whole left half is a calm, plain, dark violet wall with nothing on it, kept for a menu"},
-  "prologue_1": {"text": "a huge royal kitchen with copper pots; in the centre a very tall jubilee cake is burning, black and charred, with smoke and flames; Tim the cook stands beside it and looks at it with a completely calm face, a match-sized smoke wisp over his bandana"},
-  "prologue_2": {"text": "the gigantic Glutton King, a mountain of a man in a royal robe and crown whose head is almost all open shouting mouth, fills the right two thirds and points angrily down with one finger at tiny calm Tim, who stands at the lower left and holds a plate with the small burnt black cake"},
-  "prologue_3": {"text": "Tim falls down a long dark pantry shaft, upright, arms crossed, completely calm face, his frying pan falls beside him; on both sides shelves of jars rush by and round funny beasts peek out: a toad with mushrooms, a mole, a brown slime"},
-  "bakery_fill": {"tile": "xy", "opaque": true, "grade": {"mean": "#86573b"}, "as_drawn": true, "rows": true, "text": "a flat wall of old bakery brickwork seen exactly from the front, filling the canvas edge to edge: long flat bricks in regular horizontal rows, every row shifted by half a brick, exactly four equal bricks across and eight to ten equal rows high, warm ochre-brown (#8f5f40, #84563a, #7a4f37), mortar lines a little darker (#5f3d2c), thin and soft. Every brick is one flat tone with at most one soft shadow tone, a few bricks have a tiny chipped corner. Very low contrast, even lighting everywhere, no soot, no outstanding brick, no red, no pink. It is a seamless repeating texture: the pattern continues over the left and right edges and over the top and bottom edges"},
-  "bakery_top": {"tile": "x", "band": "top", "tolerance": 2, "as_drawn": true, "bricks": true, "text": "the top edge of a brick floor: one row of flat baked paving bricks of slightly different widths, warm ochre (#c98a52, #bd7d49), each with a thin light rim (#e6b273) on its upper side and a dark brown outline, the upper side forms one straight level line; here and there a thin patch of spilled dull cream flour (#dcc7a0) lies on the edge and trickles a little down over the bricks; the lower side is the uneven lower contour of the bricks, nothing under it. Seen strictly from the side, no top plane of the floor, no red, seamless from left to right"},
-  "bakery_side": {"tile": "x", "band": "top", "tolerance": 2, "as_drawn": true, "bricks": true, "text": "one row of rough flat bricks of different widths, the edge of a masonry wall: warm ochre-brown (#b57646, #a5693f), a thin light rim along the upper side, a dark brown outline, the lower side is the uneven contour of the bricks, no flour. Seen strictly from the side, no red, seamless from left to right"},
-  "bakery_under": {"tile": "x", "band": "under", "tolerance": 2.2, "as_drawn": true, "bricks": true, "text": "the underside of a brick ceiling: one row of darker ochre-brown bricks (#86563a, #784c34) of different widths, dark all over with no light rim on their upper side, whose lower side forms one nearly straight level line, and under it very short thin drips and tufts of old dark brown soot hang here and there, no longer than a quarter of the height of the bricks. Seen strictly from the side, no red, seamless from left to right"},
-  "bakery_far": {"tile": "xy", "as_drawn": true, "flat": ["#2a1a18", "#33211d", "#3e2923"], "opaque": true, "text": "a seamless repeating backdrop of a huge dark bakery hall seen flat from the front. Exactly three identical big old brick bread ovens hang on the far wall side by side at strictly equal distances, in the middle of the height of the canvas: each is a round dome standing on a thick flat hearth slab a little wider than the dome, with one tall round-arched dark mouth in the middle, the mouth takes less than half of the width of the dome. The oven with its slab is 480 px wide and 640 px high on this 2560x1920 canvas, the centres of the ovens are at 427, 1280 and 2133 px from the left edge. From the top of every dome one thick straight chimney pipe, 110 px wide, goes up to the upper edge of the canvas, and from the middle of the bottom of every slab a pipe of exactly the same width, exactly under the first one, goes straight down to the lower edge, so that when the picture repeats upward the pipes join into endless straight lines. In each of the two gaps between the ovens there is one small arched window with a cross bar, high up. The left and right edges of the canvas are wide plain darkness, nothing touches them. No cornice, no ledge, no floor line. The pipes, domes and slabs are ONE single silhouette in exactly one tone #3e2923, the windows are #33211d, the mouths and the wall behind are #2a1a18. Flat silhouettes in only these three very close, very dark warm brown tones. No fire, no lights, no bricks, no texture, no noise, no outlines, no gradients"},
-  "bakery_shelf": {"tolerance": 2, "grade": {"sat": 0.85, "val": 0.95}, "shorten": true, "text": "a long horizontal thick wooden baker's shelf plank with a thin flat steel strip along its upper edge, warm honey-brown wood, one steel corner plate with one big round bolt at each end, two short straight grain lines next to each corner plate, the whole middle half of the plank is one flat plain tone without any line or highlight, because the game stretches it, seen strictly from the side as a plain long bar with no top surface visible"},
-  "bakery_plank": {"tolerance": 2, "grade": {"sat": 0.85, "val": 0.95}, "shorten": true, "text": "a long horizontal flat steel baking tray hung on chains, seen strictly edge-on: a plain long dull grey-brown iron bar with a thin rolled rim along its upper side, the upper side is one straight level line from end to end and nothing sticks out above it; near each end a chain link is wrapped tightly around the bar, not higher than the bar itself, no chains going up, the middle is one flat plain tone because the game stretches it, no top surface visible, nothing lies on it"},
-  "bakery_rope": {"tile": "y", "trim": 0.06, "tolerance": 2.5, "grade": {"sat": 0.8, "val": 0.95}, "as_drawn": false, "text": "a vertical piece of dull iron chain made of equal oval links, seen flat from the front: one link is seen from its wide side, the next one from its narrow side, and so on regularly all along, grey-brown iron (#8a7d74) with one shadow tone and a dark slate-brown outline, no hook, no ring, no end pieces"},
-  "bakery_post": {"tile": "y", "trim": 0.04, "tolerance": 2, "grade": {"sat": 0.8, "val": 0.9}, "text": "a vertical straight round iron stove pipe, dark warm grey-brown iron (#6b564c): a straight lighter stripe near the left edge and a straight darker stripe along the right edge, each of even width all along and unbroken, a dark brown outline on the left and right sides; exactly in the middle of its height one wide flat collar with two rivets joins two pipes. Above and below the collar every horizontal slice of the pipe is the same as any other: no bolts, no caps, no soot, no change of tone from top to bottom"},
-  "conveyor": {"tolerance": 1.6, "exact": true, "shorten": true, "text": "a long horizontal conveyor belt seen strictly from the side: one dark brown rubber belt runs round it as a band along the straight upper side, round both rounded ends and along the lower side; between the two runs of the belt a brass side plate with a row of identical small round steel rollers at exactly equal distances from end to end, all the same size and all perfectly round. No legs, no dough, nothing on it, no top surface visible"},
-  "dough_lump": {"tolerance": 1.4, "text": "one soft round lump of raw cream dough sagging on the floor, seen from the side with a flat bottom, a few flat patches of flour on it, warm cream and ochre shadow, not pink"},
-  "flour_sack": {"text": "a plump standing sack of flour tied at the top with a string, warm cream-ochre canvas, a simple brown wheat ear painted on it, a little white flour leaking from a small tear at the bottom, flat bottom, no text"},
-  "oven": {"loose": true, "tolerance": 1.3, "text": "a squat domed bread oven of ochre bricks, standing on the floor with a flat bottom, seen strictly from the side. Its mouth is on the RIGHT side at knee height: a short thick round iron muzzle sticks out of the right wall and points to the right like the barrel of a fat cannon, its iron rim is at the very right edge of the picture, and inside the rim there is only plain very dark brown, unlit and empty. No fire, no embers, no glow, no light anywhere, no bread. A small iron chimney pipe with a cap on the top of the dome. The left side is a plain brick back. Ochre and honey-brown bricks, dark iron, no red bricks"},
-  "alarm_bell": {"text": "a round brass fire alarm bell seen straight from the front, with a little iron hammer beside its rim, on a small wooden wall plate, no text, no motion marks"},
-  "cart": {"tolerance": 1.3, "text": "a heavy iron baker's cart seen strictly from the side: a dark iron frame, three shelves which are plain thin horizontal bars seen edge-on, a tight row of round golden loaves standing on each shelf, a push handle on the left, four small wheels of which two are seen. No top surface of a shelf is visible"},
-  "cart_burnt": {"tolerance": 1.5, "text": "the same iron baker's cart after a fire, collapsed and much lower: the frame is bent and charred dark brown, the shelves have fallen on each other, the loaves are small coal-dark lumps, one wheel lies askew, a few dull ochre ash edges; very dark warm brown, not pure black, no flames, no smoke, no embers; a flat bottom"},
-  "bakery_bg_ovens": {"loose": true, "tolerance": 1.35, "text": "a row of three old brick bread ovens joined into one low wall, each with an arched top, one closed plain iron door with a handle and a short chimney, seen flat from the front, flat dark desaturated warm brown, no outline, no fire, no light"},
-  "bakery_bg_racks": {"text": "one tall wooden cooling rack with four shelves of many small loaves and baguettes, at least seven on every shelf, all in one dull dark brown tone #6b4938, seen flat from the front, the shelves are thin plain bars seen edge-on, flat dark desaturated warm brown, no outline"},
-  "bakery_bg_pipes": {"tolerance": 1.45, "text": "a wide group of four fat old stove pipes going up from a small boiler, with elbows, collars and two round valve wheels, seen flat from the front, flat dark desaturated warm brown, no outline"},
-  "bakery_bg_sacks": {"text": "a pile of four flour sacks next to a low wooden dough trough, seen flat from the side, no top surface of the trough visible, flat dark desaturated warm brown, no outline, no text"},
-  "bakery_bg_mixer": {"text": "a huge old dough mixer machine seen exactly from the side: a heavy cast body with an arm above, a hanging dough hook and a big round bowl under it, one big wheel, flat dark desaturated warm brown, no outline"},
-  "bakery_hang_peels": {"text": "two wooden bread peels, two whisks and a sieve hanging in a row from one straight horizontal wooden rail at the very top, flat dark desaturated warm brown tones, no outline"},
-  "bakery_hang_chains": {"text": "two loops of heavy chain and one pulley with a hook hanging from one straight horizontal iron beam at the very top, flat dark desaturated warm brown tones, no outline"},
-  "goods_fire_egg": {"text": "a precious big orange egg standing upright, its shell has a pattern of wide glowing yellow cracks, with a thin clean golden rim all around the silhouette outside the dark outline, a delicacy; crisp flat shadows, no flames, no halo"},
-  "goods_salamander_pepper": {"tolerance": 1.35, "text": "a precious curly dark orange hot pepper with a green stalk, yellow freckles and a thin curled tip like a lizard's tail, with a thin clean golden rim all around the silhouette outside the dark outline, a delicacy; crisp flat shadows, orange and not red, no eyes, no legs"},
-  "trophy_basilisk": {"text": "one single big lizard scale shaped like a rounded shield, golden-brown, with an engraved pattern of small bricks on it and a bright polished highlight, with a thin clean golden rim all around the silhouette outside the dark outline, a trophy; no creature"},
-  "fire_egg": {"text": "a small hot egg, deep orange with a yellow lower part and one crisp highlight, one thick dark red-brown outline, no flames, no halo, no golden rim"},
-  "fire_gob": {"tolerance": 1.35, "text": "one compact round lump of cartoon fire in flight: flat orange outside with a few short blunt tongues, flat yellow inside, a small cream core, one thick dark brick-brown outline, no face, no sparks"},
-  "puddle_dough": {"exact": true, "tolerance": 2.2, "text": "a flat wide very low puddle of raw cream-coloured dough seen exactly from the side, soft round bumps on its upper side, warm cream (#f0d9ab) with one ochre shadow tone, a brown outline, not pink"},
-  "dish_kharcho": {"text": "a deep clay bowl of thick orange-red kharcho soup with a piece of beef, rice, walnuts and fresh herbs on top, hot cream steam"},
-  "dish_mustard": {"text": "an open round clay pot of thick bright yellow mustard with a wooden spoon standing in it, mustard dripping over the rim and three tiny orange flames dancing on the rim"},
-  "dish_brine": {"text": "a big thick glass mug of cloudy pale green pickle brine with one whole cucumber and a sprig of dill inside, a few bubbles"},
-  "dish_starter": {"text": "a round glass jar of cream bread sourdough starter that has risen over the rim and flows down the side with big bubbles, a small checkered ochre cloth tied on top is being lifted by it, wheat ears beside the jar"},
-  "dish_caramel_apple": {"text": "two whole apples completely covered with thick glossy golden-brown caramel, no bare apple skin is seen, on short wooden sticks, standing side by side on a small round wooden board, one a little in front of the other, caramel dripping down and pooling under them, chopped nuts on their lower halves; the whole picture is as wide as high"},
-  "dish_taffy": {"tolerance": 1.4, "text": "honey-yellow pulled taffy candy: two thick glossy ropes tightly twisted round each other like a braid, lying in a loop on a small wooden board, next to it three short cut pieces of the same twisted candy and one piece wrapped in cream paper with twisted ends; it is a hard shiny sweet, not noodles, no steam"},
-  "dish_lollipop": {"text": "a big round spiral lollipop of honey yellow and cream on a wooden stick, very glossy, a small brown bow on the stick, not pink"},
-  "dish_cotton_candy": {"text": "a big fluffy cloud of cotton candy, cream white with honey-yellow shadows, on a plain brown paper cone, soft round lobes, strictly cream and yellow, not pink, no steam"},
-  "dish_donut": {"text": "a plump round donut with a hole in the middle, thick glossy honey-yellow icing dripping over its side, chopped nuts on top, not pink"},
-  "dish_meringue": {"text": "a pile of crisp cream-white meringue kisses with light golden tips on a small plate, one caramel drop running down, not pink"},
-  "dish_caramel_kvass": {"text": "a wooden mug of dark brown kvass with a tall cream foam, thin shiny threads of golden caramel are wound around the mug and drip from the foam, bubbles"},
-  "dish_kimchi_bomb": {"tolerance": 1.45, "text": "a kimchi pot that looks exactly like a cartoon bomb: one big nearly perfect dark brown glossy clay ball without handles, with a short narrow round neck on top, a short burning fuse sticks out of the neck, juicy orange-red spicy cabbage leaves burst out around the neck and hang a little over the ball, one crisp big highlight on the ball"},
-  "gadget_flour_bag": {"loose": true, "text": "a small squat paper bag of flour with its top folded over, cream paper, a simple brown wheat ear on it, one small round white puff of flour touching its upper corner, flat bottom, no text"},
-  "gadget_gong": {"tolerance": 1.3, "text": "a gong made of a cooking pot, seen exactly from the side: a wide straight-walled cylindrical copper stockpot with two round ear handles, turned upside down so that its flat bottom is the upper side and its open rim is the lower side, the rim is one straight horizontal bar and the opening is NOT visible; it clearly is a kitchen pot and not a bell; it hangs by two short ropes tied to its two ear handles from the crossbar of a small wooden frame with two posts; a wooden ladle hangs on one post as the hammer; the frame is a little higher than wide, flat bottom"},
-  "gadget_whisk": {"tolerance": 1.4, "text": "a steel balloon whisk with a warm wooden handle lying perfectly horizontal, the wire loops are few and thick and to the right, the handle is to the left"},
-  "guest_skeleton": {"text": "the Skeleton sharpener guest in full figure, standing upright on two bony legs in short brown boots, a small whetstone in one hand and a kitchen knife in the other, a cheerful broad smile, in side view facing right, both feet on one level"},
-  "guest_goblin": {"tolerance": 1.4, "text": "the Goblin firefighter guest in full figure, short and stocky, a very big head in a wide brass helmet, long ears sticking out, legs very short, standing upright in brown boots, holding a small wooden water bucket in front of him with both hands, nervous wide eyes, gritted teeth, in side view facing right, both feet on one level; he is two and a half heads high"},
-  "portrait_skeleton": {"text": "a bust portrait of the Skeleton sharpener guest, large, turned to the right, cheerful broad smile, holding up a whetstone, cut off straight at the chest along the lower edge, nothing behind him, no shine marks"},
-  "portrait_goblin": {"text": "a bust portrait of the Goblin firefighter guest, large, turned to the right, nervous wide eyes and gritted teeth, one gloved hand holds the brim of his brass helmet, cut off straight at the chest along the lower edge, nothing behind him, no marks around him"},
-  "weapon_rack": {"text": "a wooden rack for kitchen weapons seen straight from the front: a board with a row of exactly six empty brass pegs on two posts, below it one plain shelf seen edge-on, warm amber wood, completely empty, no weapons, no tools, flat bottom"},
-  "weapon_pan": {"tolerance": 1.6, "grade": {"sat": 0.55, "val": 0.85}, "text": "a round black-brown cast-iron frying pan with a long handle, lying perfectly horizontal, the handle points to the LEFT and the round pan is on the right with its inside turned to the viewer, dark warm brown-plum iron with one cel highlight, no hands"},
-  "weapon_cleaver": {"tolerance": 1.6, "grade": {"sat": 0.6}, "text": "a big kitchen cleaver with a wide rectangular dull steel blade and a brown wooden handle with two rivets, lying perfectly horizontal, the handle points to the LEFT, the cutting edge is down, no hands"},
-  "dummy": {"tolerance": 1.35, "text": "a training dummy: a plump flour sack tied on a thick wooden post with a short cross bar for arms, a copper cooking pot turned upside down on top as a head, a crossed wooden foot with a flat bottom, a few patches and dents, no face, no text"},
-  "sign_boss": {"tolerance": 1.35, "text": "a wide low wooden board with a painted brick oven with a dark mouth from which two big golden lizard eyes with slit pupils look out, two very short iron hooks on its upper edge, no chains, no post"},
-  "sign_cellar": {"tolerance": 1.35, "text": "a wide low wooden board with three painted things side by side: a brown mushroom, a low wide dark brown slime blob like a half ball with two round white eyes, and a black truffle without any cut side, two very short iron hooks on its upper edge, no chains, no post"},
-  "hud_boss": {"exact": true, "tolerance": 1.8, "text": "a very long and very thin horizontal wooden frame for a boss health bar, more than eleven times as wide as high: a straight even warm brown wooden border around one long empty plain very dark brown groove that takes the whole middle, at each end a compact carved end piece with a small brass fork pointing outward; the left and right halves are mirror images; nothing inside the groove"}
+  "sprig": {
+   "text": "a fresh sprig of parsley with three curly leaves: flat fresh green with one darker green cel-shadow tone, a few thin dark veins, one single crisp dark green outline, no soft spots, no gradients, no second border"
+  },
+  "cellar_bg_barrels": {
+   "grade": {
+    "sat": 0.75,
+    "val": 0.85
+   }
+  },
+  "cuisine_ice": {
+   "text": "a pale blue six-pointed snowflake with short thick branches, one flat light tone and one blue shadow tone, one single dark brown outline like every other icon of the set, no second border"
+  },
+  "goods_mushroom_honey": {
+   "text": "a small round jar of amber honey whose lid is a tiny brown mushroom cap, with a thin clean golden rim all around the silhouette outside the dark outline, a delicacy; crisp flat shadows"
+  },
+  "vip_board_empty": {
+   "text": "exactly the same small wooden notice board as the other one: the same outline, the same three planks, cracks, post and yellow pin, only the parchment is gone"
+  },
+  "vip_board": {
+   "text": "a small wooden notice board of three planks on a post with one yellow pin at the top, a cream parchment with a drawn cloche and a star hangs on the pin, no nails, no text"
+  },
+  "lift": {
+   "text": "a wooden dumbwaiter kitchen lift in a stone frame, seen exactly from the front: grey-brown stones around a dark shaft, a pulley with two ropes at the top, and on the ropes a little open wooden cabin: only its frame of four boards, its front is open and shows an empty dark inside, no door, no shelf top visible"
+  },
+  "stove": {
+   "loose": true,
+   "tolerance": 1.35,
+   "text": "a brick kitchen stove as a flat front elevation: a rectangular wall of warm bricks with an arched opening and fire inside, a thick stone slab on top that is seen edge-on as a plain horizontal bar, a big copper pot with a ladle stands on the slab and is seen exactly from the side with a little cream steam above it. No top surface of the slab, stove or pot is visible"
+  },
+  "recipe_book": {
+   "tolerance": 1.35,
+   "text": "a tall narrow carved wooden lectern seen from the front with a thick open recipe book leaning on its top, a red ribbon hanging from the book, a drawn steaming pot and a few wavy lines on the pages, no letters; the post and foot of the lectern take more than half of the height"
+  },
+  "cellar_fill": {
+   "tile": "xy",
+   "opaque": true,
+   "grade": {
+    "mean": "#65573f"
+   },
+   "text": "a flat wall of old cellar masonry seen exactly from the front, filling the canvas edge to edge: irregular rounded stone blocks of different sizes laid in rough rows, about nine blocks across and nine rows high, olive-brown grey (#6b5f45, #5f533d, #574a3a), mortar lines a little darker (#4a3d33), thin and soft. Every block is one flat tone with at most one soft shadow tone and a couple of tiny chips. Very low contrast, even lighting everywhere, no moss, no plants, no outstanding stone. It is a seamless repeating texture: the pattern continues over the left and right edges and over the top and bottom edges"
+  },
+  "cellar_top": {
+   "tile": "x",
+   "band": "top",
+   "tolerance": 2,
+   "text": "the top edge of a stone floor: one row of flat paving stones of different widths, olive-tan (#92774b, #8a7046), each with a thin light rim (#b59a66) on its upper side and a dark olive-brown outline, the upper side forms one straight level line; here and there dull olive green moss lies on the edge and drips down over the stones; the lower side is the uneven lower contour of the stones, nothing under it. Seen strictly from the side, seamless from left to right"
+  },
+  "cellar_side": {
+   "tile": "x",
+   "band": "top",
+   "tolerance": 2,
+   "text": "one row of rough flat stones of different widths, the edge of a masonry wall: olive-brown (#7d6a48, #6f5d42), a thin light rim along the upper side, a dark olive-brown outline, the lower side is the uneven contour of the stones, no moss. Seen strictly from the side, seamless from left to right"
+  },
+  "cellar_under": {
+   "tile": "x",
+   "band": "under",
+   "tolerance": 2.2,
+   "text": "the underside of a stone ceiling: one row of darker olive-brown stones (#66563f, #574939) of different widths whose lower side forms one nearly straight level line, and under it very short thin roots and small drips of dull olive moss hang here and there, no longer than a quarter of the height of the stones. Seen strictly from the side, seamless from left to right"
+  },
+  "cellar_far": {
+   "tile": "xy",
+   "as_drawn": true,
+   "flat": [
+    "#2c1d2c",
+    "#332334",
+    "#3d2a3a"
+   ],
+   "opaque": true,
+   "text": "a seamless repeating backdrop of a dark cellar seen flat from the front: ONE single tier of exactly four very tall narrow vault arches of equal width on equal round pillars; the arches fill nearly the whole height of the canvas. Through every arch a smaller, slightly different far arcade is seen. Only the top twentieth and the bottom twentieth of the canvas are one plain flat area of the darkest tone #2d1e2d without any line, cornice or ledge, so that when the picture repeats upward there is calm darkness between the tiers and no horizontal line. Every big pillar and the big arch band above it are ONE single continuous silhouette in exactly one tone #3d2a3a, without any change of tone, patch or stain on it; the far arcade is entirely #352433. All pillars are the same width: exactly half a pillar at the left edge and the other half at the right edge. Flat silhouettes in only three very close, very dark, dull violet-brown tones: #2d1e2d, #352433, #3d2a3a. No objects, no lights, no bricks, no texture, no noise, no outlines, no gradients"
+  },
+  "cellar_rope": {
+   "tile": "y",
+   "trim": 0.06,
+   "grade": {
+    "sat": 0.8,
+    "val": 0.95
+   },
+   "tolerance": 2.5,
+   "text": "a vertical piece of thick twisted hemp rope, the same twist all along, golden tan with a dark brown outline on the left and right sides, no knots, no frayed ends"
+  },
+  "cellar_post": {
+   "tile": "y",
+   "trim": 0.06,
+   "grade": {
+    "sat": 0.72,
+    "val": 0.85
+   },
+   "tolerance": 2,
+   "text": "a vertical square wooden post, warm reddish brown wood: three thin darker grain lines that are perfectly straight and vertical and run unbroken from the top end to the bottom end, a straight lighter stripe along the left edge and a straight darker stripe along the right edge, each of even width all along, a dark brown outline on the left and right sides. Every horizontal slice of the post is the same as any other: no bolts, no knots, no caps, no joints, no wavy lines, no change of tone from top to bottom"
+  },
+  "tavern_post": {
+   "tile": "y",
+   "trim": 0.06,
+   "tolerance": 2,
+   "text": "a vertical square wooden post of a tavern, rich amber brown wood: three thin darker grain lines that are perfectly straight and vertical and run unbroken from the top end to the bottom end, a straight lighter stripe along the left edge and a straight darker stripe along the right edge, each of even width all along, a dark brown outline on the left and right sides. Every horizontal slice of the post is the same as any other: no bolts, no knots, no caps, no joints, no wavy lines, no change of tone from top to bottom"
+  },
+  "gate": {
+   "exact": true,
+   "tolerance": 1.5,
+   "text": "a tall narrow closed gate: a wooden frame with three vertical dark iron bars inside, each bar ends at the top in the tines of a fork, two iron cross bands, warm brown wood, grey iron"
+  },
+  "cellar_shelf": {
+   "tolerance": 2,
+   "grade": {
+    "sat": 0.75,
+    "val": 0.95
+   },
+   "text": "a long horizontal thick wooden shelf plank, warm orange-brown, one big round iron bolt at each end, a few long grain lines, seen strictly from the side as a plain long bar with no top surface visible"
+  },
+  "cellar_plank": {
+   "tolerance": 2,
+   "grade": {
+    "sat": 0.75,
+    "val": 0.95
+   },
+   "text": "a long horizontal wooden plank hung on ropes: a tight rope knot wrapped around it near each end, warm brown wood, a little dull olive moss dripping under the ends only, no ropes going up, seen strictly from the side as a plain long bar with no top surface visible"
+  },
+  "tavern_shelf": {
+   "tolerance": 2,
+   "text": "a long horizontal thick wooden gallery beam, warm amber wood with a lighter upper edge, a simple carved scroll at each end, a few long grain lines, seen strictly from the side as a plain long bar with no top surface visible"
+  },
+  "cracked_wall": {
+   "opaque": false,
+   "exact": true,
+   "tolerance": 1.4,
+   "text": "a tall rectangular patch of olive-brown grey cellar masonry, the stones fill the rectangle up to its four straight edges, a net of big dark cracks runs from the middle, a few stones sit loose and crooked with dark gaps around them; it must be obvious that one good hit breaks it"
+  },
+  "bakery_cracked_wall": {
+   "opaque": false,
+   "exact": true,
+   "tolerance": 1.4,
+   "text": "a tall rectangular patch of warm ochre-brown bakery brickwork (#7c4f36, #8a5a3c, #6d4431), the bricks fill the rectangle up to its four straight edges, a net of big dark cracks runs from the middle, a few bricks sit loose and crooked with dark gaps around them; it must be obvious that one good hit breaks it"
+  },
+  "cracked_floor": {
+   "opaque": false,
+   "exact": true,
+   "tolerance": 1.4,
+   "text": "a wide rectangular patch of olive-brown grey cellar masonry, the stones fill the rectangle up to its four straight edges, a net of big dark cracks runs from the middle of the upper edge down, a few stones sit loose and crooked with dark gaps around them; it must be obvious that one good hit breaks it"
+  },
+  "bakery_cracked_floor": {
+   "opaque": false,
+   "exact": true,
+   "tolerance": 1.4,
+   "text": "a wide rectangular patch of warm ochre-brown bakery brickwork (#7c4f36, #8a5a3c, #6d4431), the bricks fill the rectangle up to its four straight edges, a net of big dark cracks runs from the middle of the upper edge down, a few bricks sit loose and crooked with dark gaps around them; it must be obvious that one good hit breaks it"
+  },
+  "cellar_bg_mushroom1": {
+   "text": "one giant cellar mushroom with a wide domed cap with a few pale spots and a thick tall stem, flat dull plum and dusty brown, no outline"
+  },
+  "cellar_bg_arch": {
+   "text": "a bricked-up cellar archway: a stone arch whose opening is closed with darker masonry, a few small mushrooms at its foot, flat dark violet, no outline"
+  },
+  "cellar_hang_roots": {
+   "text": "a clump of roots and moss hanging down from a ceiling, its upper side is a flat straight horizontal line, flat dark olive and violet-brown, no outline"
+  },
+  "cellar_hang_hams": {
+   "text": "strings of dried mushrooms and garlic heads hanging from one straight horizontal wooden rail at the very top, flat dark desaturated tones, no outline"
+  },
+  "puddle_jam": {
+   "exact": true,
+   "tolerance": 2.2,
+   "text": "a flat wide low puddle of plum jam seen exactly from the side, deep prune red (#7a2436) with a brighter cherry-red rim (#b23a3f) and cream highlights, dark wine outline, glossy; red and not pink"
+  },
+  "puddle_honey": {
+   "exact": true,
+   "tolerance": 2.2
+  },
+  "puddle_caramel": {
+   "exact": true,
+   "tolerance": 2.2
+  },
+  "jam_jar0": {
+   "text": "a glass jar full of dark plum jam (#5a2340, wine and prune tones, not pink) with a cream cloth lid tied by a string, glossy"
+  },
+  "lantern_way": {
+   "text": "a brightly lit brass lantern with a warm yellow flame hanging from a small hook, warm glowing glass, no halo around it"
+  },
+  "chest_gold_open": {
+   "tolerance": 1.3
+  },
+  "honey_gob": {
+   "tolerance": 1.35,
+   "text": "a round glossy blob of amber honey in flight, one compact lump"
+  },
+  "bubble_new": {
+   "text": "a small cream speech bubble with a thick dark brown outline, a short tail at the bottom and three small crumb-brown dots inside"
+  },
+  "pie_hot": {
+   "tolerance": 1.6,
+   "text": "a low wide round pie with a golden lattice crust in a tin, standing on a wider small wooden wall shelf, the shelf is a plain board seen edge-on with two small brackets under it; warm golden colours, no steam, no glow"
+  },
+  "chest_spoiled": {
+   "tolerance": 1.35,
+   "text": "a spoiled pantry chest, wide and low: greenish mouldy wood, rusty fittings, one lock plate, a bulging lid with green slime oozing from under it, it looks nauseous and is clearly a bad idea to open"
+  },
+  "chest_spoiled_open": {
+   "tolerance": 1.35,
+   "text": "the same spoiled mouldy green pantry chest with the lid raised, one lock plate on the body, only dark green slime inside"
+  },
+  "sign_home": {
+   "tolerance": 1.35,
+   "text": "a wide low wooden board with a painted cosy tavern house and a steaming pot, two very short iron hooks on its upper edge, no chains, no post"
+  },
+  "sign_bakery": {
+   "tolerance": 1.35,
+   "text": "a wide low wooden board with a painted orange fiery hen silhouette, an egg and a red pepper side by side, two very short iron hooks on its upper edge, no chains, no post"
+  },
+  "pie_cold": {
+   "tolerance": 1.6,
+   "text": "the same low wide pie in the same tin on the same shelf, gone cold: the crust is grey-blue, dull and sunken in the middle"
+  },
+  "gadget_mousetrap": {
+   "tolerance": 2,
+   "text": "a big wooden mousetrap seen from the side: a low thick wooden board, a steel spring and a raised steel bow pulled back, a wedge of yellow cheese as bait, armed"
+  },
+  "gadget_mousetrap_shut": {
+   "tolerance": 2,
+   "text": "the same wooden mousetrap seen from the side after it has snapped: the steel bow is shut flat on the board, the cheese is squashed"
+  },
+  "crate": {
+   "text": "a simple sturdy wooden crate used as a stand, planks and a few nails, its flat bottom turned up, seen exactly from the front with no top plane visible"
+  },
+  "spikes": {
+   "tolerance": 1.4,
+   "text": "three old roasting skewers and two-pronged forks sticking straight up out of a thin heap of dirt, sharp, rusty brown and dull grey iron"
+  },
+  "campfire_logs": {
+   "tolerance": 1.5,
+   "text": "a burnt-out campfire seen from the side: a low row of grey stones with charred crossed logs on it, no flames, no smoke"
+  },
+  "exit_arch": {
+   "text": "a massive stone archway with mossy olive-brown stones, a pitch dark passage inside where the first stone steps going down are drawn as three flat dark bands, each lower and darker, no top plane of a step is lit; a thin warm rim light on the inner stones, seen from the front, flat bottom; the whole arch is clearly higher than wide"
+  },
+  "merchant": {
+   "text": "a travelling spice merchant: a plump hedgehog standing upright on two legs in a striped ochre and teal robe and a wrapped scarf on its head, a huge wooden rack of spice jars and dried red peppers on its back, a friendly sly smile, in side view facing left"
+  },
+  "larder": {
+   "text": "a big wicker picnic hamper seen from the front, its lid open at the back, full of sandwiches, bread and cheese, a red checkered napkin hanging over the rim"
+  },
+  "larder_empty": {
+   "text": "the same big wicker picnic hamper with the open lid and the red checkered napkin, completely empty: only the dark wicker inside is seen"
+  },
+  "ui_row": {
+   "tolerance": 2,
+   "text": "a long plain rounded plate for a menu line, one flat light warm grey, nearly white (#e8e2da), with a thin dark brown outline, nothing on it"
+  },
+  "ui_paper": {
+   "tolerance": 1.3,
+   "text": "a square sheet of cream parchment (#fbe3bd) with notched concave corners, a thin brown ornamental line runs inside along the border, the middle is completely plain"
+  },
+  "ui_card": {
+   "tolerance": 1.3,
+   "text": "a tall rounded card: a thick plain pure white border with a dark brown outline outside and a thin dark brown line inside, the middle is plain pale cream. The border is flat white with only a very light grey shade at its lower edge, because the game tints it"
+  },
+  "ui_badge": {
+   "tolerance": 1.4,
+   "text": "a small badge shaped like a soft cloud with six round lobes: a plain white ring with a dark brown outline, the middle is plain pale cream"
+  },
+  "ui_round": {
+   "text": "a round plain cream button with a golden rim and a dark brown outline, the middle is completely empty"
+  },
+  "cellar_bg_rack2": {
+   "tolerance": 1.55
+  },
+  "cuisine_sea": {
+   "text": "a small plump blue fish in profile: flat sky blue body with one darker blue shadow tone, a pale belly, one round eye, one fin, two short gill lines, no scales. It has one single dark brown outline like every other icon of the set and nothing outside that outline: no second border, no sticker edge, no glow"
+  },
+  "ui_shine": {
+   "exact": true,
+   "tolerance": 1.3,
+   "text": "a flat cartoon sunburst: sixteen separate long wedge-shaped rays, alternately long and short, with rounded outer ends, all pointing away from one centre, one flat solid pale gold colour (#ffd479) with crisp edges, fully opaque, the gaps between the rays are completely empty, the centre is a plain small disc of the same gold, no outline, no shading, no glow, no fading, nothing else"
+  },
+  "ui_bubble": {
+   "tolerance": 1.5,
+   "text": "a wide rounded cream speech bubble with a dark brown outline and one short pointed tail on the left side pointing left, empty"
+  },
+  "ui_map_room": {
+   "text": "a plain flat white square with slightly rounded corners and a thin dark brown outline, empty"
+  },
+  "icon_tim": {
+   "text": "the head of Tim the cook from the attached sheet in profile to the right: yellow bandana knotted at the back, shaggy brown hair, calm half-closed eye, no hat"
+  },
+  "icon_rest": {
+   "text": "an open hand warming over a small campfire"
+  },
+  "icon_cards": {
+   "text": "three cream recipe cards fanned out, each with a tiny drawn pot, no text"
+  },
+  "guest_mimic": {
+   "text": "the Mimic chest guest in full figure, sitting on a low wooden stool, a checkered napkin tied around it, tongue out, greedy smile, in side view facing right"
+  },
+  "portrait_mimic": {
+   "text": "a bust portrait of the Mimic chest guest, large, turned to the right, tongue out, a greedy friendly grin, both paws on the lower edge, nothing behind it"
+  },
+  "hatch": {
+   "tolerance": 1.5,
+   "text": "an open cellar hatch as a flat front elevation, like a window frame lying low on the floor: a low wide rectangle made of two short wooden posts with brass caps and two horizontal amber beams, inside it a dark brown opening with three reddish-brown horizontal boards one below another, each narrower and darker: the steps going down. Every beam and board is a flat bar, no top surface of anything is visible"
+  },
+  "tavern_fill": {
+   "tile": "xy",
+   "opaque": true,
+   "grade": {
+    "mean": "#5c3546"
+   },
+   "text": "a flat foundation wall of big rounded stones seen exactly from the front, filling the canvas edge to edge, irregular stones of different sizes in rough rows, about eight across and eight rows high, dark violet-brown (#5b3345, #6b3c4a, #623748), mortar lines a little darker (#4a2a3b). Every stone is one flat tone with at most one soft shadow tone. Very low contrast, even lighting, no outstanding stone. It is a seamless repeating texture: the pattern continues over the left and right edges and over the top and bottom edges"
+  },
+  "tavern_top": {
+   "tile": "x",
+   "band": "top",
+   "tolerance": 2,
+   "grade": {
+    "sat": 0.85
+   },
+   "text": "the edge of a wooden floor: one long level beam of warm amber-brown wood seen strictly from the side, a light golden rim along its straight upper side, three thin darker grain lines that are perfectly straight and horizontal and run unbroken from the left edge to the right edge, a darker reddish-brown stripe along the lower side, a dark warm-brown outline above and below; NO vertical joints or dividers anywhere, one uninterrupted beam; seamless from left to right"
+  },
+  "tavern_room": {
+   "opaque": true,
+   "exact": true,
+   "crop": 0.28,
+   "text": "a very wide flat front elevation of the inner wall of a big old tavern at night, seen from afar, like a stage set. A grown man standing at the lower edge would be 200 px high, so everything is small on this 3840x1280 canvas: five heavy dark wooden posts 110 px wide from the upper edge to the lower edge, one long beam across them 330 px below the upper edge with short braces, dark vertical wall panelling down to the lower edge. At the far left a low stone fireplace 360 px wide and 330 px high stands right on the lower edge of the canvas, with a small fire inside and a straight stone chimney going up behind the beam to the upper edge. On the wall between the posts, at 550 to 850 px below the upper edge: two arched night windows in dull blue, each 190 px wide and 270 px high, a few short shelves with dark bottles and jars 50 to 70 px high, dark copper pans on a rail, one dull wine-red banner 170 px wide and 290 px high with a drawn steaming pot. Six small lanterns 70 px high with a warm light hang from the beam. Everything else is drawn in close dark plum and violet-brown tones (#311d2f, #3b2031, #472538, #5d353d), flat, with no dark outlines. No people, no tables, no candles, no floor. The lowest 380 px are only posts, panelling and the fireplace. The uppermost 260 px are only posts, panelling and the chimney"
+  },
+  "title_screen": {
+   "text": "the title picture: in the right third Tim the cook stands in strict profile, clean-shaven, his hand holds the handle of the frying pan and the pan itself rests on his shoulder behind his neck. Next to him is an open cellar hatch: only its raised wooden door and the low edge of its frame are seen above the floor line, the opening is not visible from above, warm steam and an amber glow rise behind the edge. Behind him a tavern window glows amber. The floor is a plain horizontal band at the lower edge, seen edge-on. The whole left half is a calm, plain, dark violet wall with nothing on it, kept for a menu"
+  },
+  "prologue_1": {
+   "text": "a huge royal kitchen with copper pots; in the centre a very tall jubilee cake is burning, black and charred, with smoke and flames; Tim the cook stands beside it and looks at it with a completely calm face, a match-sized smoke wisp over his bandana"
+  },
+  "prologue_2": {
+   "text": "the gigantic Glutton King, a mountain of a man in a royal robe and crown whose head is almost all open shouting mouth, fills the right two thirds and points angrily down with one finger at tiny calm Tim, who stands at the lower left and holds a plate with the small burnt black cake"
+  },
+  "prologue_3": {
+   "text": "Tim falls down a long dark pantry shaft, upright, arms crossed, completely calm face, his frying pan falls beside him; on both sides shelves of jars rush by and round funny beasts peek out: a toad with mushrooms, a mole, a brown slime"
+  },
+  "bakery_fill": {
+   "tile": "xy",
+   "opaque": true,
+   "grade": {
+    "mean": "#86573b"
+   },
+   "as_drawn": true,
+   "rows": true,
+   "text": "a flat wall of old bakery brickwork seen exactly from the front, filling the canvas edge to edge: long flat bricks in regular horizontal rows, every row shifted by half a brick, exactly four equal bricks across and eight to ten equal rows high, warm ochre-brown (#8f5f40, #84563a, #7a4f37), mortar lines a little darker (#5f3d2c), thin and soft. Every brick is one flat tone with at most one soft shadow tone, a few bricks have a tiny chipped corner. Very low contrast, even lighting everywhere, no soot, no outstanding brick, no red, no pink. It is a seamless repeating texture: the pattern continues over the left and right edges and over the top and bottom edges"
+  },
+  "bakery_top": {
+   "tile": "x",
+   "band": "top",
+   "tolerance": 2,
+   "as_drawn": true,
+   "bricks": true,
+   "text": "the top edge of a brick floor: one row of flat baked paving bricks of slightly different widths, warm ochre (#c98a52, #bd7d49), each with a thin light rim (#e6b273) on its upper side and a dark brown outline, the upper side forms one straight level line; here and there a thin patch of spilled dull cream flour (#dcc7a0) lies on the edge and trickles a little down over the bricks; the lower side is the uneven lower contour of the bricks, nothing under it. Seen strictly from the side, no top plane of the floor, no red, seamless from left to right"
+  },
+  "bakery_side": {
+   "tile": "x",
+   "band": "top",
+   "tolerance": 2,
+   "as_drawn": true,
+   "bricks": true,
+   "text": "one row of rough flat bricks of different widths, the edge of a masonry wall: warm ochre-brown (#b57646, #a5693f), a thin light rim along the upper side, a dark brown outline, the lower side is the uneven contour of the bricks, no flour. Seen strictly from the side, no red, seamless from left to right"
+  },
+  "bakery_under": {
+   "tile": "x",
+   "band": "under",
+   "tolerance": 2.2,
+   "as_drawn": true,
+   "bricks": true,
+   "text": "the underside of a brick ceiling: one row of darker ochre-brown bricks (#86563a, #784c34) of different widths, dark all over with no light rim on their upper side, whose lower side forms one nearly straight level line, and under it very short thin drips and tufts of old dark brown soot hang here and there, no longer than a quarter of the height of the bricks. Seen strictly from the side, no red, seamless from left to right"
+  },
+  "bakery_far": {
+   "tile": "xy",
+   "as_drawn": true,
+   "flat": [
+    "#2a1a18",
+    "#33211d",
+    "#3e2923"
+   ],
+   "opaque": true,
+   "text": "a seamless repeating backdrop of a huge dark bakery hall seen flat from the front. Exactly three identical big old brick bread ovens hang on the far wall side by side at strictly equal distances, in the middle of the height of the canvas: each is a round dome standing on a thick flat hearth slab a little wider than the dome, with one tall round-arched dark mouth in the middle, the mouth takes less than half of the width of the dome. The oven with its slab is 480 px wide and 640 px high on this 2560x1920 canvas, the centres of the ovens are at 427, 1280 and 2133 px from the left edge. From the top of every dome one thick straight chimney pipe, 110 px wide, goes up to the upper edge of the canvas, and from the middle of the bottom of every slab a pipe of exactly the same width, exactly under the first one, goes straight down to the lower edge, so that when the picture repeats upward the pipes join into endless straight lines. In each of the two gaps between the ovens there is one small arched window with a cross bar, high up. The left and right edges of the canvas are wide plain darkness, nothing touches them. No cornice, no ledge, no floor line. The pipes, domes and slabs are ONE single silhouette in exactly one tone #3e2923, the windows are #33211d, the mouths and the wall behind are #2a1a18. Flat silhouettes in only these three very close, very dark warm brown tones. No fire, no lights, no bricks, no texture, no noise, no outlines, no gradients"
+  },
+  "bakery_shelf": {
+   "tolerance": 2,
+   "grade": {
+    "sat": 0.85,
+    "val": 0.95
+   },
+   "shorten": true,
+   "text": "a long horizontal thick wooden baker's shelf plank with a thin flat steel strip along its upper edge, warm honey-brown wood, one steel corner plate with one big round bolt at each end, two short straight grain lines next to each corner plate, the whole middle half of the plank is one flat plain tone without any line or highlight, because the game stretches it, seen strictly from the side as a plain long bar with no top surface visible"
+  },
+  "bakery_plank": {
+   "tolerance": 2,
+   "grade": {
+    "sat": 0.85,
+    "val": 0.95
+   },
+   "shorten": true,
+   "text": "a long horizontal flat steel baking tray hung on chains, seen strictly edge-on: a plain long dull grey-brown iron bar with a thin rolled rim along its upper side, the upper side is one straight level line from end to end and nothing sticks out above it; near each end a chain link is wrapped tightly around the bar, not higher than the bar itself, no chains going up, the middle is one flat plain tone because the game stretches it, no top surface visible, nothing lies on it"
+  },
+  "bakery_rope": {
+   "tile": "y",
+   "trim": 0.06,
+   "tolerance": 2.5,
+   "grade": {
+    "sat": 0.8,
+    "val": 0.95
+   },
+   "as_drawn": false,
+   "text": "a vertical piece of dull iron chain made of equal oval links, seen flat from the front: one link is seen from its wide side, the next one from its narrow side, and so on regularly all along, grey-brown iron (#8a7d74) with one shadow tone and a dark slate-brown outline, no hook, no ring, no end pieces"
+  },
+  "bakery_post": {
+   "tile": "y",
+   "trim": 0.04,
+   "tolerance": 2,
+   "grade": {
+    "sat": 0.8,
+    "val": 0.9
+   },
+   "text": "a vertical straight round iron stove pipe, dark warm grey-brown iron (#6b564c): a straight lighter stripe near the left edge and a straight darker stripe along the right edge, each of even width all along and unbroken, a dark brown outline on the left and right sides; exactly in the middle of its height one wide flat collar with two rivets joins two pipes. Above and below the collar every horizontal slice of the pipe is the same as any other: no bolts, no caps, no soot, no change of tone from top to bottom"
+  },
+  "conveyor": {
+   "tolerance": 1.6,
+   "exact": true,
+   "shorten": true,
+   "text": "a long horizontal conveyor belt seen strictly from the side: one dark brown rubber belt runs round it as a band along the straight upper side, round both rounded ends and along the lower side; between the two runs of the belt a brass side plate with a row of identical small round steel rollers at exactly equal distances from end to end, all the same size and all perfectly round. No legs, no dough, nothing on it, no top surface visible"
+  },
+  "dough_lump": {
+   "tolerance": 1.4,
+   "text": "one soft round lump of raw cream dough sagging on the floor, seen from the side with a flat bottom, a few flat patches of flour on it, warm cream and ochre shadow, not pink"
+  },
+  "flour_sack": {
+   "text": "a plump standing sack of flour tied at the top with a string, warm cream-ochre canvas, a simple brown wheat ear painted on it, a little white flour leaking from a small tear at the bottom, flat bottom, no text"
+  },
+  "oven": {
+   "loose": true,
+   "tolerance": 1.3,
+   "text": "a squat domed bread oven of ochre bricks, standing on the floor with a flat bottom, seen strictly from the side. Its mouth is on the RIGHT side at knee height: a short thick round iron muzzle sticks out of the right wall and points to the right like the barrel of a fat cannon, its iron rim is at the very right edge of the picture, and inside the rim there is only plain very dark brown, unlit and empty. No fire, no embers, no glow, no light anywhere, no bread. A small iron chimney pipe with a cap on the top of the dome. The left side is a plain brick back. Ochre and honey-brown bricks, dark iron, no red bricks"
+  },
+  "alarm_bell": {
+   "text": "a round brass fire alarm bell seen straight from the front, with a little iron hammer beside its rim, on a small wooden wall plate, no text, no motion marks"
+  },
+  "cart": {
+   "tolerance": 1.3,
+   "text": "a heavy iron baker's cart seen strictly from the side: a dark iron frame, three shelves which are plain thin horizontal bars seen edge-on, a tight row of round golden loaves standing on each shelf, a push handle on the left, four small wheels of which two are seen. No top surface of a shelf is visible"
+  },
+  "cart_burnt": {
+   "tolerance": 1.5,
+   "text": "the same iron baker's cart after a fire, collapsed and much lower: the frame is bent and charred dark brown, the shelves have fallen on each other, the loaves are small coal-dark lumps, one wheel lies askew, a few dull ochre ash edges; very dark warm brown, not pure black, no flames, no smoke, no embers; a flat bottom"
+  },
+  "bakery_bg_ovens": {
+   "loose": true,
+   "tolerance": 1.35,
+   "text": "a row of three old brick bread ovens joined into one low wall, each with an arched top, one closed plain iron door with a handle and a short chimney, seen flat from the front, flat dark desaturated warm brown, no outline, no fire, no light"
+  },
+  "bakery_bg_racks": {
+   "text": "one tall wooden cooling rack with four shelves of many small loaves and baguettes, at least seven on every shelf, all in one dull dark brown tone #6b4938, seen flat from the front, the shelves are thin plain bars seen edge-on, flat dark desaturated warm brown, no outline"
+  },
+  "bakery_bg_pipes": {
+   "tolerance": 1.45,
+   "text": "a wide group of four fat old stove pipes going up from a small boiler, with elbows, collars and two round valve wheels, seen flat from the front, flat dark desaturated warm brown, no outline"
+  },
+  "bakery_bg_sacks": {
+   "text": "a pile of four flour sacks next to a low wooden dough trough, seen flat from the side, no top surface of the trough visible, flat dark desaturated warm brown, no outline, no text"
+  },
+  "bakery_bg_mixer": {
+   "text": "a huge old dough mixer machine seen exactly from the side: a heavy cast body with an arm above, a hanging dough hook and a big round bowl under it, one big wheel, flat dark desaturated warm brown, no outline"
+  },
+  "bakery_hang_peels": {
+   "text": "two wooden bread peels, two whisks and a sieve hanging in a row from one straight horizontal wooden rail at the very top, flat dark desaturated warm brown tones, no outline"
+  },
+  "bakery_hang_chains": {
+   "text": "two loops of heavy chain and one pulley with a hook hanging from one straight horizontal iron beam at the very top, flat dark desaturated warm brown tones, no outline"
+  },
+  "goods_fire_egg": {
+   "text": "a precious big orange egg standing upright, its shell has a pattern of wide glowing yellow cracks, with a thin clean golden rim all around the silhouette outside the dark outline, a delicacy; crisp flat shadows, no flames, no halo"
+  },
+  "goods_salamander_pepper": {
+   "tolerance": 1.35,
+   "text": "a precious curly dark orange hot pepper with a green stalk, yellow freckles and a thin curled tip like a lizard's tail, with a thin clean golden rim all around the silhouette outside the dark outline, a delicacy; crisp flat shadows, orange and not red, no eyes, no legs"
+  },
+  "trophy_basilisk": {
+   "text": "one single big lizard scale shaped like a rounded shield, golden-brown, with an engraved pattern of small bricks on it and a bright polished highlight, with a thin clean golden rim all around the silhouette outside the dark outline, a trophy; no creature"
+  },
+  "fire_egg": {
+   "text": "a small hot egg, deep orange with a yellow lower part and one crisp highlight, one thick dark red-brown outline, no flames, no halo, no golden rim"
+  },
+  "fire_gob": {
+   "tolerance": 1.35,
+   "text": "one compact round lump of cartoon fire in flight: flat orange outside with a few short blunt tongues, flat yellow inside, a small cream core, one thick dark brick-brown outline, no face, no sparks"
+  },
+  "puddle_dough": {
+   "exact": true,
+   "tolerance": 2.2,
+   "text": "a flat wide very low puddle of raw cream-coloured dough seen exactly from the side, soft round bumps on its upper side, warm cream (#f0d9ab) with one ochre shadow tone, a brown outline, not pink"
+  },
+  "dish_kharcho": {
+   "text": "a deep clay bowl of thick orange-red kharcho soup with a piece of beef, rice, walnuts and fresh herbs on top, hot cream steam"
+  },
+  "dish_mustard": {
+   "text": "an open round clay pot of thick bright yellow mustard with a wooden spoon standing in it, mustard dripping over the rim and three tiny orange flames dancing on the rim"
+  },
+  "dish_brine": {
+   "text": "a big thick glass mug of cloudy pale green pickle brine with one whole cucumber and a sprig of dill inside, a few bubbles"
+  },
+  "dish_starter": {
+   "text": "a round glass jar of cream bread sourdough starter that has risen over the rim and flows down the side with big bubbles, a small checkered ochre cloth tied on top is being lifted by it, wheat ears beside the jar"
+  },
+  "dish_caramel_apple": {
+   "text": "two whole apples completely covered with thick glossy golden-brown caramel, no bare apple skin is seen, on short wooden sticks, standing side by side on a small round wooden board, one a little in front of the other, caramel dripping down and pooling under them, chopped nuts on their lower halves; the whole picture is as wide as high"
+  },
+  "dish_taffy": {
+   "tolerance": 1.4,
+   "text": "honey-yellow pulled taffy candy: two thick glossy ropes tightly twisted round each other like a braid, lying in a loop on a small wooden board, next to it three short cut pieces of the same twisted candy and one piece wrapped in cream paper with twisted ends; it is a hard shiny sweet, not noodles, no steam"
+  },
+  "dish_lollipop": {
+   "text": "a big round spiral lollipop of honey yellow and cream on a wooden stick, very glossy, a small brown bow on the stick, not pink"
+  },
+  "dish_cotton_candy": {
+   "text": "a big fluffy cloud of cotton candy, cream white with honey-yellow shadows, on a plain brown paper cone, soft round lobes, strictly cream and yellow, not pink, no steam"
+  },
+  "dish_donut": {
+   "text": "a plump round donut with a hole in the middle, thick glossy honey-yellow icing dripping over its side, chopped nuts on top, not pink"
+  },
+  "dish_meringue": {
+   "text": "a pile of crisp cream-white meringue kisses with light golden tips on a small plate, one caramel drop running down, not pink"
+  },
+  "dish_caramel_kvass": {
+   "text": "a wooden mug of dark brown kvass with a tall cream foam, thin shiny threads of golden caramel are wound around the mug and drip from the foam, bubbles"
+  },
+  "dish_kimchi_bomb": {
+   "tolerance": 1.45,
+   "text": "a kimchi pot that looks exactly like a cartoon bomb: one big nearly perfect dark brown glossy clay ball without handles, with a short narrow round neck on top, a short burning fuse sticks out of the neck, juicy orange-red spicy cabbage leaves burst out around the neck and hang a little over the ball, one crisp big highlight on the ball"
+  },
+  "gadget_flour_bag": {
+   "loose": true,
+   "text": "a small squat paper bag of flour with its top folded over, cream paper, a simple brown wheat ear on it, one small round white puff of flour touching its upper corner, flat bottom, no text"
+  },
+  "gadget_gong": {
+   "tolerance": 1.3,
+   "text": "a gong made of a cooking pot, seen exactly from the side: a wide straight-walled cylindrical copper stockpot with two round ear handles, turned upside down so that its flat bottom is the upper side and its open rim is the lower side, the rim is one straight horizontal bar and the opening is NOT visible; it clearly is a kitchen pot and not a bell; it hangs by two short ropes tied to its two ear handles from the crossbar of a small wooden frame with two posts; a wooden ladle hangs on one post as the hammer; the frame is a little higher than wide, flat bottom"
+  },
+  "gadget_whisk": {
+   "tolerance": 1.4,
+   "text": "a steel balloon whisk with a warm wooden handle lying perfectly horizontal, the wire loops are few and thick and to the right, the handle is to the left"
+  },
+  "guest_skeleton": {
+   "text": "the Skeleton sharpener guest in full figure, standing upright on two bony legs in short brown boots, a small whetstone in one hand and a kitchen knife in the other, a cheerful broad smile, in side view facing right, both feet on one level"
+  },
+  "guest_goblin": {
+   "tolerance": 1.4,
+   "text": "the Goblin firefighter guest in full figure, short and stocky, a very big head in a wide brass helmet, long ears sticking out, legs very short, standing upright in brown boots, holding a small wooden water bucket in front of him with both hands, nervous wide eyes, gritted teeth, in side view facing right, both feet on one level; he is two and a half heads high"
+  },
+  "portrait_skeleton": {
+   "text": "a bust portrait of the Skeleton sharpener guest, large, turned to the right, cheerful broad smile, holding up a whetstone, cut off straight at the chest along the lower edge, nothing behind him, no shine marks"
+  },
+  "portrait_goblin": {
+   "text": "a bust portrait of the Goblin firefighter guest, large, turned to the right, nervous wide eyes and gritted teeth, one gloved hand holds the brim of his brass helmet, cut off straight at the chest along the lower edge, nothing behind him, no marks around him"
+  },
+  "weapon_rack": {
+   "text": "a wooden rack for kitchen weapons seen straight from the front: a board with a row of exactly six empty brass pegs on two posts, below it one plain shelf seen edge-on, warm amber wood, completely empty, no weapons, no tools, flat bottom"
+  },
+  "weapon_pan": {
+   "tolerance": 1.6,
+   "grade": {
+    "sat": 0.55,
+    "val": 0.85
+   },
+   "text": "a round black-brown cast-iron frying pan with a long handle, lying perfectly horizontal, the handle points to the LEFT and the round pan is on the right with its inside turned to the viewer, dark warm brown-plum iron with one cel highlight, no hands"
+  },
+  "weapon_cleaver": {
+   "tolerance": 1.6,
+   "grade": {
+    "sat": 0.6
+   },
+   "text": "a big kitchen cleaver with a wide rectangular dull steel blade and a brown wooden handle with two rivets, lying perfectly horizontal, the handle points to the LEFT, the cutting edge is down, no hands"
+  },
+  "dummy": {
+   "tolerance": 1.35,
+   "text": "a training dummy: a plump flour sack tied on a thick wooden post with a short cross bar for arms, a copper cooking pot turned upside down on top as a head, a crossed wooden foot with a flat bottom, a few patches and dents, no face, no text"
+  },
+  "sign_boss": {
+   "tolerance": 1.35,
+   "text": "a wide low wooden board with a painted brick oven with a dark mouth from which two big golden lizard eyes with slit pupils look out, two very short iron hooks on its upper edge, no chains, no post"
+  },
+  "sign_cellar": {
+   "tolerance": 1.35,
+   "text": "a wide low wooden board with three painted things side by side: a brown mushroom, a low wide dark brown slime blob like a half ball with two round white eyes, and a black truffle without any cut side, two very short iron hooks on its upper edge, no chains, no post"
+  },
+  "hud_boss": {
+   "exact": true,
+   "tolerance": 1.8,
+   "text": "a very long and very thin horizontal wooden frame for a boss health bar, more than eleven times as wide as high: a straight even warm brown wooden border around one long empty plain very dark brown groove that takes the whole middle, at each end a compact carved end piece with a small brass fork pointing outward; the left and right halves are mirror images; nothing inside the groove"
+  },
+  "mine_fill": {
+   "tile": "xy",
+   "opaque": true,
+   "grade": {
+    "mean": "#3f5a68"
+   },
+   "as_drawn": true,
+   "text": "a flat rock wall of a mine seen exactly from the front, filling the canvas edge to edge: big irregular slate stones fitted together in rough rows, about six across and six high, wet slate blue and teal-grey (#446170, #3d5866, #4b6977), joints a little darker (#2f4753), thin and soft. Every stone is one flat tone with at most one soft shadow tone. Very low contrast, even lighting, no outstanding stone, no ore, no drops. It is a seamless repeating texture: the pattern continues over the left and right edges and over the top and bottom edges"
+  },
+  "mine_top": {
+   "tile": "x",
+   "band": "top",
+   "tolerance": 2,
+   "as_drawn": true,
+   "bricks": true,
+   "text": "the top edge of a mine floor: one row of flat wet slate slabs of different widths, blue-teal (#6f94a0, #628692), each with a thin light rim (#a9cdd2) on its upper side and a dark teal outline, the upper side forms one straight level line; the lower side is the uneven lower contour of the slabs, nothing under it. Seen strictly from the side, no top plane of the floor, seamless from left to right"
+  },
+  "mine_side": {
+   "tile": "x",
+   "band": "top",
+   "tolerance": 2,
+   "as_drawn": true,
+   "bricks": true,
+   "text": "one row of rough slate stones of different widths, the edge of a rock wall: blue-teal (#5d7f8c, #527280), a thin light rim along the upper side, a dark teal outline, the lower side is the uneven contour of the stones. Seen strictly from the side, seamless from left to right"
+  },
+  "mine_under": {
+   "tile": "x",
+   "band": "under",
+   "tolerance": 2.2,
+   "as_drawn": true,
+   "bricks": true,
+   "text": "the underside of a rock ceiling: one row of dark slate stones (#37505d, #304753) of different widths with no light rim on their upper side, whose lower side forms one nearly straight level line, and under it very short thin drips of water hang here and there, no longer than a quarter of the height of the stones. Seen strictly from the side, seamless from left to right"
+  },
+  "mine_far": {
+   "tile": "xy",
+   "as_drawn": true,
+   "flat": [
+    "#13222a",
+    "#1a2d36",
+    "#223a44"
+   ],
+   "opaque": true,
+   "text": "a seamless repeating backdrop of a huge dark flooded mine hall seen flat from the front. Exactly three identical big timber frames stand side by side at strictly equal distances: each is two thick vertical posts and one thick crossbeam with two short diagonal braces. The centres of the frames are at 427, 1280 and 2133 px from the left edge of this 2560x1920 canvas, every frame is 560 px wide, its crossbeam lies at 700 px below the upper edge, and the posts run straight from the upper edge to the lower edge of the canvas, so that when the picture repeats upward the posts join into endless straight lines. Between the posts of each frame one wide low tunnel mouth with a rounded top is seen, darker. The left and right edges of the canvas are wide plain darkness, nothing touches them. Posts, beams and braces are ONE silhouette in exactly one tone #223a44, the wall is #1a2d36, the tunnel mouths are #13222a. Flat silhouettes in only these three very close, very dark blue-teal tones. No lamps, no lights, no water, no texture, no noise, no outlines, no gradients"
+  },
+  "mine_shelf": {
+   "tolerance": 2,
+   "shorten": true,
+   "text": "a long horizontal thick mine timber beam used as a walkway, weathered teal-grey wood, one rusty iron band with a bolt at each end, two short straight grain lines next to each band, the whole middle half is one flat plain tone without any line, because the game stretches it, seen strictly from the side as a plain long bar with no top surface visible"
+  },
+  "mine_plank": {
+   "tolerance": 2,
+   "shorten": true,
+   "text": "a long horizontal hanging mine plank, weathered teal-grey wood, a wet rope loop tied around it at each end, the middle half one flat plain tone, seen strictly from the side as a plain long bar with no top surface visible"
+  },
+  "mine_rope": {
+   "tile": "y",
+   "trim": 0.06,
+   "tolerance": 2.5,
+   "as_drawn": false,
+   "text": "a straight vertical wet hemp rope, dull grey-brown, evenly twisted, tileable vertically"
+  },
+  "mine_post": {
+   "tile": "y",
+   "trim": 0.04,
+   "tolerance": 2,
+   "text": "a straight vertical mine prop, a round teal-grey log with two thin grain lines, tileable vertically"
+  },
+  "mine_cracked_wall": {
+   "opaque": false,
+   "exact": true,
+   "tolerance": 1.4,
+   "text": "a tall rectangular patch of wet slate blue mine masonry (#4f6f80, #446170, #3d5866), the stones filling the rectangle up to its four straight edges, a net of big dark cracks runs from the middle, a few stones sit loose and crooked with dark gaps around them; it must be obvious that one good hit breaks it"
+  },
+  "mine_cracked_floor": {
+   "opaque": false,
+   "exact": true,
+   "tolerance": 1.4,
+   "text": "a wide rectangular patch of wet slate blue mine masonry (#4f6f80, #446170, #3d5866), the stones filling the rectangle up to its four straight edges, a net of big dark cracks runs from the middle, a few stones sit loose and crooked with dark gaps around them; it must be obvious that one good hit breaks it"
+  },
+  "pantry_fill": {
+   "tile": "xy",
+   "opaque": true,
+   "grade": {
+    "mean": "#5b5a7c"
+   },
+   "as_drawn": true,
+   "text": "a flat wall of big square cut pantry stones seen exactly from the front, filling the canvas edge to edge: large nearly square blocks in regular rows, exactly four across and four rows high, every row shifted by half a block, grey-lilac (#65648a, #5c5b7f, #6c6b91), joints a little darker (#474668), thin and soft. Every block is one flat tone with at most one soft shadow tone. Very low contrast, even lighting, no frost patches, no outstanding block. It is a seamless repeating texture: the pattern continues over the left and right edges and over the top and bottom edges"
+  },
+  "pantry_top": {
+   "tile": "x",
+   "band": "top",
+   "tolerance": 2,
+   "as_drawn": true,
+   "bricks": true,
+   "text": "the top edge of a frozen pantry floor: one row of flat grey-lilac stone slabs of different widths (#9c9abb, #8f8db0), each with a thin frosty pale blue rim (#d6eef6) on its upper side and a dark blue-violet outline, the upper side forms one straight level line; the lower side is the uneven lower contour of the slabs, nothing under it. Seen strictly from the side, no top plane of the floor, seamless from left to right"
+  },
+  "pantry_side": {
+   "tile": "x",
+   "band": "top",
+   "tolerance": 2,
+   "as_drawn": true,
+   "bricks": true,
+   "text": "one row of rough grey-lilac stones of different widths, the edge of a wall (#8381a4, #777598), a thin frosty pale blue rim along the upper side, a dark blue-violet outline, the lower side is the uneven contour of the stones. Seen strictly from the side, seamless from left to right"
+  },
+  "pantry_under": {
+   "tile": "x",
+   "band": "under",
+   "tolerance": 2.2,
+   "as_drawn": true,
+   "bricks": true,
+   "text": "the underside of a stone ceiling: one row of dark grey-lilac stones (#4f4e70, #474668) of different widths with no light rim on their upper side, whose lower side forms one nearly straight level line, and under it very short thin pale blue icicles hang here and there, no longer than a quarter of the height of the stones. Seen strictly from the side, seamless from left to right"
+  },
+  "pantry_far": {
+   "tile": "xy",
+   "as_drawn": true,
+   "flat": [
+    "#1d1e33",
+    "#26283f",
+    "#30334c"
+   ],
+   "opaque": true,
+   "text": "a seamless repeating backdrop of a huge dark frozen royal pantry seen flat from the front. Exactly three identical tall shelf stands side by side at strictly equal distances: each is two thin vertical posts with four thick horizontal shelves between them, on every shelf stand three plain lumps: a round cheese, a square crate, a tall jar. The centres of the stands are at 427, 1280 and 2133 px from the left edge of this 2560x1920 canvas, every stand is 520 px wide, and its posts run straight from the upper edge to the lower edge of the canvas, the shelves are spaced evenly at 240, 720, 1200 and 1680 px below the upper edge, so that when the picture repeats upward the posts join into endless straight lines. The left and right edges of the canvas are wide plain darkness, nothing touches them. Posts, shelves and lumps are ONE silhouette in exactly one tone #30334c, the wall is #26283f with nothing on it, and between the shelves the space is #1d1e33. Flat silhouettes in only these three very close, very dark grey-lilac tones. No icicles, no lights, no texture, no noise, no outlines, no gradients"
+  },
+  "pantry_shelf": {
+   "tolerance": 2,
+   "shorten": true,
+   "text": "a long horizontal thick pantry shelf plank of frosted dull violet-brown wood, one iron corner plate with a bolt at each end, two short straight grain lines next to each plate, the whole middle half is one flat plain tone, because the game stretches it, seen strictly from the side as a plain long bar with no top surface visible"
+  },
+  "pantry_plank": {
+   "tolerance": 2,
+   "shorten": true,
+   "text": "a long horizontal hanging frosted wooden tray with a meat hook at each end, dull violet-brown wood, the middle half one flat plain tone, seen strictly from the side as a plain long bar with no top surface visible"
+  },
+  "pantry_rope": {
+   "tile": "y",
+   "trim": 0.06,
+   "tolerance": 2.5,
+   "as_drawn": false,
+   "text": "a straight vertical thin dull iron chain with even links, cold grey-blue, tileable vertically"
+  },
+  "pantry_post": {
+   "tile": "y",
+   "trim": 0.04,
+   "tolerance": 2,
+   "text": "a straight vertical frosted dull violet-brown wooden post with two thin grain lines, tileable vertically"
+  },
+  "pantry_cracked_wall": {
+   "opaque": false,
+   "exact": true,
+   "tolerance": 1.4,
+   "text": "a tall rectangular patch of grey-lilac frozen masonry (#7f7da2, #6f6d92, #65648a), the stones filling the rectangle up to its four straight edges, a net of big dark cracks runs from the middle, a few stones sit loose and crooked with dark gaps around them; it must be obvious that one good hit breaks it"
+  },
+  "pantry_cracked_floor": {
+   "opaque": false,
+   "exact": true,
+   "tolerance": 1.4,
+   "text": "a wide rectangular patch of grey-lilac frozen masonry (#7f7da2, #6f6d92, #65648a), the stones filling the rectangle up to its four straight edges, a net of big dark cracks runs from the middle, a few stones sit loose and crooked with dark gaps around them; it must be obvious that one good hit breaks it"
+  },
+  "rotten_board": {
+   "tolerance": 1.5,
+   "text": "a short thick plank of rotten grey-brown wood with one big crack in the middle and splintered ends, seen strictly from the side"
+  },
+  "mine_cart": {
+   "tolerance": 1.5,
+   "text": "an old iron mine cart on four small wheels standing on a short piece of rail, filled with grey-blue stones, rusty, strictly from the side"
+  },
+  "ore_barrel": {
+   "tolerance": 1.5,
+   "text": "a stout wet wooden barrel with iron hoops, filled with dull ore"
+  },
+  "angler_lure": {
+   "tolerance": 1.5,
+   "text": "a small round golden glowing bulb on a thin bent dark stalk, it looks like a golden onion-shaped food portion"
+  },
+  "bog_bubble": {
+   "tolerance": 1.5,
+   "text": "a big round swamp bubble, pale blue-green, half transparent look in flat tones, one white curved highlight, a thin dark teal outline"
+  },
+  "water_body": {
+   "opaque": true,
+   "as_drawn": true,
+   "text": "a perfectly flat plain square of one single deep teal water colour #2f6f86 filling the canvas edge to edge, nothing else"
+  },
+  "water_top": {
+   "tile": "x",
+   "band": "top",
+   "tolerance": 2.5,
+   "as_drawn": true,
+   "text": "a long horizontal strip: the calm surface line of water seen strictly from the side, two flat tones, pale aqua (#a6dde3) wavy upper edge over teal (#3f8ba0), waves low and even, seamless from left to right"
+  },
+  "goods_lantern_caviar": {
+   "tolerance": 1.5,
+   "text": "a small open tin of precious glowing golden caviar, golden glow rim, delicacy"
+  },
+  "goods_crayfish_necks": {
+   "tolerance": 1.5,
+   "text": "three plump orange-brown crayfish tails tied in a bundle with a string, golden glow rim, delicacy"
+  },
+  "trophy_crab": {
+   "tolerance": 1.5,
+   "text": "a big old brass foreman's whistle on a worn leather cord, a trophy"
+  },
+  "ice_top": {
+   "tile": "x",
+   "band": "top",
+   "tolerance": 2.5,
+   "as_drawn": true,
+   "text": "a long horizontal slab of clear pale blue ice lying on a floor, seen strictly from the side: one straight level upper edge with a white rim, two long flat highlights, a slightly uneven lower edge with short drips, seamless from left to right"
+  },
+  "freezer": {
+   "tolerance": 1.5,
+   "text": "an old iron freezer oven seen strictly from the side, a round frost-rimmed mouth opens to the RIGHT at knee height, the mouth is dark, riveted grey-blue iron body, a small pressure gauge, a cap of frost on top"
+  },
+  "icicle": {
+   "tolerance": 1.5,
+   "text": "one big sharp icicle hanging from a small frozen patch at the top, pale blue with a white highlight"
+  },
+  "icicle_small": {
+   "tolerance": 1.5,
+   "text": "one small sharp icicle pointing down, pale blue"
+  },
+  "icicle_stuck": {
+   "tolerance": 1.5,
+   "text": "a big icicle stuck in the floor with its point down, broken wide top up, a small heap of ice crumbs at its foot"
+  },
+  "snowdrift": {
+   "tolerance": 1.5,
+   "text": "a soft low heap of snow, white with pale blue shadow, rounded top"
+  },
+  "snowball": {
+   "tolerance": 1.5,
+   "text": "a round snowball, white with pale blue shadow, slightly lumpy"
+  },
+  "puddle_ice": {
+   "tolerance": 1.5,
+   "text": "a flat wide thin crust of pale blue ice seen strictly from the side, very low, white rim"
+  },
+  "goods_ice_shrimp": {
+   "tolerance": 1.5,
+   "text": "a precious pale blue shrimp frozen in a small clear cube of ice, golden glow rim, delicacy"
+  },
+  "goods_eternal_salt": {
+   "tolerance": 1.5,
+   "text": "a small open sack with big sparkling white salt crystals, golden glow rim, delicacy"
+  },
+  "trophy_mammoth": {
+   "tolerance": 1.5,
+   "text": "a small curved mammoth tusk half covered with clear ice, a trophy"
+  },
+  "mine_bg_timber": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "a heavy timber mine support: two posts, a crossbeam and braces, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "mine_bg_cart": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "two old mine carts standing on rails, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "mine_bg_pump": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "a big rusty hand water pump with a wheel and pipes, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "mine_bg_barrels": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "a pile of barrels and crates with fishing nets over them, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "mine_bg_shrine": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "tall shelves with fish traps and coils of rope, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "mine_hang_nets": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "fishing nets with floats hanging from a beam, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "mine_hang_lamps": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "a row of three dead miner's lamps hanging from a beam, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "pantry_bg_shelves": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "tall frozen pantry shelves with cheeses, jars and crates, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "pantry_bg_fridge": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "a huge old ice cupboard with thick round-cornered doors and handles, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "pantry_bg_crates": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "a pile of frosted crates and sacks, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "pantry_bg_blocks": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "a stack of big sawn ice blocks with a pair of tongs, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "pantry_bg_fish": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "a wooden drying rack with big frozen fish, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "pantry_hang_hams": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "frozen hams and sausages on hooks hanging from an iron beam, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "pantry_hang_icicles": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "a cluster of long icicles hanging from an iron beam, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "dish_fish_slap": {
+   "tolerance": 1.5,
+   "text": "a whole grilled blue-grey mackerel on a wooden board with lemon, glossy and wet, appetizing, no pink, no magenta"
+  },
+  "dish_broth_wave": {
+   "tolerance": 1.5,
+   "text": "a deep blue bowl of clear fish broth with a big curling wave of broth rising over the rim, appetizing, no pink, no magenta"
+  },
+  "dish_slippery_roll": {
+   "tolerance": 1.5,
+   "text": "a tuna roll: seaweed-wrapped rice roll with tuna, oily and glossy, sliding on a small plate, appetizing, no pink, no magenta"
+  },
+  "dish_sushi": {
+   "tolerance": 1.5,
+   "text": "a small wooden stand with four pieces of sushi with fish and shrimp, chopsticks, appetizing, no pink, no magenta"
+  },
+  "dish_octopus": {
+   "tolerance": 1.5,
+   "text": "grilled octopus tentacles curling up from a small cast-iron pan, char marks, appetizing, no pink, no magenta"
+  },
+  "dish_oysters": {
+   "tolerance": 1.5,
+   "text": "a plate of three open oysters on ice with a lemon slice, appetizing, no pink, no magenta"
+  },
+  "dish_seaweed": {
+   "tolerance": 1.5,
+   "text": "a bowl of dark green seaweed salad with sesame, appetizing, no pink, no magenta"
+  },
+  "dish_fish_oil": {
+   "tolerance": 1.5,
+   "text": "a brown glass bottle of fish oil with a cork and a spoon of golden oil beside it, appetizing, no pink, no magenta"
+  },
+  "dish_frost_strike": {
+   "tolerance": 1.5,
+   "text": "a thick frozen steak covered with frost crystals on a small slate board, pale blue rime, appetizing, no pink, no magenta"
+  },
+  "dish_compote": {
+   "tolerance": 1.5,
+   "text": "a tall glass of berry compote with ice cubes and frosted rim, deep violet berries, appetizing, no pink, no magenta"
+  },
+  "dish_popsicle": {
+   "tolerance": 1.5,
+   "text": "a fruit popsicle on a stick, mint and lemon colours, a bite taken, appetizing, no pink, no magenta"
+  },
+  "dish_frozen_veg": {
+   "tolerance": 1.5,
+   "text": "an open frosted box of frozen peas, carrots and corn, appetizing, no pink, no magenta"
+  },
+  "dish_ice_cream": {
+   "tolerance": 1.5,
+   "text": "a metal cup with three scoops of cream and pistachio ice cream and a wafer, appetizing, no pink, no magenta"
+  },
+  "dish_iceberg": {
+   "tolerance": 1.5,
+   "text": "a head of iceberg lettuce cut in half like an iceberg standing on crushed ice, appetizing, no pink, no magenta"
+  },
+  "dish_crushed_ice": {
+   "tolerance": 1.5,
+   "text": "a paper cone of shaved ice with mint syrup, appetizing, no pink, no magenta"
+  },
+  "dish_aspic": {
+   "tolerance": 1.5,
+   "text": "a trembling dome of clear meat aspic with carrot and egg slices inside on a plate, appetizing, no pink, no magenta"
+  },
+  "dish_tikka": {
+   "tolerance": 1.5,
+   "text": "a copper bowl of orange tikka masala with chicken pieces and a flatbread, appetizing, no pink, no magenta"
+  },
+  "dish_wasabi": {
+   "tolerance": 1.5,
+   "text": "a small mound of bright green wasabi on a leaf with a grater, appetizing, no pink, no magenta"
+  },
+  "dish_blue_cheese": {
+   "tolerance": 1.5,
+   "text": "a wedge of blue cheese with green-blue veins, bubbles and a few crumbs, appetizing, no pink, no magenta"
+  },
+  "dish_stinky_tofu": {
+   "tolerance": 1.5,
+   "text": "fried stinky tofu cubes on skewers with green fumes in flat cartoon curls, appetizing, no pink, no magenta"
+  },
+  "dish_honey_cake": {
+   "tolerance": 1.5,
+   "text": "a tall slice of layered honey cake with honey dripping, appetizing, no pink, no magenta"
+  },
+  "dish_syrup": {
+   "tolerance": 1.5,
+   "text": "a glass jug of thick golden syrup pouring a glossy ribbon, appetizing, no pink, no magenta"
+  },
+  "dish_fire_ukha": {
+   "tolerance": 1.5,
+   "text": "a cast-iron pot of red fish soup with flames under it and thick steam, a fish tail sticking out, appetizing, no pink, no magenta"
+  },
+  "dish_pepper_ice_cream": {
+   "tolerance": 1.5,
+   "text": "a scoop of white ice cream in a cone with a red chili pepper stuck in it, half frosted, half on fire, appetizing, no pink, no magenta"
+  },
+  "dish_stroganina": {
+   "tolerance": 1.5,
+   "text": "thin curled shavings of frozen fish on a frosted plate with salt and pepper, appetizing, no pink, no magenta"
+  },
+  "dish_sundae": {
+   "tolerance": 1.5,
+   "text": "a tall glass of sundae with cream ice, cherry-brown jam and whipped cream, appetizing, no pink, no magenta"
+  },
+  "dish_dragon_chili": {
+   "tolerance": 1.5,
+   "text": "a black bowl of dark red chili shaped like a dragon's open mouth breathing a small flame, appetizing, no pink, no magenta"
+  },
+  "dish_king_barrel": {
+   "tolerance": 1.5,
+   "text": "a big royal oak barrel of sauerkraut with a small golden crown on the lid and foam bubbling out, appetizing, no pink, no magenta"
+  },
+  "gadget_mixer": {
+   "tolerance": 1.4,
+   "text": "a steel hand mixer standing upright on its two beaters, red-brown handle"
+  },
+  "gadget_freezer_box": {
+   "tolerance": 1.4,
+   "text": "a small frosted portable ice box with a handle, lid slightly open"
+  },
+  "gadget_skewers": {
+   "tolerance": 1.4,
+   "text": "a low palisade of five sharp steel skewers stuck in the ground, points up"
+  },
+  "gadget_mustard_jar": {
+   "tolerance": 1.4,
+   "text": "a small round glass jar of yellow mustard with a burning fuse in the lid"
+  },
+  "gadget_kitchen_timer": {
+   "tolerance": 1.4,
+   "text": "a round brass kitchen timer with a winding key, dial without numbers"
+  },
+  "gadget_grater": {
+   "tolerance": 1.4,
+   "text": "a tall steel box grater with a handle, strictly from the side"
+  },
+  "weapon_siphon": {
+   "tolerance": 1.6,
+   "text": "a steel soda siphon bottle with a trigger nozzle lying horizontally, nozzle to the right"
+  },
+  "weapon_rolling_pin": {
+   "tolerance": 1.6,
+   "text": "a thick wooden rolling pin with two handles lying horizontally"
+  },
+  "rolling_pin": {
+   "tolerance": 1.6,
+   "text": "a thick heavy wooden rolling pin with two handles lying horizontally, strictly from the side"
+  },
+  "cap": {
+   "tolerance": 1.6,
+   "text": "one crimped metal bottle cap seen from the side, steel grey with a cream rim"
+  },
+  "cap_big": {
+   "tolerance": 1.6,
+   "text": "one big cork stopper with a wire cage, from the side"
+  },
+  "star_board": {
+   "tolerance": 1.4,
+   "text": "a wooden notice board on two legs with a dark slate and five empty round hooks, a chef's hat carved on top, no text"
+  },
+  "star_plain": {
+   "tolerance": 1.4,
+   "text": "one five-pointed star plate of plain cream enamel with a brown outline"
+  },
+  "star_gold": {
+   "tolerance": 1.4,
+   "text": "one five-pointed star plate of polished gold with a brown outline"
+  },
+  "key_mitts": {
+   "tolerance": 1.4,
+   "text": "a pair of thick quilted fireproof oven mitts, burnt orange with a brass badge"
+  },
+  "lift_stop": {
+   "tolerance": 1.4,
+   "text": "a small wooden dumbwaiter lift booth with a rope, a bell and a courier's green flag, open cabin"
+  },
+  "guest_frog": {
+   "tolerance": 1.5,
+   "text": "the Frog courier guest in full figure, a hurrying frog standing upright on two legs, light green-olive skin, a courier's cap and a big leather courier bag over the shoulder, sweat drop, long thin legs, big round eyes, in side view facing right, two and a half heads high"
+  },
+  "portrait_frog": {
+   "text": "a bust portrait of the Frog courier guest, large, turned to the right, hurried wide smile, sweat drop, hand on the strap of the bag, cut off straight at the chest along the lower edge, nothing behind him, no marks around him"
+  },
+  "guest_troll": {
+   "tolerance": 1.5,
+   "text": "the Troll critic guest in full figure, a massive GREY stone-skinned troll (not green, the sheet shows him green: make him grey), tusks, a monocle, a small bow tie and waistcoat, holding a notebook with two thick fingers, one eyebrow raised, in side view facing right, two and a half heads high"
+  },
+  "portrait_troll": {
+   "text": "a bust portrait of the Troll critic guest, large, turned to the right, GREY skin, tusks, monocle, one eyebrow raised in contempt, a tiny fork held with the little finger out, cut off straight at the chest along the lower edge, nothing behind him, no marks around him"
+  },
+  "guest_ghost": {
+   "tolerance": 1.5,
+   "text": "the Ghost librarian guest in full figure, a pale blue translucent-looking ghost in round glasses floating with no legs, a wispy tail, hugging a thick book, dreamy, in side view facing right, two and a half heads high"
+  },
+  "portrait_ghost": {
+   "text": "a bust portrait of the Ghost librarian guest, large, turned to the right, dreamy half-closed eyes behind round glasses, sniffing a curl of steam, a book under the arm, cut off straight at the chest along the lower edge, nothing behind him, no marks around him"
+  },
+  "sign_mine": {
+   "tolerance": 1.35,
+   "text": "a wide low wooden board with a painted blue fish, a lantern and a crayfish claw, two very short iron hooks on its upper edge, no text"
+  },
+  "sign_pantry": {
+   "tolerance": 1.35,
+   "text": "a wide low wooden board with a painted snowflake, a frozen ham and a mammoth silhouette, two very short iron hooks on its upper edge, no text"
+  },
+  "sign_crab": {
+   "tolerance": 1.35,
+   "text": "a wide low wooden board with a painted big crab claw in a miner's helmet, two very short iron hooks on its upper edge, no text"
+  },
+  "sign_mammoth": {
+   "tolerance": 1.35,
+   "text": "a wide low wooden board with a painted mammoth calf inside a block of ice, two very short iron hooks on its upper edge, no text"
+  }
  }
 }

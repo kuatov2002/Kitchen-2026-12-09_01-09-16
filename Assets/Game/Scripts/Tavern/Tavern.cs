@@ -13,6 +13,9 @@ namespace Kitchen
             ("mimic", m => m.runs >= 1),
             ("skeleton", m => m.runs >= 2),
             ("goblin", m => m.runs >= 3 && m.Flag("been:bakery")),
+            ("frog", m => m.runs >= 3),
+            ("troll", m => m.runs >= 4),
+            ("ghost", m => m.runs >= 6 && m.cooked.Count >= 5),
         };
 
         public static IEnumerable<string> Present(MetaSave m) => m.guests.Select(g => g.id);
@@ -21,7 +24,28 @@ namespace Kitchen
         public static void Arrivals(MetaSave m)
         {
             foreach (var (id, when) in Who)
-                if (m.Guest(id) == null && Content.I.guests.Contains(id) && when(m)) { m.guests.Add(new GuestSave { id = id, arrivedRun = m.runs }); if (id == "skeleton" && !m.weapons.Contains("cleaver")) m.weapons.Add("cleaver"); Telemetry.Log("guest", id); return; }
+                if (m.Guest(id) == null && Content.I.guests.Contains(id) && when(m)) { m.guests.Add(new GuestSave { id = id, arrivedRun = m.runs }); Brings(id, m); Telemetry.Log("guest", id); return; }
+        }
+
+        /// <summary>Nobody comes empty-handed: the sharpener has a cleaver, the courier and the critic a whole cuisine each.</summary>
+        public static void Brings(string id, MetaSave m)
+        {
+            void Learn(Cuisine c) { foreach (var d in Content.I.dishes) if (d.cuisine == c && d.guest == id && !m.recipes.Contains(d.id)) m.recipes.Add(d.id); }
+            if (id == "skeleton" && !m.weapons.Contains("cleaver")) m.weapons.Add("cleaver");
+            if (id == "frog") Learn(Cuisine.Sea);
+            if (id == "troll") Learn(Cuisine.Ice);
+        }
+
+        /// <summary>The librarian's pages: a species popped ten times is a filled page, and filled pages give back torn-out recipes.</summary>
+        public static int Pages(MetaSave m) => m.bestiary.Count(b => b.n >= PageKills && Content.Enemy(b.id));
+        public const int PageKills = 10;
+        public static readonly (int pages, string dish)[] Torn = { (3, "iceberg"), (5, "blue_cheese"), (7, "dragon_chili"), (9, "oysters"), (11, "king_barrel"), (13, "syrup") };
+        public static string Restore(MetaSave m)
+        {
+            if (m.Guest("ghost") == null) return null;
+            int n = Pages(m);
+            foreach (var (pages, dish) in Torn) if (n >= pages && Content.Dish(dish) && !m.recipes.Contains(dish)) { m.recipes.Add(dish); return dish; }
+            return null;
         }
 
         public static Cuisine CuisineOf(string guest) => guest switch { "mimic" => Cuisine.Ferment, "skeleton" or "vampire" => Cuisine.Sweet, "troll" or "yeti" => Cuisine.Ice, "ghost" or "goblin" => Cuisine.Spicy, _ => Cuisine.Sea };
@@ -40,7 +64,7 @@ namespace Kitchen
                 var g = i < Content.I.guests.Count ? M?.Guest(Content.I.guests[i]) : null;
                 return g == null ? null : new Guest(l, r, id, at, g.id);
             }
-            return c switch { 'W' => M.weapons.Count > 1 ? new WeaponRack(l, r, id, at) : null, 'M' => M.weapons.Count > 1 ? new Dummy(l, r, id, at) : null, 'H' => new Hatch(l, r, id, at), 'O' => new Stove(l, r, id, at), 'R' => l.Biome.id == "tavern" ? new Storeroom(l, r, id, at) : new Larder(l, r, id, at), 'B' => new Book(l, r, id, at), 'L' => l.Biome.id == "tavern" ? Decor(l, at) : new HomeLift(l, r, id, at), _ => null };
+            return c switch { 'G' => M.Guest("troll") != null ? new StarBoard(l, r, id, at) : null, 'W' => M.weapons.Count > 1 ? new WeaponRack(l, r, id, at) : null, 'M' => M.weapons.Count > 1 ? new Dummy(l, r, id, at) : null, 'H' => new Hatch(l, r, id, at), 'O' => new Stove(l, r, id, at), 'R' => l.Biome.id == "tavern" ? new Storeroom(l, r, id, at) : new Larder(l, r, id, at), 'B' => new Book(l, r, id, at), 'L' => l.Biome.id == "tavern" ? Decor(l, at) : new HomeLift(l, r, id, at), _ => null };
         }
 
         static Thing Decor(Level l, Vector2 at) { LevelDecor.Put(l.transform, "lift", at, 3); return null; }
@@ -121,7 +145,11 @@ namespace Kitchen
             foreach (var t in Level.I.things) if (t is Guest x && x.who == guest) { x.Eat("goods_" + goods); LevelCamera.I.closeUp = x.Body; }   // supper is watched, wherever the stove is
             Sfx.I?.Play("sizzle", 0.9f, 1f, 0f);
             var scene = Talk.Next(guest, M, true);
-            void Present() { Supper = false; LevelCamera.I.closeUp = null; g.scene += scene != null ? 1 : 0; SaveSystem.Save(M); Modal.Open<AskScreen>(s => { s.icon = GiftIcon(gift); s.head = Loc.T("guest." + guest); s.text = Loc.T("dinner.thanks", GiftText(gift)) + (gift.StartsWith("dish:") ? " " + Cookbook.Describe(Content.Dish(gift.Substring(5))) + "." : ""); s.answers.Add((Loc.T("ask.ok"), null)); }); }
+            void Present() { Supper = false; LevelCamera.I.closeUp = null; g.scene += scene != null ? 1 : 0;
+                bool mitts = guest == "goblin" && g.scene >= 3 && !M.keys.Contains("mitts"); if (mitts) M.keys.Add("mitts");
+                SaveSystem.Save(M);
+                if (mitts) { Modal.Open<AskScreen>(k => { k.icon = "key_mitts"; k.head = Loc.T("guest.goblin"); k.text = Loc.T("key.mitts"); k.answers.Add((Loc.T("ask.ok"), null)); }); return; }
+                Modal.Open<AskScreen>(s => { s.icon = GiftIcon(gift); s.head = Loc.T("guest." + guest); s.text = Loc.T("dinner.thanks", GiftText(gift)) + (gift.StartsWith("dish:") ? " " + Cookbook.Describe(Content.Dish(gift.Substring(5))) + "." : ""); s.answers.Add((Loc.T("ask.ok"), null)); }); }
             Game.I.After(1.3f, () => { if (scene != null) Say(guest, scene, Present); else Present(); });
         }
 
@@ -181,7 +209,30 @@ namespace Kitchen
         });
 
         // ------------------------------------------------------------------ the recipe book
-        public static void OpenBook() => Modal.Open<ListScreen>(s =>
+        public static void OpenBook()
+        {
+            if (M.Guest("ghost") == null) { OpenRecipes(); return; }
+            string back = Guests.Restore(M); if (back != null) SaveSystem.Save(M);
+            Modal.Open<ListScreen>(s =>
+            {
+                s.title = Loc.T("book.title"); s.width = 1000f;
+                s.Add(() => Loc.T("book.recipes", M.recipes.Count, Content.I.dishes.Count), OpenRecipes, icon: () => "recipe_book");
+                s.Add(() => Loc.T("book.beasts", Guests.Pages(M), Content.I.enemies.Count(e => !e.likes.Contains('z'))), OpenBestiary, icon: () => "icon_swords", note: () => { var next = Guests.Torn.FirstOrDefault(t => !M.recipes.Contains(t.dish)); return next.dish == null ? "" : Loc.T("book.next", next.pages); });
+            });
+            if (back != null) Modal.Open<AskScreen>(a => { a.icon = "dish_" + back; a.head = Loc.T("guest.ghost"); a.text = Loc.T("book.restored", Content.Dish(back).Name); a.answers.Add((Loc.T("ask.ok"), null)); });
+        }
+
+        static void OpenBestiary() => Modal.Open<ListScreen>(s =>
+        {
+            s.title = Loc.T("book.beasts.title"); s.width = 1240f;
+            foreach (var b in Content.I.biomes.Where(b => b.beasts.Count > 0)) foreach (var e in b.beasts)
+            {
+                var beast = e; var home = b; int n = SaveSystem.Get(M.bestiary, e.id);
+                s.Add(() => n > 0 ? Loc.T("beast." + beast.id) + (n < Guests.PageKills ? $"  {n}/{Guests.PageKills}" : "") : Loc.T("book.unknown"), null, _ => { }, note: () => n == 0 ? Loc.T("book.beast.how") : n < Guests.PageKills ? Loc.T("biome." + home.Skin) : Loc.T("beast." + beast.id + ".desc"), icon: () => n > 0 ? "goods_" + (home.goods.Length > 0 ? home.goods[0] : "truffle") : "icon_lock", price: () => new List<(string, int, bool)>(), dim: () => n < Guests.PageKills);
+            }
+        });
+
+        public static void OpenRecipes() => Modal.Open<ListScreen>(s =>
         {
             s.title = Loc.T("book.title"); s.width = 1240f;
             foreach (var d in Content.I.dishes.OrderBy(d => d.cuisine).ThenBy(d => !M.recipes.Contains(d.id)))
@@ -278,6 +329,37 @@ namespace Kitchen
         public override bool Usable => true;
         public override void Use(Player p) => Tavern.OpenRack();
         public override void Tick(float dt) { base.Tick(dt); foreach (var (w, pic) in _pegs) pic.enabled = Game.Meta.weapon != w; }
+    }
+
+    /// <summary>The critic's board: which Michelin stars are on tonight. A star won with stays golden.</summary>
+    public class StarBoard : Thing
+    {
+        readonly SpriteRenderer[] _plates = new SpriteRenderer[12]; int _shown = -1;
+        public StarBoard(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { teach = "stars"; reach = 1.4f; Look("star_board", 4); }
+        public override bool Usable => true;
+        public override void Use(Player p) => Modal.Open<ListScreen>(s =>
+        {
+            s.title = Loc.T("stars.title"); s.width = 1240f; var m = Game.Meta;
+            foreach (var star in Stars.All)
+            {
+                string id = star; void Flip() { if (!m.stars.Remove(id)) m.stars.Add(id); SaveSystem.Save(m); Sfx.I?.Play(m.stars.Contains(id) ? "coin_pay" : "ui_click", 0.8f); }
+                s.Add(() => Loc.T("star." + id + ".name") + ": " + Loc.T(m.stars.Contains(id) ? "set.on" : "set.off"), Flip, _ => Flip(), note: () => Loc.T("star." + id + ".desc") + (SaveSystem.Get(m.starWins, id) > 0 ? " " + Loc.T("stars.won", SaveSystem.Get(m.starWins, id)) : ""), icon: () => SaveSystem.Get(m.starWins, id) > 0 ? "star_gold" : "star_plain");
+            }
+            s.onBack = () => SaveSystem.Save(m);
+        });
+        /// <summary>Plates over the hatch: one per star that is on, golden once won with. The decorations come with the first three, six and ten such wins.</summary>
+        public override void Tick(float dt)
+        {
+            base.Tick(dt); var m = Game.Meta; if (m.stars.Count == _shown) return;
+            _shown = m.stars.Count; var hatch = level.things.Find(t => t is Hatch); if (hatch == null) return;
+            for (int i = 0; i < _plates.Length; i++)
+            {
+                if (_plates[i]) _plates[i].enabled = i < _shown;
+                if (i >= _shown) continue;
+                if (!_plates[i]) _plates[i] = LevelDecor.Put(level.transform, "star_plain", hatch.pos + new Vector2((i % 6 - 2.5f) * 0.55f, 3.4f + i / 6 * 0.55f), 4, 0.5f);
+                if (_plates[i]) _plates[i].sprite = Content.Spr(SaveSystem.Get(m.starWins, m.stars[i]) > 0 ? "star_gold" : "star_plain");
+            }
+        }
     }
 
     /// <summary>A sack on a post with a pot for a head: every blow rocks it, nothing hurts it.</summary>

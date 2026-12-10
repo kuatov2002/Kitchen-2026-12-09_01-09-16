@@ -62,7 +62,7 @@ namespace Kitchen
             bool used = l.Run.done.Contains(id);
             switch (c)
             {
-                case 'H' or 'O' or 'R' or 'B' or 'L' or 'W' or 'M' or (>= '1' and <= '9'): return Tavern.Make(c, l, r, id, at);
+                case 'H' or 'O' or 'R' or 'B' or 'L' or 'W' or 'M' or 'G' or (>= '1' and <= '9'): return Tavern.Make(c, l, r, id, at);
                 case 'p': return used ? null : new Morsel(l, r, id, at, 1);
                 case 'P': return used ? null : new Morsel(l, r, id, at, 5);
                 case 'j': return used ? null : new Jar(l, r, id, at);
@@ -337,6 +337,39 @@ namespace Kitchen
             Done = true; SetFocus(false); Remove(); Run.drops.RemoveAll(d => d.id == id);
             if (old != "") PutDown(level, pos, old);
             level.SaveRun();
+        }
+    }
+
+    /// <summary>One of the courier's lifts: stands by the way in, the campfires and the way out once the frog lives in the tavern.</summary>
+    public class LiftStop : Thing
+    {
+        public LiftStop(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { teach = "stop"; Look("lift_stop", 3); }
+        public override bool Usable => true;
+        public override void Use(Player p) => Game.I.OpenStops(this);
+        public void fxPop() { fx.Squash(1.2f, 0.85f); Fx.I?.Spawn("vfx_pop-cloud", pos + new Vector2(0f, 1f), 0f, 1f, 1, 25); }
+    }
+
+    /// <summary>A wall of fire across a doorway (wiki design/level-generation, keys): the goblin's mitts part it, without them it bites.</summary>
+    public class FireWall : Thing
+    {
+        readonly Rect _hole; Solid _solid; readonly Effect[] _flames = new Effect[3]; float _bite;
+        public FireWall(Level l, Level.Room r, int id, Rect hole) : base(l, r, id, new Vector2(hole.center.x, hole.yMin))
+        {
+            _hole = hole; teach = ""; if (Done) { gone = true; return; }
+            _solid = Arena.I.Add(hole, false, false, "fire"); Look("white", 1); sr.enabled = false; Burn();
+        }
+        void Burn() { for (int i = 0; i < _flames.Length; i++) if (_flames[i] == null || !_flames[i].active) { _flames[i] = Fx.I?.Spawn("vfx_flame", new Vector2(_hole.center.x, _hole.yMin + 0.5f + i), 0f, 1.7f, i % 2 == 0 ? 1 : -1, 24); if (_flames[i] != null) _flames[i].life = 1e6f; } }
+        public override void Tick(float dt)
+        {
+            base.Tick(dt); Burn(); _bite -= dt;
+            if (!new Rect(_hole.x - 0.25f, _hole.y, _hole.width + 0.5f, _hole.height).Overlaps(Tim.Hurtbox) || dt <= 0f) return;
+            if (Game.Meta.keys.Contains("mitts"))
+            {
+                Done = true; Arena.I.Remove(_solid); foreach (var f in _flames) if (f != null) { f.life = f.t + 0.4f; f.fadeFrom = f.t; f.velocity = new Vector2(0f, 3f); }
+                Sfx.I?.Play("fire_breath", 0.8f, 1.2f, x: pos.x); Floaters.Show(Content.Spr("key_mitts"), Tim.Center + new Vector2(0f, 1.2f)); Fx.I?.Shake(0.3f, Vector2.up); Telemetry.Log("key", "mitts"); Remove(); return;
+            }
+            if (_bite > 0f) return;
+            _bite = 1f; Tim.TakeHit(new HitInfo { team = Team.Enemy, damage = 6f, point = _hole.center, dir = Tim.body.pos.x >= _hole.center.x ? 1 : -1, knockDistance = 1f, knockTime = 0.2f, hitstopFrames = 5, blockable = false, source = "fire" });
         }
     }
 

@@ -65,7 +65,7 @@ class Frame:
 
     def ground(self, biome, x0, x1, y, depth):
         u = self.unit
-        self.tile(biome + '_fill', (x0, y, x1, min(H, y + depth)), {'cellar': (95, 85, 64, 255), 'bakery': (134, 78, 54, 255)}.get(biome, (94, 54, 70, 255)))
+        self.tile(biome + '_fill', (x0, y, x1, min(H, y + depth)), {'cellar': (95, 85, 64, 255), 'bakery': (134, 78, 54, 255), 'mine': (63, 90, 104, 255), 'pantry': (91, 90, 124, 255)}.get(biome, (94, 54, 70, 255)))
         if y + depth < H and biome != 'tavern':
             self.tile(biome + '_under', (x0, y + depth - 0.5 * u, x1, y + depth + 0.14 * u), size=(5.12 * u, 0.64 * u))
         self.tile(biome + '_top', (x0, y - 0.07 * u, x1, y + 0.57 * u), size=(5.12 * u, 0.64 * u))
@@ -140,6 +140,14 @@ def bakery(new):
     return biome('bakery', new)
 
 
+def mine(new):
+    return biome('mine', new)
+
+
+def pantry(new):
+    return biome('pantry', new)
+
+
 def tavern(new):
     f = Frame(100, new, (51, 29, 47, 255))
     u, floor = f.unit, 900
@@ -211,7 +219,7 @@ def campfire(new):
 
 
 def shot(layer, new):
-    return {'bakery': bakery, 'bakery_wall': bakery, 'bakery_tex': bakery, 'hud': bakery, 'game': cellar, 'wall': cellar, 'tex': cellar, 'tavern': tavern, 'tavern_wall': tavern, 'ui': campfire, 'dish': campfire}.get(layer, lambda _: None)(new)
+    return {'mine': mine, 'mine_wall': mine, 'mine_tex': mine, 'pantry': pantry, 'pantry_wall': pantry, 'pantry_tex': pantry, 'bakery': bakery, 'bakery_wall': bakery, 'bakery_tex': bakery, 'hud': bakery, 'game': cellar, 'wall': cellar, 'tex': cellar, 'tavern': tavern, 'tavern_wall': tavern, 'ui': campfire, 'dish': campfire}.get(layer, lambda _: None)(new)
 
 
 def contact(items, side=420, cols=4):

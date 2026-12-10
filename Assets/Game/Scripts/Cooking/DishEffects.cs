@@ -171,6 +171,9 @@ namespace Kitchen
             if (Has("cotton_candy")) { Utensils.Blast(at + new Vector2(0f, 0.5f), 3f, 0f, 0f, 0, e => e.status.Caramelize(A("cotton_candy"), 0.5f)); var f = Fx.I?.Spawn("vfx_caramel", at + new Vector2(0f, 0.6f), 0f, 2.4f, 1, 24); if (f != null) f.life = 0.6f; Proc("cotton_candy"); }
         }
 
+        /// <summary>Cod-liver oil: with a wet beast about the roll comes back sooner.</summary>
+        public static float RollRest() { if (!Has("fish_oil")) return 1f; foreach (var e in Combat.Enemies) if (!e.dead && !e.asleep && e.status.Wet) { Proc("fish_oil"); return 1f - Mathf.Min(0.75f, A("fish_oil") / 100f); } return 1f; }
+
         // ------------------------------------------------------------------ every frame, frozen, burst
         public static void Tick(Player p, float dt)
         {

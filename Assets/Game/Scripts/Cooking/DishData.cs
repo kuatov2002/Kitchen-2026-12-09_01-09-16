@@ -12,6 +12,7 @@ namespace Kitchen
         public Sprite icon;
         [Tooltip("Numbers of the effect at rarity 1, level 1; the first one grows with rarity and level")] public float a, b, c;
         public bool starter;             // in the pool from the first run
+        public string guest = "";         // who brings it to the tavern
         public bool fusion;              // needs dishes of both cuisines
         public Cuisine second;
         public bool signature;           // needs three dishes of the cuisine, the key one included

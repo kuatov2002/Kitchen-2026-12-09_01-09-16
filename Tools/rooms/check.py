@@ -1,5 +1,6 @@
 """Checks hand-made rooms (Assets/Game/Data/Rooms/*.txt) the way LevelTests does, in a second: equal rows, doors, and that every
-door reaches every other door and everything in the room. python Tools/rooms/check.py [file ...]   --fix pads short rows."""
+door reaches every other door and everything in the room. python Tools/rooms/check.py [file ...]   --fix pads short rows,
+--mend hangs three-cell shelves where a room cannot be crossed: the one that helps most, up to six."""
 import glob
 import sys
 from collections import deque
@@ -91,7 +92,7 @@ def check(name, rows):
     rows = [''.join(r) for r in g]
     if not doors: bad.append('no doors')
     starts = [(f'{s}{p}', (1 if s == 'L' else w - 2, p) if s in 'LR' else (p + 1, h - 2), s, p) for s, p in doors if s != 'B']
-    things = [(at(x, y), x, y) for x in range(w) for y in range(h) if at(x, y).isalpha() and at(x, y) not in 'DSlafvuw']
+    things = [(at(x, y), x, y) for x in range(w) for y in range(h) if at(x, y).isalpha() and at(x, y) not in 'DSlafvgw']
     for n, st, _, _ in starts:
         r = reach(*st)
         for m, to, s, p in starts:
@@ -103,6 +104,22 @@ def check(name, rows):
     return doors, bad
 
 
+def mend(head, rows):
+    for _ in range(6):
+        _, bad = check(head, rows)
+        if not bad: break
+        best = (len(bad), None)
+        for y in range(1, len(rows) - 3):
+            for x in range(1, len(rows[0]) - 4):
+                if rows[y][x:x + 3] != '...' or rows[y - 1][x:x + 3].strip('.') or rows[y + 1][x:x + 3].strip('.'): continue
+                r = list(rows); r[y] = r[y][:x] + '---' + r[y][x + 3:]
+                n = len(check(head, r)[1])
+                if n < best[0]: best = (n, r)
+        if best[1] is None: break
+        rows = best[1]
+    return rows
+
+
 if __name__ == '__main__':
     files = [a for a in sys.argv[1:] if not a.startswith('--')] or sorted(glob.glob(ROOT + '*.txt'))
     total = 0
@@ -111,6 +128,11 @@ if __name__ == '__main__':
         for head, rows in rooms:
             if 'FieldKitchen' in head or ' Boss' in head: continue
             if len({len(r) for r in rows}) > 1: continue
+            if '--mend' in sys.argv:
+                new = mend(head, rows)
+                if new != rows:
+                    text = open(f, encoding='utf-8').read(); assert text.count('\n'.join([head] + rows)) == 1
+                    open(f, 'w', encoding='utf-8', newline='\n').write(text.replace('\n'.join([head] + rows), '\n'.join([head] + new))); rows = new
             doors, bad = check(head, rows)
             total += len(bad)
             print(('BAD ' if bad else 'ok  ') + head[3:], f'{len(rows[0])}x{len(rows)}', ''.join(s for s, _ in doors), '; '.join(bad[:6]))

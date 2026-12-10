@@ -132,7 +132,7 @@ namespace Kitchen
                 status.Tick(dt);
                 float pace = dead ? 1f : status.Pace;
                 if (pace <= 0f) { body.vel.x = 0f; Gravity(dt); Arena.I.Move(body, body.vel * dt); goto drawn; }   // ice: nothing moves but the fall
-                if (stunLeft <= 0f && hitstunLeft <= 0f) dt *= pace;
+                if (stunLeft <= 0f && hitstunLeft <= 0f) dt *= pace * (InWindup ? 1f : PaceMult);      // hungry beasts are quicker on their feet, never shorter in their warnings
                 if (InWindup) _windupT += dt;
                 stateT += dt;
                 if (dead) TickDeath(dt);
@@ -193,7 +193,7 @@ namespace Kitchen
             if (zone.width > body.size.x) body.pos.x = Mathf.Clamp(body.pos.x, zone.xMin - door + half, zone.xMax + door - half);
         }
 
-        public static float HpMult = 1f;   // Michelin stars
+        public static float HpMult = 1f, PaceMult = 1f;   // Michelin stars
 
         // the stun stars hang above the silhouette, not inside the toad's mushrooms
         float StarsHeight => data.weight == Weight.Heavy ? body.size.y * 1.75f : body.size.y + 0.25f;
@@ -456,7 +456,7 @@ namespace Kitchen
             }
             Sfx.I?.Play("pop", 1f, x: body.pos.x);
             if (_garnish) _garnish.enabled = false;
-            for (int i = 0; i < Portions; i++) Provision.Spawn(c + new Vector2(0, 0.2f));
+            for (int i = 0; i < Portions; i++) if (!Stars.On("small_portions") || Random.value > 0.3f) Provision.Spawn(c + new Vector2(0, 0.2f));
             DishEffects.Killed(this);
             status.Reset();
             Combat.Enemies.Remove(this);

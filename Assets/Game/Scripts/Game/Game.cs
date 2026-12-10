@@ -93,6 +93,7 @@ namespace Kitchen
             Run.coins = 15 * m.Upgrade("purse");
             Run.spice = m.Upgrade("spice_shelf");
             Run.maxHp = Run.hp = FeelSettings.I.maxHp + 10f * m.Upgrade("thick_soup");
+            if (m.Upgrade("frog_bag") > 0) Run.utensils[0] = m.utensils[(m.runs * 7) % m.utensils.Count];      // the courier packs something for the road
             Gift(m.gift, m.giftFrom); m.gift = ""; m.giftFrom = "";
             SaveSystem.Save(m);
             Telemetry.Log("run_start", Run.weapon, string.Join(",", m.stars));
@@ -111,7 +112,7 @@ namespace Kitchen
 
         void EnterPlace(bool save)
         {
-            Clean();
+            Clean(); Stars.Apply();
             string id = Run.place == "kitchen" ? "kitchen" : Run.biome;
             tim.Equip(Content.Weapon(Run.weapon), Run.aspect);
             Where = Run.place;
@@ -175,7 +176,8 @@ namespace Kitchen
             int home = Mathf.RoundToInt(r.provision * keep) + r.sentHome;
             m.provision += home; m.lastHome = home; m.lastKills = r.kills; m.lastEnd = how; m.lastBiome = r.biome;
             foreach (var g in r.goods) SaveSystem.Add(m.goods, g.id, g.n);
-            if (win) m.wins++;
+            if (win) { m.wins++; foreach (var s in m.stars) SaveSystem.Add(m.starWins, s, 1); }
+            Enemy.HpMult = Enemy.PaceMult = 1f;
             m.playTime += r.time;
             Telemetry.Log("run_end", how, $"{home};{r.kills};{Mathf.RoundToInt(r.time)}");
             SaveSystem.DropRun();
@@ -398,6 +400,28 @@ namespace Kitchen
                 }
                 Fill();
             });
+        }
+
+        // ------------------------------------------------------------------ the courier's lifts
+        /// <summary>Between the stops Tim has already seen: no walking back through empty rooms.</summary>
+        public void OpenStops(LiftStop from) => Modal.Open<ListScreen>(s =>
+        {
+            s.title = Loc.T("stops.title"); s.width = 900f;
+            int fire = 0;
+            foreach (var t in Level.things.OfType<LiftStop>())
+            {
+                var stop = t; var type = t.room.node.type; if (type == RoomType.Campfire) fire++;
+                if (stop == from || !Run.seen.Contains(t.room.node.id)) continue;
+                int n = fire; s.Add(() => type == RoomType.Start ? Loc.T("stops.start") : type == RoomType.Exit ? Loc.T("stops.exit") : Loc.T("stops.fire", n), () => { s.Close(false); StartCoroutine(Ride(stop)); }, icon: () => type == RoomType.Campfire ? "icon_fire" : "icon_exit");
+            }
+            if (s.rows.Count == 0) s.Add(() => Loc.T("stops.none"), () => s.Close(), dim: () => true);
+        });
+        IEnumerator Ride(LiftStop to)
+        {
+            Busy = true; Sfx.I?.Play("lift", 0.9f); fader.FadeOut(0.25f);
+            for (float t = 0f; t < 0.3f; t += GameTime.RealDelta) yield return null;
+            tim.Relocate(to.pos + new Vector2(0f, 0.05f)); yield return null; LevelCamera.I.Cut();
+            fader.FadeIn(0.3f); Busy = false; to.fxPop();
         }
 
         // ------------------------------------------------------------------ the field kitchen

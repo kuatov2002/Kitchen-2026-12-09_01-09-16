@@ -89,7 +89,7 @@ public class LevelTests
                 var s = Reach((x, y) => g[x, y], t.w, t.h, new[] { a.at });
                 foreach (var b in starts) if (b.n != a.n && !b.hit(s)) bad.Add($"{t.name}: {a.n} -> {b.n}");
                 for (int x = 0; x < t.w; x++) for (int y = 0; y < t.h; y++)
-                    if (char.IsLetter(t[x, y]) && t[x, y] is not ('D' or 'S' or 'l' or 'f' or 'a' or 'v' or 'u' or 'w') && !s.Any(c => Mathf.Abs(c.x - x) <= 1 && c.y - y is >= -1 and <= 1)) bad.Add($"{t.name}: {a.n} -> '{t[x, y]}' at {x},{y}");
+                    if (char.IsLetter(t[x, y]) && t[x, y] is not ('D' or 'S' or 'l' or 'f' or 'a' or 'v' or 'g' or 'w') && !s.Any(c => Mathf.Abs(c.x - x) <= 1 && c.y - y is >= -1 and <= 1)) bad.Add($"{t.name}: {a.n} -> '{t[x, y]}' at {x},{y}");
             }
         }
         Assert.IsEmpty(bad, string.Join("\n", bad.Take(40)));

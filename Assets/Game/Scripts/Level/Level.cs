@@ -217,7 +217,21 @@ namespace Kitchen
             }
             foreach (var (d, to) in n.doors)
                 if (to.hidden && to.parent == n) things.Add(new CrackedWall(this, r, 90000 + to.id, Through(n, d)));
+            if (n.type == RoomType.Key) foreach (var (d, to) in n.doors) if (to == n.parent) things.Add(new FireWall(this, r, 92000 + n.id, DoorWorld(n, d)));
+            if (Game.Meta?.Guest("frog") != null && Biome.tier > 0 && Biome.boss == "" && n.type is RoomType.Start or RoomType.Campfire or RoomType.Exit && Biome.beasts.Count > 0) Stop(r, n, t);
             if (n.type == RoomType.Timed) foreach (var (d, to) in n.doors) if (to == n.parent) things.Add(new TimedGate(this, r, 91000 + n.id, DoorWorld(n, d)));
+        }
+
+        void Stop(Room r, RoomNode n, RoomTemplate t)
+        {
+            // a free stretch of the lowest floor, away from doors and from whatever else stands there
+            for (int x = 3; x < t.w - 3; x++)
+            {
+                bool free = true; for (int k = -1; k <= 1 && free; k++) free = RoomTemplate.IsSolid(t[x + k, 1]) && !RoomTemplate.IsSolid(Cell(n.pos.x + x + k, n.pos.y + 1) == '#' ? '.' : '#') && t[x + k, 2] == '.' && t[x + k, 3] == '.';
+                var at = new Vector2(n.pos.x + x + 0.5f, n.pos.y + 2);
+                if (!free || things.Exists(o => o.room == r && Mathf.Abs(o.pos.x - at.x) < 2.2f)) continue;
+                things.Add(new LiftStop(this, r, n.id * 100 + 98, at)); return;
+            }
         }
 
         /// <summary>Water cells join into pits: one rectangle per run of equal columns.</summary>

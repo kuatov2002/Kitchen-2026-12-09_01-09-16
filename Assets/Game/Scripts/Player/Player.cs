@@ -994,7 +994,7 @@ namespace Kitchen
             if (stateT >= F.rollDuration - 0.0005f) { EndRoll(); state = State.Move; stateT = 0f; PlayAnim("tim_idle"); }
         }
 
-        void EndRoll() { _rollCdUntil = GameTime.Now + F.rollCooldown; if (body.grounded) _airRollUsed = false; }
+        void EndRoll() { _rollCdUntil = GameTime.Now + F.rollCooldown * DishEffects.RollRest(); if (body.grounded) _airRollUsed = false; }
 
         public float RollCooldownUntil => _rollCdUntil;
         public bool AirRollUsed => _airRollUsed;
