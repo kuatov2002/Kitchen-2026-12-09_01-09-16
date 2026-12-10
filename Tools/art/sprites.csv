@@ -114,3 +114,58 @@ prologue_1;screen;19.2;10.8;100;c;;wordless story picture 1: Tim the cook in a h
 prologue_2;screen;19.2;10.8;100;c;;wordless story picture 2: the gigantic Glutton King, almost all mouth, points down angrily at tiny calm Tim holding the burnt cake
 prologue_4;screen;19.2;10.8;100;c;;wordless story picture 4: Tim has landed sitting on a heap of sacks at the bottom of the mushroom cellar, calm, hair ruffled, strict side view, the floor is a plain horizontal line of stones whose top plane is never seen; beside him a wooden pantry chest opens its lid a crack, two small round eyes shine inside and a long tongue licks Tim's frying pan
 prologue_3;screen;19.2;10.8;100;c;;wordless story picture 3: Tim falls down a long dark pantry shaft past shelves of jars and peeking beasts, arms crossed, calm face, frying pan beside him
+bakery_fill;tex;5.12;5.12;200;c;;seamless tileable texture of old bakery wall masonry: warm ochre-brown bricks in regular rows, flat cartoon shading, low contrast, no red
+bakery_top;tex;5.12;0.64;200;c;;a horizontally tileable strip: the top edge of a brick floor, flat warm tiles with a light rim, a little spilled flour lying on it here and there
+bakery_side;tex;5.12;0.5;200;c;;a horizontally tileable strip: the edge of rough warm bricks, a light rim on the upper side
+bakery_under;tex;5.12;0.64;200;c;;a horizontally tileable strip: the underside of brick masonry, a row of bricks with small soot stains hanging at the bottom
+bakery_far;far;16;12;64;c;;a seamless tileable backdrop of a huge dark bakery hall: rows of far oven mouths and pipes, flat silhouettes, two or three very close dark warm brown tones, no objects in front, no lights
+bakery_shelf;bakery;4;0.45;200;c;120,0,120,0;a horizontal steel-edged wooden baker's shelf with bolts at both ends, seen strictly from the side
+bakery_plank;bakery;4;0.4;200;c;120,0,120,0;a horizontal hanging baking tray on chains, seen strictly from the side
+bakery_rope;bakery;0.16;1;200;c;;a vertical piece of dull iron chain, tileable vertically
+bakery_post;bakery;0.36;2;200;c;;a vertical dark iron pipe with a joint, tileable vertically
+conveyor;bakery;4;0.7;200;c;140,0,140,0;a horizontal conveyor belt seen strictly from the side: dark rubber belt over round steel rollers in a brass frame, rounded ends, no dough on it
+dough_lump;bakery;0.9;0.6;200;b;;a soft round lump of raw dough dusted with flour
+flour_sack;bakery;0.95;1.15;200;b;;a plump sack of flour tied with a string, a little flour leaking, a wheat ear printed on it, no text
+oven;bakery;2.6;2.9;200;b;;a brick bread oven seen strictly from the side, its round iron-rimmed mouth opens to the RIGHT at knee height, the mouth is dark and unlit, a small chimney, ochre bricks
+alarm_bell;bakery;0.9;1.0;200;c;;a round brass fire alarm bell with a little hammer on a wooden wall plate, no text
+cart;bakery;2.0;1.7;200;b;;a heavy iron baker's cart with trays of round loaves on three shelves, small wheels, seen strictly from the side
+cart_burnt;bakery;2.0;1.2;200;b;;the same baker's cart burnt black and collapsed, smoking slightly
+bakery_bg_ovens;bakery_bg;6;4.6;100;b;;a row of three old brick ovens with closed doors, background object, flat dark desaturated warm brown, no outline
+bakery_bg_racks;bakery_bg;4.2;4.4;100;b;;a tall cooling rack with loaves and baguettes, background object, flat dark desaturated, no outline
+bakery_bg_pipes;bakery_bg;5;5.6;100;b;;fat stove pipes with valves going up, background object, flat dark desaturated, no outline
+bakery_bg_sacks;bakery_bg;3.6;2.4;100;b;;a pile of flour sacks and a wooden dough trough, background object, flat dark desaturated, no outline
+bakery_bg_mixer;bakery_bg;3.4;3.8;100;b;;a huge old dough mixer machine with a bowl and a hook, background object, flat dark desaturated, no outline
+bakery_hang_peels;bakery_bg;2.4;2.2;100;t;;wooden bread peels and whisks hanging from a ceiling rail, background, flat dark desaturated, no outline
+bakery_hang_chains;bakery_bg;2.2;2.4;100;t;;loops of chain and a pulley hanging from a ceiling, background, flat dark desaturated, no outline
+goods_fire_egg;common;0.7;0.8;200;c;;a precious egg with a glowing orange cracked shell pattern, golden glow, delicacy
+goods_salamander_pepper;common;0.85;0.7;200;c;;a precious curly dark orange pepper with a tiny lizard-tail tip, golden glow, delicacy
+trophy_basilisk;common;0.9;0.9;200;c;;a big golden-brown lizard scale with a brick pattern and a warm glow, a trophy
+fire_egg;common;0.45;0.5;200;c;;a small hot orange egg with a dark outline
+fire_gob;common;0.6;0.6;200;c;;a round lump of cartoon fire, orange outside and yellow inside, dark red outline
+puddle_dough;common;2.6;0.28;200;b;;a flat wide puddle of raw cream-coloured dough seen from the side, very low
+dish_kharcho;dish;3;3;100;c;;a deep clay bowl of thick red kharcho soup with rice, walnuts and herbs, hot steam
+dish_mustard;dish;3;3;100;c;;an open pot of strong yellow mustard with a wooden spoon, tiny flames at its rim
+dish_brine;dish;3;3;100;c;;a big glass mug of cloudy green pickle brine with a cucumber and dill, bubbles
+dish_starter;dish;3;3;100;c;;a jar of bread sourdough starter overflowing with bubbles, a cloth on top
+dish_caramel_apple;dish;3;3;100;c;;a glossy caramel-covered apple on a stick, caramel dripping
+dish_taffy;dish;3;3;100;c;;stretched twisted ropes of honey-yellow taffy on a board
+dish_lollipop;dish;3;3;100;c;;a big spiral honey and cream lollipop on a stick
+dish_cotton_candy;dish;3;3;100;c;;a big fluffy cloud of cream and honey-yellow cotton candy on a paper cone, not pink
+dish_donut;dish;3;3;100;c;;a plump glazed donut with honey-yellow icing and nuts, not pink
+dish_meringue;dish;3;3;100;c;;a pile of crisp cream meringue kisses on a small plate
+dish_caramel_kvass;dish;3;3;100;c;;a foamy mug of dark kvass wrapped in threads of golden caramel, bubbles
+dish_kimchi_bomb;dish;3;3;100;c;;a round clay pot of kimchi shaped like a cartoon bomb with a burning fuse, cabbage leaves sticking out
+gadget_flour_bag;gadget;0.8;0.8;200;b;;a small paper bag of flour folded at the top, a puff of flour above, no text
+gadget_gong;gadget;1.0;1.1;200;b;;a big copper cooking pot hanging upside down in a small frame with a ladle beside it like a gong
+gadget_whisk;gadget;1.0;0.4;200;c;;a steel whisk with a wooden handle lying horizontally
+guest_skeleton;tavern;1.2;2.1;200;b;;the Skeleton sharpener guest from the reference: a cheerful cartoon skeleton in a leather apron standing upright with a whetstone, broad friendly smile, facing right
+guest_goblin;tavern;1.1;1.6;200;b;;the Goblin firefighter guest from the reference: a nervous small green goblin in a brass fire helmet and a canvas coat standing upright, wide eyes, holding a bucket, facing right
+portrait_skeleton;portrait;4;4;100;c;;bust portrait of the Skeleton sharpener guest from the reference, cheerful broad smile, whetstone in hand, transparent background
+portrait_goblin;portrait;4;4;100;c;;bust portrait of the Goblin firefighter guest from the reference, brass helmet, nervous wide eyes, transparent background
+weapon_rack;tavern;2.2;2.2;200;b;;a wooden wall rack for kitchen weapons with six empty pegs and a shelf below, warm wood, no weapons on it
+weapon_pan;tavern;0.9;0.5;200;c;;a cast-iron frying pan with a long handle lying horizontally, handle to the left
+weapon_cleaver;tavern;0.9;0.5;200;c;;a big kitchen cleaver with a wooden handle lying horizontally, handle to the left, dull steel
+dummy;tavern;0.9;1.7;200;b;;a training dummy made of a flour sack on a wooden post with a cooking pot as a head
+sign_boss;common;2.0;1.1;200;c;;a hanging wooden sign with a painted oven with two golden lizard eyes looking out, no text
+sign_cellar;common;2.0;1.1;200;c;;a hanging wooden sign with a painted mushroom, a round slime silhouette and a truffle, no text
+hud_boss;ui;7;0.6;100;c;;a long flat wooden board frame for a boss health bar, carved ends with little forks, the middle is an empty dark groove
