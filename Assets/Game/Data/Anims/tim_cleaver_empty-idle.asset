@@ -26,11 +26,11 @@ MonoBehaviour:
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
   tops:
-  - {x: 0.067499995, y: 1.8300959}
-  - {x: 0.089999996, y: 1.8250959}
-  - {x: 0.089999996, y: 1.8250959}
-  - {x: 0.067499995, y: 1.8300959}
-  - {x: 0.044999998, y: 1.8300959}
-  - {x: 0.044999998, y: 1.8300959}
+  - {x: 0.065, y: 1.765096}
+  - {x: 0.085, y: 1.765096}
+  - {x: 0.085, y: 1.765096}
+  - {x: 0.065, y: 1.765096}
+  - {x: 0.0425, y: 1.770096}
+  - {x: 0.0425, y: 1.770096}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/tim/cleaver/tim_cleaver_empty-idle__placeholder.json

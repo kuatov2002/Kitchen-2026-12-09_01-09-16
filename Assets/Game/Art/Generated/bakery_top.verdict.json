@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean side-view ochre bricks with flat cel-shading, dark brown outlines, and a seamless horizontal repeat that matches the reference style. The single flour trickle repeats somewhat regularly across wide spans, but it stays subtle enough not to distract.",
+ "frame": "The brick edge sits at the right scale under Tim, keeping the characters and the magenta danger bar clearly readable in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "b_strips_1.png"
+}

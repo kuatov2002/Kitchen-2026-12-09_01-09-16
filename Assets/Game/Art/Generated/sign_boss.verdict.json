@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, bold play-layer sign with warm bakery palette, dark brown outlines, and instantly readable golden lizard eyes inside the painted brick oven.",
+ "frame": "Both signs pop cleanly against the darker background in colour and greyscale, matching Tim's scale and the surrounding bakery assets.",
+ "attempt": 2,
+ "sheet": "b_signs_2.png"
+}

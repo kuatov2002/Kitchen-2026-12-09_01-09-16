@@ -10,6 +10,7 @@ namespace Kitchen
         public bool isFloor;  // the stone floor (moles travel only here)
         public string name;
         public bool hatch;    // boards over a hole between two rooms: Tim may drop through, beasts stay at home
+        public bool homeOnly; // an open hole in the floor is a floor for beasts: they do not follow Tim into the next room
         public float belt;    // a conveyor: carries whoever stands on it, units per second
         internal int stamp;
         public float Top => rect.yMax;
@@ -125,7 +126,7 @@ namespace Kitchen
             foreach (var s in solids)
             {
                 var r = b.Rect;
-                if (r.xMax <= s.rect.xMin + Eps || r.xMin >= s.rect.xMax - Eps) continue;
+                if (s.homeOnly && !b.homebody || r.xMax <= s.rect.xMin + Eps || r.xMin >= s.rect.xMax - Eps) continue;
                 if (delta.y <= 0f && prevBottom >= s.Top - 0.02f && b.pos.y <= s.Top + Eps)
                 {
                     if (!Stands(b, s)) continue;
@@ -161,7 +162,7 @@ namespace Kitchen
             Solid best = null;
             foreach (var s in Near(x, x))
             {
-                if (floorOnly && !s.isFloor) continue;
+                if (floorOnly && !s.isFloor || s.homeOnly) continue;
                 if (x < s.rect.xMin || x > s.rect.xMax || s.Top > y + 0.05f) continue;
                 if (best == null || s.Top > best.Top) best = s;
             }

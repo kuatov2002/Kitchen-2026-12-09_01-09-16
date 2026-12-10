@@ -255,6 +255,29 @@ def between_bricks(im, want):
     return im.crop((p, 0, q, im.height))
 
 
+def even_rows(im):
+    """Brickwork from the middle of one level mortar line to the middle of another, as many pairs of rows as there are."""
+    y = ndimage.gaussian_filter1d(np.array(im)[..., :3].mean((1, 2)), 3)
+    at = [i for i in range(1, len(y) - 1) if y[i] <= y[i - 1] and y[i] < y[i + 1] and y[i] < np.median(y) - 0.5 * (np.median(y) - y.min())]
+    return im.crop((0, at[0], im.width, at[(len(at) - 1) // 2 * 2]))
+
+
+def shorten(im, want):
+    """Takes a piece out of the middle of a plank drawn too long, where the two sides match best, so that its bolts and rollers are not squashed."""
+    a = np.array(im).astype(np.float32)
+    a[..., :3] *= a[..., 3:] / 255
+    W, o = im.width, im.height // 3
+    extra = W - im.height * want
+    if extra < W * 0.03:
+        return im
+    _, x, d = min((np.abs(a[:, x:x + o] - a[:, x + d:x + d + o]).mean(), x, d)
+                  for d in range(int(extra * 0.8), min(int(extra * 1.25), W // 2) + 1, 2) for x in range(int(W * 0.2), int(W * 0.8) - d - o, 2))
+    out = Image.new('RGBA', (W - d, im.height))
+    out.paste(im.crop((0, 0, x + o // 2, im.height)), (0, 0))
+    out.paste(im.crop((x + o // 2 + d, 0, W, im.height)), (x + o // 2, 0))
+    return out
+
+
 def band(im, which):
     """Framing of a stone edge strip: the level mesh expects the stone line at a fixed share of the height."""
     a = np.array(im)[..., 3] > 128
@@ -336,6 +359,8 @@ def finish(row, raw):
         h = round(im.width * row['h'] / row['w'])
         below = round((im.height - h) * c['crop'])
         im = im.crop((0, im.height - h - below, im.width, im.height - below))
+    if c.get('rows'):
+        im = even_rows(im)
     if c.get('bricks'):
         im = between_bricks(im, row['w'] / row['h'])
     elif tile == 'x' and im.width > 1.3 * im.height * row['w'] / row['h']:       # too long a strip: a shorter piece of it, not a squashed one
@@ -346,6 +371,8 @@ def finish(row, raw):
         im = make_tile(im, tile, c.get('as_drawn'), c.get('trim', 0))
     elif row['group'] not in ('screen', 'tavern_bg') and not c.get('opaque'):
         im = crop(im) if c.get('loose') or row['group'] in ('dish', 'cellar_bg') else main_part(im)
+    if c.get('shorten'):
+        im = shorten(im, row['w'] / row['h'])
     want, got = row['w'] / row['h'], im.width / im.height
     loose = bool(row['border'] or tile)
     if max(want / got, got / want) > c.get('tolerance', 1.7 if row['group'] == 'ui' else 1.6 if loose else 1.25):

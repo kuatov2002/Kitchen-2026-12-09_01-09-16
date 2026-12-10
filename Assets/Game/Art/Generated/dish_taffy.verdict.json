@@ -3,8 +3,8 @@
  "judge": "gemini-4-carbon",
  "pass": true,
  "score": 7,
- "notes": "Matches description and style guide with warm golden fills, glossy highlights, and dark brown outlines.",
- "frame": "All icons fit the recipe cards at proper scale and remain clearly readable in both color and greyscale without interfering with characters or UI.",
- "attempt": 1,
- "sheet": "dishes_sweet_1.png"
+ "notes": "Matches description, style, and cel-shaded gloss rules with clean dark brown outlines and appetizing warm colors.",
+ "frame": "The dish reads clearly on the recipe card in both color and greyscale at the intended scale.",
+ "attempt": 8,
+ "sheet": "dishes_sweet_8.png"
 }

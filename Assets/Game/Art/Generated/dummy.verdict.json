@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Reads clearly at game size with charming cel-shaded sack patches, dented copper pot head, flat base, and rich dark brown outlines.",
+ "frame": "Both props sit cleanly on the floor at accurate scale next to Tim and separate clearly from the dark tavern background in both colour and greyscale.",
+ "attempt": 2,
+ "sheet": "rack_2.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, symmetrical carved wood and brass health bar frame with dark brown outlines and flat cel shading that matches the existing HUD elements closely.",
+ "frame": "The boss health bar frame sits cleanly over the brickwork at proper scale and maintains strong contrast and readability in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "hud_boss_1.png"
+}

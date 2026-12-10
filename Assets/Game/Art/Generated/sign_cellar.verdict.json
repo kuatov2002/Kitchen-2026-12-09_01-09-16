@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the description, warm bakery palette, and cel-shaded style with colored dark brown outlines and clean silhouettes that read clearly even at small game size.",
+ "frame": "The sign sits at the proper scale relative to Tim and pops clearly from the darker background in both color and greyscale without competing with the characters or danger bar.",
+ "attempt": 3,
+ "sheet": "b_signs_3.png"
+}

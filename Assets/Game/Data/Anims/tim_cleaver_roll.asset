@@ -26,11 +26,11 @@ MonoBehaviour:
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
   tops:
-  - {x: 0.0925, y: 0.71009594}
-  - {x: -0.065, y: 0.72009593}
-  - {x: 0.0325, y: 0.71009594}
-  - {x: 0.0075, y: 0.70009595}
-  - {x: 0.0075, y: 0.70009595}
-  - {x: 0.065, y: 0.75509596}
+  - {x: 0.0875, y: 0.70009595}
+  - {x: -0.0625, y: 0.71009594}
+  - {x: 0.0325, y: 0.70009595}
+  - {x: 0.0075, y: 0.69009596}
+  - {x: 0.0075, y: 0.69009596}
+  - {x: 0.06, y: 0.740096}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/tim/cleaver/tim_cleaver_roll__placeholder.json

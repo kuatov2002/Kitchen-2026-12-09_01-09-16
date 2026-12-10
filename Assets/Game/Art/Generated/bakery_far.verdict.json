@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 9,
- "notes": "Clean three-tone flat silhouette backdrop that matches every specification and tiles seamlessly both horizontally and vertically.",
- "frame": "The dark, low-contrast backdrop pushes cleanly into the distance, keeping Tim, the monsters, foreground props, and the magenta danger bar clearly readable in both colour and greyscale.",
- "attempt": 4,
- "sheet": "b_far_4.png"
+ "score": 7,
+ "notes": "Matches the description, flat three-tone palette, and layer rules without outlines or seams.",
+ "frame": "The backdrop sits cleanly behind the characters and hazards, preserving clear foreground readability in both colour and greyscale.",
+ "attempt": 5,
+ "sheet": "b_far_5.png"
 }

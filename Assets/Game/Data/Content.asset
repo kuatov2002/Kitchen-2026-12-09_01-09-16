@@ -21,15 +21,38 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b4e2a5c9020c56e4d9165e63eeddcf16, type: 2}
   - {fileID: 11400000, guid: 9c520fd4ffeb5654ca167ca49d8d66a4, type: 2}
   - {fileID: 11400000, guid: 8d1eec6954b0618469535c7e26bc1e57, type: 2}
+  - {fileID: 11400000, guid: 7a59d621fb97ad8498a58bfac2618e8c, type: 2}
+  - {fileID: 11400000, guid: 52bbbeb57687dc94fa70b25645d7dcd8, type: 2}
+  - {fileID: 11400000, guid: 73943fbd7ad49fd47ab99ae30eb5c655, type: 2}
+  - {fileID: 11400000, guid: faee94a57acfc324586a503c7daef200, type: 2}
+  - {fileID: 11400000, guid: aedda8f10cc24634cb142c9eda8f843b, type: 2}
+  - {fileID: 11400000, guid: e8c3818354bc2b34cb2e14d3c92a6b71, type: 2}
+  - {fileID: 11400000, guid: b6ac0b37acda25e408376320225ae71d, type: 2}
+  - {fileID: 11400000, guid: 703ee366413061342b3436aeb568e16e, type: 2}
+  - {fileID: 11400000, guid: 8085383433097d748b33279f22a0043c, type: 2}
+  - {fileID: 11400000, guid: c2f1294cdaff44b478903900116733e9, type: 2}
+  - {fileID: 11400000, guid: 55a4ced7eb35d6d4899aefaefa06272a, type: 2}
+  - {fileID: 11400000, guid: faefc65b2ac51844baa04be612bc168a, type: 2}
   utensils:
   - {fileID: 11400000, guid: c687537d3512f854f9758d5b83e98a23, type: 2}
   - {fileID: 11400000, guid: e2be8653d3e1fd941b22dd50f2067375, type: 2}
   - {fileID: 11400000, guid: e7757f6d39513fd47b80fbe630d9594d, type: 2}
+  - {fileID: 11400000, guid: 0e9b508fff5a65f40b794127309c2708, type: 2}
+  - {fileID: 11400000, guid: b0ca2569877d29f4a9d77d0cbbaf075a, type: 2}
+  - {fileID: 11400000, guid: 3ec413d609820be41815ea1e0bb3d477, type: 2}
+  weapons:
+  - {fileID: 11400000, guid: 279d4ff4f51dd644f9a7530d6add3d6e, type: 2}
+  - {fileID: 11400000, guid: 732a09afdcd3d694dbd12d91df429fb4, type: 2}
   enemies:
   - {fileID: 11400000, guid: 98bb2dcac26517848a5d38011879af7c, type: 2}
   - {fileID: 11400000, guid: 05cba515581ec1b4287a260ed97f6eb5, type: 2}
   - {fileID: 11400000, guid: d8c4b186b6c56c94580542f8fefacd59, type: 2}
   - {fileID: 11400000, guid: 1ec7d33bb47300e45a4580f56b119b98, type: 2}
+  - {fileID: 11400000, guid: 03731b1b3d80b3b4e8d98bd3ba7fa142, type: 2}
+  - {fileID: 11400000, guid: 4bdc7517727355e4e9fac32d98222c9d, type: 2}
+  - {fileID: 11400000, guid: ae85f0e1fb39ba64f9a7e04f72ba8b9d, type: 2}
+  - {fileID: 11400000, guid: f68ecf9bd39ea804f8f3551085fd9425, type: 2}
+  - {fileID: 11400000, guid: eff08ebc89839b6438d04f180fec98d3, type: 2}
   biomes:
   - id: cellar
     tier: 1
@@ -53,12 +76,59 @@ MonoBehaviour:
     goods:
     - truffle
     - mushroom_honey
-    next: []
+    next:
+    - bakery
     boss: 
     skin: 
     backdrop: []
     timedDoor: 150
     dark: {r: 0.13, g: 0.075, b: 0.15, a: 1}
+  - id: bakery
+    tier: 2
+    rooms: {fileID: 4900000, guid: 27982c56411f0524f9d388158a320469, type: 3}
+    graphs:
+    - start intro/mice combat:*secret campfire event combat:timed climb combat/utensil
+      combat:treasure climb combat:arena campfire/lift combat exit
+    - start intro/belt combat campfire:*secret event combat climb combat:cursed shop
+      combat:treasure climb combat campfire/lift combat:arena exit
+    - start intro/mice climb combat campfire:*secret combat:timed event combat/utensil
+      climb combat:arena combat:?cursed campfire/lift combat:treasure exit
+    - start intro/belt combat:treasure campfire:*secret climb event combat combat:arena
+      combat/utensil climb shop campfire/lift combat exit
+    firstGraph: 
+    beasts:
+    - {fileID: 11400000, guid: 03731b1b3d80b3b4e8d98bd3ba7fa142, type: 2}
+    - {fileID: 11400000, guid: 4bdc7517727355e4e9fac32d98222c9d, type: 2}
+    - {fileID: 11400000, guid: ae85f0e1fb39ba64f9a7e04f72ba8b9d, type: 2}
+    - {fileID: 11400000, guid: f68ecf9bd39ea804f8f3551085fd9425, type: 2}
+    goods:
+    - fire_egg
+    - salamander_pepper
+    next:
+    - basilisk
+    boss: 
+    skin: 
+    backdrop: []
+    timedDoor: 160
+    dark: {r: 0.16, g: 0.085, b: 0.06, a: 1}
+  - id: basilisk
+    tier: 2
+    rooms: {fileID: 4900000, guid: 6ff5a047c0e08054d8c33b994f0a8ad0, type: 3}
+    graphs:
+    - boss
+    firstGraph: 
+    beasts:
+    - {fileID: 11400000, guid: eff08ebc89839b6438d04f180fec98d3, type: 2}
+    goods:
+    - fire_egg
+    - salamander_pepper
+    next: []
+    boss: basilisk
+    skin: bakery
+    backdrop:
+    - bakery
+    timedDoor: 150
+    dark: {r: 0.16, g: 0.085, b: 0.06, a: 1}
   - id: kitchen
     tier: 1
     rooms: {fileID: 4900000, guid: 70964b1b623bada46b35c4168c3a36cb, type: 3}
@@ -174,8 +244,87 @@ MonoBehaviour:
     kind: utensil
     gives: toaster
     icon: 
+  - id: u_whisk
+    provision: 30
+    goods:
+    - id: fire_egg
+      n: 1
+    max: 1
+    guest: mimic
+    needs: 
+    kind: utensil
+    gives: whisk
+    icon: 
+  - id: r_meringue
+    provision: 25
+    goods:
+    - id: fire_egg
+      n: 1
+    max: 1
+    guest: mimic
+    needs: 
+    kind: recipe
+    gives: meringue
+    icon: 
+  - id: r_kharcho
+    provision: 25
+    goods:
+    - id: salamander_pepper
+      n: 1
+    max: 1
+    guest: goblin
+    needs: 
+    kind: recipe
+    gives: kharcho
+    icon: 
+  - id: r_mustard
+    provision: 20
+    goods:
+    - id: fire_egg
+      n: 1
+    max: 1
+    guest: goblin
+    needs: 
+    kind: recipe
+    gives: mustard
+    icon: 
+  - id: helmet
+    provision: 30
+    goods:
+    - id: salamander_pepper
+      n: 1
+    max: 1
+    guest: goblin
+    needs: 
+    kind: 
+    gives: 
+    icon: portrait_goblin
+  - id: whetstone
+    provision: 25
+    goods:
+    - id: salamander_pepper
+      n: 1
+    max: 3
+    guest: skeleton
+    needs: 
+    kind: 
+    gives: 
+    icon: portrait_skeleton
+  - id: scale_pot
+    provision: 40
+    goods:
+    - id: trophy_basilisk
+      n: 1
+    max: 1
+    guest: mimic
+    needs: 
+    kind: 
+    gives: 
+    icon: trophy_basilisk
   guests:
   - mimic
+  - skeleton
+  - goblin
   strings:
   - {fileID: 4900000, guid: fc556c0b72060984594509309b130e57, type: 3}
   - {fileID: 4900000, guid: f42c990786681464db1d2342b9d8e8b7, type: 3}
@@ -290,7 +439,59 @@ MonoBehaviour:
   - {fileID: 21300000, guid: efe0c1a46bc35b74c88770f95acdd033, type: 3}
   - {fileID: 21300000, guid: ca8a4708acc638e469f89785cee3bccb, type: 3}
   - {fileID: 21300000, guid: 006cecc8654544646be38f3e021cd34f, type: 3}
+  - {fileID: 21300000, guid: dd231ddb09a9b6540a81fae79c4fcc2b, type: 3}
+  - {fileID: 21300000, guid: e8e6df2ae6de1dc428628a9d9997319e, type: 3}
+  - {fileID: 21300000, guid: d0043e35db31f1c458253fbf3425ab04, type: 3}
+  - {fileID: 21300000, guid: f103213a29b852046baa8036a4bbdae7, type: 3}
+  - {fileID: 21300000, guid: 63dff63feb55f85438795c97e0b97b34, type: 3}
+  - {fileID: 21300000, guid: f211bb5d15e3df841a3f855b14d27936, type: 3}
+  - {fileID: 21300000, guid: 11509be3efc95bc43b9dca2de47d5668, type: 3}
+  - {fileID: 21300000, guid: 1dc7fca1eaed34d45a2b7016c77563db, type: 3}
+  - {fileID: 21300000, guid: 5b0916bc3124b2a40a7e626f179009b5, type: 3}
+  - {fileID: 21300000, guid: 3a647e142eda11343ace875694f8d3ef, type: 3}
+  - {fileID: 21300000, guid: 9a9155f2b8fae70468e0c44cd65fac84, type: 3}
+  - {fileID: 21300000, guid: 7d977aabf3c386347a8f2cdb423c308e, type: 3}
+  - {fileID: 21300000, guid: b05e48b68ee9ded41ae331e91a79f616, type: 3}
+  - {fileID: 21300000, guid: cdf1d5734a60e5a43ae9316679228d40, type: 3}
+  - {fileID: 21300000, guid: 888dc182740f09c4ca2496a840bf2453, type: 3}
+  - {fileID: 21300000, guid: a2e7c914a948cf947b4313ee1c3c8945, type: 3}
+  - {fileID: 21300000, guid: 2a775eb8b3b9d73429e5382508a102af, type: 3}
+  - {fileID: 21300000, guid: 94d28b56e9bd1f041a31be23c82f8dc6, type: 3}
+  - {fileID: 21300000, guid: 9b96fdf555354bb4386b7665ca4459bb, type: 3}
+  - {fileID: 21300000, guid: 34e499d8337249d43977d424f8d93f42, type: 3}
+  - {fileID: 21300000, guid: f860d2e6c4a204144ade8a32864da645, type: 3}
+  - {fileID: 21300000, guid: c6fd86af7b5e2f548acf1e912ad6bc17, type: 3}
+  - {fileID: 21300000, guid: 4d3df713d9cf2a94e8c44f3cbad6a2a7, type: 3}
+  - {fileID: 21300000, guid: 1cc44f05b41ce144fa0432b9f8d0a9a1, type: 3}
+  - {fileID: 21300000, guid: bcc0c7a806291dc4089ecc098d74259a, type: 3}
+  - {fileID: 21300000, guid: 54b1d1fa79b5b934a8e267c32bdac3ae, type: 3}
+  - {fileID: 21300000, guid: 82afbd5dc85cf5348a29eeb3c19b9ec4, type: 3}
+  - {fileID: 21300000, guid: c48f2fd5acb4ef7409597de939996fb5, type: 3}
+  - {fileID: 21300000, guid: f6c6dcb670e9fca43b907ae67eb3fce5, type: 3}
+  - {fileID: 21300000, guid: 3faaf3da60443894c808f05ea750f20d, type: 3}
+  - {fileID: 21300000, guid: 73d9b8f4415127549abd274f4ed26546, type: 3}
+  - {fileID: 21300000, guid: 5d3a3c9a372f177469eaaf03cffb5d60, type: 3}
+  - {fileID: 21300000, guid: c191577bf1b1a704689d490609ecd060, type: 3}
+  - {fileID: 21300000, guid: 7fe43c8abb833674085534141f194c6f, type: 3}
+  - {fileID: 21300000, guid: 36ba9e9e998f15a46a9a3542a4be6f76, type: 3}
+  - {fileID: 21300000, guid: 8d4fae1f18b4b6d4e9db153f5872e1eb, type: 3}
+  - {fileID: 21300000, guid: 2c1840446b8a2f14a884dbf04af6059f, type: 3}
+  - {fileID: 21300000, guid: 4e10e64cd7aa4094c96774ebe416ef63, type: 3}
+  - {fileID: 21300000, guid: 165ea0c2a8194874aa4ed0ee35dcc7ff, type: 3}
+  - {fileID: 21300000, guid: 96faf584d5676dc4087d8813d375c0ff, type: 3}
+  - {fileID: 21300000, guid: 39eed7657155c384cbf76cb943188b8b, type: 3}
+  - {fileID: 21300000, guid: dd84a4470e57d6b49acca14598b2085f, type: 3}
+  - {fileID: 21300000, guid: f822e89d952373244be18de0d6b33dd4, type: 3}
+  - {fileID: 21300000, guid: dca397a6662a03946b4e6a4a84b055d3, type: 3}
+  - {fileID: 21300000, guid: 660d6c867599dd6468d48d8ef60f8a46, type: 3}
+  - {fileID: 21300000, guid: bc8e72430cce56a4087e993959a8a2fb, type: 3}
+  - {fileID: 21300000, guid: de0e81cf772678747a16f467941a0d2c, type: 3}
+  - {fileID: 21300000, guid: b22b8e1ee6bdeb74cbc2aee60bb1cf31, type: 3}
+  - {fileID: 21300000, guid: 8e950c4054a9fb44188f0e0600cc3a11, type: 3}
+  - {fileID: 21300000, guid: d5f28e0580558ee48ae9ce3576d79cbd, type: 3}
+  - {fileID: 21300000, guid: 8bac1e278483cbc4bb92de67e4328cda, type: 3}
   - {fileID: 21300000, guid: d134881d0dac876439c4826635f13c70, type: 3}
+  - {fileID: 21300000, guid: ffad19316ceaa9345a44b51ba5779ca8, type: 3}
   textures:
   - {fileID: 2800000, guid: 6d57b247d2921214f865dba574666163, type: 3}
   - {fileID: 2800000, guid: 5788a5ef7981a114d956c660ee7d8068, type: 3}
@@ -298,4 +499,8 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 48bf314cdbf44df41b1eaf95b3864140, type: 3}
   - {fileID: 2800000, guid: 6792352ee9f708d43987c3675eede68d, type: 3}
   - {fileID: 2800000, guid: 6116785a600073e47a5b05074d3230e0, type: 3}
+  - {fileID: 2800000, guid: b272f055b7e24c54abe5c9a326b62177, type: 3}
+  - {fileID: 2800000, guid: 560a5777e8e1ce24688c27de22f37880, type: 3}
+  - {fileID: 2800000, guid: 0d973f9749da6714c823818822eb9d75, type: 3}
+  - {fileID: 2800000, guid: 8a8196521d557a042b2a95eb362e858b, type: 3}
   font: {fileID: 0}

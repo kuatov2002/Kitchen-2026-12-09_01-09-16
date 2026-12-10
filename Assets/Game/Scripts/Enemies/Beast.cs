@@ -10,6 +10,7 @@ namespace Kitchen
         protected virtual float NoticeTime => 0.45f;
         protected virtual float AfterPunish => 0.7f;
         protected virtual string RunAnim => data.id + "_run";
+        protected virtual string NoticeAnim => data.id + "_notice";
         protected virtual string IdleAnim => data.id + "_idle";
         bool _stuck; float _hopT;
 
@@ -22,7 +23,7 @@ namespace Kitchen
 
         protected virtual void Notice()
         {
-            FaceTim(); body.vel.x = 0f; SetState("notice"); Play(data.id + "_notice"); fx.hold = Vector2.one; fx.Squash(1.15f, 0.88f);
+            FaceTim(); body.vel.x = 0f; SetState("notice"); Play(NoticeAnim); fx.hold = Vector2.one; fx.Squash(1.15f, 0.88f);
             Sfx.I?.Play("notice_" + data.id, 0.7f, x: body.pos.x);
         }
 

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean front-view silhouette with six brass pegs, edge-on shelf, warm amber wood palette, and dark brown outlines matching the play layer style.",
+ "frame": "Both props sit cleanly on the floor at accurate scale next to Tim and separate clearly from the dark tavern background in both colour and greyscale.",
+ "attempt": 2,
+ "sheet": "rack_2.png"
+}

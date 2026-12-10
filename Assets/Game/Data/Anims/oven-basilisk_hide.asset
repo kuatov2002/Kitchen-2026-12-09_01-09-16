@@ -24,7 +24,7 @@ MonoBehaviour:
   worldScale: 2
   tops:
   - {x: -1.185, y: 4.389872}
-  - {x: -1.185, y: 3.889872}
+  - {x: -1.185, y: 3.969872}
   - {x: -1.185, y: 3.509872}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/bosses/oven-basilisk/oven-basilisk_hide__placeholder.json

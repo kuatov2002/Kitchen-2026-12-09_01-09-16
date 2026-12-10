@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, readable silhouette with a dark brown outline, flat cel-shaded warm iron tones, and exact orientation matching the brief and the approved pan reference.",
+ "frame": "The pan sits at the proper scale relative to Tim and reads clearly against the tavern background in both colour and greyscale.",
+ "attempt": 2,
+ "sheet": "weapons_2.png"
+}

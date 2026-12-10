@@ -23,6 +23,7 @@ MonoBehaviour:
   attack2: {fileID: 0}
   likes: t
   flies: 0
+  pack: 1
   minDepth: 0
   frequency: 0.7
   provision: 1

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, bold cel-shaded cleaver with a warm dark brown outline that matches the description, orientation, and style guide.",
+ "frame": "The cleaver sits at an appropriate comical game scale next to Tim and reads clearly against the tavern background in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "weapons_1.png"
+}

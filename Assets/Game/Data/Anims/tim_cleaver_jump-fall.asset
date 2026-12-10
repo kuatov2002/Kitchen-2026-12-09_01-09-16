@@ -22,7 +22,7 @@ MonoBehaviour:
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
   tops:
-  - {x: 0.01, y: 1.870096}
-  - {x: 0.01, y: 1.875096}
+  - {x: 0.01, y: 1.8100959}
+  - {x: 0.01, y: 1.8100959}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/tim/cleaver/tim_cleaver_jump-fall__placeholder.json

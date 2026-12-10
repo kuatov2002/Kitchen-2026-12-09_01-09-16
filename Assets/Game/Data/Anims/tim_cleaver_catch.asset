@@ -22,7 +22,7 @@ MonoBehaviour:
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
   tops:
-  - {x: 0.58, y: 2.0300958}
-  - {x: -0.02, y: 1.8350959}
+  - {x: 0.5525, y: 1.9600959}
+  - {x: -0.02, y: 1.770096}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/tim/cleaver/tim_cleaver_catch__placeholder.json

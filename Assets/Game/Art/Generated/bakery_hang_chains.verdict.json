@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean lineless silhouette and desaturated warm brown palette match the background layer rules and read clearly without competing with foreground elements.",
+ "frame": "The hanging chains recede naturally into the dark bakery background at an appropriate scale while keeping characters and hazards fully readable in both color and greyscale.",
+ "attempt": 3,
+ "sheet": "b_bg2_3.png"
+}

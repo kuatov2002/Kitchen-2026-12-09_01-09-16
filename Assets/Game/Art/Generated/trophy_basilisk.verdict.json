@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Clean shield silhouette, readable brick engraving, and proper golden-brown cel shading fit the layer style.",
+ "frame": "All five assets match Tim's scale and stand out clearly against the darker bakery background in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "b_goods_1.png"
+}

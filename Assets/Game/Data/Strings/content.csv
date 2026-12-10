@@ -37,3 +37,51 @@ up.purse.name;Кошелёк у входа
 up.purse.desc;В забег с собой 15 медяков
 up.spice_shelf.name;Полка со специями
 up.spice_shelf.desc;В забег с собой баночка пряности
+# Демо: острая и ферментированная до шести, сладкая кухня, фьюжны
+dish.kharcho.name;Харчо на бегу
+dish.kharcho.desc;Перекус поджигает всех вокруг на {0} урона в секунду, и {2} секунд удары сильнее на {1}%
+dish.mustard.name;Горчица к столу
+dish.mustard.desc;Там, где сработала утварь, горит пол: {0} урона в секунду
+dish.brine.name;Рассол
+dish.brine.desc;Перекат сквозь врага раздувает его. На третий раз он лопается: {0} урона всем рядом
+dish.starter.name;Закваска
+dish.starter.desc;Раздутые враги лопаются на треть шире, а соседи раздуваются вдвое быстрее
+dish.caramel_apple.name;Яблоко в карамели
+dish.caramel_apple.desc;Тяжёлый удар обливает карамелью: враг вязнет на {0} с
+dish.taffy.name;Тянучка
+dish.taffy.desc;Перекат оставляет липкую полосу: {0} с в ней вязнут враги
+dish.lollipop.name;Леденец на палочке
+dish.lollipop.desc;Особый приём покрывает Тима сахарной коркой: {1} с она держит {0} урона
+dish.cotton_candy.name;Сахарная вата
+dish.cotton_candy.desc;Утварь облепляет карамелью всех, кто рядом: вязнут на {0} с
+dish.donut.name;Пончик-перекус
+dish.donut.desc;Перекус лечит на {0} больше и даёт сахарную корку на {1} урона
+dish.meringue.name;Безе
+dish.meringue.desc;Увязший в карамели враг, лопаясь, лечит Тима на {0}
+dish.kimchi_bomb.name;Кимчи-бомба
+dish.kimchi_bomb.desc;Раздутые враги лопаются с огнём: под ними горит пол, {0} урона в секунду
+dish.caramel_kvass.name;Карамельный квас
+dish.caramel_kvass.desc;Раздутый враг, лопнув, оставляет карамельную лужу: в ней вязнут остальные
+utensil.flour_bag.name;Пакет муки
+utensil.flour_bag.desc;Облако муки: враги внутри три секунды не видят Тима
+utensil.gong.name;Кастрюля-гонг
+utensil.gong.desc;Звенит и оглушает всех вокруг, даже тяжёлых
+utensil.whisk.name;Венчик-бумеранг
+utensil.whisk.desc;Летит вперёд и возвращается, взбивая всех по дороге
+weapon.pan.name;Сковорода
+weapon.pan.desc;Три широких удара, третий оглушает. Особый приём: закрыться ею от ударов
+weapon.cleaver.name;Тесак
+weapon.cleaver.desc;Пять быстрых взмахов, каждая зарубка делает следующую глубже. Особый приём: бросить, и он вернётся
+goods.fire_egg;Жар-яйцо
+goods.fire_egg.dish;Яичница, которая жарит себя сама: гость подарит блюдо своей кухни
+goods.salamander_pepper;Саламандровый перец
+goods.salamander_pepper.dish;Фаршированный перец, слегка кусается: гость подарит утварь или корзинку перекуса
+goods.trophy_basilisk;Чешуя Василиска
+guest.skeleton;Скелет-точильщик
+guest.goblin;Гоблин-пожарный
+up.helmet.name;Запасная каска
+up.helmet.desc;Огонь на полу и из печей бьёт на 30% слабее
+up.whetstone.name;Хорошая заточка
+up.whetstone.desc;Любые удары сильнее на 5%
+up.scale_pot.name;Котёл на чешуе
+up.scale_pot.desc;У первого костра в забеге все блюда хотя бы свежие

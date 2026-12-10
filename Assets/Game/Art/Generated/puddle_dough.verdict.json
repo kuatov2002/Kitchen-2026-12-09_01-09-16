@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean strict side-view dough puddle with a rich brown outline, warm cream fill, single ochre cel-shadow, and crisp highlights that match the approved bakery style.",
+ "frame": "The dough puddle sits cleanly on the floor at the right scale relative to Tim and reads clearly against the background and floor tiles in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "b_puddle_1.png"
+}

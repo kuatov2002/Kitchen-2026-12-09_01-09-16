@@ -22,7 +22,8 @@ namespace Kitchen
 
         protected override void OnInit() { base.OnInit(); Phase = 1; Awake0 = false; MaxHp = hp; if (Hud.I) Hud.I.boss = this; }
         protected override float NoticeTime => ReactTime;
-        protected override void Notice() { base.Notice(); Awake0 = true; Play(data.id + "_react"); Sfx.I?.Play("boss_roar", 1f, x: body.pos.x); Fx.I?.Shake(0.4f, Vector2.up); }
+        protected override string NoticeAnim => data.id + "_react";
+        protected override void Notice() { base.Notice(); Awake0 = true; Sfx.I?.Play("boss_roar", 1f, x: body.pos.x); Fx.I?.Shake(0.4f, Vector2.up); }
         protected override void GoOn() { SetState("chase"); Play(IdleAnim); }
         protected override void Chase(float dt) => Choose(dt);
 

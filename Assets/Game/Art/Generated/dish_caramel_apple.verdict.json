@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches every detail of the prompt with rich golden-brown cel shading, glossy highlights, and clean dark brown outlines that fit the approved food icons.",
+ "frame": "Both dish icons read clearly at game scale against the parchment recipe cards in both color and greyscale while fitting the established UI style.",
+ "attempt": 6,
+ "sheet": "dishes_sweet_6.png"
+}

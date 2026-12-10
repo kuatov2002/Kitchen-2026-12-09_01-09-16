@@ -55,7 +55,7 @@ namespace Kitchen
                 case "tail-windup": TailWindup(); break;
                 case "attack": Tail(); break;
                 case "to-side": Walking(); break;
-                case "hiding": if (stateT > 0.4f) Heat(); break;
+                case "hiding": if (stateT > 0.4f && (stateT > 3f || !System.Array.Exists(_carts, c => c != null && c.Rolling))) Heat(); break;      // the cover is there before the fire
                 case "heat": Heating(); break;
                 case "breath": Breathing(); break;
                 case "gaze-windup": GazeWindup(); break;

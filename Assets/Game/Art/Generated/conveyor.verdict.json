@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean strict side view with evenly spaced steel rollers, warm brass and dark brown rubber tones, colored outlines, and crisp cel shading that matches the bakery palette.",
+ "frame": "The conveyor belt sits cleanly against the dark background at the right scale relative to Tim and reads clearly as a play-layer platform in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "b_planks_1.png"
+}

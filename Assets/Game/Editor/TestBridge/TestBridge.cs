@@ -49,7 +49,7 @@ namespace Kitchen.EditorTools
             {
                 if (!r.HasChildren)
                 {
-                    sb.AppendLine($"{r.TestStatus}\t{r.Duration:0.00}s\t{r.FullName}\t{r.Message?.Replace('\n', ' ')}");
+                    sb.AppendLine($"{r.TestStatus}\t{r.Duration:0.00}s\t{r.FullName}\t{r.Message?.Replace("\n", " ")} @ {r.StackTrace?.Replace("\n", " | ")}");
                     return;
                 }
                 foreach (var c in r.Children) Walk(c, sb);

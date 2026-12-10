@@ -26,11 +26,11 @@ MonoBehaviour:
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
   tops:
-  - {x: -0.3475, y: 2.215096}
-  - {x: -0.4975, y: 2.1050959}
-  - {x: -1.095, y: 1.220096}
-  - {x: -0.555, y: 0.730096}
-  - {x: -0.56, y: 0.68509597}
-  - {x: -0.56, y: 0.68509597}
+  - {x: -0.34, y: 2.140096}
+  - {x: -0.475, y: 2.0300958}
+  - {x: -0.96, y: 1.1900959}
+  - {x: -0.53, y: 0.72009593}
+  - {x: -0.53249997, y: 0.675096}
+  - {x: -0.53249997, y: 0.675096}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/tim/cleaver/tim_cleaver_death__placeholder.json

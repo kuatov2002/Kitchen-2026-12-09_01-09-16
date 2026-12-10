@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean lineless silhouette and muted warm-brown palette match the background layer rules and read clearly as a four-shelf bread rack in strict front view.",
+ "frame": "Both props sit cleanly behind Tim and the monsters at proper scale, matching the existing background machinery while preserving strong foreground readability in both colour and greyscale.",
+ "attempt": 2,
+ "sheet": "b_bg1_2.png"
+}

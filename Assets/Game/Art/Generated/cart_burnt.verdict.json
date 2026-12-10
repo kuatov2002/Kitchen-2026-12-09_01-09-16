@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Reads clearly as the collapsed, charred state of the same cart with warm dark browns, ochre ash edges, and a flat resting line without stray effects.",
+ "frame": "Both carts sit cleanly on the floor at the right scale next to Tim, keeping clear silhouettes and value contrast in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "b_carts_1.png"
+}

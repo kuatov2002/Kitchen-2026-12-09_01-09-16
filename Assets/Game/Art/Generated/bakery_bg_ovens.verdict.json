@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Matches the dark desaturated brown palette, unoutlined flat front view, and low internal contrast required for the far wall. Slight soft shading on the bricks is minor and reads cleanly at game scale.",
+ "frame": "The ovens recede properly behind the characters, whereas the bright oversized loaves on the rack pull forward into the play layer and compete in value with foreground elements and the floor marker in greyscale.",
+ "attempt": 1,
+ "sheet": "b_bg1_1.png"
+}

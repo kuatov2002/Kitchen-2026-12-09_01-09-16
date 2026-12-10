@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the description, warm bakery palette, and cel-shaded cartoon style with clean dark brown outlines and crisp highlights. The cannon-like right-facing iron muzzle is properly unlit and empty, and the flat base sits cleanly in side view.",
+ "frame": "The oven sits cleanly on the floor at the right scale relative to Tim, standing out clearly against the dark background in both color and greyscale while keeping the magenta danger bar readable.",
+ "attempt": 1,
+ "sheet": "b_oven_1.png"
+}

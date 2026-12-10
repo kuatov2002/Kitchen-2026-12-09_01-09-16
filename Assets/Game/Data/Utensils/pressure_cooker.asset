@@ -17,4 +17,5 @@ MonoBehaviour:
   cooldown: 12
   damage: 42
   time: 1
+  blow: {fileID: 0}
   starter: 1

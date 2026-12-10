@@ -139,6 +139,13 @@ namespace Kitchen
                 }
                 foreach (var r in row) if (!open.ContainsKey(r)) open[r] = y;
             }
+            foreach (var r in rooms)
+                foreach (var (d, _) in r.node.doors)
+                {
+                    if (d.side != Side.Bottom) continue;
+                    var hole = Through(r.node, d);
+                    if (Cell(Mathf.FloorToInt(hole.center.x), Mathf.FloorToInt(hole.yMax) - 1) == '.') a.Add(new Rect(hole.x, hole.yMax - 0.2f, hole.width, 0.2f), true, false, "home").homeOnly = true;
+                }
             for (int y = 0; y < _h; y++)
             for (int x = 0; x < _w; x++)
             {

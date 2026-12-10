@@ -22,7 +22,7 @@ MonoBehaviour:
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
   tops:
-  - {x: 0.0275, y: 1.8250959}
-  - {x: 0.03, y: 1.850096}
+  - {x: 0.0275, y: 1.765096}
+  - {x: 0.0275, y: 1.7850959}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/tim/cleaver/tim_cleaver_jump-rise__placeholder.json

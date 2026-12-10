@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Follows the brief accurately with a readable folded-bag silhouette, warm cream palette, and attached flour puff.",
+ "frame": "All five props match Tim's scale, pop clearly against the dark bakery background in both color and greyscale, and keep the magenta danger bar readable.",
+ "attempt": 1,
+ "sheet": "b_things_1.png"
+}

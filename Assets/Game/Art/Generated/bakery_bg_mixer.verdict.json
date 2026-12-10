@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Silhouette, strict side view, and muted brown palette match the background layer rules well, despite very slight texture in the fill.",
+ "frame": "Both props sit cleanly behind the characters in color and greyscale with appropriate scale and low contrast.",
+ "attempt": 1,
+ "sheet": "b_bg2_1.png"
+}

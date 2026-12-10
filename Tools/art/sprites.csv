@@ -123,7 +123,7 @@ bakery_shelf;bakery;4;0.45;200;c;120,0,120,0;a horizontal steel-edged wooden bak
 bakery_plank;bakery;4;0.4;200;c;120,0,120,0;a horizontal hanging baking tray on chains, seen strictly from the side
 bakery_rope;bakery;0.16;1;200;c;;a vertical piece of dull iron chain, tileable vertically
 bakery_post;bakery;0.36;2;200;c;;a vertical dark iron pipe with a joint, tileable vertically
-conveyor;bakery;4;0.7;200;c;140,0,140,0;a horizontal conveyor belt seen strictly from the side: dark rubber belt over round steel rollers in a brass frame, rounded ends, no dough on it
+conveyor;bakery;4;0.7;200;c;129,0,118,0;a horizontal conveyor belt seen strictly from the side: dark rubber belt over round steel rollers in a brass frame, rounded ends, no dough on it
 dough_lump;bakery;0.9;0.6;200;b;;a soft round lump of raw dough dusted with flour
 flour_sack;bakery;0.95;1.15;200;b;;a plump sack of flour tied with a string, a little flour leaking, a wheat ear printed on it, no text
 oven;bakery;2.6;2.9;200;b;;a brick bread oven seen strictly from the side, its round iron-rimmed mouth opens to the RIGHT at knee height, the mouth is dark and unlit, a small chimney, ochre bricks

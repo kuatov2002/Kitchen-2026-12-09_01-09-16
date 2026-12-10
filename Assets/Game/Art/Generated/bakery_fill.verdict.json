@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the warm ochre-brown palette, flat cel shading, and 4x8 brick layout without noticeable tiling seams.",
+ "frame": "The brickwork sits nicely under the top trim at a good scale relative to Tim without competing with the characters.",
+ "attempt": 1,
+ "sheet": "b_fill_1.png"
+}

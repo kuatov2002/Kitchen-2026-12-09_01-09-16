@@ -25,10 +25,10 @@ MonoBehaviour:
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
   tops:
-  - {x: -0.32999998, y: 2.3550959}
-  - {x: 0.315, y: 2.050096}
-  - {x: 0.114999995, y: 1.745096}
-  - {x: 0.089999996, y: 1.755096}
-  - {x: 0.0875, y: 1.8250959}
+  - {x: -0.315, y: 2.2700958}
+  - {x: 0.3075, y: 1.980096}
+  - {x: 0.1125, y: 1.6900959}
+  - {x: 0.082499996, y: 1.7000959}
+  - {x: 0.082499996, y: 1.765096}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/tim/cleaver/tim_cleaver_attack-1__placeholder.json

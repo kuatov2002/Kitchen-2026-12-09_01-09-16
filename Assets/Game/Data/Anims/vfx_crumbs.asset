@@ -25,10 +25,10 @@ MonoBehaviour:
   pivotNorm: {x: 0.5, y: 0.5}
   worldScale: 1
   tops:
-  - {x: -0.0175, y: 0.185}
-  - {x: -0.098749995, y: 0.19999999}
-  - {x: -0.11266666, y: 0.19}
-  - {x: -0.1575, y: 0.16}
-  - {x: -0.1875, y: 0.099999994}
+  - {x: -0.037499998, y: 0.175}
+  - {x: -0.0425, y: 0.22}
+  - {x: -0.067499995, y: 0.235}
+  - {x: -0.057499997, y: 0.235}
+  - {x: -0.082499996, y: 0.225}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/vfx/vfx_crumbs__placeholder.json

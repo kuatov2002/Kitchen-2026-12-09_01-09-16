@@ -22,7 +22,7 @@ MonoBehaviour:
   pivotNorm: {x: 0.5, y: 0.0341}
   worldScale: 2
   tops:
-  - {x: -0.885, y: 4.249872}
-  - {x: -0.885, y: 4.329872}
+  - {x: -0.885, y: 4.469872}
+  - {x: -0.885, y: 4.549872}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/bosses/oven-basilisk/oven-basilisk_spent__placeholder.json

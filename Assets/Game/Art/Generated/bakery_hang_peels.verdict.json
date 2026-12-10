@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "The two peels, two whisks and sieve hang cleanly from a straight top rail with crisp silhouettes, no outlines and an accurate low-contrast dark brown palette.",
+ "frame": "Both background props match the scale and muted palette of the dark bakery wall, staying clearly behind Tim, the enemies and the magenta hazard bar in both colour and greyscale.",
+ "attempt": 2,
+ "sheet": "b_bg2_2.png"
+}

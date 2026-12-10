@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean strict side view with appetizing golden loaves, warm dark brown outlines, and crisp cel shading that matches the bakery palette.",
+ "frame": "Both carts sit cleanly on the floor at the right scale next to Tim, keeping clear silhouettes and value contrast in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "b_carts_1.png"
+}

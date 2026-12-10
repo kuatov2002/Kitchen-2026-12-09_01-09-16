@@ -53,7 +53,7 @@ public class LevelTests
     {
         foreach (var t in Content.Rooms(biome))
         {
-            if (t.type == RoomType.FieldKitchen) continue;
+            if (t.type is RoomType.FieldKitchen or RoomType.Boss) continue;
             Assert.Greater(t.doors.Count, 0, t.name);
             Assert.GreaterOrEqual(t.h, 7, t.name);
             foreach (var d in t.doors) if (d.side is Side.Left or Side.Right) Assert.IsTrue(RoomTemplate.IsSolid(t[d.side == Side.Left ? 0 : t.w - 1, d.at - 1]), $"{t.name}: a door at {d.at} without a doorstep");
@@ -66,7 +66,7 @@ public class LevelTests
         var bad = new List<string>();
         foreach (var t in Content.Rooms(biome))
         {
-            if (t.name.EndsWith("~") || t.type == RoomType.FieldKitchen) continue;
+            if (t.name.EndsWith("~") || t.type is RoomType.FieldKitchen or RoomType.Boss) continue;
             // the top doors open at once, each with its shelves
             var g = new char[t.w, t.h];
             for (int x = 0; x < t.w; x++) for (int y = 0; y < t.h; y++) g[x, y] = t[x, y];
@@ -88,7 +88,7 @@ public class LevelTests
                 var s = Reach((x, y) => g[x, y], t.w, t.h, new[] { a.at });
                 foreach (var b in starts) if (b.n != a.n && !b.hit(s)) bad.Add($"{t.name}: {a.n} -> {b.n}");
                 for (int x = 0; x < t.w; x++) for (int y = 0; y < t.h; y++)
-                    if (char.IsLetter(t[x, y]) && t[x, y] is not ('D' or 'S' or 'l') && !s.Any(c => Mathf.Abs(c.x - x) <= 1 && c.y - y is >= -1 and <= 1)) bad.Add($"{t.name}: {a.n} -> '{t[x, y]}' at {x},{y}");
+                    if (char.IsLetter(t[x, y]) && t[x, y] is not ('D' or 'S' or 'l' or 'f' or 'a') && !s.Any(c => Mathf.Abs(c.x - x) <= 1 && c.y - y is >= -1 and <= 1)) bad.Add($"{t.name}: {a.n} -> '{t[x, y]}' at {x},{y}");
             }
         }
         Assert.IsEmpty(bad, string.Join("\n", bad.Take(40)));

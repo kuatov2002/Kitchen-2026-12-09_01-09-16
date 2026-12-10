@@ -22,7 +22,7 @@ MonoBehaviour:
   pivotNorm: {x: 0.5, y: 0.0972}
   worldScale: 1
   tops:
-  - {x: 0.14211538, y: 1.0900639}
-  - {x: -0.16, y: 1.240064}
+  - {x: 0.14211538, y: 1.180064}
+  - {x: -0.16, y: 1.3300639}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/enemies/fire-hen/fire-hen_fall__placeholder.json

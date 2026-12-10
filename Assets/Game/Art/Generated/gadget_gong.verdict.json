@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Reads clearly as an upside-down copper stockpot gong with ear handles, rope ties, and hanging wooden ladle on a sturdy frame. Warm bakery palette, dark brown outlines, and crisp cel highlights match the play layer style guide.",
+ "frame": "The gong sits cleanly on the floor at the proper scale relative to Tim and pops clearly against the dark bakery background in both colour and greyscale.",
+ "attempt": 4,
+ "sheet": "b_things_4.png"
+}

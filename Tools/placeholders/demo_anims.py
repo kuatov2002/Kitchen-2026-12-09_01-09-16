@@ -64,7 +64,7 @@ def no_weapon(*_):
 
 class TimCanvas(Canvas):
     """The skeleton of tim.py stands 385 px tall with its soles cut by the cell; here it is 360 px and stands on y=500."""
-    K, SOLE = 0.93, 514
+    K, SOLE = 0.888, 518
 
     def poly(self, m, pts):
         return super().poly(m, [(256 + (x - 254) * self.K, 493 - (self.SOLE - y) * self.K) for x, y in pts])
@@ -214,7 +214,7 @@ def make_tim():
     lie = dict(eyes='closed', pan=('off',))
     death = [pose(x=262, lean=-18, eyes='wide', mouth='o', armF=(150, 100), pan=('hand', 80), legF=(-64, -80)),
              pose(x=270, lean=-42, eyes='wide', mouth='o', armF=(150, 120), armB=(-160, 170), pan=('hand', 96), legB=(-80, -100), legF=(-30, -80)),
-             dict(tim.P(lean=-70, armF=(50, 20), armB=(170, 150), legF=(10, -40), legB=(-10, -60), **lie), hip=(266, 416)),
+             dict(tim.P(lean=-70, armF=(50, 20), armB=(170, 150), legF=(10, -40), legB=(-10, -60), **lie), hip=(266, 406)),
              dict(tim.P(lean=-90, armF=(10, -14), armB=(-10, -4), legF=(16, -36), legB=(-2, -24), **lie), hip=(262, 456)),
              dict(tim.P(lean=-95, armF=(-4, -8), armB=(-10, -4), legF=(-8, -16), legB=(-10, -14), **lie), hip=(262, 456))]
     death.append(death[-1])
@@ -229,7 +229,7 @@ def make_tim():
     sv('death', fr, [83] * 6)
     tim.Canvas, tim.WEAPON = Canvas, tim.draw_pan
 
-    cv = Canvas(256, 256); cleaver(cv, (84, 138), 0); cv.outline(tim.C['line'], 7)      # the same size as in the hand
+    cv = Canvas(256, 256); cleaver(cv, (84, 138), 0); cv.outline(tim.C['line'], 7)      # a little larger than in the hand: it spins in the air
     save_sprite('props', 'cleaver', cv.image())
     print('Tim with the cleaver:', ', '.join(names))
 
@@ -637,9 +637,9 @@ def bricks(p, rnd, n, x0, x1, top):
     for k in range(n):
         t = (k / n) ** 0.8
         c = (x0 + x1) / 2
-        x = c + (rnd.uniform(x0, x1) - c) * (1 - 0.75 * t)
+        x = c + (rnd.uniform(x0, x1) - c) * (1 - 0.55 * t)
         with p.at(x, 16 + top * t, rnd.uniform(-35, 35)):
-            p.put(p.poly([(-32, -16), (32, -16), (32, 16), (-32, 16)]), rnd.choice((BRICK, BRICK_LT, BRICK_DK)))
+            p.put(p.poly([(-40, -20), (40, -20), (40, 20), (-40, 20)]), rnd.choice((BRICK, BRICK_LT, BRICK_DK)))
 
 
 def oven(p, door='grate', heat=0.0, phase=0.0, crack=0, chimney=0.0):
@@ -742,7 +742,7 @@ def basilisk(dx=0, dy=0, rot=0, flip=1, head=(225, 178, 0), jaw=4.0, throat=0.0,
                     p.put(p.tube([(40, 0, 15), (96, -4, 15), (126, -16 - 22 * tongue, 15), (134, -26 - 62 * tongue, 13)]), '#de7f55')
             for tx in (44, 68, 92):                            # sharp: only what bites
                 if jaw > 8:
-                    p.put(p.poly([(tx - 9, -16), (tx + 9, -16), (tx + 1, -38)]), claw, 3)
+                    p.put(p.poly([(tx - 9, -16), (tx + 9, -16), (tx + 1, -50)]), claw, 3)
             h = p.put(p.hull((0, 2, 50), (56, 2, 34), (104, -2, 23)), body)
             p.put(p.ell(56, -34, 66, 17), belly, clip=h)
             for sx, sy, sr in ((-24, 26, 12), (-30, -4, 9), (2, 42, 9)):
@@ -766,7 +766,8 @@ def basilisk(dx=0, dy=0, rot=0, flip=1, head=(225, 178, 0), jaw=4.0, throat=0.0,
             if smear:                                          # flat cream sweep along the floor
                 x0, x1, h = smear
                 n = 24
-                p.put(p.poly([(x0 + (x1 - x0) * i / n, 6 + h * math.sin(math.pi * (i / n) ** 1.6)) for i in range(n + 1)] + [(x1, 2), (x0, 2)]), tim.SMEAR, 3, '#e5b58e')
+                arc = [(x0 + (x1 - x0) * i / n, math.sin(math.pi * (i / n) ** 0.8)) for i in range(n + 1)]
+                p.put(p.poly([(x, 10 + h * k) for x, k in arc] + [(x, 10 + 0.3 * h * k) for x, k in arc[::-1]]), tim.SMEAR, 3, '#e5b58e')
             if tail:
                 tt = [(x, y + (dy if i == 0 else 0), r) for i, (x, y, r) in enumerate(tail)]
                 m = p.put(p.tube(tt), body)
@@ -795,8 +796,8 @@ def basilisk(dx=0, dy=0, rot=0, flip=1, head=(225, 178, 0), jaw=4.0, throat=0.0,
                 rnd = random.Random(5)
                 p.put(p.poly([(-196, lift - 26), (196, lift - 14), (196, lift + 24), (-196, lift + 14)]), IRON)
                 with p.at(0, lift + 8):
-                    bricks(p, rnd, 26, -170, 170, 92)
-                with p.at(36, lift + 118, 12):
+                    bricks(p, rnd, 30, -165, 165, 96)
+                with p.at(20, lift + 142, 8):
                     p.put(p.hull((-30, 0, 22), (34, 0, 22)), '#e09a45')
                     for x in (-22, 4, 30):
                         p.stroke([(x - 6, 2), (x + 8, 16)], 3.5, '#f7d79a')
@@ -826,9 +827,9 @@ def make_boss():
             out.append((44 * math.cos(t * 2 * math.pi), max(0, -38 * math.sin(t * 2 * math.pi))))
         return out
     S('walk', [basilisk(dy=5 * abs(sn[i]), lift=210 + 9 * abs(sn[i]), rot=1.4 * sn[i], head=(232, 176 - 8 * abs(sn[i]), -2 + 3 * sn[i]), tail=swing(sn[i]), legs=step(i), eyes='open') for i in range(6)], [120] * 6, True)
-    roar = dict(head=(214, 226, 22), jaw=34, eyes='angry', tongue=0.3, tail=swing(1.2))
+    roar = dict(head=(214, 222, 22), jaw=46, eyes='angry', tail=swing(1.2))
     S('react', [basilisk(dx=-18, dy=-16, rot=3, lift=198, head=(196, 206, 16), eyes='wide', jaw=10, tail=swing(-1.4)),
-                basilisk(dy=8, lift=222, heat=0.9, phase=0, **roar), basilisk(dx=5, dy=10, lift=226, heat=1.0, phase=2, **dict(roar, jaw=40, head=(220, 230, 25))),
+                basilisk(dy=8, lift=222, heat=0.9, phase=0, **roar), basilisk(dx=5, dy=10, lift=226, heat=1.0, phase=2, **dict(roar, jaw=54, head=(220, 228, 26))),
                 basilisk(head=(225, 184, 2), eyes='angry')], [150, 250, 250, 150])
     S('spit-windup', [basilisk(head=(204, 204, 12), throat=0.35, eyes='angry', heat=0.6), basilisk(dx=-12, dy=-6, lift=206, head=(176, 232, 26), throat=0.75, eyes='angry', heat=0.8),
                       basilisk(dx=-20, dy=-10, lift=202, head=(156, 248, 36), throat=1.15, eyes='wide', heat=1.0, tail=swing(1))], [150, 250, 400])
@@ -840,28 +841,28 @@ def make_boss():
                       basilisk(dx=90, dy=-26, rot=-2.5, lift=192, head=(196, 146, 0), eyes='angry', jaw=12, tail=[(-150, 112, 66), (-266, 104, 50), (-390, 166, 37), (-470, 258, 26), (-492, 356, 12)])],
       [150, 250, 400])
     turned = dict(flip=-1, eyes='angry', head=(206, 160, 2))
-    S('tail', [basilisk(dx=-30, dy=-20, lift=196, tail=[(-150, 110, 66), (-260, 64, 50), (-380, 44, 38), (-480, 60, 28), (-560, 120, 13)], smear=(80, -600, 120), **turned),
-               basilisk(dx=-30, dy=-24, lift=194, tail=[(-150, 106, 66), (-270, 56, 50), (-410, 38, 37), (-540, 32, 26), (-640, 26, 13)], smear=(-120, -650, 74), **turned),
+    S('tail', [basilisk(dx=-30, dy=-20, lift=196, tail=[(-150, 110, 66), (-260, 64, 50), (-380, 44, 38), (-480, 60, 28), (-560, 120, 13)], smear=(40, -660, 225), **turned),
+               basilisk(dx=-30, dy=-24, lift=194, tail=[(-150, 106, 66), (-270, 56, 50), (-410, 38, 37), (-540, 32, 26), (-640, 26, 13)], smear=(-120, -665, 150), **turned),
                basilisk(dx=-30, dy=-22, lift=196, tail=[(-150, 108, 66), (-268, 58, 50), (-400, 40, 37), (-520, 40, 26), (-606, 66, 13)], **turned),
                basilisk(dx=-16, dy=-10, lift=204, tail=[(-150, 118, 64), (-250, 80, 48), (-340, 70, 34), (-400, 120, 23), (-400, 186, 10)], **turned)], [60, 60, 100, 180])
     lying = [(-150, 120, 62), (-250, 46, 44), (-340, 32, 30), (-420, 26, 20), (-480, 22, 10)]
     flop = ((-46, 0), (50, 0), (-52, 0), (46, 0))
-    S('spent', [basilisk(dx=30, dy=-66 + 6 * i, lift=146 + 8 * i, head=(262, 74 + 4 * i, -2), jaw=20 + 5 * i, tongue=0.35, eyes='half', tail=lying, legs=flop, heat=0.2) for i in (0, 1)], [250, 250], True)
+    S('spent', [basilisk(dx=30, dy=-42 + 5 * i, lift=168 + 8 * i, head=(262, 88 + 5 * i, 0), jaw=20 + 5 * i, tongue=0.1, eyes='half', tail=lying, legs=flop, heat=0.2) for i in (0, 1)], [250, 250], True)
     S('hide', [basilisk(dy=-30, lift=160, head=(170, 130, -4), eyes='shut', hiding=True, tail=[(-150, 130, 60), (-220, 90, 42), (-270, 110, 28), (-276, 150, 16), (-262, 176, 8)], door='open', heat=0.5),
-               basilisk(dy=-66, lift=110, head=(116, 92, -6), eyes='shut', hiding=True, tail=[(-150, 120, 54), (-206, 60, 34), (-240, 70, 20), (-240, 92, 9)], door='open', heat=0.5),
+               basilisk(dy=-42, lift=118, head=(116, 96, -6), eyes='shut', hiding=True, tail=[(-150, 120, 54), (-206, 60, 34), (-240, 70, 20), (-240, 92, 9)], door='open', heat=0.5),
                basilisk(trunk=False, paws=True, lift=72, tail=[(-170, 60, 30), (-214, 40, 22), (-244, 44, 10)], door='shut')], [120] * 3)
     S('closed', [basilisk(trunk=False, paws=True, tail=None, lift=58 + 4 * i, door='shut') for i in (0, 1)], [200, 200], True)
     S('breath', [basilisk(trunk=False, paws=True, tail=None, lift=58 + 3 * (i % 2), door='open', heat=1.0, breath=(0.9, 1.1, 1.0)[i], phase=i * 2 * math.pi / 3) for i in range(3)], [100] * 3, True)
-    S('peek', [basilisk(trunk=False, paws=True, from_mouth=True, tail=None, lift=58, door='open', heat=0.35, head=(216, 104 + 6 * i, -6), jaw=22 + 5 * i, tongue=0.45, eyes='half') for i in (0, 1)], [250, 250], True)
+    S('peek', [basilisk(trunk=False, paws=True, from_mouth=True, tail=None, lift=58, door='open', heat=0.35, head=(216, 112 + 6 * i, -4), jaw=22 + 5 * i, tongue=0.2, eyes='half') for i in (0, 1)], [250, 250], True)
     S('gaze-windup', [basilisk(head=(214, 190, 4), eyes='wide', heat=0.6), basilisk(dy=-6, lift=206, head=(196, 206, 8), glow=0.25, jaw=10, heat=0.8), basilisk(dy=-10, lift=202, head=(184, 216, 10), glow=0.6, phase=1, jaw=14, heat=1.0)],
       [200, 300, 500])
     S('gaze', [basilisk(head=(236, 190, 0), glow=1.0 + 0.15 * i, phase=i, jaw=30, heat=1.0, tail=swing(0.8)) for i in (0, 1)], [100, 100], True)
     S('hurt', [basilisk(dx=-16, dy=-8, rot=2, lift=204, head=(196, 196, 14), eyes='shut', jaw=16, tail=swing(-1))], [120])
     S('death', [basilisk(dx=-10, dy=-14, rot=3, lift=198, head=(200, 206, 18), jaw=26, eyes='wide', crack=1),
                 basilisk(dy=-40, lift=172, head=(230, 130, -6), jaw=14, eyes='shut', crack=2, chimney=16, tail=lying, legs=flop, heat=0.2, dust=((-210, 390, 30), (150, 420, -20))),
-                basilisk(dy=-62, lift=150, head=(252, 92, -4), jaw=12, eyes='shut', crack=2, chimney=64, tail=lying, legs=flop, heat=0.1, dust=((-290, 250, 50), (210, 300, -40), (40, 420, 15))),
-                basilisk(dy=-70, lift=132, head=(262, 72, -2), jaw=18, tongue=0.3, eyes='x', ruin=2, tail=lying, legs=flop, dust=((-260, 110, 30), (230, 190, -50), (-60, 330, 20))),
-                basilisk(dy=-74, lift=126, head=(264, 68, -2), jaw=18, tongue=0.35, eyes='x', ruin=2, tail=lying, legs=flop, dust=((-262, 72, 8), (-330, 18, 0), (200, 18, -4)))], [150, 200, 250, 300, 600])
+                basilisk(dy=-42, lift=166, head=(252, 96, -4), jaw=12, eyes='shut', crack=2, chimney=64, tail=lying, legs=flop, heat=0.1, dust=((-290, 250, 50), (210, 300, -40), (40, 420, 15))),
+                basilisk(dy=-44, lift=160, head=(262, 84, 0), jaw=18, tongue=0.05, eyes='x', ruin=2, tail=lying, legs=flop, dust=((-260, 110, 30), (230, 190, -50), (-60, 330, 20))),
+                basilisk(dy=-44, lift=156, head=(264, 82, 0), jaw=18, tongue=0.05, eyes='x', ruin=2, tail=lying, legs=flop, dust=((-262, 72, 8), (-330, 18, 0), (200, 18, -4)))], [150, 200, 250, 300, 600])
 
 
 # ---------------------------------------------------------------- effects
@@ -875,9 +876,8 @@ def make_fx():
     for i in range(4):                                         # the trail leans back, its maker runs to the right
         p = Pen(256, (128, 236), '#7a2a14', 4, 0); ph = i * math.pi / 2
         for k, (x, h, w) in enumerate(((-86, 62, 19), (-46, 96, 24), (64, 70, 20), (10, 118, 27), (88, 52, 16))):
-            p.flame(x, 0, h * (1 + 0.16 * math.sin(ph + k * 2.1)), w, ph + k * 2, 26)
-        p.put(p.hull((-100, 4, 5), (100, 4, 5)), '#ffb531', 0)
-        fr.append(p.image())
+            p.flame(x, -8, h * (1 + 0.16 * math.sin(ph + k * 2.1)), w, ph + k * 2, 26)
+        fr.append(p.image(floor=True))
     S('fire-dash', fr, [80] * 4, True, (128, 236))
 
     fr = []
@@ -890,20 +890,20 @@ def make_fx():
         m = cv.poly(cv.new_mask(), pts)
         ring = cv2.subtract(dilate(m, 4 * SS), m)
         cv.comp(m, hexc('#ffe9c4', 34)); cv.comp(ring, hexc('#f6d9a6', 215))
-        for x, y, l in ((214, 150, 26), (262, 136, 40), (316, 156, 22)):      # glaze runs down from the top
-            cv.comp(cv.capsule(cv.new_mask(), (x, y - 14), (x, y + l + b), 11, 13), hexc('#fff4dc', 90))
+        drip = [(x, 168 + b + 20 * math.sin(x / 15 + 1) + 12 * math.sin(x / 37)) for x in range(130, 400, 6)]      # glaze runs down from the top
+        cv.comp(np.minimum(cv.poly(cv.new_mask(), [(130, 90)] + drip + [(400, 90)]), m), hexc('#fff4dc', 70))
         cv.comp(cv.capsule(cv.new_mask(), (176, 250 + b), (184, 196 + b), 6, 7), hexc('#ffffff', 190))
         cv.comp(cv.ellipse(cv.new_mask(), (176, 278 + b), 6, 7), hexc('#ffffff', 190))
         fr.append(cv.image())
     S('glaze', fr, [120] * 4, True, (256, 500))
 
-    def scatter(n, frames, seed, draw_one, reach=100, fall=40):
+    def scatter(n, frames, seed, draw_one, reach, fall, spread):
         out = []
         for i in range(frames):
             p = Pen(256, (128, 128), '#8a6238', 4, 0); t = (i + 0.6) / frames; rnd = random.Random(seed)
             for k in range(n):
                 a = k / n * 2 * math.pi + rnd.uniform(-0.25, 0.25)
-                d = (0.25 + 0.75 * t ** 0.7) * reach * rnd.uniform(0.65, 1)
+                d = (0.25 + 0.75 * t ** 0.7) * reach * rnd.uniform(spread, 1)
                 with p.at(math.cos(a) * d, math.sin(a) * d - fall * t * t, math.degrees(a) + 160 * t * (-1) ** k):
                     draw_one(p, k, 1 - 0.6 * t)
             out.append(p.image())
@@ -916,8 +916,8 @@ def make_fx():
     def crumb(p, k, s):
         r = (13, 9, 6)[k % 3] * (0.5 + 0.5 * s)
         p.put(p.poly([(r, 0), (r * 0.4, r * 0.9), (-r * 0.8, r * 0.6), (-r, -r * 0.4), (r * 0.2, -r)]), ('#e3a552', '#f1cd8b', '#b5702e')[k % 3], 3)
-    S('glaze-break', scatter(11, 5, 4, shard), [50] * 5)
-    S('crumbs', scatter(12, 5, 9, crumb, 84, 56), [60] * 5)
+    S('glaze-break', scatter(13, 5, 4, shard, 98, 20, 0.55), [50] * 5)
+    S('crumbs', scatter(14, 5, 9, crumb, 88, 30, 0.35), [60] * 5)
 
     fr = []
     for i in range(4):                                         # ringing: flat arcs run off to both sides
@@ -953,7 +953,7 @@ def contact():
     for g in ('tim/cleaver', 'enemies/ash-mouse', 'enemies/oven-salamander', 'enemies/fire-hen', 'enemies/dough-toad', 'bosses/oven-basilisk'):
         files += sorted(glob.glob(os.path.join(OUT, g, '*__placeholder.json')))
     files += [os.path.join(OUT, 'vfx', f'{n}__placeholder.json') for n in FX if os.path.exists(os.path.join(OUT, 'vfx', f'{n}__placeholder.json'))]
-    H, COLS, W = 190, 3, 1540
+    H, COLS, W = 190, 3, 1730
     rows = math.ceil(len(files) / COLS)
     img = Image.new('RGBA', (W * COLS, (H + 20) * rows), (122, 92, 88, 255)); d = ImageDraw.Draw(img)
     for i, f in enumerate(files):

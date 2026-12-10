@@ -25,10 +25,10 @@ MonoBehaviour:
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
   tops:
-  - {x: -0.71, y: 2.150096}
-  - {x: -0.185, y: 1.8150959}
-  - {x: 0.24749999, y: 1.9150959}
-  - {x: 0.19, y: 1.720096}
-  - {x: 0.089999996, y: 1.8200959}
+  - {x: -0.68, y: 2.075096}
+  - {x: -0.1775, y: 1.755096}
+  - {x: 0.24, y: 1.850096}
+  - {x: 0.18249999, y: 1.6650959}
+  - {x: 0.082499996, y: 1.760096}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/tim/cleaver/tim_cleaver_throw__placeholder.json

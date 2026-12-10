@@ -24,9 +24,9 @@ MonoBehaviour:
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
   tops:
-  - {x: -0.2825, y: 2.205096}
-  - {x: -0.195, y: 2.215096}
-  - {x: -0.13, y: 1.8200959}
-  - {x: -0.01, y: 1.8350959}
+  - {x: -0.2725, y: 2.1250958}
+  - {x: -0.1875, y: 2.1350958}
+  - {x: -0.122499995, y: 1.760096}
+  - {x: -0.01, y: 1.770096}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/tim/cleaver/tim_cleaver_hurt__placeholder.json

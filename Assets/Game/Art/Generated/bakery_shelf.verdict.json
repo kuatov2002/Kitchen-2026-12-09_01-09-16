@@ -2,9 +2,9 @@
  "model": "gpt-6.2-astra",
  "judge": "gemini-4-carbon",
  "pass": true,
- "score": 7,
- "notes": "Matches the description, strict side view, and warm bakery palette with clean colored outlines.",
- "frame": "Scale and contrast work well against the dark background and characters in both color and greyscale, though the conveyor's squashed rollers remain noticeable at game size.",
- "attempt": 1,
- "sheet": "b_planks_1.png"
+ "score": 9,
+ "notes": "Matches the description, palette, and strict side-view rules cleanly, with a clear stretchable middle section and dark brown outlines.",
+ "frame": "Both platforms read clearly against the dark background in colour and greyscale and match Tim's scale, though the protruding links on bakery_plank break the flat walking line and miss the hanging chains.",
+ "attempt": 4,
+ "sheet": "b_planks_4.png"
 }

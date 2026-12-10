@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1c16640785658c488612c4f9ac3323d, type: 3}
+  m_Name: cleaver
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.WeaponData
+  id: cleaver
+  prefix: tim_cleaver_
+  combo:
+  - {fileID: 11400000, guid: a090a6b1dfe103043b3583cc8e5efe06, type: 2}
+  - {fileID: 11400000, guid: 14d98bd41df79b849900d8adfb95dce3, type: 2}
+  - {fileID: 11400000, guid: 3fea387b2ba54404a827562e6e664821, type: 2}
+  - {fileID: 11400000, guid: d6016dafc8347b9469b5886fe798d3cf, type: 2}
+  - {fileID: 11400000, guid: 7dcbb7b1c519cec488c4ce461dc10718, type: 2}
+  counter: {fileID: 11400000, guid: 18b2be58fc9431548b86937f48b01aff, type: 2}
+  toss: {fileID: 11400000, guid: d4b286828b3e163469701bdd6abec971, type: 2}
+  plop: {fileID: 11400000, guid: 4ac2adc68b3471145932f89dd7e69117, type: 2}
+  special: throw
+  throwing: {fileID: 11400000, guid: 0b40667e1b12d3a4f84d07eb01e18966, type: 2}

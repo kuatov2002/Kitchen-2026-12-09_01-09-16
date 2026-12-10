@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b35b92ebf8103149a038bd1541a3509, type: 3}
+  m_Name: kimchi_bomb
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.DishData
+  id: kimchi_bomb
+  cuisine: 0
+  slot: 5
+  icon: {fileID: 21300000, guid: 2c1840446b8a2f14a884dbf04af6059f, type: 3}
+  a: 8
+  b: 0
+  c: 0
+  starter: 1
+  fusion: 1
+  second: 3
+  signature: 0
+  key: 

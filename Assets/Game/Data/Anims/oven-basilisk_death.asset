@@ -29,6 +29,6 @@ MonoBehaviour:
   - {x: -1.13, y: 4.579872}
   - {x: 0.65999997, y: 4.519872}
   - {x: -0.35999998, y: 3.639872}
-  - {x: 0.69, y: 2.8198721}
+  - {x: 0.525, y: 3.3398721}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/bosses/oven-basilisk/oven-basilisk_death__placeholder.json

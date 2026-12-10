@@ -24,9 +24,9 @@ MonoBehaviour:
   pivotNorm: {x: 0.5, y: 0.0781}
   worldScale: 1
   tops:
-  - {x: -0.22999999, y: 0.535032}
-  - {x: -0.2825, y: 0.61003196}
-  - {x: -0.19, y: 0.550032}
-  - {x: -0.1375, y: 0.475032}
+  - {x: -0.22999999, y: 0.49503198}
+  - {x: -0.2825, y: 0.570032}
+  - {x: -0.19, y: 0.510032}
+  - {x: -0.1375, y: 0.435032}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/vfx/vfx_fire-dash__placeholder.json

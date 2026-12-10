@@ -25,8 +25,8 @@ MonoBehaviour:
   worldScale: 1
   tops:
   - {x: 0.0275, y: 1.9500959}
-  - {x: 0.107499994, y: 1.9250959}
-  - {x: 0.03, y: 1.9200959}
+  - {x: 0.122499995, y: 1.9250959}
+  - {x: 0.0275, y: 1.9150959}
   - {x: -0.057499997, y: 1.9550959}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/vfx/vfx_glaze__placeholder.json

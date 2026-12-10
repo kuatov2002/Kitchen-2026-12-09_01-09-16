@@ -335,7 +335,8 @@ namespace Kitchen
                 return true;
             }
             if (TrySnack()) return true;
-            if (BongWanted && body.grounded) { StartBong(); return true; }
+            // a tap in the air just before the landing raises the pan on landing
+            if ((BongWanted || !Throws && !GameSettings.BongToggle && Buffered(_specialT, F.jumpBuffer)) && body.grounded) { StartBong(); return true; }
             return false;
         }
 
@@ -730,7 +731,7 @@ namespace Kitchen
         // ------------------------------------------------------------------ bong
         void StartBong()
         {
-            state = State.Bong; stateT = 0f; body.vel.x = 0f;
+            state = State.Bong; stateT = 0f; body.vel.x = 0f; _specialT = -99f;
             PlayAnim("tim_bong");
             Sfx.I?.Play("bong_up", 0.5f);
             Log("bong");

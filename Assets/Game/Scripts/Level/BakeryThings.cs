@@ -48,6 +48,7 @@ namespace Kitchen
         }
 
         float X0 => pos.x + _dir * 0.9f; float X1 => pos.x + _dir * _reach;
+        public int Dir => _dir;
         public bool Burning => _blaze != null;
         /// <summary>The fire alarm has gone off: the ovens hold their breath.</summary>
         public void Hush(float time) { _silent = time; t = 0f; Drop(); }
@@ -109,7 +110,7 @@ namespace Kitchen
     /// <summary>The fire alarm: hit the bell and the mice run for their lives while the ovens of the room hold their breath.</summary>
     public class AlarmBell : Thing
     {
-        float _ring, _cool; int _swing = -1;
+        float _ring, _cool; int _swing = -2;
         public AlarmBell(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { Look("alarm_bell", 3); }
         public override bool Struck(Rect hb, AttackData a, int dir)
         {
@@ -136,6 +137,7 @@ namespace Kitchen
     public class Cart : Thing
     {
         Solid _solid; int _left = 2; float _toX; readonly int _side; bool _there;
+        public bool Rolling => !gone && !_there;
         public bool Stands => !gone && _there && _left > 0;
         public Rect Box => new(pos.x - 0.95f, pos.y, 1.9f, 1.6f);
         public Cart(Level l, Level.Room r, int id, float fromX, float toX, float y) : base(l, r, id, new Vector2(fromX, y)) { _toX = toX; _side = toX < fromX ? -1 : 1; Look("cart", 9); Sfx.I?.Play("cart_roll", 0.8f, x: fromX); }

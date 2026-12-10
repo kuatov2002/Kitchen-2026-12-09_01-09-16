@@ -275,7 +275,7 @@ namespace Kitchen
     /// <summary>A sack on a post with a pot for a head: every blow rocks it, nothing hurts it.</summary>
     public class Dummy : Thing
     {
-        float _rock, _v; int _swing = -1;
+        float _rock, _v; int _swing = -2;
         public Dummy(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { Look("dummy", 8); }
         public override bool Struck(Rect hb, AttackData a, int dir)
         {

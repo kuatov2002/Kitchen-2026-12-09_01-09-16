@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "All four sacks and the side-view dough trough read clearly with flat, unoutlined warm brown shapes and no text. The small front-left sack leans slightly bright in dull ochre, but it still recedes cleanly behind foreground elements.",
+ "frame": "Both background props match the scale and muted palette of the dark bakery wall, staying clearly behind Tim, the enemies and the magenta hazard bar in both colour and greyscale.",
+ "attempt": 2,
+ "sheet": "b_bg2_2.png"
+}

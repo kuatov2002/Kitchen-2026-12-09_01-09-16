@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcb2f28ebb89e25448d317dd7c9499b5, type: 3}
+  m_Name: cleaver-5
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.AttackData
+  anim: tim_cleaver_attack-5
+  activeMs: 100
+  comboFromMs: 9999
+  windup: 0
+  elite: 0
+  punishWindow: 0
+  warnSfx: 
+  blockable: 1
+  damage: 16
+  hitstopFrames: 6
+  knockDistance: 1.1
+  knockTime: 0.22
+  stun: 0.7
+  stunsHeavy: 1
+  power: 1
+  launch: 0
+  bowls: 1
+  cuts: 1
+  hitboxOffset: {x: 0.95, y: 0.95}
+  hitboxSize: {x: 2, y: 1.9}
+  lungeDistance: 0.35
+  lungeMs: 120
+  magnetRange: 1.8
+  shake: 0.42
+  rumbleLow: 0.45
+  rumbleHigh: 0.8
+  rumbleTime: 0.14
+  swingSfx: swing_heavy
+  hitSfx: cleaver_heavy
+  bodySfx: body_thud_heavy
+  missSfx: miss

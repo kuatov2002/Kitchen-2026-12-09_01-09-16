@@ -25,10 +25,10 @@ MonoBehaviour:
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
   tops:
-  - {x: 0.3275, y: 1.4350959}
-  - {x: 0.3275, y: 1.4350959}
-  - {x: 0.2725, y: 1.5500959}
-  - {x: 0.1525, y: 1.755096}
-  - {x: 0.067499995, y: 1.8300959}
+  - {x: 0.31, y: 1.390096}
+  - {x: 0.31, y: 1.390096}
+  - {x: 0.26, y: 1.500096}
+  - {x: 0.145, y: 1.7000959}
+  - {x: 0.065, y: 1.765096}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/tim/cleaver/tim_cleaver_plop-land__placeholder.json

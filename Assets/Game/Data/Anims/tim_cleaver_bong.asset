@@ -22,7 +22,7 @@ MonoBehaviour:
   pivotNorm: {x: 0.5, y: 0.0234}
   worldScale: 1
   tops:
-  - {x: 0.5525, y: 2.0100958}
-  - {x: 0.5875, y: 1.985096}
+  - {x: 0.5275, y: 1.9400959}
+  - {x: 0.53, y: 1.9150959}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/tim/cleaver/tim_cleaver_bong__placeholder.json
