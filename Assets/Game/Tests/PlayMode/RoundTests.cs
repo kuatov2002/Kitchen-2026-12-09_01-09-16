@@ -53,7 +53,7 @@ public class RoundTests : GameFixture
     {
         yield return StartRun();
         var chest = L.things.OfType<Chest>().First(c => c.Usable); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
-        yield return GoTo(chest, -chest.reach - 0.5f); Tim.facing = 1;
+        yield return GoTo(chest, -chest.reach - 0.5f); Tim.facing = 1; foreach (var e in Combat.Enemies.ToList()) e.ForceRemove(); yield return Frames(3);
         int rolls = Tim.RollCount;
         yield return Tap(_pad.buttonEast); yield return Seconds(0.3f);
         Assert.IsFalse(chest.Usable, "opened"); Assert.AreEqual(rolls, Tim.RollCount, "and no roll");
@@ -84,21 +84,20 @@ public class RoundTests : GameFixture
     [UnityTest] public IEnumerator R1_NobodyStrikesFromBeyondTheScreen()
     {
         yield return StartRun();
-        LevelCamera.I.still = true; LevelCamera.I.frame = new Rect(Tim.body.pos.x + 80f, 0f, 20f, 14f);
+        var was = LevelCamera.I.frame; LevelCamera.I.still = true; LevelCamera.I.frame = new Rect(Tim.body.pos.x + 80f, 0f, 20f, 14f);
         yield return Seconds(2.5f);                     // the camera has gone far away
         var e = Beast("spore-toad", 2.5f, false, 100f);
         for (int i = 0; i < 180; i++) { yield return null; Assert.IsFalse(e.InWindup, "off the screen"); }
-        LevelCamera.I.still = false;
+        LevelCamera.I.still = false; LevelCamera.I.frame = was;
         yield return Until(() => e.InWindup, 5f, "back on the screen it goes on");
     }
 
     [UnityTest] public IEnumerator R1_AThrownClodStopsAtStone()
     {
         yield return StartRun();
-        var floor = Tim.body.ground; float x = Tim.body.pos.x + 3f;
-        var p = Projectile.Lob(new Vector2(x, floor.Top - 1.2f), new Vector2(0f, 14f), 18f, Content.Enemy("moss-mole").attack, null);
-        bool through = false;
-        for (int i = 0; i < 60; i++) { if (Projectile.Active.Contains(p) && p.pos.y > floor.Top + 0.6f && i > 25) through = true; yield return null; }
-        _ = through; Assert.IsFalse(Projectile.Active.Contains(p));
+        var p = Projectile.Lob(Tim.body.pos + new Vector2(3f, 1.5f), new Vector2(0f, 24f), 18f, Content.Enemy("moss-mole").attack, null);
+        float roof = L.Current.rect.yMax;
+        for (int i = 0; i < 60; i++) { if (Projectile.Active.Contains(p)) Assert.Less(p.pos.y, roof + 0.7f, "through the stone of the ceiling"); yield return null; }
+        Assert.IsFalse(Projectile.Active.Contains(p));
     }
 }

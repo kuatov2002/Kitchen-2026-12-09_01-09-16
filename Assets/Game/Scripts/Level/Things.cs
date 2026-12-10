@@ -368,7 +368,7 @@ namespace Kitchen
         public override void Use(Player p)
         {
             if (_left || Tim.state == Player.State.Dead) return;
-            if (Combat.Near > 0) { Sfx.I?.Play("ui_refuse", 0.6f, 1f, 0f); return; }       // not with a fight behind his back
+            if (Combat.Threat) { Sfx.I?.Play("ui_refuse", 0.6f, 1f, 0f); return; }       // not with a fight behind his back
             _left = true;
             Game.I.LeaveBiome(level.Biome.next.Length > _which ? level.Biome.next[_which] : "home");
         }

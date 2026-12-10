@@ -40,7 +40,7 @@ namespace Kitchen
                 }
             if (best != Focus) { if (Focus != null && !Focus.gone) Focus.SetFocus(false); Focus = best; Focus?.SetFocus(true); _still = 0f; }
             // the first campfire, merchant, guest… of a save opens for whoever just stops beside it: that is how B is learned
-            if (Focus == null || Focus.teach == "" || Game.Meta == null || Game.Meta.Flag("used:" + Focus.teach) || Combat.Near > 0) { _still = 0f; return; }
+            if (Focus == null || Focus.teach == "" || Game.Meta == null || Game.Meta.Flag("used:" + Focus.teach) || Combat.Threat) { _still = 0f; return; }
             _still = Mathf.Abs(Tim.body.vel.x) < 0.1f ? _still + GameTime.Delta : 0f;
             if (_still > 0.7f) { _still = 0f; Modal.Deafen(0.5f); Interact(Tim); }      // the B pressed at that very moment must not close it again
         }
@@ -54,7 +54,7 @@ namespace Kitchen
             {
                 // a step short of it and no beast about: B still means "use", not "roll past"
                 f = null; float bd = 99f;
-                if (Combat.Near > 0) return false;
+                if (Combat.Threat) return false;
                 foreach (var t in things)
                 {
                     if (t.gone || !t.Usable || Mathf.Abs(t.pos.y - p.body.pos.y) > 1.2f) continue;
@@ -64,9 +64,9 @@ namespace Kitchen
                 }
                 if (f == null) return false;
             }
-            _usedAt = GameTime.RealNow;
             if (f.teach != "") Game.Meta.SetFlag("used:" + f.teach);
             f.Use(p);
+            if (!Modal.Any) _usedAt = GameTime.RealNow;
             return true;
         }
 

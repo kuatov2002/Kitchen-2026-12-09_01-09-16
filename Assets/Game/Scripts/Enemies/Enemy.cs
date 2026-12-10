@@ -119,7 +119,7 @@ namespace Kitchen
         protected float TimDy => Tim ? Tim.body.pos.y - body.pos.y : 999f;
         protected bool TimAlive => Tim && Tim.state != Player.State.Dead && !status.Blind && InReach;
         public float beyond = 500f;      // how far past its room's walls it still minds Tim
-        bool InReach => Tim.body.pos.x > zone.xMin - beyond && Tim.body.pos.x < zone.xMax + beyond && Tim.body.pos.y > zone.yMin - beyond && Tim.body.pos.y < zone.yMax + beyond;
+        public bool InReach => Tim && Tim.body.pos.x > zone.xMin - beyond && Tim.body.pos.x < zone.xMax + beyond && Tim.body.pos.y > zone.yMin - beyond && Tim.body.pos.y < zone.yMax + beyond;
 
         protected void FaceTim() { if (Tim && Mathf.Abs(TimDx) > 0.05f) facing = TimDx > 0 ? 1 : -1; }
 

@@ -194,6 +194,8 @@ namespace Kitchen
             bool arena = n.type == RoomType.Arena;
             int want = arena ? marks.Count : Mathf.Clamp(Mathf.RoundToInt(marks.Count * Mathf.Lerp(0.6f, 1f, progress)), Mathf.Min(1, marks.Count), 5);
             if (n.type == RoomType.Combat && n.depth <= 2) want = Mathf.Min(want, 2);
+            // nobody lies in wait right behind the door Tim comes through
+            if (n.parent != null && !arena) { var door = Entry(n); for (int i = marks.Count - 1; i >= 0 && marks.Count > 1; i--) if ((marks[i].at - door).sqrMagnitude < 4.5f * 4.5f) marks.RemoveAt(i); }
             while (marks.Count > want) marks.RemoveAt(rng.Next(marks.Count));
             int k = 0;
             foreach (var m in marks)
@@ -467,7 +469,13 @@ namespace Kitchen
         {
             if (dt > 0f && Tim.state != Player.State.Dead) { Run.time += dt; Run.biomeTime += dt; }
             var c = Tim.Center;
-            if (Current == null || !Current.rect.Contains(c)) { var r = rooms.Find(x => x.rect.Contains(c)); if (r != null && r != Current) Enter(r); }
+            if (Current == null || !Current.rect.Contains(c))
+            {
+                // the frame changes when Tim stands in the next room or is well inside it: a jump under an opening does not flick the camera to and fro
+                var r = rooms.Find(x => x.rect.Contains(c));
+                var q = r?.rect ?? default; float deep = Mathf.Min(Mathf.Min(c.x - q.xMin, q.xMax - c.x), Mathf.Min(c.y - q.yMin, q.yMax - c.y));
+                if (r != null && r != Current && (Current == null || Tim.Grounded || deep > 1.8f)) Enter(r);
+            }
             foreach (var e in Combat.Ticking) e.asleep = !e.dead && !e.IsBoss && (Mathf.Abs(e.body.pos.x - c.x) > 26f || Mathf.Abs(e.body.pos.y - c.y) > 16f);
             RoomDirector.SpreadEnemies(dt);
             TickArena(dt);
@@ -475,7 +483,7 @@ namespace Kitchen
             if (Tim.Grounded && Tim.state is Player.State.Move or Player.State.Attack)
             {
                 _safeT += dt;
-                if (_safeT > 0.15f && Tim.body.ground != null && Tim.body.pos.x > Tim.body.ground.rect.xMin + 0.5f && Tim.body.pos.x < Tim.body.ground.rect.xMax - 0.5f && !NearSpikes(Tim.body.pos)) _safe = Tim.body.pos;
+                if (_safeT > 0.15f && Tim.body.ground != null && Tim.body.pos.x > Tim.body.ground.rect.xMin + 1f && Tim.body.pos.x < Tim.body.ground.rect.xMax - 1f && !NearSpikes(Tim.body.pos)) _safe = Tim.body.pos;
             }
             else _safeT = 0f;
             base.Tick(dt);

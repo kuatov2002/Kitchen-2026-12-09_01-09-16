@@ -51,6 +51,9 @@ namespace Kitchen
             }
         }
 
+        /// <summary>Is anyone here who minds Tim: his own room and its doorways, not the neighbours behind a wall.</summary>
+        public static bool Threat { get { foreach (var e in Enemies) if (!e.dead && !e.asleep && e.InReach && Mathf.Abs(e.body.pos.x - Player.body.pos.x) < 15f) return true; return false; } }
+
         /// <summary>Attack token: an enemy may start a windup only if its strike would not land within
         /// <paramref name="spacing"/> seconds of another enemy's pending strike, so mixed waves stay readable.</summary>
         public static bool CanStartWindup(Enemy self, float windup, float spacing = 0.35f)

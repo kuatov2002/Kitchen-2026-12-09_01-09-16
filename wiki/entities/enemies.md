@@ -51,7 +51,7 @@ tier: supporting
 | --- | --- | --- | --- |
 | [[world/mushroom-cellar\|Грибной погреб]] | 1 | [[entities/truffle-slime\|трюфельные слизни]], [[entities/spore-toad\|споровые жабы]] (облачко спор — телеграф), [[entities/moss-mole\|моховые кроты]] (подкоп), вариант — [[entities/honey-slime\|медовый слизень]] | Трюфели, грибной мёд |
 | [[world/flooded-fish-mine\|Затопленная рыбная шахта]] | 2 | [[entities/crayfish-miner\|раки-кирочники]] (щит-клешня), [[entities/lantern-eel\|угри-фонарщики]] (электрический рывок), [[entities/miner-anglerfish\|удильщики]] (светят своей приманкой) | Фонарная икра, рачьи шейки |
-| [[world/abandoned-bakeries\|Брошенные пекарни]] | 2 | [[entities/oven-salamander\|печные саламандры]], [[entities/ash-mouse\|пепельные мыши]] стаей, [[entities/fire-hen\|жар-куры]] (огненный налёт сверху) | Жар-яйца, саламандровый перец |
+| [[world/abandoned-bakeries\|Брошенные пекарни]] | 2 | [[entities/oven-salamander\|печные саламандры]], [[entities/ash-mouse\|пепельные мыши]] стаей, [[entities/fire-hen\|жар-куры]] (огненный налёт сверху), вариант — [[entities/dough-toad\|тестяная жаба]] | Жар-яйца, саламандровый перец |
 | [[world/ice-pantry\|Ледяная кладовая]] | 3 | [[entities/horned-snow-rabbit\|рогатые снежные кролики]], [[entities/ice-shrimp\|ледяные креветки-рикошетчики]], [[entities/fur-moth\|моль-шубоед]] | Ледяные креветки, вечная соль |
 | [[world/carnivorous-garden\|Сад хищных растений]] (к 1.0) | 3 | [[entities/flytrap\|мухоловки-ловушки]], [[entities/pepper-bee\|перечные осы]], [[entities/pumpkin-spider\|тыквенные пауки]] | Перечный мёд, нектар росянки |
 | [[world/glutton-king-kitchen\|Кухня Короля-Обжоры]] (к 1.0) | Финал | Элитные версии всей дичи и личная дичь Короля — откормленные варианты дичи прошлых биомов | Королевские пряности |
@@ -91,7 +91,7 @@ tier: supporting
 - вес: отлетает или проседает;
 - дроп.
 
-Прототип боя делается на трёх видах Погреба, их поведение уже записано: [[entities/truffle-slime|трюфельный слизень]] (базовый ближний), [[entities/spore-toad|споровая жаба]] (зона) и [[entities/moss-mole|моховой крот]] (засада).
+Записано поведение всей дичи Погреба и Пекарен: [[entities/truffle-slime|трюфельный слизень]] (базовый ближний), [[entities/spore-toad|споровая жаба]] (зона) [[entities/moss-mole|моховой крот]] (засада), [[entities/honey-slime|медовый слизень]] (дальний), [[entities/ash-mouse|пепельная мышь]] (стая), [[entities/oven-salamander|печная саламандра]] (таран), [[entities/fire-hen|жар-курица]] (угроза сверху), [[entities/dough-toad|тестяная жаба]] (якорь).
 
 ## Связанные страницы
 

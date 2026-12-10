@@ -114,7 +114,7 @@ namespace Kitchen
             bool fire = Has("hot_roll"), sweet = Has("taffy");
             if (!fire && !sweet) return;
             var at = Feet(p);
-            if (Mathf.Abs(p.body.pos.y - at.y) > 1.2f || (at - _firePt).sqrMagnitude < 0.7f * 0.7f) return;
+            if (Mathf.Abs(p.body.pos.y - at.y) > 0.5f || (at - _firePt).sqrMagnitude < 0.7f * 0.7f) return;
             _firePt = at;
             if (fire) { Patch.Put(Patch.Kind.Fire, at, 1.1f, B("hot_roll"), A("hot_roll")); Proc("hot_roll"); }
             else { Patch.Put(Patch.Kind.Caramel, at, 1.3f, A("taffy")); Proc("taffy"); }

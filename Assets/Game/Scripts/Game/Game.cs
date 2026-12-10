@@ -27,7 +27,7 @@ namespace Kitchen
         void Awake()
         {
             I = this; Content.I = content; Run = null; Meta = null;
-            Modal.ResetStatics();
+            Modal.ResetStatics(); Tavern.Supper = false;
             Ui.Root = canvas.transform;
             Loc.Load(content.strings);
             Talk.Load(content.lines);
@@ -213,6 +213,7 @@ namespace Kitchen
 
         void Clean()
         {
+            Tavern.Supper = false;
             if (Level) { Level.gameObject.SetActive(false); Destroy(Level.gameObject); Level = null; }
             EnemyPool.I?.ClearAll();
             Telegraphs.I?.ClearAll(); Provision.ClearAll(); Projectile.ClearAll(); Patch.ClearAll(); Utensils.Reset(); Boomerang.ClearAll(); Blaze.ClearAll(); DishEffects.Reset();

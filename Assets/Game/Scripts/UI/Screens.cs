@@ -63,6 +63,9 @@ namespace Kitchen
                     var b = Ui.Img(_buttonRoot, Content.Spr("ui_round"), new Vector2((i - (ids.Count - 1) * 0.5f) * 170f, 0f), new Vector2(130f, 130f));
                     string icon = ids[i] == "spice" ? "spice" : ids[i] == "rest" ? "icon_rest" : _second ? "icon_cards" : "icon_second";
                     Ui.Img(b.transform, Content.Spr(icon), Vector2.zero, new Vector2(84f, 84f), ids[i] == "spice" && Run.spice <= 0 ? new Color(1f, 1f, 1f, 0.4f) : null);
+                    // what it costs, under the button like under a card
+                    int cost = ids[i] == "spice" ? 1 : ids[i] == "second" && !_second ? Price(true) : 0;
+                    if (cost > 0) { bool ok = (ids[i] == "spice" ? Run.spice : Run.provision) >= cost; Ui.Img(b.transform, Content.Spr(ids[i] == "spice" ? "spice" : "provision"), new Vector2(38f, -54f), new Vector2(34f, 34f)); Ui.Text(b.transform, cost.ToString(), new Vector2(72f, -54f), new Vector2(50f, 40f), 26, ok ? Ui.Cream : new Color(0.95f, 0.5f, 0.42f), TextAnchor.MiddleLeft, true); }
                     _buttons.Add((b, ids[i]));
                 }
             }

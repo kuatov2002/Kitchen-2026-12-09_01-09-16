@@ -78,7 +78,12 @@ namespace Kitchen
 
             // a fusion or a signature dish takes the place of one card
             var special = all.Where(d => (d.fusion || d.signature) && pool.Contains(d.id) && run.Dish(d.id) == null && Ready(d, run, all)).ToList();
-            if (special.Count > 0 && picks.Count > 0 && rng.NextDouble() < 0.65) picks[rng.Next(picks.Count)] = special[rng.Next(special.Count)];
+            if (special.Count > 0 && picks.Count > 0 && rng.NextDouble() < 0.65)
+            {
+                // never the only card for an empty main slot
+                var free = Enumerable.Range(0, picks.Count).Where(i => !mainFree || picks.Where((_, k) => k != i).Any(Fills)).ToList();
+                if (free.Count > 0) picks[free[rng.Next(free.Count)]] = special[rng.Next(special.Count)];
+            }
 
             bool spiced = seen != null && seen.Count > 0;
             var offer = picks.Select(d => new RunDish { id = d.id, rarity = Rarity(run, rng, spiced) }).ToList();
