@@ -1,4 +1,4 @@
-"""Stand tests (need the dev build Builds/Playtest/KitchenCombat.exe):
+"""Stand tests (need the dev build Builds/Playtest/Kitchen.exe):
 determinism, reaction delay, plan replacement, video sync, and that the player sees no hidden state.
 
   python Tools/playtest/test_stand.py"""
@@ -29,11 +29,19 @@ def events(d, name="events.tsv"):
         return [ln.rstrip("\n").split("\t") for ln in f.readlines()[1:]]
 
 
-def new_copy(name, port, seed, extra=()):
+def enter(port):
+    """From the title through the story pictures into the first room."""
+    stand.send(port, stand.plan_to_step({"press": [{"button": "A", "at_ms": t} for t in range(0, 4600, 500)], "look_in_ms": 5000}, 0, 17, [])[0])
+    return stand.send(port, stand.plan_to_step({"look_in_ms": 1500}, 0, 17, [])[0])
+
+
+def new_copy(name, port, seed, extra=(), play=True):
     d = os.path.join(OUT, name)
     shutil.rmtree(d, ignore_errors=True)
     p = stand.launch_copy(d, port, seed, extra)
     stand.send(port, {"cmd": "look"}, timeout=120)
+    if play:
+        enter(port)
     return d, p
 
 
@@ -165,6 +173,20 @@ def test_sync():
           int(s["nb_read_frames"]) == n and s["r_frame_rate"] == "60/1" and s["width"] == 1280, json.dumps(s))
 
 
+def test_slice():
+    """A session may start from an ordinary save; the copy works on its own files and leaves the slice alone."""
+    src = os.path.join(stand.ROOT, "Recordings", "game", "saves", "tavern-after-4")
+    before = {f: open(os.path.join(src, f), encoding="utf-8").read() for f in os.listdir(src)}
+    d, p = new_copy("slice", 9305, 3, ("-playtestSave", src), play=False)
+    stand.send(9305, stand.plan_to_step({"press": [{"button": "A", "at_ms": 300}], "look_in_ms": 3000}, 0, 17, [])[0])
+    obs = stand.send(9305, stand.plan_to_step({"look_in_ms": 500}, 0, 17, [])[0])
+    stand.send(9305, {"cmd": "finish"})
+    p.wait(120)
+    check("slice: \"continue\" opens the tavern of the save", obs.get("place") == "tavern" and obs.get("runs") == 4, f"{obs.get('place')} {obs.get('runs')}")
+    after = {f: open(os.path.join(src, f), encoding="utf-8").read() for f in os.listdir(src)}
+    check("slice: the source files are untouched, the copy has its own", before == after and os.path.exists(os.path.join(d, "save", "tavern.json")))
+
+
 def test_no_hidden_state():
     d, p = new_copy("hidden", 9304, 11)
     reg = stand.registry()
@@ -172,6 +194,11 @@ def test_no_hidden_state():
                           "max_turns": 300, "max_waves": 99}
     stand.save_registry(reg)
     contents = mcp_server.tool_look({"session": "test-hidden"})
+    import base64
+    import io
+    from PIL import Image as PI
+    full = [PI.open(io.BytesIO(base64.b64decode(c["data"]))).size for c in mcp_server.tool_look({"session": "test-hidden"}) if c["type"] == "image"]
+    check("look: the last frame comes at the size it was recorded", full == [(1280, 720)], str(full))
     for _ in range(6):
         contents += mcp_server.tool_play({"session": "test-hidden", "plan": {"stick": {"x": 1, "y": 0}, "press": [{"button": "X", "at_ms": 0}], "look_in_ms": 1000}})
     contents += mcp_server.tool_play({"session": "test-hidden", "plan": {"stick": {"x": 0, "y": 0}, "press": [{"button": "X", "at_ms": 0}, {"button": "RT", "at_ms": 300}], "look_in_ms": 1000}})
@@ -207,6 +234,7 @@ if __name__ == "__main__":
     test_reaction()
     test_sync()
     test_no_hidden_state()
+    test_slice()
     test_determinism()
     bad = [r for r in results if not r[1]]
     with open(os.path.join(OUT, "results.txt"), "w", encoding="utf-8") as f:
