@@ -59,6 +59,7 @@ namespace Kitchen
         public int RollCount { get; private set; }
         public int HurtCount { get; private set; }
         public int CounterCount { get; private set; }
+        public float Hurry { get; private set; } = 1f; float _stride; int _strideDir;      // the run between fights
         public float Footing = 1f;   // 0.5-0.6 in honey and jam
         public int portions;         // provision carried toward the next snack basket
         float _counterUntil = -99f, _counterMult = 1f, _nextTwinkle;
@@ -130,7 +131,7 @@ namespace Kitchen
         }
 
         // the approved run cycle keeps its stride: a faster run plays the same steps faster
-        void PlayAnim(string n, bool restart = true) => anim.Play(lib.Get(Sheet(n)), restart, n == "tim_run" ? F.runSpeed / F.runStrideSpeed : 1f);
+        void PlayAnim(string n, bool restart = true) => anim.Play(lib.Get(Sheet(n)), restart, n == "tim_run" ? F.runSpeed * Hurry / F.runStrideSpeed : 1f);
 
         bool Buffered(float t, float window) => GameTime.Now - t <= window;
 
@@ -143,7 +144,7 @@ namespace Kitchen
 
         bool DownHeld => input.Move.y < -0.5f;
         bool UpHeld => input.Move.y > 0.5f;
-        float _trailSafe = -99f;
+        float _trailSafe = -99f; object _dodged; AttackData _dodgedAtk;
         float _useT = -99f; int _useDir;      // B pressed a few steps short of a thing: he walks up to it
 
         void ReadInput()
@@ -272,6 +273,7 @@ namespace Kitchen
             CounterCue();
             DishEffects.Tick(this, dt);
             if (_coldT > 0f && GameTime.Now >= _coldT) { _coldT = -99f; fx.tint = Color.white; }
+            if (_crust != null && _crust.active && Glaze > 0f && _glazeUntil - GameTime.Now < 1.5f) _crust.fx.alpha = Mathf.Repeat(GameTime.Now * 6f, 1f) < 0.5f ? 0.25f : 1f;
             if (Glaze > 0f && GameTime.Now > _glazeUntil) { Glaze = 0f; if (_crust != null && _crust.active) Fx.I?.Release(_crust); _crust = null; }
             if (dt > 0f)
             {
@@ -305,7 +307,9 @@ namespace Kitchen
         {
             int x = InputX();
             if (x != 0) facing = x;
-            float want = x * F.runSpeed * Footing * Cold;
+            _stride = x != 0 && x == _strideDir && !Combat.Threat && body.wallDir != x ? _stride + dt : 0f; _strideDir = x;
+            Hurry = 1f + F.hurry * Mathf.Clamp01((_stride - 0.4f) / 0.5f);
+            float want = x * F.runSpeed * Footing * Cold * Hurry;
             _water = Water.At(body.pos + new Vector2(0f, 0.5f));
             if (_water != null) want = want * 0.7f + _water.current;
             // ice is the only floor with inertia: half a second to get going, to stop and to turn round
@@ -376,11 +380,11 @@ namespace Kitchen
             Log("jump");
         }
 
-        float _rung;
+        float _rung; public bool Climbing { get; private set; }
         /// <summary>The stick up or down at a ladder of boards: he climbs it himself. A jump, a blow or a roll lets go.</summary>
         bool TryClimb(float dt)
         {
-            float y = input.Move.y;
+            float y = input.Move.y; Climbing = false;
             if (Mathf.Abs(y) < 0.6f || Mathf.Abs(input.Move.x) > 0.5f || Stage.I == null || Buffered(_jumpT, F.jumpBuffer)) return false;
             var l = Stage.I.Ladder(body.pos); if (l.width <= 0f) return false;
             bool up = y > 0f;
@@ -391,7 +395,7 @@ namespace Kitchen
             body.vel = Vector2.zero; body.passOneWay = true;
             Arena.I.Move(body, new Vector2(Mathf.Clamp(to - body.pos.x, -7f * dt, 7f * dt), step));
             body.passOneWay = false; _lastGroundedT = GameTime.Now; _airRollUsed = false; _wasGrounded = true; _airT = 0f;
-            PlayAnim("tim_jump-rise", false);
+            Climbing = true; PlayAnim("tim_jump-rise", false);
             if ((_rung += Mathf.Abs(step)) > 1f) { _rung = 0f; Sfx.I?.Play("step", 0.45f, 1.2f); fx.Squash(0.95f, 1.05f); }
             return true;
         }
@@ -497,7 +501,7 @@ namespace Kitchen
                     && Mathf.Abs(_counterTarget.body.pos.x - body.pos.x) <= F.counterRange;
                 if (!_answerHigh && NearestInFront(F.counterRange) == null) { facing = was; answer = NearestInFront(F.counterRange) != null; }
             }
-            bool up = (UpHeld || _pressUp) && toss;
+            bool up = (UpHeld || _pressUp || NearestInFront(_atkMagnet(i)) == null && Overhead()) && toss;
             _pressUp = false;
             if (answer)
             {
@@ -528,7 +532,7 @@ namespace Kitchen
                 dist = Mathf.Clamp(gap, _atk.lungeDistance * 0.6f, pull);   // always a small step, pulled further toward a target
             }
             // the step never carries Tim through the body in front: the rest of the string would swing at nothing behind it
-            if (NearestInFront(F.counterRange) is Enemy ahead) dist = Mathf.Min(dist, Mathf.Max(0f, Mathf.Abs(ahead.Center.x - body.pos.x) - 0.45f));
+            if (NearestInFront(F.counterRange) is Enemy ahead) dist = Mathf.Min(dist, Mathf.Max(0f, Mathf.Abs(ahead.Hurtbox.center.x - body.pos.x) - Mathf.Max(0.45f, ahead.Hurtbox.width * 0.5f - 0.2f)));
             _lungeSpeed = dist / Mathf.Max(0.01f, _atk.lungeMs / 1000f);
             _lungeEnd = _atk.lungeMs / 1000f;
             body.vel.x = 0f;
@@ -541,6 +545,8 @@ namespace Kitchen
         }
 
         float _atkMagnet(int i) => combo[i] ? combo[i].magnetRange : 1.8f;
+
+        bool Overhead() { foreach (var e in Combat.Enemies) if (e.Targetable && !e.body.grounded && Mathf.Abs(e.Center.x - body.pos.x) < 1.5f && e.Center.y - Center.y is > 1.3f and < 3f) return true; return false; }
 
         IHittable NearestInFront(float range)
         {
@@ -1045,10 +1051,10 @@ namespace Kitchen
             if (state == State.Dead) return HitResult.Ignored;
             float ax = hit.source is Enemy en ? en.body.pos.x : hit.point.x - hit.dir;
             if (hit.blockable && BlocksFrom(ax)) { Blocked(hit, ax); Defended(hit.source, false); return HitResult.Blocked; }
-            if (hit.source is "fire" or "frost" && GameTime.Now < _trailSafe) return HitResult.Ignored;      // the trail of the beast he has just gone through
+            if (GameTime.Now < _trailSafe && (hit.source is "fire" or "frost" || hit.attack && hit.attack == _dodgedAtk && ReferenceEquals(hit.source, _dodged))) return HitResult.Ignored;      // the trail of the beast he has just gone through
             if (Invulnerable)
             {
-                if (state == State.Roll && !_dodgedThisRoll && GameTime.Now - _rollStartT < F.rollInvuln) { _dodgedThisRoll = true; Defended(hit.source, true); _trailSafe = GameTime.Now + F.rollDuration - stateT + 0.25f; }
+                if (state == State.Roll && !_dodgedThisRoll && GameTime.Now - _rollStartT < F.rollInvuln) { _dodgedThisRoll = true; _dodged = hit.source; _dodgedAtk = hit.attack; Defended(hit.source, true); _trailSafe = GameTime.Now + F.rollDuration - stateT + 0.25f; }
                 return HitResult.Ignored;
             }
             if (state == State.Bong && !hit.blockable) { Tossed(hit); return HitResult.Blocked; }

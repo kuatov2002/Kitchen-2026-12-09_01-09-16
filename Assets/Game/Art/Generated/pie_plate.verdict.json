@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the play-layer cel style with dark brown outlines, a strict side-view shelf, and clear readability at game size.",
+ "frame": "The prop scales well against Tim and separates cleanly from the background in both color and greyscale.",
+ "attempt": 2,
+ "sheet": "fire_bubble_2.png"
+}

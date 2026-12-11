@@ -102,7 +102,7 @@ namespace Kitchen
                 float peak = Mathf.Max(from.y, _tops[i]) + 1.8f, up = Mathf.Sqrt(2f * g * (peak - from.y)), fly = up / g + Mathf.Sqrt(2f * (peak - _tops[i] - 0.1f) / g);
                 var on = _on[i];
                 var p = Projectile.Lob(from, new Vector2((_aim[i] - from.x) / fly, up), g, data.attack, this);
-                p.Dress(Content.Spr("fire_gob"), 1.3f, at => { Blaze.Put(at.x - 0.8f, at.x + 0.8f, at.y, 0.9f, 8f, on); Fx.I?.Shake(0.15f, Vector2.down); Sfx.I?.Play("fire_land", 0.7f, x: at.x); });
+                p.Dress(Content.Spr("fire_gob"), 1.3f, at => { Blaze.Put(at.x - 0.8f, at.x + 0.8f, at.y, 0.9f, 8f, on); Fx.I?.Shake(0.15f, Vector2.down); Sfx.I?.Play("fire_land", 0.7f, x: at.x); }); p.Mark(new Vector2(_aim[i], _tops[i]));
             }
             Sfx.I?.Play("basilisk_spit", 0.9f, x: body.pos.x);
             ClearMarks(); SetState("punish"); Open(data.id + "_spit", 1f); fx.Squash(0.92f, 1.08f);

@@ -21,7 +21,7 @@ namespace Kitchen
         public string breakable = "flour_sack";         // what stands about to be broken: flour, an ore barrel, a snowdrift
         public bool cold;                                 // its ovens are freezers
         public string[] backdrop = Array.Empty<string>(); // name prefixes of the things against the back wall
-        public string Skin => skin != "" ? skin : id;
+        public string Skin => id == "kitchen" && Game.Run != null && Content.Biome(Game.Run.biome) is { id: not "kitchen" } b ? b.Skin : skin != "" ? skin : id;
         public float timedDoor = 150f;                 // "while it is hot": seconds from the start of the biome
         public Color dark = new(0.16f, 0.09f, 0.18f);  // what fills the world behind everything
     }

@@ -374,7 +374,6 @@
     "vip_board",
     "vip_board_empty",
     "bubble_new",
-    "spikes",
     "campfire_logs",
     "coin"
    ],
@@ -1244,6 +1243,39 @@
     "food_sheet__approved.png",
     "gameplay_campfire__approved.png"
    ]
+  },
+  {
+   "id": "fire_bubble",
+   "names": [
+    "fire_bubble",
+    "pie_plate"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "tim",
+   "names": [
+    "portrait_tim"
+   ],
+   "layer": "tavern",
+   "refs": [
+    "tim_ingame-sheet__approved.png",
+    "tim_sheet__approved.png"
+   ],
+   "extra": "This is Tim from the attached sheet. Keep his design exactly."
+  },
+  {
+   "id": "spikes",
+   "names": [
+    "spikes"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
   }
  ],
  "items": {
@@ -1470,7 +1502,7 @@
   },
   "spikes": {
    "tolerance": 1.4,
-   "text": "three old roasting skewers and two-pronged forks sticking straight up out of a thin heap of dirt, sharp, rusty brown and dull grey iron"
+   "text": "a tight row of five tall kitchen carving forks and skewers sticking straight up, long clean bright steel tines (#e6ebf0) with white tips and a thick dark outline, set in a low dark iron rail; must read at once as sharp and dangerous against a dark purple wall"
   },
   "campfire_logs": {
    "tolerance": 1.5,
@@ -2371,6 +2403,17 @@
   "camp_pot": {
    "tolerance": 1.4,
    "text": "a tall camp tripod of three sturdy wooden poles tied with rope at the top, a big round dark-copper cooking pot hangs from it on a chain in the middle, a wooden ladle hangs on one pole, open space under the pot for a fire, strictly from the side"
+  },
+  "fire_bubble": {
+   "tolerance": 1.5,
+   "text": "an empty round cream speech bubble with a thick dark brown outline, its short tail points straight down, nothing inside, flat cream fill, strictly from the front"
+  },
+  "pie_plate": {
+   "tolerance": 1.6,
+   "text": "an empty round pie tin with a few golden crumbs, standing on a small wooden wall shelf, the shelf is a little wider than the tin, strictly from the side"
+  },
+  "portrait_tim": {
+   "text": "a bust portrait of Tim the cook, large, turned to the left, tired half-closed eyes with dark circles, utterly deadpan face, messy dark brown hair under a mustard-yellow bandana, cream shirt with rolled sleeves, stained burgundy apron, cut off straight at the chest along the lower edge, nothing behind him, no marks around him. The bust is exactly as wide as it is high: broad shoulders with both arms crossed on the chest, elbows sticking out to both sides and touching the left and right margins, the head takes the upper half"
   }
  }
 }

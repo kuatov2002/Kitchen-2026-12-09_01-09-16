@@ -73,7 +73,7 @@ namespace Kitchen
             var a = library.Get(anim);
             if (!a) return null;
             var e = _free.Count > 0 ? _free.Pop() : Create();
-            e.active = true; e.t = 0f; e.velocity = Vector2.zero; e.gravity = 0f; e.fadeFrom = -1f; e.fadeStartAlpha = 1f; e.life = -1f; e.follow = null; e.unscaled = false;
+            e.active = true; e.t = 0f; e.velocity = Vector2.zero; e.gravity = 0f; e.fadeFrom = -1f; e.fadeStartAlpha = 1f; e.life = -1f; e.follow = null; e.followOffset = Vector2.zero; e.unscaled = false;
             e.go.SetActive(true);
             e.go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, 0, rotDeg));
             e.fx.baseScale = scale * a.worldScale; e.fx.facing = facing; e.fx.alpha = 1f; e.fx.tint = Color.white; e.fx.squash = e.fx.hold = Vector2.one;

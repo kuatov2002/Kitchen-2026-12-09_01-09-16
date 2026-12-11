@@ -261,4 +261,27 @@ public class RoundTests : GameFixture
         Tim.hp = 40f; var pie = Find<TimedGate>(); Tim.Relocate(pie.pos + new Vector2(0f, -0.4f)); yield return Frames(4);
         Assert.AreEqual(52f, Tim.hp, 0.1f); yield return Seconds(0.3f); Assert.AreEqual(52f, Tim.hp, 0.1f, "once");
     }
+
+    [UnityTest] public IEnumerator D3_ADodgedAttackDoesNotCatchHimAtTheEndOfTheRoll()
+    {
+        yield return StartRun(); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
+        var beast = Beast("spore-toad", 3f); yield return Frames(2); int hurt = Tim.HurtCount;
+        var h = new HitInfo { team = Team.Enemy, damage = 10f, dir = -1f, source = beast, attack = beast.data.attack };
+        yield return Tap(_pad.rightTrigger, 1); Tim.TakeHit(h);
+        for (int i = 0; i < 28; i++) { Tim.TakeHit(h); yield return null; }      // a long tail sweeps over him all this time
+        Assert.AreEqual(hurt, Tim.HurtCount); yield return Seconds(0.6f);
+        Tim.TakeHit(h); Assert.AreEqual(hurt + 1, Tim.HurtCount, "the next one hurts as ever");
+    }
+
+    [UnityTest] public IEnumerator D3_XGoesUpToWhoHangsOverhead_AndTheRunGathersSpeedInPeace()
+    {
+        yield return StartRun(); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove(); foreach (var r in L.rooms) r.spawns.Clear();
+        Set(_pad.leftStick, Vector2.right, queueEventOnly: true); yield return Seconds(0.2f); float slow = Tim.body.vel.x; float most = slow;
+        for (int i = 0; i < 70; i++) { yield return null; most = Mathf.Max(most, Tim.body.vel.x); }
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true); Assert.Greater(most, slow * 1.2f); yield return Seconds(0.3f);
+        var hen = Beast("truffle-slime", 0.3f); float hp = hen.hp; yield return Frames(2);
+        for (int i = 0; i < 2; i++) { hen.body.pos = Tim.body.pos + new Vector2(0.3f, 2f); hen.body.vel = Vector2.zero; hen.body.grounded = false; if (i == 0) yield return null; }
+        Down(_pad.buttonWest); for (int i = 0; i < 20; i++) { hen.body.pos = Tim.body.pos + new Vector2(0.3f, 2f); hen.body.vel = Vector2.zero; hen.body.grounded = false; yield return null; } Up(_pad.buttonWest);
+        Assert.Less(hen.hp, hp, "the swing went up");
+    }
 }

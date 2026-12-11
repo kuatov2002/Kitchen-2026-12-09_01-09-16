@@ -190,7 +190,7 @@ namespace Kitchen
         void KeepHome()
         {
             float half = body.size.x * 0.5f;
-            float door = beyond < 100f ? 1.6f : 0f;      // into the doorway, not through it: the threshold is no safe place
+            float door = beyond < 100f ? 0.5f : 0f;      // to the doorway, not through it: the next room is another picture, nobody fights on the seam
             if (zone.width > body.size.x) body.pos.x = Mathf.Clamp(body.pos.x, zone.xMin - door + half, zone.xMax + door - half);
         }
 

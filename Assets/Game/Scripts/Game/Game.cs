@@ -329,6 +329,14 @@ namespace Kitchen
             s.answers.Add((Loc.T("ask.cursed.yes"), c.Open)); s.answers.Add((Loc.T("ask.no"), null)); s.safe = 1;
         });
 
+        /// <summary>The first time a gadget lands in the pocket: what it is and what it does.</summary>
+        public void TellGadget(string id)
+        {
+            if (Meta.Flag("gadget:" + id)) return;
+            Meta.SetFlag("gadget:" + id); var u = Content.Utensil(id);
+            Modal.Open<AskScreen>(s => { s.icon = "gadget_" + id; s.head = u.Name; s.text = u.Desc; s.answers.Add((Loc.T("ask.ok"), null)); });
+        }
+
         public void AskGadget(GadgetStand g) => Modal.Open<AskScreen>(s =>
         {
             var u = Content.Utensil(g.gadget);

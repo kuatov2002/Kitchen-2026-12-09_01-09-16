@@ -224,7 +224,7 @@ namespace Kitchen
             if (n.type == RoomType.Combat && n.depth <= 2) want = Mathf.Min(want, 2);
             if (!arena && Game.Meta != null && Game.Meta.runs < 3) want = Mathf.Min(want, 3);      // a newcomer meets them by threes at most
             // nobody lies in wait right behind the door Tim comes through
-            if (n.parent != null && !arena) { var door = Entry(n); for (int i = marks.Count - 1; i >= 0 && marks.Count > 1; i--) if ((marks[i].at - door).sqrMagnitude < 4.5f * 4.5f) marks.RemoveAt(i); }
+            if (n.parent != null && !arena) { var door = Entry(n); float near = n.doors.Any(d => d.to == n.parent && d.door.side is Side.Bottom or Side.Top) ? 7f : 4.5f; for (int i = marks.Count - 1; i >= 0 && marks.Count > 1; i--) if ((marks[i].at - door).sqrMagnitude < near * near) marks.RemoveAt(i); }
             while (marks.Count > want) marks.RemoveAt(rng.Next(marks.Count));
             int k = 0;
             foreach (var m in marks)
@@ -352,7 +352,7 @@ namespace Kitchen
         void Enter(Room r, bool save = true)
         {
             if (Current != null && Current != r && Current.hurtMark >= 0 && !Current.cleared) Current.hurtMark = -2;   // left a fight: no longer a clean room
-            if (Current != null && Current != r && !r.cleared && r.node.type != RoomType.Boss) Combat.QuietUntil = GameTime.Now + 0.9f;
+            if (Current != null && Current != r && !r.cleared && r.node.type != RoomType.Boss) Combat.QuietUntil = GameTime.Now + (Mathf.Abs(Tim.body.vel.y) > 1f || Tim.Climbing ? 1.4f : 0.9f);
             if (Current != r) { _before = Current; _since = 0f; }
             Current = r;
             if (r.hurtMark == -1) r.hurtMark = Tim.HurtCount;

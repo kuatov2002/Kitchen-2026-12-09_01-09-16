@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, bold silhouette with a rich dark brown outline, crisp cel shading, and clear readability at game scale.",
+ "frame": "Both props match the scale of Tim and stand out clearly against the dark dungeon background in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "fire_bubble_1.png"
+}

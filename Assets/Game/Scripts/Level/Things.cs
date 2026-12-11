@@ -231,7 +231,16 @@ namespace Kitchen
 
     public class Campfire : Thing
     {
-        float _spark, _warm;
+        float _spark, _warm, _turnT; int _dish; SpriteRenderer _bubble, _food;
+        /// <summary>What can be had here, without a word: a bubble over the pot with one dish after another, while Tim is near.</summary>
+        void Tempt(float dt)
+        {
+            if (!_bubble && Content.Spr("ui_bubble")) { _bubble = LevelDecor.Put(level.transform, "fire_bubble", pos + new Vector2(0f, 3.5f), 30); if (_bubble) { _food = new GameObject("food").AddComponent<SpriteRenderer>(); _food.transform.SetParent(_bubble.transform, false); _food.sharedMaterial = _bubble.sharedMaterial; _food.sortingOrder = 31; } }
+            if (!_bubble) return;
+            float a = Done || Modal.Any ? 0f : Mathf.Clamp01(_warm * 2.5f); _bubble.color = _food.color = new Color(1f, 1f, 1f, a); if (a <= 0f) return;
+            if ((_turnT -= dt) <= 0f) { _turnT = 1.1f; var all = Content.I.dishes.FindAll(d => Game.Meta.recipes.Contains(d.id)); if (all.Count > 0) { _food.sprite = all[_dish++ % all.Count].icon; _food.transform.localScale = Vector3.one * (0.95f / Mathf.Max(0.1f, _food.sprite.bounds.size.y)); } }
+            _bubble.transform.position = pos + new Vector2(0f, 3.5f + 0.06f * Mathf.Sin(t * 2.5f));
+        }
         public Campfire(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { teach = "campfire"; reach = 1.6f; Look("campfire_logs", 4); if (Content.Spr("camp_pot")) LevelDecor.Put(l.transform, "camp_pot", at, 3); Burn(); }
         Effect _flame;
         void Burn()
@@ -247,7 +256,7 @@ namespace Kitchen
         public override void Tick(float dt)
         {
             base.Tick(dt);
-            Burn();
+            Burn(); Tempt(dt);
             if (_flame != null) { float near = Done ? 0f : Mathf.Clamp01(1f - Mathf.Abs(Tim.body.pos.x - pos.x) / 5f); _warm = Mathf.Lerp(_warm, near, 1f - Mathf.Exp(-5f * dt)); _flame.fx.baseScale = Done ? 0.75f : 1.5f + 0.7f * _warm; }
             if ((_spark -= dt) > 0f) return;
             _spark = 0.5f;
@@ -323,8 +332,9 @@ namespace Kitchen
             l.Run.drops.Add(d);
             l.things.Add(new GadgetStand(l, l.Current, d));
         }
-        public override bool Usable => !Done && Run.utensils[0] != "" && Run.utensils[1] != "";
-        public override void Use(Player p) => Game.I.AskGadget(this);
+        int Pocket => Run.utensils[0] == "" ? 0 : Run.utensils[1] == "" ? 1 : -1;
+        public override bool Usable => !Done;
+        public override void Use(Player p) { if (Pocket >= 0) Take(Pocket); else Game.I.AskGadget(this); }
         public override void Tick(float dt)
         {
             base.Tick(dt);
@@ -345,6 +355,7 @@ namespace Kitchen
             Done = true; SetFocus(false); Remove(); Run.drops.RemoveAll(d => d.id == id);
             if (old != "") PutDown(level, pos, old);
             level.SaveRun();
+            if (!Combat.Threat) Game.I.TellGadget(gadget);
         }
     }
 
@@ -392,7 +403,7 @@ namespace Kitchen
     /// <summary>A guest's order pinned to a board: a trial for this biome, a gift at the end.</summary>
     public class VipNote : Thing
     {
-        public VipNote(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { teach = "vip"; Look("vip_board", 4); }
+        public VipNote(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { teach = "vip"; Look(Done ? "vip_board_empty" : "vip_board", 4); }
         public override bool Usable => !Done;
         public override void Use(Player p) => Game.I.AskVip(this);
         public void Taken() { Done = true; SetFocus(false); sr.sprite = Content.Spr("vip_board_empty"); }

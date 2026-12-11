@@ -25,6 +25,7 @@ MonoBehaviour:
   fastFallMaxSpeed: 26
   coyoteTime: 0.12
   jumpBuffer: 0.15
+  hurry: 0.4
   ledgeAssistHeight: 1
   shelfAssistHeight: 0.55
   dropThroughTime: 0.25
