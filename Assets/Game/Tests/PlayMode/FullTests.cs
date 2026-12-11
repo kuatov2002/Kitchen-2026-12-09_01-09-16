@@ -247,4 +247,16 @@ public class FullTests : StageFixture
         for (int i = 0; i < 40 * 60 && !both; i++) { Tim.SetInvulnUntil(1e9f); if (b.stateName == "spit-windup") spat = true; else if (spat && b.stateName == "tail-windup") both = true; else if (b.stateName == "chase") spat = false; yield return null; } Assert.IsTrue(both, "spit, and the tail at once");
         m.stars.Clear(); Stars.Apply();
     }
+
+    [UnityTest] public IEnumerator EveryDishCanBeLearned_AndAnOldSaveCatchesUp()
+    {
+        yield return StartRun(); var m = new MetaSave(); foreach (var id in Content.I.guests) m.guests.Add(new GuestSave { id = id });
+        Guests.CatchUp(m); foreach (var e in Content.I.enemies) m.bestiary.Add(new Count { id = e.id, n = Guests.PageKills });
+        while (Guests.Restore(m) != null) { }
+        var sold = Content.I.upgrades.Where(u => u.kind == "recipe").Select(u => u.gives).ToList();
+        var lost = Content.I.dishes.Where(d => !m.recipes.Contains(d.id) && !sold.Contains(d.id)).Select(d => d.id).ToList();
+        Assert.IsEmpty(lost, "no way to learn: " + string.Join(", ", lost));
+        foreach (var w in Content.I.weapons) foreach (var key in new[] { "slot.Special.", "controls.special.", "weapon." }) { string k = key + w.id + (key == "weapon." ? ".name" : ""); Assert.AreNotEqual(k, Loc.T(k), "a raw key on a card"); }
+        int beasts = Content.I.enemies.Count(e => !e.likes.Contains('z') && !e.id.EndsWith("-small")); Assert.LessOrEqual(Guests.Torn.Max(t => t.pages), beasts, "more pages than beasts");
+    }
 }

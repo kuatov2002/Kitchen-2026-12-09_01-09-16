@@ -24,12 +24,27 @@ namespace Kitchen.EditorTools
                 if (p[1] == "tex") { content.textures.Add(Texture(path)); continue; }
                 var border = Vector4.zero;
                 if (p[6] != "") { var b = p[6].Split(','); border = new Vector4(float.Parse(b[0]), float.Parse(b[1]), float.Parse(b[2]), float.Parse(b[3])); }
-                var pivot = p[5] == "b" ? new Vector2(0.5f, 0f) : p[5] == "t" ? new Vector2(0.5f, 1f) : new Vector2(0.5f, 0.5f);
+                var pivot = p[5][0] == 'b' ? new Vector2(0.5f, 0f) : p[5][0] == 't' ? new Vector2(0.5f, 1f) : new Vector2(0.5f, 0.5f);
                 bool ui = p[1] is "ui" or "dish" or "portrait" or "screen";
                 content.sprites.Add(Sprite(path, w, ui ? 100f * w : 200f * w, pivot, border, p[1] is "far" || name.EndsWith("_rope") || name.EndsWith("_post")));
+                if (p[5].EndsWith("+")) content.sprites.Add(Rim(name, path, w, pivot));
             }
             content.sprites.RemoveAll(s => !s);
             EditorUtility.SetDirty(content);
+        }
+
+        /// <summary>The same picture with an empty margin: a drawn one is cut to its edge, and an outline needs room to be seen.</summary>
+        static Sprite Rim(string name, string path, float w, Vector2 pivot)
+        {
+            const string Dir = Generated + "/Rims"; string to = $"{Dir}/{name}_rim.png"; var size = Size(path); int pad = Mathf.CeilToInt(0.09f * size.x / w);
+            if (!File.Exists(to) || File.GetLastWriteTimeUtc(to) < File.GetLastWriteTimeUtc(path))
+            {
+                Directory.CreateDirectory(Dir); var from = new Texture2D(2, 2, TextureFormat.RGBA32, false); from.LoadImage(File.ReadAllBytes(path));
+                var wide = new Texture2D(size.x + pad * 2, size.y + pad * 2, TextureFormat.RGBA32, false); wide.SetPixels32(new Color32[wide.width * wide.height]); wide.SetPixels32(pad, pad, size.x, size.y, from.GetPixels32()); wide.Apply();
+                File.WriteAllBytes(to, wide.EncodeToPNG()); Object.DestroyImmediate(from); Object.DestroyImmediate(wide); AssetDatabase.ImportAsset(to, ImportAssetOptions.ForceSynchronousImport);
+            }
+            float wide0 = w * (size.x + pad * 2f) / size.x;
+            return Sprite(to, wide0, 200f * wide0, new Vector2(0.5f, (pad + pivot.y * size.y) / (size.y + pad * 2f)), Vector4.zero, false);
         }
 
         static Vector2Int Size(string path)

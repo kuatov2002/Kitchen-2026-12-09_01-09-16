@@ -53,15 +53,15 @@ namespace Kitchen
 
         System.Action<Vector2> _landed;
         /// <summary>Another look and another end for a lobbed thing: an egg cracks, a gob of fire flares up.</summary>
-        public void Dress(Sprite look, float scale, System.Action<Vector2> landed) { if (look) _sr.sprite = look; _go.transform.localScale = Vector3.one * scale; _landed = landed; }
+        public void Dress(Sprite look, float scale, System.Action<Vector2> landed) { if (look) { _sr.sprite = Content.Rim(look.name); Outline(1f, 0.075f * _sr.sprite.pixelsPerUnit); } _go.transform.localScale = Vector3.one * scale; _landed = landed; }
 
         static readonly int OutlineId = Shader.PropertyToID("_Outline"), WidthId = Shader.PropertyToID("_OutlineWidth");
         static MaterialPropertyBlock _mpb;
-        void Outline(float v)
+        void Outline(float v, float width = 10f)
         {
             _mpb ??= new MaterialPropertyBlock();
             _sr.GetPropertyBlock(_mpb);
-            _mpb.SetFloat(OutlineId, v); _mpb.SetFloat(WidthId, 10f);
+            _mpb.SetFloat(OutlineId, v); _mpb.SetFloat(WidthId, width);
             _sr.SetPropertyBlock(_mpb);
         }
 

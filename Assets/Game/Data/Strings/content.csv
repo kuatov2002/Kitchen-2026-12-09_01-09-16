@@ -349,10 +349,12 @@ aspect.pizza_peel.bread.name;Хлебная лопата
 aspect.pizza_peel.bread.desc;Длиннее и медленнее, шлепок оглушает вдвое дольше
 aspect.pizza_peel.baker.name;Пекарская лопата
 aspect.pizza_peel.baker.desc;Брошенный враг горит и поджигает тех, в кого влетел
+up.beet_jam.name;Свекольное варенье
+up.beet_jam.desc;Перекус лечит ещё на 8. Цвет подбирал Вампир, вкус тоже
 up.dew_jar.name;Банка с росой
 up.dew_jar.desc;В забег Тим входит в сахарной корке, и она держит 20 урона
 up.crown_hook.name;Корона на гвоздике
-up.crown_hook.desc;Первый торговец в забеге уступает четверть цены. Из уважения
+up.crown_hook.desc;Торговцы до второго этажа уступают четверть цены. Из уважения
 biome.garden;Сад хищных растений
 biome.sundew;Сад хищных растений
 biome.king;Кухня Короля-Обжоры

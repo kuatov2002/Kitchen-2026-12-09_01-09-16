@@ -300,7 +300,7 @@ namespace Kitchen
             Inp.map.Disable();
             _op = UnityEngine.InputSystem.InputActionRebindingExtensions.PerformInteractiveRebinding(a, keys ? GameInput.KeyBinding(a) : GameInput.PadBinding(a)).WithExpectedControlType("Button")
                 .WithControlsExcluding(keys ? "<Gamepad>" : "<Keyboard>").WithControlsExcluding(keys ? "<Keyboard>/escape" : "<Mouse>").WithControlsExcluding("<Gamepad>/leftStick").WithControlsExcluding("<Gamepad>/rightStick").WithControlsExcluding("<Gamepad>/start")
-                .WithTimeout(5f).OnMatchWaitForAnother(0.05f).OnComplete(_ => Done(a)).OnCancel(_ => Done(null)).Start();
+                .WithCancelingThrough(keys ? "<Gamepad>/buttonEast" : "<Keyboard>/escape").WithTimeout(5f).OnMatchWaitForAnother(0.05f).OnComplete(_ => Done(a)).OnCancel(_ => Done(null)).Start();
         }
 
         void Done(UnityEngine.InputSystem.InputAction a)

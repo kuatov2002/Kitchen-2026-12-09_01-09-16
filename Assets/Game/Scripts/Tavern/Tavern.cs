@@ -44,10 +44,19 @@ namespace Kitchen
             foreach (Cuisine c in Enum.GetValues(typeof(Cuisine))) if (id is "fisherman" or "vampire" or "yeti") Learn(c);
         }
 
+        /// <summary>A save begun in an earlier version of the game gets what has been added since: starting dishes and gadgets, and the dishes of guests already here.</summary>
+        public static MetaSave CatchUp(MetaSave m)
+        {
+            foreach (var d in Content.I.dishes) if (d.starter && !m.recipes.Contains(d.id)) m.recipes.Add(d.id);
+            foreach (var u in Content.I.utensils) if (u.starter && !m.utensils.Contains(u.id)) m.utensils.Add(u.id);
+            foreach (var g in m.guests) Brings(g.id, m);
+            return m;
+        }
+
         /// <summary>The librarian's pages: a species popped ten times is a filled page, and filled pages give back torn-out recipes.</summary>
         public static int Pages(MetaSave m) => m.bestiary.Count(b => b.n >= PageKills && Content.Enemy(b.id));
         public const int PageKills = 10;
-        public static readonly (int pages, string dish)[] Torn = { (3, "iceberg"), (5, "blue_cheese"), (7, "dragon_chili"), (9, "oysters"), (11, "king_barrel"), (13, "syrup") };
+        public static readonly (int pages, string dish)[] Torn = { (3, "iceberg"), (5, "blue_cheese"), (7, "dragon_chili"), (9, "oysters"), (11, "king_barrel"), (13, "syrup"), (15, "leviathan"), (17, "jubilee_cake"), (19, "permafrost") };
         public static string Restore(MetaSave m)
         {
             if (m.Guest("ghost") == null) return null;

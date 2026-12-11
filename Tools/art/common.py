@@ -21,7 +21,7 @@ def rows():
         if not line or line[0] == '#':
             continue
         p = line.split(';', 7)
-        out[p[0]] = {'name': p[0], 'group': p[1], 'w': float(p[2]), 'h': float(p[3]), 'ppu': float(p[4]), 'pivot': p[5], 'border': p[6], 'text': p[7]}
+        out[p[0]] = {'name': p[0], 'group': p[1], 'w': float(p[2]), 'h': float(p[3]), 'ppu': float(p[4]), 'pivot': p[5].rstrip('+'), 'border': p[6], 'text': p[7]}
     return out
 
 

@@ -65,14 +65,14 @@ namespace Kitchen
         void StartDrip()
         {
             Wind("drip-windup", data.id + "_drip-windup", Windup(data.attack)); _aim.Clear();
-            for (int i = 0; i < 5; i++) { float x = Mathf.Clamp(Tim.body.pos.x + (i - 2) * 2.9f + Random.Range(-0.3f, 0.3f), Field.xMin + 0.8f, Field.xMax - 0.8f); _aim.Add(x); var s = Arena.I.SurfaceBelow(x, FloorY + 3f); _marks.Add(Telegraphs.I.Stripe(x - 0.8f, x + 0.8f, s != null ? s.Top : FloorY, s)); }
+            for (int i = 0; i < 5; i++) { float x = Mathf.Clamp(Tim.body.pos.x + (i - 2) * 2.9f + Random.Range(-0.3f, 0.3f), Field.xMin + 0.8f, Field.xMax - 0.8f); _aim.Add(x); var s = FloorSolid; _marks.Add(Telegraphs.I.Stripe(x - 0.8f, x + 0.8f, s != null ? s.Top : FloorY, s)); }
         }
         void Drip()
         {
             EndWindup(); fx.outline = 0f; const float g = 24f; var from = body.pos + new Vector2(facing * 1f, 4.6f);
             foreach (float x in _aim)
             {
-                var s = Arena.I.SurfaceBelow(x, FloorY + 3f); float top = s != null ? s.Top : FloorY, up = 6f, fly = up / g + Mathf.Sqrt(2f * Mathf.Max(0.1f, from.y + up * up / (2f * g) - top) / g);
+                var s = FloorSolid; float top = s != null ? s.Top : FloorY, up = 6f, fly = up / g + Mathf.Sqrt(2f * Mathf.Max(0.1f, from.y + up * up / (2f * g) - top) / g);
                 var p = Projectile.Lob(from, new Vector2((x - from.x) / fly, up), g, data.attack, this); p.Dress(Content.Spr("amber_drop"), 1.1f, at => { Patch.Put(Patch.Kind.Honey, new Vector2(at.x, top), 2f, 7f); Sfx.I?.Play("slime_land", 0.5f, 1.4f, x: at.x); }); p.Mark(new Vector2(x, top));
             }
             Sfx.I?.Play("web_spit", 1f, 0.7f, x: body.pos.x); ClearMarks(); Open(data.id + "_spent", 1f);

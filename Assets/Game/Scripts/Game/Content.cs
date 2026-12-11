@@ -71,6 +71,9 @@ namespace Kitchen
             return I._sprites.TryGetValue(name, out var r) ? r : name.StartsWith("goods_trophy_") ? Spr(name.Substring(6)) : null;
         }
 
+        /// <summary>The picture with a margin for an outline, where it has one.</summary>
+        public static Sprite Rim(string name) { var s = Spr(name + "_rim"); return s ? s : Spr(name); }
+
         public static Texture2D Tex(string name)
         {
             if (!I) return null;

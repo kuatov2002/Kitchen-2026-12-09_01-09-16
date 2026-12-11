@@ -20,7 +20,7 @@ MonoBehaviour:
   punishWindow: 1
   warnSfx: warn_drip
   blockable: 1
-  damage: 13
+  damage: 17
   hitstopFrames: 6
   knockDistance: 0.4
   knockTime: 0.2

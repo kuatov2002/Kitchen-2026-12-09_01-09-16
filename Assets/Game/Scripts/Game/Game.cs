@@ -74,7 +74,7 @@ namespace Kitchen
 
         public void Continue()
         {
-            Meta = SaveSystem.LoadMeta() ?? Fresh();
+            Meta = SaveSystem.LoadMeta() is { } old ? Guests.CatchUp(old) : Fresh();
             var run = SaveSystem.LoadRun();
             Modal.CloseAll();
             if (run != null && run.hp > 0f) { Run = run; StartCoroutine(Go(() => EnterPlace(false))); }
@@ -365,7 +365,7 @@ namespace Kitchen
         {
             var u = Content.Utensil(g.gadget);
             s.icon = "gadget_" + g.gadget; s.head = u.Name; s.text = u.Desc;
-            for (int i = 0; i < 2; i++) { int slot = i; s.answers.Add((Loc.T("ask.instead", Utensils.In(i).Name), () => g.Take(slot))); }
+            for (int i = 0; i < 2; i++) { int slot = i; s.answers.Add((Loc.T("ask.instead", Utensils.In(i).Name), () => { Meta.SetFlag("gadget:" + g.gadget); g.Take(slot); })); }
             s.answers.Add((Loc.T("ask.leave"), null)); s.safe = 2;
         });
 

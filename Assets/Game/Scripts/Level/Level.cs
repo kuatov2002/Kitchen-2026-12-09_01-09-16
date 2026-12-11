@@ -189,6 +189,12 @@ namespace Kitchen
                         var rows = r.node.template.Ladder(d.at); var back = to.doors.Find(x => x.to == r.node); if (rows.Count == 0 || back.to == null) continue;
                         float x = r.node.pos.x + d.at, low = r.node.pos.y + rows[^1] + 0.95f, top = Through(to, back.door).yMax;
                         var foot = Arena.I.SurfaceBelow(x + 1.5f, low - 0.1f); float y = foot != null ? foot.Top : low;
+                        // standing on a board, it goes on down while something is near below: nobody has to look for the way round to its foot
+                        for (; foot != null && foot.oneWay; y = foot.Top)
+                        {
+                            foot = Arena.I.SurfaceBelow(x + 1.5f, y - 0.1f);
+                            if (foot == null || foot.homeOnly || y - foot.Top > 5.1f || Cell(Mathf.FloorToInt(x + 1.5f), Mathf.RoundToInt(foot.Top)) is not ('.' or '-')) break;
+                        }
                         _shafts.Add(new Rect(x, y, 3f, top - y));
                         // one piece of ladder from each foothold to the next, so its rungs always meet the boards
                         var steps = Arena.I.solids.Where(s => s.oneWay && !s.homeOnly && s.rect.xMin < x + 1.5f && s.rect.xMax > x + 1.5f && s.Top > y + 0.1f && s.Top < top - 0.1f).Select(s => s.Top).Append(top).OrderBy(v => v).ToList();

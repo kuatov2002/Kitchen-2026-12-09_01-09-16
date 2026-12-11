@@ -188,7 +188,7 @@ namespace Kitchen
         static int _endRoll = -1, _rollId = -1; static readonly HashSet<Enemy> _rolled = new();
 
         // ------------------------------------------------------------------ Snack, gadgets
-        public static float SnackBonus() => (Has("kombucha") ? A("kombucha") : 0f) + (Has("donut") ? A("donut") : 0f) + (Has("sushi") ? A("sushi") : 0f) + (Has("ice_cream") ? A("ice_cream") : 0f) + (Game.Meta != null ? 10f * Game.Meta.Upgrade("tusk") : 0f);
+        public static float SnackBonus() => (Has("kombucha") ? A("kombucha") : 0f) + (Has("donut") ? A("donut") : 0f) + (Has("sushi") ? A("sushi") : 0f) + (Has("ice_cream") ? A("ice_cream") : 0f) + (Game.Meta != null ? 10f * Game.Meta.Upgrade("tusk") : 0f) + (Game.Meta != null ? 8f * Game.Meta.Upgrade("beet_jam") : 0f);
         public static void Snack(Player p)
         {
             if (Has("kombucha")) { Patch.Put(Patch.Kind.Ferment, Feet(p), 4.2f, 1.6f, 1f); Proc("kombucha"); }

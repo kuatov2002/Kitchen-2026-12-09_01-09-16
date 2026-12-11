@@ -1,31 +1,31 @@
-# name;group;w;h;ppu;pivot;border;description (w, h - world units, for ui - hundreds of pixels; pivot: b bottom centre, c centre; border: nine-slice px l,b,r,t)
+# name;group;w;h;ppu;pivot;border;description (w, h - world units, for ui - hundreds of pixels; pivot: b bottom centre, c centre, + also a copy with a margin for an outline; border: nine-slice px l,b,r,t)
 jam_jar0;cellar;0.7;0.95;200;b;;a glass jar of dark plum jam with a cloth lid tied by a string, glossy
 jam_jar1;cellar;0.7;0.95;200;b;;a glass jar of orange apricot jam with a cloth lid tied by a string, glossy
 jam_jar2;cellar;0.65;0.8;200;b;;a small squat glass jar of red cherry jam with a checkered cloth lid, glossy
-bundle;common;1.0;0.9;200;b;;a plump cloth bundle tied with a knot, food provisions peeking out (bread, cheese), warm golden
+bundle;common;1.0;0.9;200;b+;;a plump cloth bundle tied with a knot, food provisions peeking out (bread, cheese), warm golden
 cracked_wall;common;2;3;200;b;;a patch of old olive-grey masonry wall covered with big dark cracks, a few stones loose, rectangle filling the whole image edge to edge
 cracked_floor;common;3;2;200;b;;a patch of old olive-grey masonry covered with big dark cracks, loose stones, rectangle filling the whole image edge to edge
-pie_hot;common;1.3;0.95;200;b;;a round hot pie with golden lattice crust in a tin on a small wall shelf, glowing warm
+pie_hot;common;1.3;0.95;200;b+;;a round hot pie with golden lattice crust in a tin on a small wall shelf, glowing warm
 pie_cold;common;1.3;0.95;200;b;;the same round pie gone cold and grey-blue, sunken crust, in a tin on a small wall shelf
 spikes;common;1;0.6;200;b;;three rusty roasting skewers and forks sticking straight up from the ground, dull iron, no pink
-campfire_logs;common;1.5;0.6;200;b;;a ring of grey stones with charred crossed logs, no flames
-chest;common;1.3;1.0;200;b;;a sturdy wooden pantry chest with brass corners, closed
+campfire_logs;common;1.5;0.6;200;b+;;a ring of grey stones with charred crossed logs, no flames
+chest;common;1.3;1.0;200;b+;;a sturdy wooden pantry chest with brass corners, closed
 chest_open;common;1.3;1.2;200;b;;the same wooden pantry chest with brass corners, lid open, empty inside
-chest_gold;common;1.4;1.05;200;b;;an ornate golden serving cloche chest, royal pantry chest with gold trim, closed
+chest_gold;common;1.4;1.05;200;b+;;an ornate golden serving cloche chest, royal pantry chest with gold trim, closed
 chest_gold_open;common;1.4;1.3;200;b;;the same ornate golden royal pantry chest, lid open, empty inside
-chest_spoiled;common;1.4;1.05;200;b;;a spoiled pantry chest: greenish mouldy wood, flies, bulging lid, looks nauseous
+chest_spoiled;common;1.4;1.05;200;b+;;a spoiled pantry chest: greenish mouldy wood, flies, bulging lid, looks nauseous
 chest_spoiled_open;common;1.4;1.3;200;b;;the same spoiled mouldy green pantry chest, lid open
 crate;common;1.1;0.95;200;b;;a simple wooden crate turned upside down used as a stand
-gadget_mousetrap;gadget;1.1;0.5;200;b;;a big wooden mousetrap with a piece of yellow cheese, armed, side view
-gadget_mousetrap_shut;gadget;1.1;0.6;200;b;;the same wooden mousetrap snapped shut, side view
-gadget_pressure_cooker;gadget;0.95;0.85;200;b;;a steel pressure cooker with red handles and a whistle valve on the lid
-gadget_toaster;gadget;1.0;0.85;200;b;;a cute copper toaster on short legs aiming like a small turret, two slots
-toast;gadget;0.5;0.5;200;c;;a slice of golden toast
-merchant;common;1.7;1.9;200;b;;a spice merchant: a plump hedgehog standing upright in a striped robe and turban-like scarf with a huge rack of spice jars and peppers on the back, friendly sly smile, facing left
-vip_board;common;1.1;1.6;200;b;;a small wooden notice board on a post with a pinned parchment showing a drawn cloche and a star, no text
+gadget_mousetrap;gadget;1.1;0.5;200;b+;;a big wooden mousetrap with a piece of yellow cheese, armed, side view
+gadget_mousetrap_shut;gadget;1.1;0.6;200;b+;;the same wooden mousetrap snapped shut, side view
+gadget_pressure_cooker;gadget;0.95;0.85;200;b+;;a steel pressure cooker with red handles and a whistle valve on the lid
+gadget_toaster;gadget;1.0;0.85;200;b+;;a cute copper toaster on short legs aiming like a small turret, two slots
+toast;gadget;0.5;0.5;200;c+;;a slice of golden toast
+merchant;common;1.7;1.9;200;b+;;a spice merchant: a plump hedgehog standing upright in a striped robe and turban-like scarf with a huge rack of spice jars and peppers on the back, friendly sly smile, facing left
+vip_board;common;1.1;1.6;200;b+;;a small wooden notice board on a post with a pinned parchment showing a drawn cloche and a star, no text
 vip_board_empty;common;1.1;1.6;200;b;;the same small wooden notice board on a post, empty, just a pin
 vip_mark;common;0.6;0.6;200;c;;a round red wax seal with a fork and spoon
-exit_arch;common;2.6;3.4;200;b;;a stone archway with mossy stones, pitch dark passage inside with stairs going on, warm rim light
+exit_arch;common;2.6;3.4;200;b+;;a stone archway with mossy stones, pitch dark passage inside with stairs going on, warm rim light
 sign_home;common;2.0;1.1;200;c;;a hanging wooden sign with a painted cosy tavern house and a steaming pot, no text
 sign_bakery;common;2.0;1.1;200;c;;a hanging wooden sign with a painted fiery hen silhouette, an egg and a red pepper, no text
 gate;common;0.75;3;200;c;;a vertical portcullis made of iron bars shaped like forks in a wooden frame, tall and narrow
@@ -93,16 +93,16 @@ dish_kvass;dish;3;3;100;c;;a big foamy mug of dark bread kvass with a rye crust,
 dish_pickled_utensil;dish;3;3;100;c;;a jar of pickles with a whisk and a fork pickled inside, dill and bubbles
 dish_kombucha;dish;3;3;100;c;;a round glass jar of amber kombucha with the tea mushroom floating on top, bubbles, mint
 backpack;common;0.8;0.95;200;c;;a cook's travel backpack: cloth sack stuffed with food, a rolled blanket on top, strap, side view
-guest_mimic;tavern;1.7;1.6;200;b;;the Mimic chest guest from the reference: a wooden chest monster sitting on a stool, tongue out, small eyes on the lid, napkin tied around, greedy smile, facing right
+guest_mimic;tavern;1.7;1.6;200;b+;;the Mimic chest guest from the reference: a wooden chest monster sitting on a stool, tongue out, small eyes on the lid, napkin tied around, greedy smile, facing right
 portrait_mimic;portrait;4;4;100;c;;bust portrait of the Mimic chest guest from the reference, tongue out, greedy friendly grin, transparent background
 bubble_new;common;0.6;0.55;200;c;;a small empty cream speech bubble with dark brown outline and three small dots drawn as crumbs
-hatch;tavern;2.2;1.0;200;b;;a wooden cellar hatch in the floor with a railing and steps going down, open, dark inside, side view
-stove;tavern;2.2;2.1;200;b;;a brick kitchen stove with a big steaming copper pot and a ladle, warm fire inside
-storeroom;tavern;2.4;2.5;200;b;;a tall pantry shelf with sacks, jars, hanging sausages and a ledger, warm
-recipe_book;tavern;1.2;1.7;200;b;;a thick open recipe book on a carved wooden lectern, a ribbon, no readable text
-larder;common;1.3;1.0;200;b;;a big wicker picnic hamper with an open lid full of sandwiches, checkered napkin
+hatch;tavern;2.2;1.0;200;b+;;a wooden cellar hatch in the floor with a railing and steps going down, open, dark inside, side view
+stove;tavern;2.2;2.1;200;b+;;a brick kitchen stove with a big steaming copper pot and a ladle, warm fire inside
+storeroom;tavern;2.4;2.5;200;b+;;a tall pantry shelf with sacks, jars, hanging sausages and a ledger, warm
+recipe_book;tavern;1.2;1.7;200;b+;;a thick open recipe book on a carved wooden lectern, a ribbon, no readable text
+larder;common;1.3;1.0;200;b+;;a big wicker picnic hamper with an open lid full of sandwiches, checkered napkin
 larder_empty;common;1.3;1.0;200;b;;the same big wicker picnic hamper, empty
-lift;common;2.0;2.8;200;b;;a wooden dumbwaiter kitchen lift in a stone frame, ropes and a pulley, open little cabin
+lift;common;2.0;2.8;200;b+;;a wooden dumbwaiter kitchen lift in a stone frame, ropes and a pulley, open little cabin
 tavern_shelf;tavern;4;0.5;200;c;120,0,120,0;a horizontal thick warm wooden gallery beam with carved ends, seen strictly from the side
 tavern_post;tavern;0.4;2;200;c;;a vertical warm wooden post with grain, tileable vertically
 tavern_room;tavern_bg;34;9;56;b;;the inside of a cosy old tavern in strict side view: dark wooden beams, stone fireplace with fire at the left, two arched night windows, shelves with bottles, hanging lanterns and copper pans, banner with a steaming pot, empty of people, calm middle so characters read in front
@@ -127,8 +127,8 @@ conveyor;bakery;4;0.7;200;c;129,0,118,0;a horizontal conveyor belt seen strictly
 dough_lump;bakery;0.9;0.6;200;b;;a soft round lump of raw dough dusted with flour
 flour_sack;bakery;0.95;1.15;200;b;;a plump sack of flour tied with a string, a little flour leaking, a wheat ear printed on it, no text
 oven;bakery;2.6;2.9;200;b;;a brick bread oven seen strictly from the side, its round iron-rimmed mouth opens to the RIGHT at knee height, the mouth is dark and unlit, a small chimney, ochre bricks
-alarm_bell;bakery;0.9;1.0;200;c;;a round brass fire alarm bell with a little hammer on a wooden wall plate, no text
-cart;bakery;2.0;1.7;200;b;;a heavy iron baker's cart with trays of round loaves on three shelves, small wheels, seen strictly from the side
+alarm_bell;bakery;0.9;1.0;200;c+;;a round brass fire alarm bell with a little hammer on a wooden wall plate, no text
+cart;bakery;2.0;1.7;200;b+;;a heavy iron baker's cart with trays of round loaves on three shelves, small wheels, seen strictly from the side
 cart_burnt;bakery;2.0;1.2;200;b;;the same baker's cart burnt black and collapsed, smoking slightly
 bakery_bg_ovens;bakery_bg;6;4.6;100;b;;a row of three old brick ovens with closed doors, background object, flat dark desaturated warm brown, no outline
 bakery_bg_racks;bakery_bg;4.2;4.4;100;b;;a tall cooling rack with loaves and baguettes, background object, flat dark desaturated, no outline
@@ -140,8 +140,8 @@ bakery_hang_chains;bakery_bg;2.2;2.4;100;t;;loops of chain and a pulley hanging 
 goods_fire_egg;common;0.7;0.8;200;c;;a precious egg with a glowing orange cracked shell pattern, golden glow, delicacy
 goods_salamander_pepper;common;0.85;0.7;200;c;;a precious curly dark orange pepper with a tiny lizard-tail tip, golden glow, delicacy
 trophy_basilisk;common;0.9;0.9;200;c;;a big golden-brown lizard scale with a brick pattern and a warm glow, a trophy
-fire_egg;common;0.45;0.5;200;c;;a small hot orange egg with a dark outline
-fire_gob;common;0.6;0.6;200;c;;a round lump of cartoon fire, orange outside and yellow inside, dark red outline
+fire_egg;common;0.45;0.5;200;c+;;a small hot orange egg with a dark outline
+fire_gob;common;0.6;0.6;200;c+;;a round lump of cartoon fire, orange outside and yellow inside, dark red outline
 puddle_dough;common;2.6;0.28;200;b;;a flat wide puddle of raw cream-coloured dough seen from the side, very low
 dish_kharcho;dish;3;3;100;c;;a deep clay bowl of thick red kharcho soup with rice, walnuts and herbs, hot steam
 dish_mustard;dish;3;3;100;c;;an open pot of strong yellow mustard with a wooden spoon, tiny flames at its rim
@@ -155,17 +155,17 @@ dish_donut;dish;3;3;100;c;;a plump glazed donut with honey-yellow icing and nuts
 dish_meringue;dish;3;3;100;c;;a pile of crisp cream meringue kisses on a small plate
 dish_caramel_kvass;dish;3;3;100;c;;a foamy mug of dark kvass wrapped in threads of golden caramel, bubbles
 dish_kimchi_bomb;dish;3;3;100;c;;a round clay pot of kimchi shaped like a cartoon bomb with a burning fuse, cabbage leaves sticking out
-gadget_flour_bag;gadget;0.8;0.8;200;b;;a small paper bag of flour folded at the top, a puff of flour above, no text
-gadget_gong;gadget;1.0;1.1;200;b;;a big copper cooking pot hanging upside down in a small frame with a ladle beside it like a gong
-gadget_whisk;gadget;1.0;0.4;200;c;;a steel whisk with a wooden handle lying horizontally
-guest_skeleton;tavern;1.2;2.1;200;b;;the Skeleton sharpener guest from the reference: a cheerful cartoon skeleton in a leather apron standing upright with a whetstone, broad friendly smile, facing right
-guest_goblin;tavern;1.1;1.6;200;b;;the Goblin firefighter guest from the reference: a nervous small green goblin in a brass fire helmet and a canvas coat standing upright, wide eyes, holding a bucket, facing right
+gadget_flour_bag;gadget;0.8;0.8;200;b+;;a small paper bag of flour folded at the top, a puff of flour above, no text
+gadget_gong;gadget;1.0;1.1;200;b+;;a big copper cooking pot hanging upside down in a small frame with a ladle beside it like a gong
+gadget_whisk;gadget;1.0;0.4;200;c+;;a steel whisk with a wooden handle lying horizontally
+guest_skeleton;tavern;1.2;2.1;200;b+;;the Skeleton sharpener guest from the reference: a cheerful cartoon skeleton in a leather apron standing upright with a whetstone, broad friendly smile, facing right
+guest_goblin;tavern;1.1;1.6;200;b+;;the Goblin firefighter guest from the reference: a nervous small green goblin in a brass fire helmet and a canvas coat standing upright, wide eyes, holding a bucket, facing right
 portrait_skeleton;portrait;4;4;100;c;;bust portrait of the Skeleton sharpener guest from the reference, cheerful broad smile, whetstone in hand, transparent background
 portrait_goblin;portrait;4;4;100;c;;bust portrait of the Goblin firefighter guest from the reference, brass helmet, nervous wide eyes, transparent background
-weapon_rack;tavern;2.2;2.2;200;b;;a wooden wall rack for kitchen weapons with six empty pegs and a shelf below, warm wood, no weapons on it
+weapon_rack;tavern;2.2;2.2;200;b+;;a wooden wall rack for kitchen weapons with six empty pegs and a shelf below, warm wood, no weapons on it
 weapon_pan;tavern;0.9;0.5;200;c;;a cast-iron frying pan with a long handle lying horizontally, handle to the left
 weapon_cleaver;tavern;0.9;0.5;200;c;;a big kitchen cleaver with a wooden handle lying horizontally, handle to the left, dull steel
-dummy;tavern;0.9;1.7;200;b;;a training dummy made of a flour sack on a wooden post with a cooking pot as a head
+dummy;tavern;0.9;1.7;200;b+;;a training dummy made of a flour sack on a wooden post with a cooking pot as a head
 sign_boss;common;2.0;1.1;200;c;;a hanging wooden sign with a painted oven with two golden lizard eyes looking out, no text
 sign_cellar;common;2.0;1.1;200;c;;a hanging wooden sign with a painted mushroom, a round slime silhouette and a truffle, no text
 hud_boss;ui;7;0.6;100;c;;a long flat wooden board frame for a boss health bar, carved ends with little forks, the middle is an empty dark groove
@@ -194,10 +194,10 @@ pantry_post;pantry;0.36;2;200;c;;a straight vertical frosted dull violet-brown w
 pantry_cracked_wall;pantry;2;3;200;b;;a tall rectangular patch of grey-lilac frozen masonry (#7f7da2, #6f6d92, #65648a), the sto
 pantry_cracked_floor;pantry;3;2;200;b;;a wide rectangular patch of grey-lilac frozen masonry (#7f7da2, #6f6d92, #65648a), the sto
 rotten_board;mine;3;0.45;200;c;;a short thick plank of rotten grey-brown wood with one big crack in the middle and splintered ends, seen strictly from the side
-mine_cart;mine;1.9;1.3;200;b;;an old iron mine cart on four small wheels standing on a short piece of rail, filled with grey-blue stones, rusty, strictly from the side
+mine_cart;mine;1.9;1.3;200;b+;;an old iron mine cart on four small wheels standing on a short piece of rail, filled with grey-blue stones, rusty, strictly from the side
 ore_barrel;mine;0.95;1.15;200;b;;a stout wet wooden barrel with iron hoops, filled with dull ore
 angler_lure;mine;0.55;0.6;200;c;;a small round golden glowing bulb on a thin bent dark stalk, it looks like a golden onion-shaped food portion
-bog_bubble;mine;1.0;1.0;200;c;;a big round swamp bubble, pale blue-green, half transparent look in flat tones, one white curved highlight, a thin dark teal outline
+bog_bubble;mine;1.0;1.0;200;c+;;a big round swamp bubble, pale blue-green, half transparent look in flat tones, one white curved highlight, a thin dark teal outline
 water_body;mine;2;2;100;c;;a perfectly flat plain square of one single deep teal water colour #2f6f86 filling the canvas edge to edge, nothing else
 water_top;mine;4;0.34;200;c;;a long horizontal strip: the calm surface line of water seen strictly from the side, two flat tones, pale aqua (#a6dde3) wavy upper edge over teal (#3f8ba0), waves low and even, seamless from left to right
 goods_lantern_caviar;common;0.8;0.7;200;c;;a small open tin of precious glowing golden caviar, golden glow rim, delicacy
@@ -205,11 +205,11 @@ goods_crayfish_necks;common;0.85;0.7;200;c;;three plump orange-brown crayfish ta
 trophy_crab;common;0.9;0.8;200;c;;a big old brass foreman's whistle on a worn leather cord, a trophy
 ice_top;pantry;4;0.42;200;c;;a long horizontal slab of clear pale blue ice lying on a floor, seen strictly from the side: one straight level upper edge with a white rim, two long flat highlights, a slightly uneven lower edge with short drips, seamless from left to right
 freezer;pantry;2.6;2.9;200;b;;an old iron freezer oven seen strictly from the side, a round frost-rimmed mouth opens to the RIGHT at knee height, the mouth is dark, riveted grey-blue iron body, a small pressure gauge, a cap of frost on top
-icicle;pantry;0.75;1.5;200;t;;one big sharp icicle hanging from a small frozen patch at the top, pale blue with a white highlight
-icicle_small;pantry;0.4;0.8;200;c;;one small sharp icicle pointing down, pale blue
+icicle;pantry;0.75;1.5;200;t+;;one big sharp icicle hanging from a small frozen patch at the top, pale blue with a white highlight
+icicle_small;pantry;0.4;0.8;200;c+;;one small sharp icicle pointing down, pale blue
 icicle_stuck;pantry;0.95;1.6;200;b;;a big icicle stuck in the floor with its point down, broken wide top up, a small heap of ice crumbs at its foot
 snowdrift;pantry;1.3;0.8;200;b;;a soft low heap of snow, white with pale blue shadow, rounded top
-snowball;pantry;0.6;0.6;200;c;;a round snowball, white with pale blue shadow, slightly lumpy
+snowball;pantry;0.6;0.6;200;c+;;a round snowball, white with pale blue shadow, slightly lumpy
 puddle_ice;pantry;2.4;0.2;200;b;;a flat wide thin crust of pale blue ice seen strictly from the side, very low, white rim
 goods_ice_shrimp;common;0.8;0.75;200;c;;a precious pale blue shrimp frozen in a small clear cube of ice, golden glow rim, delicacy
 goods_eternal_salt;common;0.75;0.8;200;c;;a small open sack with big sparkling white salt crystals, golden glow rim, delicacy
@@ -256,27 +256,27 @@ dish_stroganina;dish;3;3;100;c;;thin curled shavings of frozen fish on a frosted
 dish_sundae;dish;3;3;100;c;;a tall glass of sundae with cream ice, cherry-brown jam and whipped cream
 dish_dragon_chili;dish;3;3;100;c;;a black bowl of dark red chili shaped like a dragon's open mouth breathing a small flame
 dish_king_barrel;dish;3;3;100;c;;a big royal oak barrel of sauerkraut with a small golden crown on the lid and foam bubbling out
-gadget_mixer;gadget;1.0;1.1;200;b;;a steel hand mixer standing upright on its two beaters, red-brown handle
-gadget_freezer_box;gadget;1.1;0.9;200;b;;a small frosted portable ice box with a handle, lid slightly open
-gadget_skewers;gadget;1.6;1.0;200;b;;a low palisade of five sharp steel skewers stuck in the ground, points up
-gadget_mustard_jar;gadget;0.7;0.85;200;b;;a small round glass jar of yellow mustard with a burning fuse in the lid
-gadget_kitchen_timer;gadget;0.8;0.85;200;b;;a round brass kitchen timer with a winding key, dial without numbers
-gadget_grater;gadget;0.75;1.2;200;b;;a tall steel box grater with a handle, strictly from the side
+gadget_mixer;gadget;1.0;1.1;200;b+;;a steel hand mixer standing upright on its two beaters, red-brown handle
+gadget_freezer_box;gadget;1.1;0.9;200;b+;;a small frosted portable ice box with a handle, lid slightly open
+gadget_skewers;gadget;1.6;1.0;200;b+;;a low palisade of five sharp steel skewers stuck in the ground, points up
+gadget_mustard_jar;gadget;0.7;0.85;200;b+;;a small round glass jar of yellow mustard with a burning fuse in the lid
+gadget_kitchen_timer;gadget;0.8;0.85;200;b+;;a round brass kitchen timer with a winding key, dial without numbers
+gadget_grater;gadget;0.75;1.2;200;b+;;a tall steel box grater with a handle, strictly from the side
 weapon_siphon;common;0.9;0.5;200;c;;a steel soda siphon bottle with a trigger nozzle lying horizontally, nozzle to the right
 weapon_rolling_pin;common;1.0;0.35;200;c;;a thick wooden rolling pin with two handles lying horizontally
 rolling_pin;common;1.3;0.45;200;c;;a thick heavy wooden rolling pin with two handles lying horizontally, strictly from the side
 cap;common;0.35;0.35;200;c;;one crimped metal bottle cap seen from the side, steel grey with a cream rim
 cap_big;common;0.6;0.5;200;c;;one big cork stopper with a wire cage, from the side
-star_board;tavern;1.8;2.2;200;b;;a wooden notice board on two legs with a dark slate and five empty round hooks, a chef's hat carved on top, no text
+star_board;tavern;1.8;2.2;200;b+;;a wooden notice board on two legs with a dark slate and five empty round hooks, a chef's hat carved on top, no text
 star_plain;common;0.6;0.6;200;c;;one five-pointed star plate of plain cream enamel with a brown outline
 star_gold;common;0.6;0.6;200;c;;one five-pointed star plate of polished gold with a brown outline
 key_mitts;common;1.0;0.9;200;c;;a pair of thick quilted fireproof oven mitts, burnt orange with a brass badge
-lift_stop;common;1.6;2.4;200;b;;a small wooden dumbwaiter lift booth with a rope, a bell and a courier's green flag, open cabin
-guest_frog;tavern;1.2;1.7;200;b;;the Frog courier guest in full figure
+lift_stop;common;1.6;2.4;200;b+;;a small wooden dumbwaiter lift booth with a rope, a bell and a courier's green flag, open cabin
+guest_frog;tavern;1.2;1.7;200;b+;;the Frog courier guest in full figure
 portrait_frog;portrait;4;4;100;c;;bust portrait of the Frog courier guest
-guest_troll;tavern;1.9;2.4;200;b;;the Troll critic guest in full figure
+guest_troll;tavern;1.9;2.4;200;b+;;the Troll critic guest in full figure
 portrait_troll;portrait;4;4;100;c;;bust portrait of the Troll critic guest
-guest_ghost;tavern;1.3;1.9;200;b;;the Ghost librarian guest in full figure
+guest_ghost;tavern;1.3;1.9;200;b+;;the Ghost librarian guest in full figure
 portrait_ghost;portrait;4;4;100;c;;bust portrait of the Ghost librarian guest
 sign_mine;common;2.0;1.1;200;c;;a hanging wooden sign with a painted blue fish, a lantern and a crayfish claw, no text
 sign_pantry;common;2.0;1.1;200;c;;a hanging wooden sign with a painted snowflake, a frozen ham and a mammoth silhouette, no text
@@ -324,14 +324,14 @@ king_bg_portrait;king_bg;3.4;4;100;b;;a big framed portrait of a round king with
 king_hang_pans;king_bg;3;2.2;100;t;;a steel rail with big pans, ladles and skimmers on hooks, seen flat from the front, flat d
 king_hang_lamps;king_bg;2.4;2.2;100;t;;two plain enamel kitchen lamps on long cords, switched off, seen flat from the front, flat
 garden_vine;garden;4;0.5;200;c;129,0,118,0;a long horizontal platform of three thick braided green vines tied together, small leaves 
-garden_bud;garden;1.7;1.1;200;b;;a fat round closed white flower bud sitting on a short thick green stem with two broad lea
+garden_bud;garden;1.7;1.1;200;b+;;a fat round closed white flower bud sitting on a short thick green stem with two broad lea
 seed_pot;garden;0.9;1.0;200;b;;a clay flower pot with a small green sprout with two leaves, seen strictly from the side, 
-dew_drop;garden;0.8;1.6;200;t;;a thin green stalk hanging straight down from the upper edge, at its end one big glossy dr
+dew_drop;garden;0.8;1.6;200;t+;;a thin green stalk hanging straight down from the upper edge, at its end one big glossy dr
 bog_top;garden;4;0.35;200;c;;the upper edge of a thick dark green bog: one nearly level line with flat duckweed leaves 
 bog_body;garden;4;2;200;c;;a flat even patch of dark green mire (#2f3d22) with a few slightly lighter lazy swirls, se
 puddle_web;garden;2.4;0.3;200;b;;a flat low net of white sticky spider web lying on the floor, seen strictly from the side,
-web_ball;garden;0.6;0.6;200;c;;a round ball of white spider thread, a few loose ends
-amber_drop;garden;0.6;0.7;200;c;;one glossy round drop of sticky amber dew, thick dark brown outline
+web_ball;garden;0.6;0.6;200;c+;;a round ball of white spider thread, a few loose ends
+amber_drop;garden;0.6;0.7;200;c+;;one glossy round drop of sticky amber dew, thick dark brown outline
 boss_vine;garden;4;0.9;200;c;129,0,118,0;a thick horizontal green vine with short blunt thorns and amber drops on it, seamless from
 goods_pepper_honey;common;0.8;0.8;200;c;;a small glass jar of golden honey with one small green chilli pepper inside
 goods_sundew_nectar;common;0.8;0.8;200;c;;a small round flask of amber nectar closed with a green leaf
@@ -379,32 +379,32 @@ dish_frozen_kefir;dish;3;3;100;c;;a frosted glass of frozen kefir with mint and 
 dish_leviathan;dish;3;3;100;c;;a huge steaming tureen of sea soup with a big tentacle and a fish tail sticking out, royal
 dish_jubilee_cake;dish;3;3;100;c;;a tall three-tier cream cake with golden icing and one burnt black side, royal, appetizing
 dish_permafrost;dish;3;3;100;c;;a whole roasted ham sealed inside a clear block of ice on a silver dish, royal, appetizing
-gadget_jam_bomb;gadget;0.8;1.0;200;b;;a round glass jar of dark plum jam with a short burning wick stuck in its cloth lid, stric
-gadget_popcorn;gadget;1.1;1.1;200;b;;a steel popcorn pan with a lid lifted by popcorn on a tiny burner, strictly from the side
-gadget_dough_ball;gadget;1.0;1.0;200;b;;a big round ball of raw dough dusted with flour, two raisins in it, strictly from the side
-gadget_cheese;gadget;1.0;0.8;200;b;;a thick wedge of yellow holey cheese, strictly from the side
-gadget_fan;gadget;1.0;1.2;200;b;;an old steel kitchen fan on a round foot, its face turned to the right, strictly from the 
-gadget_tureen;gadget;1.2;1.0;200;b;;a white enamel soup tureen with a blue rim, its lid ajar, strictly from the side
-gadget_meat_grinder;gadget;1.0;1.2;200;b;;a cast-iron hand meat grinder clamped to a small board, the mouth to the right, a wooden h
-gadget_tray_wall;gadget;0.5;1.9;200;b;;a tall polished steel serving tray standing upright on its narrow side on two short feet, 
+gadget_jam_bomb;gadget;0.8;1.0;200;b+;;a round glass jar of dark plum jam with a short burning wick stuck in its cloth lid, stric
+gadget_popcorn;gadget;1.1;1.1;200;b+;;a steel popcorn pan with a lid lifted by popcorn on a tiny burner, strictly from the side
+gadget_dough_ball;gadget;1.0;1.0;200;b+;;a big round ball of raw dough dusted with flour, two raisins in it, strictly from the side
+gadget_cheese;gadget;1.0;0.8;200;b+;;a thick wedge of yellow holey cheese, strictly from the side
+gadget_fan;gadget;1.0;1.2;200;b+;;an old steel kitchen fan on a round foot, its face turned to the right, strictly from the 
+gadget_tureen;gadget;1.2;1.0;200;b+;;a white enamel soup tureen with a blue rim, its lid ajar, strictly from the side
+gadget_meat_grinder;gadget;1.0;1.2;200;b+;;a cast-iron hand meat grinder clamped to a small board, the mouth to the right, a wooden h
+gadget_tray_wall;gadget;0.5;1.9;200;b+;;a tall polished steel serving tray standing upright on its narrow side on two short feet, 
 popcorn_grain;common;0.35;0.35;200;c;;one fluffy cream-yellow popcorn flake
-thorn;common;0.3;0.6;200;c;;one sharp brown-green plant thorn pointing up
+thorn;common;0.3;0.6;200;c+;;one sharp brown-green plant thorn pointing up
 weapon_pepper_mill;common;0.9;0.45;200;c;;a big turned dark wood pepper mill with a brass crank top lying horizontally, its mouth to
 weapon_pizza_peel;common;1.2;0.45;200;c;;a long wooden pizza peel with a flat round-cornered blade lying horizontally, the blade to
 key_plunger;common;1.0;0.9;200;c;;a rubber sink plunger with a coil of thin rope tied to its wooden handle
 key_opener;common;0.9;0.7;200;c;;an old steel can opener with a wooden handle and a sharp curved tooth
 key_fridge;common;0.7;0.9;200;c;;a heavy cold-blue iron key with a snowflake-shaped head and a fur tag
-plunger_tile;common;1.0;1.0;200;c;;one clean white enamel wall tile with a brass ring in the middle, seen exactly from the fr
-can_door;common;2.0;3.0;200;b;;a tall oval tin lid of a giant can set into a wall instead of a door, with concentric ridg
+plunger_tile;common;1.0;1.0;200;c+;;one clean white enamel wall tile with a brass ring in the middle, seen exactly from the fr
+can_door;common;2.0;3.0;200;b+;;a tall oval tin lid of a giant can set into a wall instead of a door, with concentric ridg
 can_door_open;common;2.0;3.0;200;b;;the same tall oval opening of a giant can with a ragged cut tin edge all around, dark insi
-fridge_door;common;2.0;3.0;200;b;;a tall white enamel refrigerator door with a big steel lever handle and a rim of frost, se
-guest_fisherman;tavern;1.5;2.0;200;b;;the Water fisherman guest in full figure, a gloomy water spirit fisherman standing upright
+fridge_door;common;2.0;3.0;200;b+;;a tall white enamel refrigerator door with a big steel lever handle and a rim of frost, se
+guest_fisherman;tavern;1.5;2.0;200;b+;;the Water fisherman guest in full figure, a gloomy water spirit fisherman standing upright
 portrait_fisherman;portrait;4;4;100;c;;a bust portrait of the Water fisherman guest, large, turned to the right, gloomy frown und
-guest_vampire;tavern;1.2;2.2;200;b;;the Vegetarian vampire guest in full figure, a prim pale old-fashioned vampire standing up
+guest_vampire;tavern;1.2;2.2;200;b+;;the Vegetarian vampire guest in full figure, a prim pale old-fashioned vampire standing up
 portrait_vampire;portrait;4;4;100;c;;a bust portrait of the Vegetarian vampire guest, large, turned to the right, prim raised e
-guest_yeti;tavern;2.2;2.6;200;b;;the Yeti ice-cream maker guest in full figure, a huge shy white furry yeti standing uprigh
+guest_yeti;tavern;2.2;2.6;200;b+;;the Yeti ice-cream maker guest in full figure, a huge shy white furry yeti standing uprigh
 portrait_yeti;portrait;4;4;100;c;;a bust portrait of the Yeti ice-cream maker guest, large, turned to the right, shy smile h
-guest_king;tavern;1.6;1.9;200;b;;a guest of the tavern in full figure: a short round elderly man with a big soft nose, a wi
+guest_king;tavern;1.6;1.9;200;b+;;a guest of the tavern in full figure: a short round elderly man with a big soft nose, a wi
 portrait_king;portrait;4;4;100;c;;a bust portrait of a guest of the tavern, large, turned to the right: a short round elderl
 cure_1;screen;19.2;10.8;100;c;;Over a plain clay bowl of golden soup with one chipped edge rises soft steam, and in the s
 cure_2;screen;19.2;10.8;100;c;;The gigantic Glutton King from the attached line-up, almost all mouth, holds the tiny clay

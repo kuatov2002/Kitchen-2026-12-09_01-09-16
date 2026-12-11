@@ -36,7 +36,7 @@ namespace Kitchen
                 sr = c.AddComponent<SpriteRenderer>(); sr.sharedMaterial = CombatWorld.I.spriteMaterial;
                 fx = new SpriteFx(sr) { outlineWidth = 9f };
             }
-            sr.sprite = Content.Spr(sprite); sr.sortingOrder = order;
+            sr.sprite = Content.Rim(sprite); sr.sortingOrder = order; if (sr.sprite) fx.outlineWidth = 0.06f * sr.sprite.pixelsPerUnit;
             fx.baseScale = scale;
             go.transform.position = pos;
         }
@@ -308,7 +308,7 @@ namespace Kitchen
         public void Open()
         {
             Done = true; SetFocus(false);
-            sr.sprite = Content.Spr(Name);
+            sr.sprite = Content.Rim(Name);
             fx.Squash(0.7f, 1.5f);
             Sfx.I?.Play("chest_open", 0.9f); Fx.I?.Shake(0.12f, Vector2.up);
             Fx.I?.Spawn("vfx_pop-cloud", pos + new Vector2(0f, 0.8f), 0, 0.8f, 1, 25);

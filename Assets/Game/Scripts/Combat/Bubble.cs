@@ -14,8 +14,8 @@ namespace Kitchen
         public static void Blow(Vector2 at, Vector2 vel, AttackData atk, Enemy who)
         {
             var b = Free.Count > 0 ? Free.Pop() : new Bubble();
-            if (!b._go) { b._go = new GameObject("bubble"); if (root) b._go.transform.SetParent(root, false); var c = new GameObject("sprite"); c.transform.SetParent(b._go.transform, false); var sr = c.AddComponent<SpriteRenderer>(); sr.sprite = Content.Spr("bog_bubble"); sr.sharedMaterial = material; sr.sortingOrder = 36; b._fx = new SpriteFx(sr); }
-            b._pos = at; b._vel = vel; b._atk = atk; b._who = who; b._life = 6f; b._t = Random.value * 5f; b._holds = false; b._fx.baseScale = 1f; b._fx.alpha = 1f; b._fx.outline = 1f; b._fx.outlineWidth = 14f; b._go.SetActive(true);
+            if (!b._go) { b._go = new GameObject("bubble"); if (root) b._go.transform.SetParent(root, false); var c = new GameObject("sprite"); c.transform.SetParent(b._go.transform, false); var sr = c.AddComponent<SpriteRenderer>(); sr.sprite = Content.Rim("bog_bubble"); sr.sharedMaterial = material; sr.sortingOrder = 36; b._fx = new SpriteFx(sr); }
+            b._pos = at; b._vel = vel; b._atk = atk; b._who = who; b._life = 6f; b._t = Random.value * 5f; b._holds = false; b._fx.baseScale = 1f; b._fx.alpha = 1f; b._fx.outline = 1f; b._fx.outlineWidth = 0.075f * b._fx.renderer.sprite.pixelsPerUnit; b._go.SetActive(true);
             Active.Add(b);
         }
 

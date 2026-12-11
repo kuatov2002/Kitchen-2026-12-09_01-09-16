@@ -30,10 +30,10 @@ namespace Kitchen
                 case "windup":
                     body.vel.x = 0f; float k = stateT / WindupTime; Aim(); Pulse(k); fx.hold = new Vector2(1f + 0.3f * k, 1f - 0.45f * k);
                     if (stateT < WindupTime - 0.0005f) return;
-                    EndWindup(); fx.outline = 0f; fx.hold = new Vector2(0.8f, 1.3f); SetState("rise"); Play(data.id + "_leap"); column = Telegraphs.I?.Column(_x, 2.6f, _top, _top + 9f); Sfx.I?.Play("slime_leap", 1f, 0.7f, x: body.pos.x); return;
-                case "rise": Pulse(0.6f); body.collide = false; body.vel = new Vector2(0f, 34f); if (stateT < 0.45f) return; body.pos = new Vector2(_x, _top + 13f); SetState("fall"); return;
+                    EndWindup(); fx.outline = 0f; fx.hold = new Vector2(0.8f, 1.3f); SetState("rise"); Play(data.id + "_leap"); column = Telegraphs.I?.Column(_x, 2.6f, _top, _top + 9f); _l = Telegraphs.I?.Stripe(_x - WaveReach - 0.35f, _x - 1.5f, _top, _surf); _r = Telegraphs.I?.Stripe(_x + 1.5f, _x + WaveReach + 0.35f, _top, _surf); Sfx.I?.Play("slime_leap", 1f, 0.7f, x: body.pos.x); return;      // the wave will run this far
+                case "rise": Pulse(0.6f); Sides(stateT); body.collide = false; body.vel = new Vector2(0f, 34f); if (stateT < 0.45f) return; body.pos = new Vector2(_x, _top + 13f); SetState("fall"); return;
                 case "fall":
-                    Pulse(1f); body.vel = new Vector2(0f, -30f);
+                    Pulse(1f); Sides(1f); body.vel = new Vector2(0f, -30f);
                     if (!_hit && body.pos.y < _top + 1.6f && HitTim(new Rect(_x - 1.3f, _top, 2.6f, 1.6f), data.attack) != HitResult.Ignored) _hit = true;
                     if (body.pos.y > _top + 0.4f) return;
                     body.pos = new Vector2(_x, _top + 0.01f); body.vel = Vector2.zero; body.collide = true; body.grounded = true; fx.hold = Vector2.one; fx.Squash(1.6f, 0.45f); ClearMarks(); Fx.I?.Shake(0.6f, Vector2.down); Sfx.I?.Play("slime_land", 1f, 0.6f, x: _x);
@@ -45,10 +45,14 @@ namespace Kitchen
                         float x = _x + s * _wave; if ((int)(_wave * 1.4f) != (int)(was * 1.4f)) Fx.I?.Spawn("vfx_dust", new Vector2(x, _top), 0f, 1.2f, s, 18);
                         if (!_waveHit && !_hit && HitTim(new Rect(x - 0.35f, _top, 0.7f, 0.55f), data.attack) != HitResult.Ignored) _waveHit = true;
                     }
-                    if (_wave < 4.4f) return;
-                    Punish(data.id + "_pancake"); return;
+                    if (_wave < WaveReach) return;
+                    DropSides(); Punish(data.id + "_pancake"); return;
             }
         }
-        protected override void OnInterrupted() { base.OnInterrupted(); body.collide = true; }
+        const float WaveReach = 4.4f;
+        void Sides(float k) { if (_l != null) Telegraphs.I.Pulse(_l, k); if (_r != null) Telegraphs.I.Pulse(_r, k); }
+        void DropSides() { if (_l != null) Telegraphs.I?.Release(_l); if (_r != null) Telegraphs.I?.Release(_r); _l = _r = null; }
+        protected override void OnInterrupted() { base.OnInterrupted(); DropSides(); body.collide = true; }
+        protected override void OnDespawn() { base.OnDespawn(); DropSides(); }
     }
 }

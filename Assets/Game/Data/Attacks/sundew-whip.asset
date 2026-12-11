@@ -20,7 +20,7 @@ MonoBehaviour:
   punishWindow: 1.2
   warnSfx: warn_whip
   blockable: 0
-  damage: 17
+  damage: 21
   hitstopFrames: 6
   knockDistance: 1.2
   knockTime: 0.2
