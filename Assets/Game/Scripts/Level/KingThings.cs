@@ -45,7 +45,7 @@ namespace Kitchen
         public bool Blowing => _blew;
         public override void Tick(float dt)
         {
-            base.Tick(dt); bool near = Mathf.Abs(Tim.body.pos.x - pos.x) < 16f && Mathf.Abs(Tim.body.pos.y - pos.y) < 10f;
+            base.Tick(dt); bool near = room == level.Current && Mathf.Abs(Tim.body.pos.x - pos.x) < 16f && Mathf.Abs(Tim.body.pos.y - pos.y) < 10f;
             float warn = Warn * GameSettings.TelegraphMult, c = Mathf.Repeat(t, Rest + warn + Steam);
             if (c < Rest || !near) { if (_warned) Drop(); return; }
             if (!_warned) { _warned = true; Sfx.I?.Play("warn_boiler", 0.7f, x: pos.x); _stripe = Telegraphs.I?.Stripe(pos.x - 0.9f, pos.x + 0.9f, pos.y + 1.5f, null); _column = Telegraphs.I?.Column(pos.x, 1.7f, pos.y + 1.5f, pos.y + 1.5f + High); }

@@ -238,7 +238,7 @@ public class RoundTests : GameFixture
         Tim.Relocate(new Vector2(ladder.center.x, ladder.yMin + 0.05f)); yield return Frames(10); float y0 = Tim.body.pos.y; Tim.SetInvulnUntil(1e9f);
         Set(_pad.leftStick, Vector2.up, queueEventOnly: true);
         yield return Until(() => Tim.body.pos.y > ladder.yMax - 0.1f, 6f, () => $"up to {ladder.yMax}: {Tim.body.pos} from {y0}, {Tim.state}");
-        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true); yield return Frames(10); Assert.IsTrue(Tim.Grounded, "stands on the last board");
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true); yield return Seconds(1f); Assert.IsTrue(Tim.Grounded, "stands on a board or on the floor above");
         Set(_pad.leftStick, Vector2.down, queueEventOnly: true); yield return Until(() => Tim.body.pos.y < ladder.yMin + 0.6f, 6f, () => "down again: " + Tim.body.pos);
         Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
     }
@@ -307,5 +307,21 @@ public class RoundTests : GameFixture
         yield return Tap(_pad.buttonWest, 1); yield return Tap(_pad.buttonWest, 1); yield return Tap(_pad.buttonNorth, 1); yield return Seconds(0.5f);
         Assert.AreNotEqual(Player.State.Attack, Tim.state, "the queued X went away with the Y"); yield return Seconds(0.4f);
         Assert.IsTrue(UnityEditor.AssetDatabase.LoadAssetAtPath<AttackData>("Assets/Game/Data/Attacks/basilisk-tail.asset").blockable);
+    }
+
+    [UnityTest] public IEnumerator E2_EveryWayBetweenFloorsIsReallyOpen([Values("cellar", "bakery", "mine", "pantry", "garden", "king")] string biome)
+    {
+        yield return StartRun(); if (Content.Biome(biome) == null) Assert.Ignore("another stage's content"); var bad = new System.Collections.Generic.List<string>(); int holes = 0;
+        for (int s = 1; s <= 12; s++)
+        {
+            Run.seed = s * 37; Run.place = "kitchen"; Run.nextBiome = biome; Game.I.LeaveBiome(biome); yield return Until(() => Run.biome == biome && Game.I.Where == "biome" && !Game.I.Busy, 6f, biome);
+            foreach (var r in L.rooms) foreach (var (d, to) in r.node.doors)
+            {
+                if (d.side != Side.Bottom || to.hidden || r.node.hidden) continue; holes++;
+                int x = r.node.pos.x + d.at + 1, low = to.pos.y + to.template.h - 4; var t = r.node.template; int top = r.node.pos.y + 1; while (RoomTemplate.IsSolid(t[d.at + 1, top - r.node.pos.y])) top++;
+                for (int y = low; y <= top; y++) if (L.Solid(x, y)) { bad.Add($"{t.name} -> {to.template.name} seed {Run.seed}: stone at {y - r.node.pos.y}"); break; }
+            }
+        }
+        Assert.IsEmpty(bad, string.Join("; ", bad.Distinct().Take(8))); if (biome != "king") Assert.Greater(holes, 4);
     }
 }

@@ -57,6 +57,21 @@ namespace Kitchen
 
         public void Remove() { gone = true; if (go) Object.Destroy(go); }
 
+        SpriteRenderer _bubble, _inBubble; float _seen;
+        /// <summary>What can be had here, without a word: a bubble with a picture over whoever or whatever offers it, while Tim is near.</summary>
+        protected void Beckon(bool on, Sprite pic, float height, float dt)
+        {
+            if (!_bubble)
+            {
+                if (!on) return;
+                _bubble = LevelDecor.Put(level.transform, "fire_bubble", pos, 30); if (!_bubble) return;
+                _inBubble = new GameObject("offer").AddComponent<SpriteRenderer>(); _inBubble.transform.SetParent(_bubble.transform, false); _inBubble.transform.localPosition = new Vector3(0f, 0.98f, 0f); _inBubble.sharedMaterial = _bubble.sharedMaterial; _inBubble.sortingOrder = 31;
+            }
+            _seen = Mathf.MoveTowards(_seen, on && pic && !Modal.Any ? 1f : 0f, dt * 5f); _bubble.color = _inBubble.color = new Color(1f, 1f, 1f, _seen); if (_seen <= 0f) return;
+            if (pic && _inBubble.sprite != pic) { _inBubble.sprite = pic; _inBubble.transform.localScale = Vector3.one * (0.95f / Mathf.Max(0.1f, pic.bounds.size.y)); _inBubble.transform.localPosition = new Vector3(0f, 0.98f + (pic.pivot.y / pic.rect.height - 0.5f) * 0.95f, 0f); }
+            _bubble.transform.position = pos + new Vector2(0f, height + 0.06f * Mathf.Sin(t * 2.5f));
+        }
+
         public static Thing Make(char c, Level l, Level.Room r, int id, Vector2 at, System.Random rng)
         {
             bool used = l.Run.done.Contains(id);
@@ -237,15 +252,11 @@ namespace Kitchen
 
     public class Campfire : Thing
     {
-        float _spark, _warm, _turnT; int _dish; SpriteRenderer _bubble, _food;
-        /// <summary>What can be had here, without a word: a bubble over the pot with one dish after another, while Tim is near.</summary>
+        float _spark, _warm, _turnT; int _dish; Sprite _food;
         void Tempt(float dt)
         {
-            if (!_bubble && Content.Spr("ui_bubble")) { _bubble = LevelDecor.Put(level.transform, "fire_bubble", pos + new Vector2(0f, 3.5f), 30); if (_bubble) { _food = new GameObject("food").AddComponent<SpriteRenderer>(); _food.transform.SetParent(_bubble.transform, false); _food.transform.localPosition = new Vector3(0f, 0.98f, 0f); _food.sharedMaterial = _bubble.sharedMaterial; _food.sortingOrder = 31; } }
-            if (!_bubble) return;
-            float a = Done || Modal.Any ? 0f : Mathf.Clamp01(_warm * 2.5f); _bubble.color = _food.color = new Color(1f, 1f, 1f, a); if (a <= 0f) return;
-            if ((_turnT -= dt) <= 0f) { _turnT = 1.1f; var all = Content.I.dishes.FindAll(d => Game.Meta.recipes.Contains(d.id)); if (all.Count > 0) { _food.sprite = all[_dish++ % all.Count].icon; _food.transform.localScale = Vector3.one * (0.95f / Mathf.Max(0.1f, _food.sprite.bounds.size.y)); } }
-            _bubble.transform.position = pos + new Vector2(0f, 3.5f + 0.06f * Mathf.Sin(t * 2.5f));
+            if ((_turnT -= dt) <= 0f) { _turnT = 1.1f; var all = Content.I.dishes.FindAll(d => Game.Meta.recipes.Contains(d.id)); if (all.Count > 0) _food = all[_dish++ % all.Count].icon; }
+            Beckon(!Done && _warm > 0f, _food, 3.5f, dt);
         }
         public Campfire(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { teach = "campfire"; reach = 1.6f; Look("campfire_logs", 4); if (Content.Spr("camp_pot")) LevelDecor.Put(l.transform, "camp_pot", at, 3); Burn(); }
         Effect _flame;
@@ -369,6 +380,7 @@ namespace Kitchen
     public class LiftStop : Thing
     {
         public LiftStop(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { teach = "stop"; Look("lift_stop", 3); }
+        public override void Tick(float dt) { base.Tick(dt); Beckon(Mathf.Abs(Tim.body.pos.x - pos.x) < 3f && Mathf.Abs(Tim.body.pos.y - pos.y) < 2f, Content.Spr("icon_exit"), 2.5f, dt); }
         public override bool Usable => true;
         public override void Use(Player p) => Game.I.OpenStops(this);
         public void fxPop() { fx.Squash(1.2f, 0.85f); Fx.I?.Spawn("vfx_pop-cloud", pos + new Vector2(0f, 1f), 0f, 1f, 1, 25); }
@@ -448,7 +460,7 @@ namespace Kitchen
         public Merchant(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { teach = "merchant"; reach = 1.8f; Look("merchant", 6); }
         public override bool Usable => true;
         public override void Use(Player p) => Game.I.OpenShop(this);
-        public override void Tick(float dt) { base.Tick(dt); fx.facing = Tim.body.pos.x < pos.x ? -1 : 1; fx.hold = new Vector2(1f + 0.025f * Mathf.Sin(t * 2.6f), 1f - 0.025f * Mathf.Sin(t * 2.6f)); }
+        public override void Tick(float dt) { base.Tick(dt); Beckon(Mathf.Abs(Tim.body.pos.x - pos.x) < 4f && Mathf.Abs(Tim.body.pos.y - pos.y) < 2.5f, Content.Spr("spice"), 2.3f, dt); fx.facing = Tim.body.pos.x < pos.x ? -1 : 1; fx.hold = new Vector2(1f + 0.025f * Mathf.Sin(t * 2.6f), 1f - 0.025f * Mathf.Sin(t * 2.6f)); }
     }
 
     /// <summary>A guest's order pinned to a board: a trial for this biome, a gift at the end.</summary>

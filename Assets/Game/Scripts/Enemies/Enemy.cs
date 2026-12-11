@@ -187,12 +187,14 @@ namespace Kitchen
             }
         }
 
+        /// <summary>How near a wall its middle comes: the claws of a boss stay out of the stone.</summary>
+        protected virtual float Side => body.size.x * 0.5f;
         /// <summary>Tim has left its room (levels only: the prototype's arena has no doors).</summary>
         public bool TimAway => beyond < 100f && Level.I && Tim && zone.width > 1f && (Tim.Center.x < zone.xMin - 0.8f || Tim.Center.x > zone.xMax + 0.8f || Tim.Center.y < zone.yMin - 1.5f || Tim.Center.y > zone.yMax + 1.5f);
         /// <summary>It lives in its room: the doorway is as far as it goes.</summary>
         void KeepHome()
         {
-            float half = body.size.x * 0.5f;
+            float half = Side;
             float door = beyond < 100f ? 0.5f : 0f;      // to the doorway, not through it: the next room is another picture, nobody fights on the seam
             if (zone.width > body.size.x) body.pos.x = Mathf.Clamp(body.pos.x, zone.xMin - door + half, zone.xMax + door - half);
         }

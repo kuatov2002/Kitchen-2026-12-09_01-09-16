@@ -24,7 +24,7 @@ MonoBehaviour:
   likes: g
   flies: 1
   pack: 1
-  minDepth: 0.3
+  minDepth: 0.12
   frequency: 1
   needs: 
   provision: 1

@@ -61,7 +61,7 @@ namespace Kitchen
             base.Tick(dt);
             if ((_silent -= dt) > 0f) { if ((int)(t * 3f) != (int)((t - dt) * 3f)) Fx.I?.Spawn("vfx_steam", pos + new Vector2(_dir * 0.8f, 1.1f), 0f, 0.7f, 1, 5); return; }
             // far from Tim it keeps time but shows nothing: marks are for the screen he sees
-            bool near = Mathf.Abs(Tim.body.pos.x - pos.x) < 16f && Mathf.Abs(Tim.body.pos.y - pos.y) < 10f;
+            bool near = Mathf.Abs(Tim.body.pos.x - pos.x) < 16f && Mathf.Abs(Tim.body.pos.y - pos.y) < 10f && (room == level.Current || Mathf.Abs(Tim.body.pos.x - pos.x) < _reach + 2f && Mathf.Abs(Tim.body.pos.y - pos.y) < 3f);      // an oven next door keeps quiet
             float warn = Warn * GameSettings.TelegraphMult, c = Mathf.Repeat(t, Rest + warn + Fire);
             if (c < Rest || !near) { if (_warned) Drop(); return; }
             if (c < Rest + warn)

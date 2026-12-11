@@ -17,7 +17,7 @@ namespace Kitchen
         public float gravity;
         public float fadeFrom = -1f;   // time when alpha starts dropping (s), -1 = never
         public float fadeStartAlpha = 1f;   // alpha right at fadeFrom (a harmless cloud thins at once)
-        public float life = -1f;       // force end (s), -1 = when anim ends (looping: never)
+        public float life = -1f;       // force end (s), -1 = when anim ends; a looping one plays one round unless told otherwise
         public float t;
         public Transform follow;
         public Vector2 followOffset;
@@ -73,7 +73,7 @@ namespace Kitchen
             var a = library.Get(anim);
             if (!a) return null;
             var e = _free.Count > 0 ? _free.Pop() : Create();
-            e.active = true; e.t = 0f; e.velocity = Vector2.zero; e.gravity = 0f; e.fadeFrom = -1f; e.fadeStartAlpha = 1f; e.life = -1f; e.follow = null; e.followOffset = Vector2.zero; e.unscaled = false;
+            e.active = true; e.t = 0f; e.velocity = Vector2.zero; e.gravity = 0f; e.fadeFrom = -1f; e.fadeStartAlpha = 1f; e.life = a.loop ? a.Duration : -1f; e.follow = null; e.followOffset = Vector2.zero; e.unscaled = false;
             e.go.SetActive(true);
             e.go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, 0, rotDeg));
             e.fx.baseScale = scale * a.worldScale; e.fx.facing = facing; e.fx.alpha = 1f; e.fx.tint = Color.white; e.fx.squash = e.fx.hold = Vector2.one;

@@ -91,11 +91,11 @@ namespace Kitchen
                         Side.Left => (0, d.at + i, 1, 0), Side.Right => (t.w - 1, d.at + i, -1, 0),
                         Side.Bottom => (d.at + i, 0, 0, 1), _ => (d.at + i, t.h - 1, 0, -1)
                     };
-                    for (int k = 0; k < 4 && RoomTemplate.IsSolid(t[x, y]); k++, x += dx, y += dy) Set(n.pos.x + x, n.pos.y + y, '.');
+                    for (int k = 0; k < Deep && RoomTemplate.IsSolid(t[x, y]); k++, x += dx, y += dy) Set(n.pos.x + x, n.pos.y + y, '.');
                 }
             // a way down stays open, but a one-cell step on its left edge lets whoever wants to climb back out
             foreach (var (d, to) in n.doors)
-                if (d.side == Side.Bottom && n.main && to.main && to.parent == n) { int top = 0; while (top < 3 && RoomTemplate.IsSolid(t[d.at, top + 1])) top++; Set(n.pos.x + d.at, n.pos.y + Mathf.Max(0, top - 1), '-'); }
+                if (d.side == Side.Bottom && n.main && to.main && to.parent == n) { int top = 0; while (top < Deep - 1 && RoomTemplate.IsSolid(t[d.at, top + 1])) top++; Set(n.pos.x + d.at, n.pos.y + Mathf.Max(0, top - 1), '-'); }
             // under a hole in the ceiling hang shelves: the steps up into the room above
             foreach (var (d, to) in n.doors)
             {
@@ -103,7 +103,7 @@ namespace Kitchen
                 // a hole that only leads aside is boarded over: walking on does not drop Tim into it, down + jump does
                 if (d.side == Side.Bottom && !(n.main && to.main && to.parent == n) && !(to.hidden && to.parent == n))      // a way that comes up from below has boards too: the last step out of the shaft
                 {
-                    int top = 0; while (top < 3 && RoomTemplate.IsSolid(t[d.at, top + 1])) top++;
+                    int top = 0; while (top < Deep - 1 && RoomTemplate.IsSolid(t[d.at, top + 1])) top++;
                     for (int i = 0; i < RoomDoor.Size; i++) { Set(n.pos.x + d.at + i, n.pos.y + top, '-'); if (top > 0) Set(n.pos.x + d.at + i, n.pos.y + top - 1, '-'); }
                 }
             }
@@ -169,6 +169,7 @@ namespace Kitchen
 
         /// <summary>Boards that close a hole in a floor (stone on both sides of them).</summary>
         public readonly List<(SpriteRenderer look, int to)> lanterns = new();
+        const int Deep = 9;      // the thickest floor a doorway is cut through
         public const float HotTime = 420f;
         readonly HashSet<(int, int)> _rungs = new();      // boards that are only steps of a ladder: they are drawn as one
         List<Rect> _ladders; readonly List<Rect> _shafts = new();
@@ -199,7 +200,8 @@ namespace Kitchen
                     var run = new List<Solid>();
                     void Close()
                     {
-                        if (run.Count >= 3) { var under = Arena.I.SurfaceBelow(run[0].rect.center.x, run[0].rect.yMin - 0.05f); float y = under != null && run[0].Top - under.Top < 2.6f ? under.Top : run[0].Top; var l = new Rect(run[0].rect.x, y, run[0].rect.width, run[^1].Top - y); _ladders.Add(l); if (!_shafts.Any(h => h.Overlaps(l))) Rungs(l.x, l.width, run.Select(b => b.Top).Prepend(y)); }
+                        if (run.Count >= 3) { var under = Arena.I.SurfaceBelow(run[0].rect.center.x, run[0].rect.yMin - 0.05f); float y = under != null && run[0].Top - under.Top < 2.6f ? under.Top : run[0].Top; var l = new Rect(run[0].rect.x, y, run[0].rect.width, run[^1].Top - y); foreach (float sx in new[] { l.xMin - 0.5f, l.xMax + 0.5f }) { int ty = Mathf.FloorToInt(l.yMax + 0.1f); if (!Solid(Mathf.FloorToInt(sx), ty)) continue; while (Solid(Mathf.FloorToInt(sx), ty) && ty < l.yMax + 4f) ty++; if (ty - l.yMax < 3.2f) { l.yMax = ty; _shafts.Add(l); } }      // against a cliff it goes on to the top
+                            _ladders.Add(l); if (!_shafts.Any(h => h != l && h.Overlaps(l))) Rungs(l.x, l.width, run.Select(b => b.Top).Prepend(y).Append(l.yMax)); }
                         run.Clear();
                     }
                     foreach (var s in g.OrderBy(s => s.Top)) { if (run.Count > 0 && s.Top - run[^1].Top > 2.2f) Close(); run.Add(s); }
@@ -354,7 +356,7 @@ namespace Kitchen
         static Rect Through(RoomNode n, RoomDoor d)
         {
             var r = DoorWorld(n, d);
-            if (d.side == Side.Bottom) { int top = 0; while (top < 3 && RoomTemplate.IsSolid(n.template[d.at, top + 1])) top++; r.yMax += top; }
+            if (d.side == Side.Bottom) { int top = 0; while (top < Deep - 1 && RoomTemplate.IsSolid(n.template[d.at, top + 1])) top++; r.yMax += top; }
             return r;
         }
 

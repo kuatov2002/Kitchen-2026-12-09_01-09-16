@@ -30,6 +30,7 @@ namespace Kitchen
             // a fresh puddle on top of an old one only renews it: the floor never fills with layers
             foreach (var o in Active) if (o.kind == kind && Mathf.Abs(o.pos.x - at.x) < width * 0.35f && Mathf.Abs(o.pos.y - at.y) < 0.6f) { o._t = 0f; o.life = Mathf.Max(o.life, life); o.power = Mathf.Max(o.power, power); return o; }
             var p = Free.Count > 0 ? Free.Pop() : new Patch();
+            if (kind == Kind.Fire && Water.At(at + new Vector2(0f, 0.3f)) != null) { Fx.I?.Spawn("vfx_steam", at + new Vector2(0f, 0.4f), 0f, 0.8f, 1, 24); life = 0.05f; }      // fire does not burn under water
             if (kind == Kind.Fire) { life *= DishEffects.FireTime; width *= Mathf.Sqrt(DishEffects.FireTime); }
             p.kind = kind; p.pos = at; p.width = width; p.life = life; p.power = power; p._t = 0f; p._tick = 0f;
             p.height = height > 0f ? height : kind is Kind.Ferment or Kind.Flour ? 1.8f : kind == Kind.Fire ? 0.9f : 0.35f;

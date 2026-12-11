@@ -16,6 +16,7 @@ namespace Kitchen
         readonly Enemy[] _crew = new Enemy[2];
         bool _ram, _hit; int _last = -1, _turn; float _whistleAt, _to, _top, _t, _dur; Solid _ledge; Water _flood; float _wetT;
 
+        protected override float Side => 3f;
         protected override void OnInit() { base.OnInit(); _last = -1; _turn = 0; _whistleAt = -99f; _flood = null; _crew[0] = _crew[1] = null; }
         protected override void Live(float dt) { body.vel.x = 0f; }
         protected override void PhaseBegan(int phase) { _turn = 0; _cooldown = 0.2f; if (phase == 3) Flood(); }
@@ -71,7 +72,7 @@ namespace Kitchen
             Pulse(1f); body.vel.x = facing * 15f;
             if ((int)(stateT * 12f) != (int)((stateT - GameTime.Delta) * 12f)) Fx.I?.Spawn("vfx_dust", body.pos - new Vector2(facing * 1.5f, 0f), 0f, 1.1f, -facing, 18);
             if (!_hit && HitTim(new Rect(body.pos.x - 1.7f, body.pos.y, 3.4f, 2.2f), data.attack) != HitResult.Ignored) _hit = true;
-            float half = body.size.x * 0.5f + 0.1f; bool wall = body.wallDir == facing || (facing > 0 ? body.pos.x + half >= Field.xMax : body.pos.x - half <= Field.xMin);
+            float half = Side + 0.1f; bool wall = body.wallDir == facing || (facing > 0 ? body.pos.x + half >= Field.xMax : body.pos.x - half <= Field.xMin);
             if (!wall && stateT < 2.5f) return;
             _ram = false; body.vel.x = 0f; Fx.I?.Shake(0.8f, new Vector2(facing, 0f)); Sfx.I?.Play("body_thud_heavy", 1f, 0.7f, x: body.pos.x); Fx.I?.Spawn("vfx_dirt", body.pos + new Vector2(facing * 1.6f, 1.5f), 0f, 1.6f, -facing, 24);
             if (Stars.On("strict")) { FaceTim(); StartSlam(); return; }
@@ -147,9 +148,18 @@ namespace Kitchen
         /// <summary>Muddy water up to the waist: four points a second to whoever stays in it.</summary>
         void Wade(float dt)
         {
-            if (_flood == null || !Tim || Water.At(Tim.body.pos + new Vector2(0f, 0.5f)) != _flood) { _wetT = 0f; return; }
-            _wetT += dt; if (_wetT < 1f) return;
+            if (_flood == null || !Tim || Water.At(Tim.body.pos + new Vector2(0f, 0.5f)) != _flood) { _wetT = 0f; Bite(0f); return; }
+            _wetT += dt; Bite((_wetT - 0.35f) / 0.65f); if (_wetT < 1f) return;
             _wetT = 0f; Tim.TakeHit(new HitInfo { team = Team.Enemy, damage = 4f, point = Tim.body.pos, dir = -Tim.facing, knockDistance = 0.1f, knockTime = 0.05f, hitstopFrames = 3, blockable = false, source = "flood" });
+        }
+
+        DangerShape _surface;
+        /// <summary>The top of the water glows before it bites: it is the water that hurts, not the Crab.</summary>
+        void Bite(float k)
+        {
+            if (k <= 0f) { if (_surface != null) Telegraphs.I?.Release(_surface); _surface = null; return; }
+            if (_surface == null) _surface = Telegraphs.I?.Stripe(Tim.body.pos.x - 1.6f, Tim.body.pos.x + 1.6f, FloorY + 1.5f, null);
+            if (_surface != null) { Telegraphs.I.Place(_surface, new Rect(Tim.body.pos.x - 1.6f, FloorY + 1.45f, 3.2f, 0.22f), 27); Telegraphs.I.Pulse(_surface, k); }
         }
 
         void StartLeap()
@@ -178,7 +188,7 @@ namespace Kitchen
         protected override void OnDespawn()
         {
             base.OnDespawn();
-            if (_flood != null) { _flood.Drain(); _flood = null; }
+            Bite(0f); if (_flood != null) { _flood.Drain(); _flood = null; }
             foreach (var e in _crew) if (e && !e.dead && e.gameObject.activeSelf) e.Scald(9999f);      // without the foreman the crew gives up
         }
     }

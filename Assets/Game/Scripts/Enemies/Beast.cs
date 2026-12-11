@@ -43,6 +43,7 @@ namespace Kitchen
                 case "notice": body.vel.x = 0f; if (stateT >= NoticeTime) GoOn(); break;
                 case "chase": _cooldown -= dt; if (!TimAlive) { body.vel.x = 0f; break; }
                     if (TimAway && !IsBoss && Falls && body.grounded) { bool home = Mathf.Abs(body.pos.x - zone.center.x) > 2f && WalkTo(zone.center.x, data.moveSpeed * 0.7f); if (!home) body.vel.x = 0f; Play(home ? RunAnim : IdleAnim, false); break; }      // he has gone next door: back to its own business
+                    if (TimAway && !IsBoss && !Falls) { var home = zone.center - body.pos; body.vel = home.magnitude > 1.5f ? home.normalized * data.moveSpeed * 0.7f : Vector2.zero; Play(IdleAnim, false); break; }
                     Chase(dt); break;
                 case "hop": Hopping(dt); break;
                 case "punish":
