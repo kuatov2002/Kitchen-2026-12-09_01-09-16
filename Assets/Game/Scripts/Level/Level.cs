@@ -168,6 +168,7 @@ namespace Kitchen
         }
 
         /// <summary>Boards that close a hole in a floor (stone on both sides of them).</summary>
+        public readonly List<(SpriteRenderer look, int to)> lanterns = new();
         public const float HotTime = 420f;
         readonly HashSet<(int, int)> _rungs = new();      // boards that are only steps of a ladder: they are drawn as one
         List<Rect> _ladders; readonly List<Rect> _shafts = new();
@@ -338,7 +339,10 @@ namespace Kitchen
             if (mark is 'e' or 'E' && Biome.garnished.Count > 0 && rng.NextDouble() < 0.75) return Biome.garnished[rng.Next(Biome.garnished.Count)];
             var can = Biome.beasts.Where(b => Knows(b) && b.minDepth <= progress + 0.001f).ToList();
             var own = Biome.beasts.Where(b => Knows(b) && b.likes.Contains(mark)).ToList();
-            if (mark is not ('e' or 'E') && own.Count > 0) return own[rng.Next(own.Count)];
+            if (mark is not ('e' or 'E') && own.Count > 0)
+            {
+                var due = own.Where(can.Contains).ToList(); if (due.Count > 0) return due[rng.Next(due.Count)];      // too early for it: somebody else keeps its place
+            }
             can = can.Where(b => !b.flies).ToList();
             if (can.Count == 0) can = Biome.beasts;
             float total = can.Sum(b => b.frequency), v = (float)rng.NextDouble() * total;
@@ -402,7 +406,7 @@ namespace Kitchen
             if (Current != r) { _before = Current; _since = 0f; }
             Current = r;
             if (r.hurtMark == -1) r.hurtMark = Tim.HurtCount;
-            Run.room = r.node.id;
+            Run.room = r.node.id; foreach (var (l, to) in lanterns) if (l) l.color = Run.seen.Contains(to) || to == r.node.id ? new Color(0.36f, 0.33f, 0.4f) : Color.white;      // the way already walked is dark
             if (!Run.seen.Contains(r.node.id)) { Run.seen.Add(r.node.id); Telemetry.Log("room", r.node.type.ToString(), r.node.template.name); }
             var f = r.rect; float pad = 1.5f, low = Biome.id == "tavern" ? -1.1f : pad;      // the tavern's cellar stones need not fill the screen
             LevelCamera.I.frame = new Rect(f.x - pad, f.y - low, f.width + pad * 2f, f.height + pad + low); LevelCamera.I.Glide();

@@ -17,7 +17,7 @@ MonoBehaviour:
   comboFromMs: 234
   windup: 0.9
   elite: 0
-  punishWindow: 1.6
+  punishWindow: 2.2
   warnSfx: warn_slide_big
   blockable: 0
   damage: 19

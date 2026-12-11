@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: tim_peel_hurt
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: tim_peel_hurt
+  frames:
+  - {fileID: -2039223303, guid: b60907a6e56df13488bff5822e36801e, type: 3}
+  - {fileID: -1672282894, guid: b60907a6e56df13488bff5822e36801e, type: 3}
+  - {fileID: -394329414, guid: b60907a6e56df13488bff5822e36801e, type: 3}
+  - {fileID: -903646020, guid: b60907a6e56df13488bff5822e36801e, type: 3}
+  frameMs: 53000000530000005300000053000000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0234}
+  worldScale: 1
+  tops:
+  - {x: -0.225, y: 2.310096}
+  - {x: -0.11, y: 2.305096}
+  - {x: -0.122499995, y: 1.760096}
+  - {x: -0.01, y: 1.770096}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/tim/peel/tim_peel_hurt__placeholder.json

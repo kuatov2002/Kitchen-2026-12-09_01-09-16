@@ -22,7 +22,7 @@ MonoBehaviour:
   toss: {fileID: 11400000, guid: ff1f215350dbc25489b2484c5dc5929e, type: 2}
   plop: {fileID: 11400000, guid: f6cabea34ac51004480081fac7fabdb3, type: 2}
   special: bong
-  throwing: {fileID: 0}
+  throwing: {fileID: 11400000, guid: 888bb20afc8a0ed499b5139ba7392020, type: 2}
   stream: {fileID: 0}
   aspects:
   - id: iron
@@ -39,3 +39,10 @@ MonoBehaviour:
     stun: 1
     reach: 1
     rule: slide
+  - id: pancake
+    tempo: 1
+    damage: 1
+    knock: 1
+    stun: 1
+    reach: 1
+    rule: boomerang

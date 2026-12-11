@@ -181,8 +181,7 @@ namespace Kitchen
         float FlopTime => elite ? Mathf.Max(EliteWindup, data.attack2.windup) * GameSettings.TelegraphMult : data.attack2.Windup;
         void StartFlop()
         {
-            ClearStripe(); _breaths = 0; FaceTim(); SetState("crouch"); BeginWindup(FlopTime); Play(data.id + "_notice");
-            Sfx.I?.Play(data.attack2.warnSfx, 0.9f, 1f, 0.03f, 1.4f, x: body.pos.x);
+            ClearStripe(); _breaths = 0; FaceTim(); SetState("crouch"); voiced = data.attack2; BeginWindup(FlopTime); Play(data.id + "_notice");
             fx.outlineRect = new Vector4(-100, -100, 100, 100);
             _flopX = Mathf.Clamp(Tim.body.pos.x, zone.xMin + 1f, zone.xMax - 1f);
             var surf = body.ground ?? Arena.I.SurfaceBelow(body.pos.x, body.pos.y + 0.1f);

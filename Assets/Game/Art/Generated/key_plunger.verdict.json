@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, bold silhouette with rich warm colours, proper colored outlines in dark red and brown, and crisp cel-shading that reads instantly even at small game scale.",
+ "frame": "The plunger sits naturally at the right scale next to Tim and pops clearly against the dark dungeon background in colour while remaining readable via its highlights and bright rope in greyscale.",
+ "attempt": 9,
+ "sheet": "full_keys_9.png"
+}

@@ -30,6 +30,9 @@ namespace Kitchen
             else { Wind("windup", data.id + "_windup", WindupTime); Aim(0.75f); }
         }
 
+        readonly DangerShape[] _eggs = new DangerShape[3], _falls = new DangerShape[3];
+        protected override void ClearMarks() { base.ClearMarks(); for (int i = 0; i < 3; i++) { if (_eggs[i] != null) Telegraphs.I?.Release(_eggs[i]); if (_falls[i] != null) Telegraphs.I?.Release(_falls[i]); _eggs[i] = _falls[i] = null; } }
+
         /// <summary>Where it will come down: follows Tim for the first part of the windup, then stays.</summary>
         void Aim(float half)
         {
@@ -37,8 +40,18 @@ namespace Kitchen
             _x = Mathf.Clamp(Tim.body.pos.x, zone.xMin + 0.7f, zone.xMax - 0.7f);
             _surf = Tim.body.grounded && Tim.body.ground != null ? Tim.body.ground : Arena.I.SurfaceBelow(_x, Tim.body.pos.y + 0.1f);
             _top = _surf != null ? _surf.Top : body.pos.y - Over;
+            if (half > 1f)
+            {
+                // three eggs, three marks, one under each
+                for (int i = 0; i < 3; i++)
+                {
+                    float x = _x + (i - 1) * 2.1f; var r = new Rect(x - 0.6f, _top - 0.03f, 1.2f, Telegraphs.I ? Telegraphs.I.stripeHeight : 0.2f);
+                    if (_eggs[i] == null) _eggs[i] = Telegraphs.I?.Stripe(x - 0.6f, x + 0.6f, _top, null); else Telegraphs.I.Place(_eggs[i], r, 26);
+                    if (_falls[i] == null) _falls[i] = Telegraphs.I?.Column(x, 0.7f, _top, body.pos.y); else Telegraphs.I.Place(_falls[i], new Rect(x - 0.35f, _top, 0.7f, Mathf.Max(0.5f, body.pos.y - _top)), 6);
+                }
+                return;
+            }
             Mark(_x - half, _x + half, _top, _surf);
-            if (half > 1f) return;
             if (column == null) column = Telegraphs.I?.Column(_x, 1.1f, _top, body.pos.y);
             else Telegraphs.I.Place(column, new Rect(_x - 0.55f, _top, 1.1f, Mathf.Max(0.5f, body.pos.y - _top)), 6);
         }
@@ -57,7 +70,7 @@ namespace Kitchen
                     Sfx.I?.Play("hen_dive", 0.9f, x: body.pos.x);
                     break;
                 case "eggs":
-                    Aim(2.6f); Pulse(k); body.vel = Vector2.zero;
+                    Aim(2.6f); Pulse(k); for (int i = 0; i < 3; i++) { if (_eggs[i] != null) Telegraphs.I.Pulse(_eggs[i], k); if (_falls[i] != null) Telegraphs.I.Pulse(_falls[i], k); } body.vel = Vector2.zero;
                     if (stateT < WindupTime - 0.0005f) break;
                     EndWindup(); ClearMarks(); fx.outline = 0f;
                     for (int i = -1; i <= 1; i++)

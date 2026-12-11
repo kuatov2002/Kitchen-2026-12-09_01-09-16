@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, bold silhouette and warm cel-shaded palette with dark brown outlines that match the approved props and read clearly at game size.",
+ "frame": "Both signs match Tim's scale and stand out clearly from the dark dungeon background in both color and greyscale without competing with the characters or the magenta danger bar.",
+ "attempt": 12,
+ "sheet": "full_signs_12.png"
+}

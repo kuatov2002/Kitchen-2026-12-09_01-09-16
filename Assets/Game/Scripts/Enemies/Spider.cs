@@ -38,7 +38,7 @@ namespace Kitchen
             FaceTim(); if (_up) { Hanging(); return; }
             if (ChangeLevel()) return;
             float adx = Mathf.Abs(TimDx);
-            if (_cooldown <= 0f && body.grounded && adx is > 2f and < 9f && Combat.CanStartWindup(this, SpitTime)) { Wind("spit", data.id + "_windup", SpitTime); _floor = Tim.body.pos.x; _surf = Arena.I.SurfaceBelow(_floor, Tim.body.pos.y + 0.2f); Mark(_floor - 0.9f, _floor + 0.9f, _surf != null ? _surf.Top : Tim.body.pos.y, _surf); return; }
+            if (_cooldown <= 0f && body.grounded && adx is > 2f and < 9f && Combat.CanStartWindup(this, SpitTime)) { voiced = data.attack2; Wind("spit", data.id + "_windup", SpitTime); _floor = Tim.body.pos.x; _surf = Arena.I.SurfaceBelow(_floor, Tim.body.pos.y + 0.2f); Mark(_floor - 0.9f, _floor + 0.9f, _surf != null ? _surf.Top : Tim.body.pos.y, _surf); return; }
             bool moves = adx < 3f ? WalkTo(body.pos.x - facing * 2f, data.moveSpeed) : adx > 7f && WalkTo(Tim.body.pos.x, data.moveSpeed); if (!moves) body.vel.x = 0f; Play(moves ? RunAnim : IdleAnim, false);
         }
         protected override void Act(float dt)

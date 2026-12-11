@@ -62,7 +62,7 @@ namespace Kitchen
             bool used = l.Run.done.Contains(id);
             switch (c)
             {
-                case 'H' or 'O' or 'R' or 'B' or 'L' or 'W' or 'M' or 'G' or (>= '1' and <= '9'): return Tavern.Make(c, l, r, id, at);
+                case 'H' or 'O' or 'R' or 'B' or 'L' or 'W' or 'M' or 'G' or (>= '0' and <= '9'): return Tavern.Make(c, l, r, id, at);
                 case 'p': return used ? null : new Morsel(l, r, id, at, 1);
                 case 'P': return used ? null : new Morsel(l, r, id, at, 5);
                 case 'j': return used ? null : new Jar(l, r, id, at);
@@ -241,7 +241,7 @@ namespace Kitchen
         /// <summary>What can be had here, without a word: a bubble over the pot with one dish after another, while Tim is near.</summary>
         void Tempt(float dt)
         {
-            if (!_bubble && Content.Spr("ui_bubble")) { _bubble = LevelDecor.Put(level.transform, "fire_bubble", pos + new Vector2(0f, 3.5f), 30); if (_bubble) { _food = new GameObject("food").AddComponent<SpriteRenderer>(); _food.transform.SetParent(_bubble.transform, false); _food.sharedMaterial = _bubble.sharedMaterial; _food.sortingOrder = 31; } }
+            if (!_bubble && Content.Spr("ui_bubble")) { _bubble = LevelDecor.Put(level.transform, "fire_bubble", pos + new Vector2(0f, 3.5f), 30); if (_bubble) { _food = new GameObject("food").AddComponent<SpriteRenderer>(); _food.transform.SetParent(_bubble.transform, false); _food.transform.localPosition = new Vector3(0f, 0.98f, 0f); _food.sharedMaterial = _bubble.sharedMaterial; _food.sortingOrder = 31; } }
             if (!_bubble) return;
             float a = Done || Modal.Any ? 0f : Mathf.Clamp01(_warm * 2.5f); _bubble.color = _food.color = new Color(1f, 1f, 1f, a); if (a <= 0f) return;
             if ((_turnT -= dt) <= 0f) { _turnT = 1.1f; var all = Content.I.dishes.FindAll(d => Game.Meta.recipes.Contains(d.id)); if (all.Count > 0) { _food.sprite = all[_dish++ % all.Count].icon; _food.transform.localScale = Vector3.one * (0.95f / Mathf.Max(0.1f, _food.sprite.bounds.size.y)); } }

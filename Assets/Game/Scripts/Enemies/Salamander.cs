@@ -65,10 +65,11 @@ namespace Kitchen
             body.vel.x = 0f; _trail = null;
             if (wall) { Fx.I?.Shake(0.25f, new Vector2(facing, 0f)); Sfx.I?.Play("body_thud_heavy", 0.8f, x: body.pos.x); }
             if (elite && ++_runs < 2 && TimAlive) { ClearMarks(); Windup(-facing); return; }      // garnished: turns round on the spot and runs back
-            _runs = 0; Punish(data.id + (wall ? "_bonk" : "_spent"));
+            _runs = 0; _bonked = wall; Punish(data.id + (wall ? "_bonk" : "_spent"));
             Fx.I?.Spawn("vfx_steam", body.pos + new Vector2(0f, 0.6f), 0f, 0.9f, 1, 22);
         }
 
+        bool _bonked; protected override float PunishTime => _bonked ? 1.3f : base.PunishTime;      // head first into the wall: longer to come round
         protected override void OnInterrupted() { base.OnInterrupted(); _runs = 0; _trail = null; }
     }
 }

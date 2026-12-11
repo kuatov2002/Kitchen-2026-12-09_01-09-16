@@ -222,7 +222,7 @@ namespace Kitchen
         public void Hurl(int dir, float dist, float dmg, bool burns)
         {
             if (dead || IsBoss) return;
-            StunFor(1.1f); _hurl = dmg; _hurlBurns = burns; _hurled.Clear(); StartKnock(dir, dist, 0.6f); body.vel.y = 9f; body.grounded = false; Play(TossedAnim);
+            StunFor(1.1f); _hurl = dmg; _hurlBurns = burns; _hurled.Clear(); StartKnock(dir, dist, 0.6f); body.vel.y = 5f; body.grounded = false; Play(TossedAnim);
         }
         void Flying()
         {
@@ -534,14 +534,18 @@ namespace Kitchen
             return res;
         }
 
+        /// <summary>Which of its attacks is being wound up, when it is not the first one: each has a warning of its own.</summary>
+        protected AttackData voiced;
         protected void BeginWindup(float seconds)
         {
             InWindup = true; LastWindupStart = GameTime.Now; LastWindupDuration = seconds; _plannedWindup = seconds; _windupT = 0f;
             if (CombatLog.Enabled) CombatLog.Add(data.id, "windup_start " + seconds.ToString("0.000"));
-            Sfx.I?.Play(data.attack.warnSfx, 0.9f, 1f, 0.03f, 1.4f, x: body.pos.x);
+            string warn = (voiced ? voiced : data.attack).warnSfx; voiced = null; LastWarning = warn;
+            Sfx.I?.Play(warn, 0.9f, 1f, 0.03f, 1.4f, x: body.pos.x);
             Sfx.I?.Duck(0.2f);
         }
 
+        public string LastWarning { get; private set; } = "";
         public float WindupEndsAt => InWindup ? GameTime.Now + (_plannedWindup - _windupT) / Mathf.Max(0.2f, status.Pace) : -1f;
         float _plannedWindup, _windupT;
 

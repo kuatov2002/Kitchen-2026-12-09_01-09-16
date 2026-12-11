@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: soup-slime-small_windup
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: soup-slime-small_windup
+  frames:
+  - {fileID: 1739948864, guid: 30054979834632b4c971f9f9b14cf97d, type: 3}
+  - {fileID: 1955678752, guid: 30054979834632b4c971f9f9b14cf97d, type: 3}
+  frameMs: 6400000090010000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0385}
+  worldScale: 1
+  tops:
+  - {x: -0.0325, y: 0.65988}
+  - {x: 0.2925, y: 0.47487998}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/soup-slime-small/soup-slime-small_windup__placeholder.json

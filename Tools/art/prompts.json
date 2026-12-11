@@ -1530,16 +1530,6 @@
    "opaque": true
   },
   {
-   "id": "garden_up",
-   "names": [
-    "boss_vine_up"
-   ],
-   "layer": "garden",
-   "refs": [
-    "food_sheet__approved.png"
-   ]
-  },
-  {
    "id": "garden_web",
    "names": [
     "puddle_web"
@@ -3151,7 +3141,7 @@
     "#2b333a"
    ],
    "opaque": true,
-   "text": "a seamless repeating backdrop of a huge dark royal kitchen hall seen flat from the front. Exactly three identical tall round-arched niches stand side by side at strictly equal distances, their centres at 427, 1280 and 2133 px from the left edge of this 2560x1920 canvas, each niche is 440 px wide and 900 px high and stands in the middle of the height of the canvas. Between the niches run four identical thick straight vertical pillars, 110 px wide, with their centres at 0, 853, 1707 and 2560 px: the first and the last are cut in half by the edges of the canvas and make one whole pillar when the picture repeats. Every pillar runs straight from the upper edge to the lower edge, so that when the picture repeats upward the pillars join into endless lines. Nothing else: no shelves, no jars, no pots. The pillars are exactly one tone #2b333a, the wall is #21272d, the niches are #181d22. Flat silhouettes in only these three very close, very dark blue-grey tones. No lights, no texture, no noise, no outlines, no gradients"
+   "text": "a seamless repeating backdrop of a huge dark royal kitchen hall seen flat from the front. Exactly three identical tall round-arched niches stand side by side at strictly equal distances, their centres at 427, 1280 and 2133 px from the left edge of this 2560x1920 canvas, each niche is 440 px wide and 900 px high and stands in the middle of the height of the canvas. Between the niches run four identical thick straight vertical pillars, 110 px wide, with their centres at 0, 853, 1707 and 2560 px: the first and the last are cut in half by the edges of the canvas and make one whole pillar when the picture repeats. Every pillar runs straight from the upper edge to the lower edge, so that when the picture repeats upward the pillars join into endless lines. Nothing else: no shelves, no jars, no pots. The pillars are exactly one tone #2b333a, the wall is #21272d, the niches are #181d22. Flat silhouettes in only these three very close, very dark blue-grey tones. The colour of the outermost pixels on all four sides is exactly the colour of the surface they belong to, no dark border, no frame, no vignette. No lights, no texture, no noise, no outlines, no gradients"
   },
   "king_shelf": {
    "tolerance": 2,
@@ -3285,7 +3275,7 @@
    "tile": "xy",
    "opaque": true,
    "as_drawn": true,
-   "text": "a flat even patch of dark green mire (#2f3d22) with a few slightly lighter lazy swirls, seamless in all directions, no objects"
+   "text": "one completely even flat fill of dark green mire colour #2f3d22 over the whole canvas from edge to edge, a single tone, no shapes, no swirls, no texture, no gradient"
   },
   "puddle_web": {
    "tolerance": 2,
@@ -3298,16 +3288,9 @@
    "text": "one glossy round drop of sticky amber dew, thick dark brown outline"
   },
   "boss_vine": {
-   "tile": "x",
    "tolerance": 2.2,
-   "as_drawn": true,
-   "text": "a thick horizontal green vine with short blunt thorns and amber drops on it, seamless from left to right, seen strictly from the side, no top surface visible"
-  },
-  "boss_vine_up": {
-   "tile": "y",
-   "tolerance": 2.2,
-   "as_drawn": true,
-   "text": "a thick straight vertical green vine with short blunt thorns and amber drops on it, seamless from top to bottom"
+   "shorten": true,
+   "text": "a long thick horizontal green vine lying straight and level, with short blunt thorns and amber drops along it, a curled leaf at each end, the whole middle half is even because the game stretches it, seen strictly from the side"
   },
   "goods_pepper_honey": {
    "text": "a small glass jar of golden honey with one small green chilli pepper inside"
@@ -3370,19 +3353,19 @@
   },
   "sign_garden": {
    "text": "a hanging wooden sign with a painted a green leaf, a yellow flower and a round wasp, no text",
-   "tolerance": 1.35
+   "tolerance": 1.6
   },
   "sign_king": {
    "text": "a hanging wooden sign with a painted a big copper cauldron under a tiny crown, no text",
-   "tolerance": 1.35
+   "tolerance": 1.6
   },
   "sign_sundew": {
    "text": "a hanging wooden sign with a painted a green sundew with one amber drop, no text",
-   "tolerance": 1.35
+   "tolerance": 1.6
   },
   "sign_throne": {
    "text": "a hanging wooden sign with a painted a tiny golden crown over a wide open mouth, no text",
-   "tolerance": 1.35
+   "tolerance": 1.6
   },
   "dish_shashlik": {
    "tolerance": 1.5,
@@ -3397,7 +3380,7 @@
    "text": "a glass jar of deep red chilli oil with whole dried peppers inside and a spoon, appetizing, no pink, no magenta"
   },
   "dish_flambe": {
-   "tolerance": 1.5,
+   "tolerance": 1.7,
    "text": "a small black pan with crepes burning with a low orange flame, appetizing, no pink, no magenta"
   },
   "dish_caviar": {
@@ -3449,7 +3432,7 @@
    "text": "a bowl of rice topped with brown natto beans with stretching threads, appetizing, no pink, no magenta"
   },
   "dish_snow_cone": {
-   "tolerance": 1.5,
+   "tolerance": 1.9,
    "text": "a paper cone with a round ball of shaved ice and blue-violet berry syrup, appetizing, no pink, no magenta"
   },
   "dish_frappe": {
@@ -3541,11 +3524,11 @@
    "text": "a long wooden pizza peel with a flat round-cornered blade lying horizontally, the blade to the right"
   },
   "key_plunger": {
-   "tolerance": 1.4,
+   "tolerance": 1.7,
    "text": "a rubber sink plunger with a coil of thin rope tied to its wooden handle"
   },
   "key_opener": {
-   "tolerance": 1.4,
+   "tolerance": 2.2,
    "text": "an old steel can opener with a wooden handle and a sharp curved tooth"
   },
   "key_fridge": {

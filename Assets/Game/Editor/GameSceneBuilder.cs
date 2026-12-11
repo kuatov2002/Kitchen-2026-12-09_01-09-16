@@ -67,6 +67,9 @@ namespace Kitchen.EditorTools
             rig.tim = tim;
 
             var pool = new GameObject("Enemies").AddComponent<EnemyPool>();
+            // animations of beasts and weapons this stage does not have stay out of the build
+            lib.anims = AssetDatabase.FindAssets("t:FrameAnim", new[] { "Assets/Game/Data/Anims" }).Select(g => AssetDatabase.LoadAssetAtPath<FrameAnim>(AssetDatabase.GUIDToAssetPath(g))).Where(a => Wanted(a.animName, content)).ToList();
+            lib.Invalidate(); EditorUtility.SetDirty(lib);
             foreach (var e in content.enemies) pool.templates.Add(Beast(pool.transform, e, lib, mats.sprite, d));
 
             // ---------------------------------------------------------------- UI
@@ -128,6 +131,13 @@ namespace Kitchen.EditorTools
             return ScenePath;
         }
 
+        static bool Wanted(string anim, Content c)
+        {
+            string who = anim.Split('_')[0];
+            if (who == "tim") { string w = anim.Split('_')[1]; return w is not ("siphon" or "pin" or "mill" or "peel") || c.weapons.Any(x => x.prefix == "tim_" + w + "_"); }
+            return who == "vfx" || c.enemies.Any(e => e.id == who) || AssetDatabase.LoadAssetAtPath<EnemyData>($"Assets/Game/Data/Enemies/{who}.asset") == null;
+        }
+
         static Enemy Beast(Transform root, EnemyData e, AnimLibrary lib, Material mat, DataBuilder.Set d)
         {
             AttackData A(string n) => AssetDatabase.LoadAssetAtPath<AttackData>($"Assets/Game/Data/Attacks/{n}.asset");
@@ -157,6 +167,7 @@ namespace Kitchen.EditorTools
                 case "fat-hen": return SceneBuilder.MakeEnemy<FatHen>(root, e.id, e, lib, mat, 12);
                 case "tin-mouse": return SceneBuilder.MakeEnemy<TinMouse>(root, e.id, e, lib, mat, 13);
                 case "soup-slime": return SceneBuilder.MakeEnemy<SoupSlime>(root, e.id, e, lib, mat, 12);
+                case "soup-slime-small": var ss = SceneBuilder.MakeEnemy<SoupSlime>(root, e.id, e, lib, mat, 12); ss.small = true; return ss;
                 case "sundew-matriarch":
                     var su = SceneBuilder.MakeEnemy<Sundew>(root, e.id, e, lib, mat, 10);
                     su.whip = A("sundew-whip"); su.vines = A("sundew-vines"); su.lunge = A("sundew-lunge"); su.helper = Content.Enemy("pumpkin-spider");

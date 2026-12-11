@@ -66,9 +66,9 @@ namespace Kitchen
 
         public static Thing Make(char c, Level l, Level.Room r, int id, Vector2 at)
         {
-            if (c >= '1' && c <= '9')
+            if (c >= '0' && c <= '9')
             {
-                int i = c - '1';
+                int i = c == '0' ? 9 : c - '1';      // 0: the tenth seat
                 var g = i < Content.I.guests.Count ? M?.Guest(Content.I.guests[i]) : null;
                 return g == null ? null : new Guest(l, r, id, at, g.id);
             }
@@ -95,7 +95,7 @@ namespace Kitchen
         {
             // the first delicacy of a biome buys a dish of the guest's cuisine, the second a gadget or one more basket in turn
             bool first = Content.I.biomes.Any(b => b.goods.Length > 0 && b.goods[0] == goods);
-            var dishes = m.recipes.Where(r => Content.Dish(r) && !Content.Dish(r).fusion && !Content.Dish(r).signature && Content.Dish(r).cuisine == Guests.CuisineOf(guest)).ToList();
+            var dishes = m.recipes.Where(r => Content.Dish(r) && !Content.Dish(r).fusion && !Content.Dish(r).signature && Content.Dish(r).slot != DishSlot.Utensil && Content.Dish(r).cuisine == Guests.CuisineOf(guest)).ToList();      // a run begins with empty pockets: nothing for a gadget to season
             if (first && dishes.Count > 0) return "dish:" + dishes[m.runs % dishes.Count];
             if ((m.Guest(guest)?.second ?? 0) % 2 == 0 && m.utensils.Count > 0) return "gadget:" + m.utensils[m.runs % m.utensils.Count];
             return "snack";
@@ -154,7 +154,7 @@ namespace Kitchen
             Sfx.I?.Play("sizzle", 0.9f, 1f, 0f);
             var scene = Talk.Next(guest, M, true);
             void Present() { Supper = false; LevelCamera.I.closeUp = null; g.scene += scene != null ? 1 : 0;
-                string key = guest switch { "goblin" => "mitts", "fisherman" => "plunger", "vampire" => "opener", "yeti" => "fridge", _ => "" }; bool got = key != "" && g.scene >= 3 && !M.keys.Contains(key); if (got) M.keys.Add(key);
+                string key = guest switch { "goblin" => "mitts", "fisherman" => "plunger", "vampire" => "opener", "yeti" => "fridge", _ => "" }; bool got = key != "" && Content.I.biomes.Any(b => Content.Rooms(b.id).Any(r => r.type == RoomType.Key) && b.graphs.Any(x => x.Contains(":key"))) && g.scene >= 3 && !M.keys.Contains(key); if (got) M.keys.Add(key);
                 SaveSystem.Save(M);
                 if (got) { Modal.Open<AskScreen>(k => { k.icon = "key_" + key; k.head = Loc.T("guest." + guest); k.text = Loc.T("key." + key); k.answers.Add((Loc.T("ask.ok"), null)); }); return; }
                 Modal.Open<AskScreen>(s => { s.icon = GiftIcon(gift); s.head = Loc.T("guest." + guest); s.text = Loc.T("dinner.thanks", GiftText(gift)) + (gift.StartsWith("dish:") ? " " + Cookbook.Describe(Content.Dish(gift.Substring(5))) + "." : ""); s.answers.Add((Loc.T("ask.ok"), null)); }); }
@@ -225,7 +225,7 @@ namespace Kitchen
             {
                 s.title = Loc.T("book.title"); s.width = 1000f;
                 s.Add(() => Loc.T("book.recipes", M.recipes.Count, Content.I.dishes.Count), OpenRecipes, icon: () => "recipe_book");
-                s.Add(() => Loc.T("book.beasts", Guests.Pages(M), Content.I.enemies.Count(e => !e.likes.Contains('z'))), OpenBestiary, icon: () => "icon_swords", note: () => { var next = Guests.Torn.FirstOrDefault(t => !M.recipes.Contains(t.dish)); return next.dish == null ? "" : Loc.T("book.next", next.pages); });
+                s.Add(() => Loc.T("book.beasts", Guests.Pages(M), Content.I.enemies.Count(e => !e.likes.Contains('z') && !e.id.EndsWith("-small"))), OpenBestiary, icon: () => "icon_swords", note: () => { var next = Guests.Torn.FirstOrDefault(t => !M.recipes.Contains(t.dish)); return next.dish == null ? "" : Loc.T("book.next", next.pages); });
             });
             if (back != null) Modal.Open<AskScreen>(a => { a.icon = "dish_" + back; a.head = Loc.T("guest.ghost"); a.text = Loc.T("book.restored", Content.Dish(back).Name); a.answers.Add((Loc.T("ask.ok"), null)); });
         }

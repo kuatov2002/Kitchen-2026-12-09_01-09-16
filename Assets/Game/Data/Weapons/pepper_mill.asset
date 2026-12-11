@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1c16640785658c488612c4f9ac3323d, type: 3}
+  m_Name: pepper_mill
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.WeaponData
+  id: pepper_mill
+  prefix: tim_mill_
+  combo:
+  - {fileID: 11400000, guid: 939360a2850b91b40883f3f1177026ac, type: 2}
+  - {fileID: 11400000, guid: 6590943ead3c9f543bb8811adf1beb21, type: 2}
+  - {fileID: 11400000, guid: f7318d9a822d4e44e8f3195072eacd5a, type: 2}
+  counter: {fileID: 11400000, guid: 580d660c11b20e34cb7cc32be67deaa7, type: 2}
+  toss: {fileID: 11400000, guid: d78cc97b90586c749a53e36384db3315, type: 2}
+  plop: {fileID: 11400000, guid: 3b0352ab9857507498e54e4fc5f80768, type: 2}
+  special: sneeze
+  throwing: {fileID: 11400000, guid: 527569ae3fd8e66439ed0cb402b954d6, type: 2}
+  stream: {fileID: 11400000, guid: 76be2f171b8db6f46b02b5368a2769cc, type: 2}
+  aspects:
+  - id: chili
+    tempo: 1
+    damage: 1
+    knock: 1
+    stun: 1
+    reach: 1
+    rule: chili
+  - id: black
+    tempo: 1
+    damage: 1
+    knock: 1
+    stun: 1
+    reach: 1
+    rule: black
+  - id: white
+    tempo: 1
+    damage: 0.95
+    knock: 1
+    stun: 1
+    reach: 1.47
+    rule: white

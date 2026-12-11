@@ -23,7 +23,7 @@ namespace Kitchen
             if (Tim.snacks > 0 && hp >= data.hp * 0.99f && Random.value < 0.5f)
             {
                 // straight at the basket on his belt, from the side it is on
-                _dir = facing; Wind("steal-windup", data.id + "_windup", Mathf.Max(EliteWindup, WindupTime)); _top = Tim.body.pos.y + 0.8f; _x = Tim.body.pos.x;
+                _dir = facing; voiced = data.attack2; Wind("steal-windup", data.id + "_windup", Mathf.Max(EliteWindup, WindupTime)); _top = Tim.body.pos.y + 0.8f; _x = Tim.body.pos.x;
                 stripe = Telegraphs.I?.Stripe(0f, 1f, _top, null); Line(); return;
             }
             Wind("windup", data.id + "_windup", WindupTime); Aim();

@@ -6,15 +6,16 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-/// <summary>What early access adds: the mine and the ice pantry with their beasts and bosses, the siphon and the rolling pin, sea and ice dishes,
-/// six gadgets, three more guests, the stars, the key. Skipped while the content is built as the demo (Data/stage.txt).</summary>
-public class EarlyTests : GameFixture
+/// <summary>Ways to get about a later stage. Its tests are skipped while the content is built as an earlier one (Data/stage.txt).</summary>
+public abstract class StageFixture : GameFixture
 {
-    static string Log() => "\n" + string.Join("; ", CombatLog.Entries.TakeLast(40).Select(e => $"{e.game:0.00} {e.type} {e.detail}"));
+    protected virtual string Needs => "mine";
+    protected void Arm(string id, string style = "") { Run.weapon = style == "" ? id : id + "/" + style; Tim.Equip(Content.Weapon(id), style); }
+    protected static string Log() => "\n" + string.Join("; ", CombatLog.Entries.TakeLast(40).Select(e => $"{e.game:0.00} {e.type} {e.detail}"));
 
-    IEnumerator Run0() { yield return StartRun(); if (Content.Biome("mine") == null) Assert.Ignore("the demo's content"); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove(); }
+    protected IEnumerator Run0() { yield return StartRun(); if (Content.Biome(Needs) == null) Assert.Ignore("another stage's content"); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove(); }
 
-    IEnumerator Go(string biome, int seed = 0)
+    protected IEnumerator Go(string biome, int seed = 0)
     {
         if (seed != 0) Run.seed = seed;
         Run.place = "kitchen"; Run.nextBiome = biome; Game.I.LeaveBiome(biome);
@@ -22,7 +23,7 @@ public class EarlyTests : GameFixture
     }
 
     /// <summary>A level of the biome that has the room, and Tim in it, without beasts.</summary>
-    IEnumerator InRoom(string biome, string room)
+    protected IEnumerator InRoom(string biome, string room)
     {
         yield return Run0();
         var b = Content.Biome(biome);
@@ -38,18 +39,50 @@ public class EarlyTests : GameFixture
         foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
     }
 
-    Level.Room _room;
+    protected Level.Room _room;
 
-    Enemy Wild(string id, float dx, float dy = 0.05f, bool elite = false)
+    protected Enemy Wild(string id, float dx, float dy = 0.05f, bool elite = false)
     {
         var e = EnemyPool.I.Take(Content.Enemy(id));
         e.zone = L.Current.inner; e.elite = elite; e.spawnId = -1; e.facing = -1; e.Init(Tim.body.pos + new Vector2(dx, dy)); return e;
     }
 
+    protected IEnumerator Beat(string name)
+    {
+        if (!Combat.Enemies.OfType<Boss>().Any()) { yield return Go(name); Tim.SetInvulnUntil(1e9f); }
+        var boss = Combat.Enemies.OfType<Boss>().Single();
+        Tim.Relocate(new Vector2(boss.body.pos.x - 8f, boss.body.pos.y + 0.1f)); yield return Frames(5);
+        for (int i = 0; i < 40 && !boss.dead; i++) { boss.TakeHit(new HitInfo { team = Team.Player, damage = 800f, dir = 1f, power = 3 }); yield return Seconds(0.5f); }
+        Assert.IsTrue(boss.dead, name + " " + boss.hp); yield return Seconds(4f); Provision.CollectAll(); yield return Frames(5);
+        Assert.IsTrue(Game.Meta.Flag("boss:" + name));
+    }
+
+    protected IEnumerator Fight(string biome, int blows, float seconds, HashSet<string> seen, float[] shortest)
+    {
+        yield return Run0(); yield return Go(biome); Tim.SetInvulnUntil(1e9f);
+        var boss = Combat.Enemies.OfType<Boss>().Single(); Tim.Relocate(new Vector2(boss.body.pos.x - 8f, boss.body.pos.y + 0.1f));
+        Assert.IsFalse(Find<WayOut>().Usable); float max = boss.hp, t = 0f;
+        for (int i = 0; i < 260 * 60 && !boss.dead; i++)
+        {
+            Tim.hp = Tim.MaxHp; Tim.SetInvulnUntil(1e9f); seen.Add(boss.stateName + boss.Phase); t += 1f / 60f;
+            if (boss.InWindup) shortest[0] = Mathf.Min(shortest[0], boss.LastWindupDuration);
+            if (t > seconds && boss.InPunish) { t = 0f; boss.TakeHit(new HitInfo { team = Team.Player, damage = max / blows + 1f, dir = 1f, power = 1 }); }
+            yield return null;
+        }
+        Assert.IsTrue(boss.dead, $"beaten: {boss.stateName}{boss.Phase} hp {boss.hp} of {max}; " + string.Join(" ", seen));
+        yield return Seconds(4f); Assert.IsTrue(Find<WayOut>().Usable, "the way out opens");
+        Assert.AreEqual(0, Telegraphs.I.active.Count(a => a.active), "no mark is left behind");
+    }
+}
+
+/// <summary>What early access adds: the mine and the ice pantry with their beasts and bosses, the siphon and the rolling pin, sea and ice dishes,
+/// six gadgets, three more guests, the stars, the key. Skipped while the content is built as the demo (Data/stage.txt).</summary>
+public class EarlyTests : StageFixture
+{
     // ------------------------------------------------------------------ the way through
     [UnityTest] public IEnumerator Route_ThroughTheMineAndThePantry_BothTrophiesHome()
     {
-        yield return Run0(); Tim.SetInvulnUntil(1e9f);
+        yield return Run0(); if (Content.Biome("king") != null) Assert.Ignore("the run goes on: FullTests"); Tim.SetInvulnUntil(1e9f);
         Assert.AreEqual(2, L.things.OfType<WayOut>().Count(), "the cellar ends in a fork");
         foreach (var (where, biome) in new[] { ("kitchen", "cellar"), ("biome", "mine"), ("kitchen", "mine"), ("biome", "crab"), ("kitchen", "crab"), ("biome", "pantry"), ("kitchen", "pantry"), ("biome", "mammoth") })
         {
@@ -63,16 +96,6 @@ public class EarlyTests : GameFixture
         yield return Until(() => Game.I.Where == "tavern" && !Game.I.Busy, 6f, "home");
         Assert.AreEqual("win", Game.Meta.lastEnd);
         Assert.AreEqual(1, SaveSystem.Get(Game.Meta.goods, "trophy_crab")); Assert.AreEqual(1, SaveSystem.Get(Game.Meta.goods, "trophy_mammoth"));
-    }
-
-    IEnumerator Beat(string name)
-    {
-        if (!Combat.Enemies.OfType<Boss>().Any()) { yield return Go(name); Tim.SetInvulnUntil(1e9f); }
-        var boss = Combat.Enemies.OfType<Boss>().Single();
-        Tim.Relocate(new Vector2(boss.body.pos.x - 8f, boss.body.pos.y + 0.1f)); yield return Frames(5);
-        for (int i = 0; i < 40 && !boss.dead; i++) { boss.TakeHit(new HitInfo { team = Team.Player, damage = 800f, dir = 1f, power = 3 }); yield return Seconds(0.5f); }
-        Assert.IsTrue(boss.dead, name + " " + boss.hp); yield return Seconds(4f); Provision.CollectAll(); yield return Frames(5);
-        Assert.IsTrue(Game.Meta.Flag("boss:" + name));
     }
 
     [UnityTest] public IEnumerator Biome_ManySeedsBuildAndHoldTheirBeasts([Values("cellar", "bakery", "mine", "pantry")] string biome)
@@ -147,23 +170,6 @@ public class EarlyTests : GameFixture
     }
 
     // ------------------------------------------------------------------ the two bosses
-    IEnumerator Fight(string biome, int blows, float seconds, HashSet<string> seen, float[] shortest)
-    {
-        yield return Run0(); yield return Go(biome); Tim.SetInvulnUntil(1e9f);
-        var boss = Combat.Enemies.OfType<Boss>().Single(); Tim.Relocate(new Vector2(boss.body.pos.x - 8f, boss.body.pos.y + 0.1f));
-        Assert.IsFalse(Find<WayOut>().Usable); float max = boss.hp, t = 0f;
-        for (int i = 0; i < 260 * 60 && !boss.dead; i++)
-        {
-            Tim.hp = Tim.MaxHp; Tim.SetInvulnUntil(1e9f); seen.Add(boss.stateName + boss.Phase); t += 1f / 60f;
-            if (boss.InWindup) shortest[0] = Mathf.Min(shortest[0], boss.LastWindupDuration);
-            if (t > seconds && boss.InPunish) { t = 0f; boss.TakeHit(new HitInfo { team = Team.Player, damage = max / blows + 1f, dir = 1f, power = 1 }); }
-            yield return null;
-        }
-        Assert.IsTrue(boss.dead, $"beaten: {boss.stateName}{boss.Phase} hp {boss.hp} of {max}; " + string.Join(" ", seen));
-        yield return Seconds(4f); Assert.IsTrue(Find<WayOut>().Usable, "the way out opens");
-        Assert.AreEqual(0, Telegraphs.I.active.Count(a => a.active), "no mark is left behind");
-    }
-
     [UnityTest] public IEnumerator Crab_ThreePhases_EveryAttackWarns()
     {
         var seen = new HashSet<string>(); var s = new[] { 99f };
@@ -219,7 +225,6 @@ public class EarlyTests : GameFixture
     }
 
     // ------------------------------------------------------------------ weapons
-    void Arm(string id, string style = "") { Run.weapon = style == "" ? id : id + "/" + style; Tim.Equip(Content.Weapon(id), style); }
 
     [UnityTest] public IEnumerator Siphon_ShootsFar_JetThrowsBothApart()
     {

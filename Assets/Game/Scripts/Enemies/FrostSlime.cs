@@ -20,7 +20,7 @@ namespace Kitchen
             if (adx < (Mathf.Abs(TimDy) > 1f ? 7.5f : 3f) && Combat.CanStartWindup(this, WindupTime)) { _slide = false; _hit = false; Wind("windup", data.id + "_windup", WindupTime); Aim(); }
             else if (adx > 4f && adx < 8f && Mathf.Abs(TimDy) < 1f && Reach(facing, 3f) > 2.5f && Combat.CanStartWindup(this, WindupTime + 0.1f)) Slide(facing);
         }
-        void Slide(int d) { facing = d; _slide = true; _hit = false; Wind("windup", data.id + "_windup", WindupTime + 0.1f); float x0 = body.pos.x; _x1 = x0 + d * Reach(d, 6f); float a = x0 + d * 0.5f, b = _x1 + d * 0.6f; Mark(Mathf.Min(a, b), Mathf.Max(a, b), body.pos.y, body.ground); }
+        void Slide(int d) { facing = d; _slide = true; _hit = false; voiced = data.attack2; Wind("windup", data.id + "_windup", WindupTime + 0.1f); float x0 = body.pos.x; _x1 = x0 + d * Reach(d, 6f); float a = x0 + d * 0.5f, b = _x1 + d * 0.6f; Mark(Mathf.Min(a, b), Mathf.Max(a, b), body.pos.y, body.ground); }
         void Aim()
         {
             if (stripe != null && Committed || !TimAlive) return;

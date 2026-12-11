@@ -272,7 +272,7 @@ namespace Kitchen
             }
         }
 
-        public void OnKill(Enemy e) { SaveSystem.Add(Meta.bestiary, e.data.id, 1); }
+        public void OnKill(Enemy e) { SaveSystem.Add(Meta.bestiary, e.data.id.Replace("-small", ""), 1); }
 
         // ------------------------------------------------------------------ the campfire
         public void OpenCampfire(Campfire fire)
@@ -350,7 +350,7 @@ namespace Kitchen
         public void AskCursed(Chest c) => Modal.Open<AskScreen>(s =>
         {
             s.icon = "chest_spoiled"; s.text = Loc.T("ask.cursed");
-            s.answers.Add((Loc.T("ask.cursed.yes"), c.Open)); s.answers.Add((Loc.T("ask.no"), null)); s.safe = 1;
+            s.answers.Add((Loc.T("ask.no"), null)); s.answers.Add((Loc.T("ask.cursed.yes"), c.Open)); s.safe = 0;      // a hasty A leaves it shut
         });
 
         /// <summary>The first time a gadget lands in the pocket: what it is and what it does.</summary>

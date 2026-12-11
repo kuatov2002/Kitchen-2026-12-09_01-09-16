@@ -332,8 +332,7 @@ bog_body;garden;4;2;200;c;;a flat even patch of dark green mire (#2f3d22) with a
 puddle_web;garden;2.4;0.3;200;b;;a flat low net of white sticky spider web lying on the floor, seen strictly from the side,
 web_ball;garden;0.6;0.6;200;c;;a round ball of white spider thread, a few loose ends
 amber_drop;garden;0.6;0.7;200;c;;one glossy round drop of sticky amber dew, thick dark brown outline
-boss_vine;garden;4;0.9;200;c;;a thick horizontal green vine with short blunt thorns and amber drops on it, seamless from
-boss_vine_up;garden;1.2;4;200;c;;a thick straight vertical green vine with short blunt thorns and amber drops on it, seamle
+boss_vine;garden;4;0.9;200;c;129,0,118,0;a thick horizontal green vine with short blunt thorns and amber drops on it, seamless from
 goods_pepper_honey;common;0.8;0.8;200;c;;a small glass jar of golden honey with one small green chilli pepper inside
 goods_sundew_nectar;common;0.8;0.8;200;c;;a small round flask of amber nectar closed with a green leaf
 trophy_sundew;common;0.9;0.9;200;c;;a big curled green sundew feeler with one amber drop at its end, a trophy

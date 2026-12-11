@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, bold silhouette with rich dark-colored outlines, crisp cel-shading, and glossy amber highlights that match the approved goods sheet and read clearly down to 40 pixels.",
+ "frame": "No mock frame was attached, though the bright amber fill and thick dark outlines will stand out cleanly against darker garden backgrounds at 0.8 units without interfering with characters or hazard markers.",
+ "attempt": 12,
+ "sheet": "garden_goods_12.png"
+}

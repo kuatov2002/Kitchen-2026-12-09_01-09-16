@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Warm, appetizing crepes in a dark brown-black pan with glossy syrup, creamy steam, and a low orange flame matching the reference icons seamlessly. Outlines are rich dark brown and colored rather than pure black, with clean cel shading and zero pink or magenta.",
+ "frame": "The dish reads crisp and appetizing on the recipe card in both color and greyscale, fitting the scale and style of the UI.",
+ "attempt": 2,
+ "sheet": "full_dish0_2.png"
+}

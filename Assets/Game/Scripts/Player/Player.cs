@@ -62,7 +62,7 @@ namespace Kitchen
         public float Hurry { get; private set; } = 1f; float _stride; int _strideDir;      // the run between fights
         public float Footing = 1f;   // 0.5-0.6 in honey and jam
         public int portions;         // provision carried toward the next snack basket
-        float _counterUntil = -99f, _counterMult = 1f, _nextTwinkle;
+        float _counterUntil = -99f, _defendedT = -99f, _counterMult = 1f, _nextTwinkle;
         Enemy _counterTarget;
         bool _dodgedThisRoll, _answerHigh, _pressUp, _bongHeldIntoSwing;
         float _damageMult = 1f, _noBlinkUntil = -99f;
@@ -228,6 +228,7 @@ namespace Kitchen
             _counterMult = rolled ? F.rollCounterMult : 1f;
             _counterUntil = GameTime.Now + F.counterWindow;
             _nextTwinkle = 0f;
+            _defendedT = GameTime.Now;
             Sfx.I?.Play("counter_ready", rolled ? 0.9f : 0.7f, rolled ? 1.12f : 1f, 0f);
             Log(rolled ? "dodged" : "counter_ready");
         }
@@ -237,6 +238,8 @@ namespace Kitchen
             if (!CounterReady) return;
             // a mole rolled through is still flying overhead: the answer waits for it to come down
             if (_counterTarget && !_counterTarget.dead && _counterTarget.body.pos.y > body.pos.y + 0.9f) _counterUntil = Mathf.Max(_counterUntil, GameTime.Now + 0.6f);
+            // a boss that has rushed by is answered when Tim gets to it, not while it is still running away
+            if (_counterTarget && _counterTarget.IsBoss && !_counterTarget.dead && GameTime.Now - _defendedT < 3.2f && Mathf.Abs(_counterTarget.Hurtbox.center.x - body.pos.x) - _counterTarget.Hurtbox.width * 0.5f > 1.6f) _counterUntil = Mathf.Max(_counterUntil, GameTime.Now + 0.6f);
             if (GameTime.Now < _nextTwinkle) return;
             _nextTwinkle = GameTime.Now + 0.16f;
             // only a spark on the pan: a flash of the whole body reads as a hit taken
@@ -319,10 +322,10 @@ namespace Kitchen
             if (GameTime.Now < _gluedT) { want = 0f; _jumpT = -99f; }
             _water = Water.At(body.pos + new Vector2(0f, 0.5f));
             if (_water != null) want = want * 0.7f + _water.current;
-            // ice is the only floor with inertia: half a second to get going, to stop and to turn round
+            // ice is the only floor with inertia: a third of a second to get going, to stop and to turn round
             bool slides = body.grounded && Stage.I != null && Stage.I.Slippery(body.pos);
             if (Held) { if (TryActions()) return; body.vel.x = 0f; Step(dt, 0); PlayAnim("tim_jump-rise", false); return; }
-            body.vel.x = slides ? Mathf.MoveTowards(body.vel.x, want, F.runSpeed / 0.5f * dt) : want;
+            body.vel.x = slides ? Mathf.MoveTowards(body.vel.x, want, F.runSpeed / 0.35f * dt) : want;
             if (body.grounded) { _lastGroundedT = GameTime.Now; _airRollUsed = false; }
             else if (_water != null && GameTime.Now - _strokeT > 0.28f) { _lastGroundedT = GameTime.Now; _airRollUsed = false; }      // afloat: every press is a stroke up
 
@@ -405,6 +408,8 @@ namespace Kitchen
             if (Mathf.Abs(y) < 0.6f || Mathf.Abs(input.Move.x) > 0.5f || Stage.I == null || Buffered(_jumpT, F.jumpBuffer)) return false;
             var l = Stage.I.Ladder(body.pos); if (l.width <= 0f) return false;
             bool up = y > 0f;
+            // the stick down at the edge of a hole with a ladder: a step aside and onto it
+            if (!up && body.grounded && body.pos.y > l.yMax - 0.2f && (body.pos.x < l.xMin || body.pos.x > l.xMax)) { facing = l.center.x > body.pos.x ? 1 : -1; body.vel = Vector2.zero; Arena.I.Move(body, new Vector2(facing * F.runSpeed * dt, 0f)); PlayAnim("tim_run", false); return true; }
             if (up ? body.pos.y > l.yMax - 0.03f : body.pos.y < l.yMin + 0.03f || body.grounded && body.ground != null && !body.ground.oneWay) return false;
             if (TryActions()) return true;
             float to = Mathf.Clamp(body.pos.x, l.xMin + 0.6f, l.xMax - 0.6f), step = (up ? 6f : -7f) * dt;
@@ -1164,7 +1169,7 @@ namespace Kitchen
                 if (state == State.Roll && !_dodgedThisRoll && GameTime.Now - _rollStartT < F.rollInvuln) { _dodgedThisRoll = true; _dodged = hit.source; _dodgedAtk = hit.attack; Defended(hit.source, true); _trailSafe = GameTime.Now + F.rollDuration - stateT + 0.25f; }
                 return HitResult.Ignored;
             }
-            if (state == State.Bong && !hit.blockable) { Tossed(hit); return HitResult.Blocked; }
+            if (state == State.Bong && !hit.blockable) { Tossed(hit); if (hit.source is Boss) Defended(hit.source, false); return HitResult.Blocked; }
             float dmg = DishEffects.DamageTaken(GameSettings.IncomingDamage(hit.damage), hit.source);
             if (hit.source is "fire" && Game.Run != null && Game.Meta.Upgrade("helmet") > 0) dmg *= 0.7f;
             if (Glaze > 0f)

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: tim_peel_plop-land
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: tim_peel_plop-land
+  frames:
+  - {fileID: -394490356, guid: 184511cc5ac9a6348bc8dba1ce04bb1f, type: 3}
+  - {fileID: 145488954, guid: 184511cc5ac9a6348bc8dba1ce04bb1f, type: 3}
+  - {fileID: 907068445, guid: 184511cc5ac9a6348bc8dba1ce04bb1f, type: 3}
+  - {fileID: -2019942630, guid: 184511cc5ac9a6348bc8dba1ce04bb1f, type: 3}
+  - {fileID: 446329596, guid: 184511cc5ac9a6348bc8dba1ce04bb1f, type: 3}
+  frameMs: 4300000043000000430000004300000043000000
+  loop: 0
+  hitFrame: 2
+  pivotNorm: {x: 0.5, y: 0.0234}
+  worldScale: 1
+  tops:
+  - {x: 0.31, y: 1.390096}
+  - {x: 0.31, y: 1.390096}
+  - {x: 0.26, y: 1.500096}
+  - {x: 0.145, y: 1.7000959}
+  - {x: 0.065, y: 1.765096}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/tim/peel/tim_peel_plop-land__placeholder.json

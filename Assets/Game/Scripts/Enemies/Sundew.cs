@@ -95,7 +95,7 @@ namespace Kitchen
             foreach (var r in _ways)
             {
                 if (!hit && HitTim(r, vines) != HitResult.Ignored) hit = true; bool flat = r.width > r.height;
-                var look = LevelDecor.Put(Level.I.transform, flat ? "boss_vine" : "boss_vine_up", r.center, 8); if (look) { look.drawMode = SpriteDrawMode.Tiled; look.size = flat ? new Vector2(r.width, 0.9f) : new Vector2(1.2f, r.height); look.transform.position = r.center; }
+                var look = LevelDecor.Put(Level.I.transform, "boss_vine", r.center, 8); if (look) { look.drawMode = SpriteDrawMode.Tiled; look.size = new Vector2(Mathf.Max(r.width, r.height), 0.9f); look.transform.position = r.center; if (!flat) look.transform.rotation = Quaternion.Euler(0f, 0f, 90f); }
                 _grown.Add((r, look, flat ? Arena.I.Add(new Rect(r.x, r.yMax - 0.3f, r.width, 0.2f), true, false, "vine") : null, 4f));
             }
             Open(data.id + "_spent", 1.1f);

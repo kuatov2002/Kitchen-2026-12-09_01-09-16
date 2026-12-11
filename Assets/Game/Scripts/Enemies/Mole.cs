@@ -154,7 +154,7 @@ namespace Kitchen
         {
             SetState("aim");
             body.vel.x = 0f;
-            BeginWindup(ClodWindup);
+            voiced = Clod; BeginWindup(ClodWindup);
             fx.outlineRect = new Vector4(-100, -100, 100, 100);
         }
 

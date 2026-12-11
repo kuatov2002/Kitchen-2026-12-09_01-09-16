@@ -14,7 +14,10 @@ import demo_anims as da  # noqa: E402
 import make_placeholders as mp  # noqa: E402
 from demo_anims import Pen, save, want  # noqa: E402
 from draw import hexc  # noqa: E402
-from ea_anims import bent  # noqa: E402
+import ea_anims as ea  # noqa: E402
+import tim  # noqa: E402
+from draw import pol  # noqa: E402
+from ea_anims import D, DEEP, LUNGE, bent  # noqa: E402
 from game_fx import recolour  # noqa: E402
 from make_placeholders import GR, OUT  # noqa: E402
 
@@ -41,6 +44,52 @@ def derive(new, src, tint=None, sx=1.0, sy=1.0, pad=0, extra=None):
     for end, (frm, pick, ms, loop, bend) in (extra or {}).items():
         fr, _, pv = done[frm]
         save('enemies/' + new, f'{new}_{end}', [bent(fr[i], pv, **bend[k]) for k, i in enumerate(pick)], ms, loop, pv)
+
+
+# ---------------------------------------------------------------- Tim with the pepper mill and the pizza peel
+def mill(cv, hand, ang, edge=-1):
+    """120 px of turned wood held by its waist, the mouth looks along ang."""
+    L, at = tim.C['line'], ea._at(hand, ang, edge)
+    b = cv.new_mask(); cv.poly(b, [at(-40, -15), at(-18, -20), at(6, -11), at(34, -19), at(60, -22), at(60, 22), at(34, 19), at(6, 11), at(-18, 20), at(-40, 15)]); cv.part(b, hexc('#6b4630'), L, 4)
+    for k in (-18, 34):
+        r = cv.new_mask(); cv.capsule(r, at(k, -17), at(k, 17), 3); cv.part(r, hexc('#8a6040'))
+    m = cv.new_mask(); cv.capsule(m, at(62, -16), at(62, 16), 6); cv.part(m, hexc('#c9a04a'), L, 4)
+    c = cv.new_mask(); cv.capsule(c, at(-46, 0), at(-58, 0), 6); cv.capsule(c, at(-58, 0), at(-60, 16), 5); cv.part(c, hexc('#c9a04a'), L, 4)
+
+
+def peel(cv, hand, ang, edge=-1):
+    """160 px: a pole and a flat blade with round corners."""
+    L, at = tim.C['line'], ea._at(hand, ang, edge)
+    h = cv.new_mask(); cv.capsule(h, at(-26, 0), at(84, 0), 7, 7); cv.part(h, hexc('#8a5a34'), L, 4)
+    b = cv.new_mask(); cv.poly(b, [at(74, -12), at(92, -28), at(126, -30), at(140, -18), at(140, 18), at(126, 30), at(92, 28), at(74, 12)]); cv.part(b, hexc('#d9ab6c'), L, 4)
+    g = cv.new_mask(); cv.capsule(g, at(92, 6), at(130, 8), 2.5); cv.part(g, hexc('#b98a4c'))
+
+
+def mill_attacks():
+    a = ea.siphon_attacks(); out = {k: a[k] for k in ('attack-1', 'attack-2', 'attack-3')}
+    aim = dict(armF=(-8, 4), pan=('hand', 2), armB=(-50, 0))
+    out['spray'] = ([D(x=244 + 2 * k, lean=-4 + 2 * k, eyes='wide' if k else 'open', **aim, **LUNGE) for k in (0, 1)], [60, 60], None)
+    back = D(x=250, lean=-14, armF=(40, 80), pan=('hand', 70), armB=(-30, 30), eyes='closed', mouth='o')
+    out['throw'] = ([back, D(x=244, lean=20, armF=(-20, 0), pan=('hand', -6), armB=(-70, -20), eyes='closed', **DEEP), D(x=246, lean=8, **aim, **LUNGE), D(lean=6, armB=(-100, -70), **ea.HELD)], [120, 100, 100, 80], 1)
+    return out
+
+
+def peel_attacks():
+    a = ea.pin_attacks()
+    low = dict(armF=(-70, -20), pan=('hand', -14), armB=(-100, -40))
+    return {'attack-1': (a['attack-2'][0], [60, 50, 50, 66, 74, 80], 2), 'attack-2': (a['attack-4'][0], [67, 60, 80, 93], 1), 'attack-3': (a['attack-1'][0], [83, 100, 50, 67, 83, 100], 2),
+            'throw': ([D(x=244, lean=26, **low, **DEEP), D(x=246, lean=10, armF=(-10, 20), pan=('hand', 24), armB=(-30, 20), **LUNGE), D(x=248, lean=-10, armF=(60, 100), pan=('hand', 100), armB=(40, 90), eyes='wide'),
+                       D(x=240, lean=22, armF=(0, -6), pan=('hand', -14), armB=(-30, -10), **LUNGE), D(x=246, lean=10, armB=(-110, -90), **da.SHOULDER)], [70, 80, 100, 100, 80], 3)}
+
+
+def make_weapon(name, painter, carry, attacks):
+    """make_tim knows that a pose without a hit frame may loop: the spray does."""
+    keep = ea.save
+    ea.save = lambda f, n, fr, ms, loop, pv, hit=None, *a: keep(f, n, fr, ms, loop or n.endswith('spray'), pv, hit, *a)
+    try:
+        ea.make_tim(name, painter, carry, attacks)
+    finally:
+        ea.save = keep
 
 
 # ---------------------------------------------------------------- the garden
@@ -285,6 +334,8 @@ GROUPS = {
     'fat-toad': lambda: derive('fat-toad', 'spore-toad', (0.07, 0.8, 1.05), 1.22, 1.0, 90),
     'fat-hen': lambda: derive('fat-hen', 'fire-hen', (0.09, 0.55, 1.25), 1.35, 1.05, 90),
     'tin-mouse': lambda: derive('tin-mouse', 'ash-mouse', (0.6, 0.35, 1.0)),
+    'soup-slime-small': lambda: derive('soup-slime-small', 'truffle-slime', (0.11, 1.3, 1.35), 0.72, 0.72),
+    'mill': lambda: make_weapon('mill', mill, ea.HELD, mill_attacks), 'peel': lambda: make_weapon('peel', peel, da.SHOULDER, peel_attacks),
     'soup-slime': lambda: derive('soup-slime', 'truffle-slime', (0.11, 1.3, 1.35)),
     'sundew': make_sundew, 'king': make_king}
 
@@ -293,4 +344,4 @@ if __name__ == '__main__':
         if want(g):
             f()
     os.makedirs(os.path.join(da.ROOT, 'Recordings', 'game', 'full'), exist_ok=True)
-    da.contact(['enemies/' + g.replace('wasp', 'pepper-wasp').replace('spider', 'pumpkin-spider') for g in GROUPS if g not in ('sundew', 'king')] + ['bosses/sundew-matriarch', 'bosses/glutton-king'], (), 'full')
+    da.contact(['enemies/' + g.replace('wasp', 'pepper-wasp').replace('spider', 'pumpkin-spider') for g in GROUPS if g not in ('sundew', 'king', 'mill', 'peel')] + ['tim/mill', 'tim/peel'] + ['bosses/sundew-matriarch', 'bosses/glutton-king'], (), 'full')

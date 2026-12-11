@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean, appetizing cartoon rendering with thick colored outlines, crisp cel-shading, glossy berry syrup, and zero pink or magenta. The shaved ice clumps are slightly softer than strict flat fills, and warm cream wisps look slightly more like steam than frost, but it reads clearly and fits the recipe card style very well.",
+ "frame": "The snow cone icon sits cleanly on the recipe card with strong contrast and clear silhouette readability in both color and greyscale.",
+ "attempt": 6,
+ "sheet": "full_dish4_6.png"
+}

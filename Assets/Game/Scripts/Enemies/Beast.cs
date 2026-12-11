@@ -45,7 +45,7 @@ namespace Kitchen
                 case "hop": Hopping(dt); break;
                 case "punish":
                     body.vel.x = Mathf.MoveTowards(body.vel.x, 0f, 30f * dt);
-                    if (stateT >= data.attack.punishWindow - 0.0005f) { EndPunish(); _cooldown = AfterPunish; fx.hold = Vector2.one; GoOn(); }
+                    if (stateT >= PunishTime - 0.0005f) { EndPunish(); _cooldown = AfterPunish; fx.hold = Vector2.one; GoOn(); }
                     break;
                 default: Act(dt); break;
             }
@@ -124,6 +124,7 @@ namespace Kitchen
 
         protected void Pulse(float k) { if (stripe != null) Telegraphs.I.Pulse(stripe, k); if (column != null) Telegraphs.I.Pulse(column, k); }
 
+        protected virtual float PunishTime => data.attack.punishWindow;
         protected virtual void ClearMarks()
         {
             if (stripe != null) { Telegraphs.I?.Release(stripe); stripe = null; }

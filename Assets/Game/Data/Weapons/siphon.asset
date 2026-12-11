@@ -39,3 +39,10 @@ MonoBehaviour:
     stun: 1
     reach: 1
     rule: tonic
+  - id: cider
+    tempo: 1
+    damage: 0.95
+    knock: 1
+    stun: 1
+    reach: 1
+    rule: cider

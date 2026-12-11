@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches all structural specs, exact color tones, and tiles cleanly without outlines or visible joints.",
+ "frame": "No mock frame was provided, though the low-contrast dark palette will clearly sit behind foreground characters.",
+ "attempt": 13,
+ "sheet": "garden_far_13.png"
+}

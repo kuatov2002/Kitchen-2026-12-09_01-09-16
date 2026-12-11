@@ -106,7 +106,7 @@ namespace Kitchen
             {
                 SetState("spit"); body.vel.x = 0f;
                 PlayFit(data.id + "_windup", SpitWindup);
-                BeginWindup(SpitWindup);
+                voiced = data.attack2; BeginWindup(SpitWindup);
                 fx.outlineRect = new Vector4(-100, -100, 100, 100);
                 UpdateFootprint();
             }

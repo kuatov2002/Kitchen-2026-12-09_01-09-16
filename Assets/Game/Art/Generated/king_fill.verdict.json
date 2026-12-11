@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean, low-contrast blue-grey tile wall with flat cel shading, subtle light top edges, and dark blue-grey mortar lines that match the royal kitchen layer rules. It tiles cleanly in both directions without broken half-blocks or distracting repeating marks, with only a barely noticeable extra mortar thickness along the repeat boundary.",
+ "frame": "No mock frame was provided, but the dark, desaturated blue-grey palette and very low contrast will sit calmly behind bright characters and keep the magenta danger bar clearly readable in both color and greyscale.",
+ "attempt": 14,
+ "sheet": "king_fill_14.png"
+}

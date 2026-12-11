@@ -8,7 +8,7 @@ namespace Kitchen
     {
         readonly Enemy _e;
         float _burnDps, _burnT, _burnTick, _wetT, _caramelT, _caramelK, _fermT, _frost, _frostT, _frozenT, _slowT, _slowK, _blindT;
-        int _ferm; float _fermPower;
+        int _ferm; float _fermPower, _burstT = -99f;
         Effect _loop; string _loopId = "";
 
         public Status(Enemy e) { _e = e; }
@@ -74,7 +74,7 @@ namespace Kitchen
         public void Reset()
         {
             _burnT = _wetT = _caramelT = _fermT = _frost = _frozenT = _slowT = _blindT = 0f; _ferm = 0;
-            Cuts = 0; Notches();
+            Cuts = 0; Notches(); _burstT = -99f;
             DropLoop();
         }
 
@@ -98,6 +98,9 @@ namespace Kitchen
         public void AddFerment(int steps, float power)
         {
             if (_e.dead || steps <= 0) return;
+            // one that has just gone off only swells: a crowd does not set itself off for ever
+            if (GameTime.Now - _burstT is >= 0f and < 0.4f) steps = Mathf.Min(steps, FermentMax - 1 - _ferm);
+            if (steps <= 0) return;
             _ferm = Mathf.Min(FermentMax, _ferm + steps); _fermT = 6f; _fermPower = Mathf.Max(_fermPower, power);
             _e.fx.Squash(1.18f, 1.18f);
             Sfx.I?.Play("bubble", 0.5f, 0.85f + 0.15f * _ferm, x: _e.body.pos.x);
@@ -108,7 +111,7 @@ namespace Kitchen
         {
             if (_ferm <= 0) return;
             float p = _fermPower; int steps = _ferm;
-            _ferm = 0; _fermT = 0f; _fermPower = 0f;
+            _ferm = 0; _fermT = 0f; _fermPower = 0f; _burstT = GameTime.Now;
             Patch.Burst(_e, _e.Center, p * steps / FermentMax);
         }
 

@@ -116,7 +116,7 @@ namespace Kitchen
                 var hole = Level.DoorWorld(r.node, d);
                 float lx = d.side == Side.Right ? hole.xMin - 0.1f : d.side == Side.Left ? hole.xMax + 0.1f : hole.xMax + 0.6f;
                 float ly = d.side == Side.Top ? r.rect.yMax - 1.9f : d.side == Side.Bottom ? hole.yMax + 1.6f : hole.yMax + 0.7f;
-                var l = Put(root, "lantern_way", new Vector2(lx, ly), 3);
+                var l = Put(root, "lantern_way", new Vector2(lx, ly), 3); if (l) level.lanterns.Add((l, to.id));
                 if (l && d.side is Side.Right or Side.Left) l.transform.localScale = new Vector3(d.side == Side.Right ? 1f : -1f, 1f, 1f);
             }
         }

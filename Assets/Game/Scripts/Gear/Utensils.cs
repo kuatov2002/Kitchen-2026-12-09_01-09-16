@@ -120,7 +120,8 @@ namespace Kitchen
                 _u = u; _dir = p.facing; _t = 0f; _next = 0f; done = false; _armed = false; _stage = 0;
                 _pos = p.body.pos + new Vector2(_dir * 0.7f, 0.7f);
                 _vel = new Vector2(_dir * 6f, 4.5f);
-                if (GameSettings.AutoAim)
+                if (u.id == "tureen") _vel.x = _dir * 2f;      // soup is for oneself: it stays within reach
+                else if (GameSettings.AutoAim)
                 {
                     // the throw lands at the feet of the nearest enemy ahead, when it is within a throw's reach
                     float best = 8f;
@@ -315,7 +316,7 @@ namespace Kitchen
             // a tureen of soup: whoever stands by it mends
             void Tureen()
             {
-                var tim = Combat.Player; if (_t >= _next) { _next = _t + 0.5f; Fx.I?.Spawn("vfx_steam", Mid + new Vector2(0f, 0.4f), 0f, 1f, 1, 24); if (tim && tim.state != Player.State.Dead && Mathf.Abs(tim.body.pos.x - _pos.x) < 2f && Mathf.Abs(tim.body.pos.y - _pos.y) < 1.5f && tim.hp < tim.MaxHp) { tim.hp = Mathf.Min(tim.MaxHp, tim.hp + _u.damage); Sfx.I?.Play("snack_done", 0.4f, 1.3f); } }
+                var tim = Combat.Player; if (_t >= _next) { _next = _t + 0.5f; Fx.I?.Spawn("vfx_steam", Mid + new Vector2(0f, 0.4f), 0f, 1f, 1, 24); if (tim && tim.state != Player.State.Dead && Mathf.Abs(tim.body.pos.x - _pos.x) < 3.2f && Mathf.Abs(tim.body.pos.y - _pos.y) < 1.5f && tim.hp < tim.MaxHp) { tim.hp = Mathf.Min(tim.MaxHp, tim.hp + _u.damage); Sfx.I?.Play("snack_done", 0.4f, 1.3f); } }
                 if (_t >= _u.time) Vanish();
             }
 

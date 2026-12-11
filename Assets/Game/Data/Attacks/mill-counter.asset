@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcb2f28ebb89e25448d317dd7c9499b5, type: 3}
+  m_Name: mill-counter
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.AttackData
+  anim: tim_mill_attack-2
+  activeMs: 100
+  comboFromMs: 260
+  windup: 0
+  elite: 0
+  punishWindow: 0
+  warnSfx: 
+  blockable: 1
+  damage: 24
+  hitstopFrames: 7
+  knockDistance: 1.2
+  knockTime: 0.12
+  stun: 1
+  stunsHeavy: 1
+  power: 3
+  launch: 0
+  bowls: 0
+  cuts: 0
+  hitboxOffset: {x: 0.8, y: 0.95}
+  hitboxSize: {x: 1.4, y: 1.6}
+  shot: 0
+  flatten: 0
+  wets: 0
+  chill: 0
+  lungeDistance: 0.5
+  lungeMs: 120
+  magnetRange: 3
+  shake: 0.42
+  rumbleLow: 0.45
+  rumbleHigh: 0.8
+  rumbleTime: 0.14
+  swingSfx: swing_heavy
+  hitSfx: cleaver_heavy
+  bodySfx: body_thud_heavy
+  missSfx: miss

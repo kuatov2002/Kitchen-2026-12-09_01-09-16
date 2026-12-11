@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Clean, seamless 4x4 grey-green stone texture with flat cel-shading and low contrast that matches the background style rules.",
+ "frame": "At 1.28 units per block against 1.8-unit Tim, the subdued, low-contrast wall pattern stays readable and recedes cleanly behind characters.",
+ "attempt": 12,
+ "sheet": "garden_fill_12.png"
+}

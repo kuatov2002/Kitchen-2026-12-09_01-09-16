@@ -18,7 +18,8 @@ namespace Kitchen
         protected override bool PopsItself => true;
         protected float openFor = 1.2f;                   // how long it stays open after this attack
         protected Rect Field => zone;
-        protected float Windup(AttackData a) => Mathf.Max(EliteWindup, a.windup) * GameSettings.TelegraphMult;
+        /// <summary>How long this attack winds up; the warning that sounds is this attack's.</summary>
+        protected float Windup(AttackData a) { voiced = a; return Mathf.Max(EliteWindup, a.windup) * GameSettings.TelegraphMult; }
 
         protected override void OnInit() { base.OnInit(); Phase = 1; Awake0 = false; MaxHp = hp; if (Hud.I) Hud.I.boss = this; }
         protected override float NoticeTime => ReactTime;

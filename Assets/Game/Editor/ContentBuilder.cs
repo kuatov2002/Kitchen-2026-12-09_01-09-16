@@ -13,11 +13,21 @@ namespace Kitchen.EditorTools
 
         /// <summary>What goes into the build: "demo", "ea" or "full" (Assets/Game/Data/stage.txt). The demo knows nothing of what comes later.</summary>
         static string Stage => File.ReadAllText(Dir + "/stage.txt").Trim();
-        static bool Early => Stage != "demo";
+        static bool Early => Stage switch { "demo" => false, "ea" or "full" => true, _ => throw new System.Exception("stage.txt: demo, ea or full") };
         static bool Full => Stage == "full";
 
         /// <summary>With two biomes ahead the way out is a room with two arches.</summary>
         static string[] Fork(string[] graphs) => Early ? graphs.Select(g => g[..^4] + "exit/fork").ToArray() : graphs;
+
+        /// <summary>Pictures of what this stage does not have stay out of the build.</summary>
+        static void Strip(Content c)
+        {
+            bool Known(string id) => c.dishes.Any(d => id == "dish_" + d.id) || c.utensils.Any(u => id == "gadget_" + u.id || id == "gadget_" + u.id + "_shut") || c.weapons.Any(w => id == "weapon_" + w.id)
+                || c.guests.Any(g => id == "guest_" + g || id == "portrait_" + g) || id is "portrait_tim" or "weapon_rack" || c.biomes.Any(b => b.goods.Any(g => id == "goods_" + g) || id == "trophy_" + b.boss);
+            string[] mine = { "dish_", "gadget_", "weapon_", "guest_", "portrait_", "goods_", "trophy_" }, skins = { "mine", "pantry", "garden", "king" };
+            c.sprites.RemoveAll(s => mine.Any(s.name.StartsWith) && !Known(s.name) || skins.Any(k => s.name.StartsWith(k + "_") && c.biomes.All(b => b.id != k)) || s.name.StartsWith("cure_") && c.biomes.All(b => b.id != "throne"));
+            c.textures.RemoveAll(t => skins.Any(k => t.name.StartsWith(k + "_") && c.biomes.All(b => b.id != k)));
+        }
 
         static T Asset<T>(string path) where T : ScriptableObject
         {
@@ -250,7 +260,7 @@ namespace Kitchen.EditorTools
                 pantry.AddRange(new[] { rabbit, shrimp, moth, frost, snow });
                 crab = Beast("crab-foreman", "z", 1150f, Weight.Heavy, 2f, 15f, 5f, new Vector2(4.2f, 3.8f), Blow("crab-ram", "warn_ram", 0.9f, 1.8f, 18f, 1.6f, false), e => e.provision = 14);
                 Blow("crab-slam", "warn_slam", 0.8f, 1.3f, 20f, 1f, false); Blow("crab-roof", "warn_roof", 0.9f, 1.4f, 15f, 0.4f, false); Blow("crab-leap", "warn_leap", 0.8f, 1.3f, 18f, 0.9f, false);
-                mammoth = Beast("icicle-mammoth", "z", 1500f, Weight.Heavy, 2.2f, 15f, 6f, new Vector2(3.9f, 3.6f), Blow("mammoth-ram", "warn_slide_big", 0.9f, 1.6f, 19f, 1.6f, false), e => e.provision = 16);
+                mammoth = Beast("icicle-mammoth", "z", 1500f, Weight.Heavy, 2.2f, 15f, 6f, new Vector2(3.9f, 3.6f), Blow("mammoth-ram", "warn_slide_big", 0.9f, 2.2f, 19f, 1.6f, false), e => e.provision = 16);
                 Cold(Blow("mammoth-icicle", "warn_trunk", 0.8f, 1.1f, 13f, 0.5f), 1.5f); Cold(Blow("mammoth-roar", "warn_roar", 1f, 1.4f, 15f, 0.4f, false), 1.5f); Blow("mammoth-stomp", "warn_stomp", 0.8f, 1.3f, 14f, 0.7f, false); Cold(Blow("mammoth-sulk", "warn_sulk", 0.8f, 2f, 12f, 0.8f, false), 2f);
                 c.enemies = cellar.Concat(bakery).Append(basilisk).Concat(mine).Append(crab).Concat(pantry).Append(mammoth).ToList();
             }
@@ -271,12 +281,13 @@ namespace Kitchen.EditorTools
                 var fath = Beast("fat-hen", "f", 110f, Weight.Heavy, 2.4f, 10f, 9f, new Vector2(1.4f, 1.25f), Blow("fat-hen-roll", "warn_hen", 0.8f, 1.3f, 17f, 1.2f), e => { e.provision = 2; e.scale = 1.2f; });
                 var tin = Beast("tin-mouse", "r", 26f, Weight.Light, 5.8f, 8f, 3.4f, new Vector2(0.8f, 0.7f), Blow("tin-mouse-bite", "warn_mouse", 0.5f, 0.5f, 9f, 0.5f), e => { e.pack = 2; e.frequency = 1.1f; });
                 var soup = Beast("soup-slime", "u", 48f, Weight.Light, 2.6f, 8f, 2.6f, set.slime.bodySize, Blow("soup-plop", "warn_slime", 0.6f, 0.7f, 13f, 0.7f));
+                var half = Beast("soup-slime-small", "", 22f, Weight.Light, 3.2f, 8f, 2.2f, set.slime.bodySize * 0.7f, soup.attack, e => { e.frequency = 0f; e.provision = 1; });
                 royal.AddRange(new[] { fats, fatt, fath, tin, soup });
                 sundew = Beast("sundew-matriarch", "z", 1600f, Weight.Heavy, 0f, 15f, 8f, new Vector2(2.2f, 5f), Blow("sundew-drip", "warn_drip", 0.8f, 1f, 13f, 0.4f), e => e.provision = 16);
                 Blow("sundew-whip", "warn_whip", 0.8f, 1.2f, 17f, 1.2f, false); Blow("sundew-vines", "warn_vines", 0.9f, 1.1f, 16f, 0.8f, false); Blow("sundew-lunge", "warn_lunge", 0.9f, 2f, 15f, 0.2f, false);
                 king = Beast("glutton-king", "z", 2000f, Weight.Heavy, 0f, 30f, 10f, new Vector2(4.4f, 4.6f), Blow("king-tray", "warn_tray", 0.8f, 1.5f, 15f, 0.8f), e => e.provision = 20);
                 Blow("king-ladle", "warn_ladle", 0.9f, 1.3f, 22f, 1.2f, false); Blow("king-inhale", "warn_inhale", 0.9f, 1.2f, 20f, 0.2f, false);
-                c.enemies = c.enemies.Concat(garden).Append(sundew).Concat(royal).Append(king).ToList();
+                c.enemies = c.enemies.Concat(garden).Append(sundew).Concat(royal).Append(half).Append(king).ToList();
             }
             foreach (var e in c.enemies) EditorUtility.SetDirty(e);
 
@@ -433,6 +444,7 @@ namespace Kitchen.EditorTools
             c.guests = Full ? new List<string> { "mimic", "skeleton", "goblin", "frog", "troll", "ghost", "fisherman", "vampire", "yeti", "king" } : Early ? new List<string> { "mimic", "skeleton", "goblin", "frog", "troll", "ghost" } : new List<string> { "mimic", "skeleton", "goblin" };
             c.strings = new[] { Text(Strings + "/ui.csv"), Text(Strings + "/content.csv") };
             c.lines = Text(Strings + "/lines.csv");
+            Strip(c);
             EditorUtility.SetDirty(c);
             AssetDatabase.SaveAssets();
             return c;

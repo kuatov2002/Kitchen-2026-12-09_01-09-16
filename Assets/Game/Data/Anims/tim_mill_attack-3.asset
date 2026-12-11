@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: tim_mill_attack-3
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: tim_mill_attack-3
+  frames:
+  - {fileID: -759581728, guid: f9196528babdf1f4f83bb655bb26bef1, type: 3}
+  - {fileID: 1274769889, guid: f9196528babdf1f4f83bb655bb26bef1, type: 3}
+  - {fileID: 1460341496, guid: f9196528babdf1f4f83bb655bb26bef1, type: 3}
+  - {fileID: 2093123632, guid: f9196528babdf1f4f83bb655bb26bef1, type: 3}
+  - {fileID: 1762813381, guid: f9196528babdf1f4f83bb655bb26bef1, type: 3}
+  frameMs: 5300000054000000530000005300000064000000
+  loop: 0
+  hitFrame: 2
+  pivotNorm: {x: 0.5, y: 0.0234}
+  worldScale: 1
+  tops:
+  - {x: -0.037499998, y: 1.770096}
+  - {x: 0.085, y: 1.620096}
+  - {x: 0.26447368, y: 1.7000959}
+  - {x: -0.082499996, y: 1.7100959}
+  - {x: 0.044999998, y: 1.770096}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/tim/mill/tim_mill_attack-3__placeholder.json

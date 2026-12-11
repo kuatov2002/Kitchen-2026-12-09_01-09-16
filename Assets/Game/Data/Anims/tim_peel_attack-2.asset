@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: tim_peel_attack-2
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: tim_peel_attack-2
+  frames:
+  - {fileID: 1880463411, guid: 089bb0f29f25d504480edb85e47adca0, type: 3}
+  - {fileID: 2062619810, guid: 089bb0f29f25d504480edb85e47adca0, type: 3}
+  - {fileID: -2066205116, guid: 089bb0f29f25d504480edb85e47adca0, type: 3}
+  - {fileID: 407193235, guid: 089bb0f29f25d504480edb85e47adca0, type: 3}
+  frameMs: 430000003c000000500000005d000000
+  loop: 0
+  hitFrame: 1
+  pivotNorm: {x: 0.5, y: 0.0234}
+  worldScale: 1
+  tops:
+  - {x: 0.18249999, y: 1.6700959}
+  - {x: 0.8675, y: 1.7750959}
+  - {x: 0.07, y: 2.360096}
+  - {x: 0.082499996, y: 1.765096}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/tim/peel/tim_peel_attack-2__placeholder.json

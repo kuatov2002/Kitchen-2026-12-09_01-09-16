@@ -7,6 +7,7 @@ namespace Kitchen
     public class FatHen : Beast
     {
         float _x1; bool _hit; int _runs;
+        protected override string RunAnim => data.id + "_fly";      // the wings still try
         protected override void Live(float dt) { body.vel.x = 0f; }
         protected override void Chase(float dt)
         {

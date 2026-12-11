@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, readable silhouette with proper colored outlines in dark green and warm brown, crisp cel-shading, and glossy amber highlights that match the approved item references well. Palette, strict side view, and isolated edges all follow the winter garden play-layer rules and hold up at 40 pixels.",
+ "frame": "No mock frame was provided, though at 0.9 x 0.9 units the bold silhouette and saturated play-layer colors will read clearly beside Tim without clashing with characters or danger markers.",
+ "attempt": 11,
+ "sheet": "garden_goods_11.png"
+}

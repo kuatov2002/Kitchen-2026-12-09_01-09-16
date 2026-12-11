@@ -37,8 +37,8 @@ namespace Kitchen
         {
             base.Tick(dt); _rest -= dt; if (dt <= 0f || _rest > 0f) return;
             var top = new Rect(pos.x - 0.75f, pos.y + 0.3f, 1.5f, 0.7f);
-            if (Tim.state != Player.State.Dead && Tim.body.vel.y < -1.5f && top.Contains(Tim.body.pos)) { Tim.Bounce(19f); Pop(); return; }
-            foreach (var e in Combat.Enemies) if (!e.dead && !e.IsBoss && e.body.vel.y < -1.5f && top.Contains(e.body.pos)) { e.body.vel.y = 17f; e.body.grounded = false; Pop(); return; }
+            if (Tim.state != Player.State.Dead && Tim.body.vel.y < -1.5f && top.Contains(Tim.body.pos)) { Tim.Bounce(27f); Pop(); return; }
+            foreach (var e in Combat.Enemies) if (!e.dead && !e.IsBoss && e.body.vel.y < -1.5f && top.Contains(e.body.pos)) { e.body.vel.y = 18f; e.body.grounded = false; Pop(); return; }
         }
         void Pop() { _rest = 0.25f; fx.Squash(1.5f, 0.5f); Sfx.I?.Play("bud", 0.8f, x: pos.x); Fx.I?.Spawn("vfx_dust", pos + new Vector2(0f, 0.8f), 0f, 0.9f, 1, 18); }
     }

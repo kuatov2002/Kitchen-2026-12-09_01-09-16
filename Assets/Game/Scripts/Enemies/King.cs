@@ -128,7 +128,7 @@ namespace Kitchen
             for (int i = 0; i < 4; i++) { var c = all[Random.Range(0, all.Count)]; all.Remove(c); got.Add(c); }
             _wish = got[Random.Range(0, 4)]; _dishes.Clear();
             for (int i = 0; i < 4; i++) { float x = facing > 0 ? Mathf.Lerp(body.pos.x + 5f, Field.xMax - 1.5f, i / 3f) : Mathf.Lerp(Field.xMin + 1.5f, body.pos.x - 5f, i / 3f); var d = new FallingDish(Level.I, this, new Vector2(x, Field.yMax - 1f + i * 0.5f), got[i]); _dishes.Add(d); Level.I.things.Add(d); }
-            if (!_bubble) { _bubble = LevelDecor.Put(Level.I.transform, "fire_bubble", Vector2.zero, 44); if (_bubble) { _icon = new GameObject("wish").AddComponent<SpriteRenderer>(); _icon.transform.SetParent(_bubble.transform, false); _icon.sharedMaterial = _bubble.sharedMaterial; _icon.sortingOrder = 45; } }
+            if (!_bubble) { _bubble = LevelDecor.Put(Level.I.transform, "fire_bubble", Vector2.zero, 44); if (_bubble) { _icon = new GameObject("wish").AddComponent<SpriteRenderer>(); _icon.transform.SetParent(_bubble.transform, false); _icon.transform.localPosition = new Vector3(0f, 0.98f, 0f); _icon.sharedMaterial = _bubble.sharedMaterial; _icon.sortingOrder = 45; } }
             if (_icon) { _icon.sprite = Content.Spr("cuisine_" + _wish.ToString().ToLowerInvariant()); if (_icon.sprite) _icon.transform.localScale = Vector3.one * (1f / _icon.sprite.bounds.size.y); } Show(true);
         }
         void Show(bool on) { if (_bubble) { _bubble.enabled = _icon.enabled = on; _bubble.transform.localScale = Vector3.one * 1.5f; _bubble.transform.position = body.pos + new Vector2(facing * 1f, body.size.y + 1.8f); } }
