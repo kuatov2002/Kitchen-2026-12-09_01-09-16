@@ -8,8 +8,8 @@
 
 1. Билд: `Builds/Playtest/KitchenCombat.exe` (собирает `AgentScripts/BuildPlaytest.cs`: `unity command script run --file AgentScripts/BuildPlaytest.cs --entry BuildPlaytest.Run`).
 2. Копии и сессии: `python Tools/playtest/launch.py start --round round-N --seed <сид>` — возвращается сразу, копии живут отдельно.
-3. Шесть субагентов параллельно, одним сообщением: `playtest-novice`, `playtest-master`, `playtest-cautious`,
-   `playtest-masher`, `playtest-breaker`, `playtest-assist`; каждому только промпт `Твоя игровая сессия: round-N-<персона>. Начинай.`
+3. Субагенты параллельно, одним сообщением: `playtest-novice`, `playtest-master`, `playtest-cautious`,
+   `playtest-masher`, `playtest-breaker`, `playtest-career`, `playtest-explorer`, `playtest-host`, `playtest-theorist`; каждому только промпт `Твоя игровая сессия: round-N-<персона>. Начинай.`
 4. Когда все закончат: `python Tools/playtest/launch.py close --round round-N` (закрывает недоигранное, сводит `session.mp4`).
    Токены и длительность каждого игрока из результата субагента — в `Recordings/playtest/round-N/usage.json`.
 5. Разбор: `python Tools/playtest/analyze.py --round round-N` (дайджест по журналам), `python Tools/playtest/review.py --round round-N`

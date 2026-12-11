@@ -21,7 +21,7 @@ GAME = os.path.join(stand.ROOT, "Recordings", "game")
 # reaction (ms), shortest turn (ms)
 PERSONAS = {
     "novice": (350, 250), "master": (170, 100), "cautious": (250, 150), "masher": (220, 150), "breaker": (250, 100),
-    "assist": (350, 250), "career": (250, 150), "explorer": (300, 200), "host": (350, 250), "theorist": (250, 150),
+    "career": (250, 150), "explorer": (300, 200), "host": (350, 250), "theorist": (250, 150),
 }
 
 
