@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean cel-shaded teal-grey timber post with dark teal outlines, crisp highlight and shadow bands, and seamless vertical tiling.",
+ "frame": "The vertical posts match the horizontal mine beam in scale, palette, and line weight while keeping Tim and the characters clearly readable in both color and greyscale.",
+ "attempt": 3,
+ "sheet": "mine_uprights_3.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean strict side-view ice slab with crisp cel shading, colored dark blue outline, and completely seamless horizontal tiling.",
+ "frame": "The ice slab matches the scale of Tim and reads clearly in both color and greyscale without interfering with characters or hazard markers.",
+ "attempt": 2,
+ "sheet": "pantry_planks_2.png"
+}

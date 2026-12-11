@@ -173,6 +173,7 @@ namespace Kitchen
             float fly = up / ClodGravity + Mathf.Sqrt(2f * Mathf.Max(0.1f, from.y + up * up / (2f * ClodGravity) - to.y) / ClodGravity);
             var p = Projectile.Lob(from, new Vector2((to.x - from.x) / fly, up), ClodGravity, Clod, this);
             if (data.attack2) p.Dress(Content.Spr("snowball"), 1.2f, at => { Fx.I?.Spawn("vfx_drops", at, 0f, 1f, 1, 24); Sfx.I?.Play("snow_poof", 0.6f, x: at.x); });
+            p.Mark(Tim.body.pos);
             Fx.I?.Spawn("vfx_dirt", body.pos, 0, 1f, facing, 17);
             Sfx.I?.Play("toad_lick", 0.8f, 0.5f, x: body.pos.x);
             _cooldown = 2.2f; _awayT = 0.6f; if (!data.attack2) _nextClod = GameTime.Now + 2.4f;

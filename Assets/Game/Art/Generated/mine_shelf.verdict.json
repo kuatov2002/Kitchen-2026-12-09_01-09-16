@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean strict side view with the weathered teal-grey wood and rusty iron bands matching the palette, and the plain uniform middle section is ready for horizontal stretching.",
+ "frame": "All three platforms sit at the proper scale relative to Tim and maintain clear value separation in both color and greyscale without competing with the characters or danger marker.",
+ "attempt": 1,
+ "sheet": "mine_planks_1.png"
+}

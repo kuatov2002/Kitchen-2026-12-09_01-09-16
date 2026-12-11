@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, readable snow heap with a bold dark blue-violet outline, flat icy fills, crisp cel shadow, and glossy white highlights that match the frozen pantry palette.",
+ "frame": "The snowdrift sits naturally on the floor at the right scale next to Tim and remains clearly readable in both colour and greyscale.",
+ "attempt": 2,
+ "sheet": "pantry_things_2.png"
+}

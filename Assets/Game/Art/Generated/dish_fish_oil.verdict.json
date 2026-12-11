@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Warm amber glass and golden dripping oil on the wooden spoon make a tricky subject look rich, appetizing, and consistent with the jar references.",
+ "frame": "All four dishes sit cleanly inside the recipe cards at a consistent icon scale and viewing angle, reading clearly in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "ea_dish1_1.png"
+}

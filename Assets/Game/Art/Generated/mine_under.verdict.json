@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the dark wet-slate palette and cartoon cel style, with a level underside, short subtle water drips, and a clean seamless horizontal repeat.",
+ "frame": "In the mock frame the stone scale works well with Tim and characters pop clearly against the muted blue-teal floor, though mine_side shows repeating end-cap seams and merges with the magenta danger bar in greyscale while mine_under is not placed in this layout.",
+ "attempt": 9,
+ "sheet": "mine_strips_9.png"
+}

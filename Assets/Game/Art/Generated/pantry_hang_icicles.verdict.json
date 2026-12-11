@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Crisp, simple icicle cluster on a matching iron beam using three flat, dull grey-blue tones with no outline or glow. Reads clearly at game scale while staying quiet on the far wall.",
+ "frame": "All three background props match Tim's scale, sit cleanly behind the characters and foreground frame in both colour and greyscale, and keep play elements and the magenta danger bar fully readable.",
+ "attempt": 1,
+ "sheet": "pantry_bg2_1.png"
+}

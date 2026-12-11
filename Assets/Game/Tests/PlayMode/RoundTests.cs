@@ -166,4 +166,65 @@ public class RoundTests : GameFixture
         yield return Seconds(0.55f);
         Assert.Less(toad.body.pos.y, floor + 0.3f, "back on the floor");
     }
+
+    // ------------------------------------------------------------------ the demo's second round
+    [UnityTest] public IEnumerator D2_BTwoStepsFromAChestWalksUpAndOpens([Values(1f, -1f)] float facing)
+    {
+        yield return StartRun();
+        var chest = L.things.OfType<Chest>().First(c => c.Usable); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
+        yield return GoTo(chest, 0f); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
+        int side = Arena.I.SurfaceBelow(chest.pos.x - 2.8f, chest.pos.y + 0.2f)?.Top > chest.pos.y - 0.1f ? -1 : 1;
+        yield return GoTo(chest, side * (chest.reach + 1.6f)); Tim.facing = (int)facing; int rolls = Tim.RollCount;
+        yield return Tap(_pad.buttonEast); yield return Seconds(0.7f);
+        Assert.IsFalse(chest.Usable, "walked up and opened"); Assert.AreEqual(rolls, Tim.RollCount, "and no roll");
+        Modal.CloseAll(); yield return Seconds(0.5f);
+        yield return GoTo(chest, side * (chest.reach + 1.6f)); rolls = Tim.RollCount; yield return Tap(_pad.buttonEast); yield return Seconds(0.2f);
+        Assert.AreEqual(rolls + 1, Tim.RollCount, $"with nothing to use it rolls as ever: {Tim.state} focus {Place.I?.Focus?.GetType().Name} modal {Modal.Any} {string.Join("; ", CombatLog.Entries.TakeLast(14).Select(e => $"{e.game:0.00} {e.type} {e.detail}"))} pos {Tim.body.pos} things {string.Join(",", L.things.Where(t => t.Usable && (t.pos - Tim.body.pos).magnitude < 6f).Select(t => t.GetType().Name))}");
+    }
+
+    [UnityTest] public IEnumerator D2_AGiftAtTheFeetIsTakenAtOnce_WhenAPocketIsEmpty()
+    {
+        yield return StartRun(); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
+        Run.utensils[0] = "mousetrap"; Run.utensils[1] = "";
+        GadgetStand.PutDown(L, Tim.body.pos, "gong"); yield return Frames(10);
+        Assert.AreEqual("gong", Run.utensils[1]);
+    }
+
+    [UnityTest] public IEnumerator D2_RestingAlsoFillsABasket()
+    {
+        yield return StartRun(); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
+        Tim.snacks = 0; Tim.hp = 50f; yield return GoTo(Find<Campfire>(), -0.6f); yield return Tap(_pad.buttonEast); yield return Frames(5);
+        var fire = (CampfireScreen)Modal.Top; Assert.IsFalse(fire.full); fire.rest(); Modal.CloseAll(); yield return Frames(3);
+        Assert.AreEqual(1, Tim.snacks); Assert.AreEqual(75f, Tim.hp, 0.1f);
+    }
+
+    [UnityTest] public IEnumerator D2_TheToadFlopsAfterTwoBreaths_AndIsSteppedAwayFrom()
+    {
+        yield return StartRun(); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
+        var toad = Beast("spore-toad", 2.4f, false, 9999f); var seen = new System.Collections.Generic.HashSet<string>(); float shortest = 99f;
+        for (int i = 0; i < 25 * 60 && !seen.Contains("flop"); i++) { Tim.hp = Tim.MaxHp; Tim.SetInvulnUntil(1e9f); seen.Add(toad.stateName); if (toad.stateName == "crouch") shortest = Mathf.Min(shortest, toad.LastWindupDuration); yield return null; }
+        Assert.Contains("flop", seen.ToList(), string.Join(" ", seen)); Assert.GreaterOrEqual(shortest, 0.5f);
+        yield return Until(() => toad.InPunish, 2f, "it lies open after the flop"); yield return Seconds(1.5f);
+        Assert.AreEqual(0, Telegraphs.I.active.Count(a => a.active && a.column) * (toad.InWindup ? 0 : 1), "no column is left behind");
+    }
+
+    [UnityTest] public IEnumerator D2_TheCameraGlidesBetweenRooms()
+    {
+        yield return StartRun(); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
+        var next = L.rooms.First(r => r.node.parent == L.Current.node && r.node.main); foreach (var r in L.rooms) r.spawns.Clear();
+        yield return Seconds(0.6f); Vector2 was = Camera.main.transform.position; float most = 0f;
+        Tim.Relocate(L.Entry(next.node));
+        for (int i = 0; i < 60; i++) { yield return null; Vector2 now = Camera.main.transform.position; most = Mathf.Max(most, (now - was).magnitude); was = now; }
+        Assert.AreSame(next, L.Current); Assert.Less(most, 2.2f, "no frame jumps by more than a couple of units");
+    }
+
+    [UnityTest] public IEnumerator D2_ARollGoesThroughAJar_ASnackDishFillsABasket()
+    {
+        yield return StartRun(); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
+        var jar = L.things.OfType<Jar>().First(); yield return GoTo(jar, -1.2f); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
+        Tim.facing = 1; yield return Tap(_pad.rightTrigger); yield return Seconds(0.5f); Assert.IsTrue(jar.gone, "smashed on the way");
+        Tim.snacks = 0; yield return GoTo(Find<Campfire>(), -0.6f); yield return Tap(_pad.buttonEast); yield return Frames(5);
+        var fire = (CampfireScreen)Modal.Top; fire.take(new RunDish { id = "donut" }); Modal.CloseAll(); yield return Frames(3);
+        Assert.AreEqual(1, Tim.snacks, "cooked for the basket");
+    }
 }

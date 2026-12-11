@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Warm, appetizing palette with glossy sauce highlights, cream steam, and clean dark-brown outlines that match the approved food icons.",
+ "frame": "All four dishes sit cleanly inside the recipe cards at a consistent angle and scale, reading well in both color and greyscale against the parchment backing.",
+ "attempt": 1,
+ "sheet": "ea_dish4_1.png"
+}

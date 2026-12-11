@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean flat-toned translucency with a crisp highlight and dark teal outline that reads instantly in the mock frame.",
+ "frame": "All items sit well at their intended game scale with strong value contrast against the dark mine background in both color and greyscale, except for the angler_lure's unrequested dark rock base which gets lost.",
+ "attempt": 1,
+ "sheet": "mine_things_1.png"
+}

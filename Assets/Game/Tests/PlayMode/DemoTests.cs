@@ -13,7 +13,7 @@ public class DemoTests : GameFixture
     // ------------------------------------------------------------------ the way through
     [UnityTest] public IEnumerator Route_Cellar_Kitchen_Bakery_Kitchen_Basilisk_Home()
     {
-        yield return StartRun();
+        yield return StartRun(); if (Content.Biome("mine") != null) Assert.Ignore("past the demo the cellar ends in a fork: EarlyTests");
         foreach (var (where, biome) in new[] { ("kitchen", "cellar"), ("biome", "bakery"), ("kitchen", "bakery"), ("biome", "basilisk") })
         {
             foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
@@ -285,7 +285,7 @@ public class DemoTests : GameFixture
             if (boss.InWindup) shortest = Mathf.Min(shortest, boss.LastWindupDuration);
             // ten seconds and more of every phase, then on to the next
             stage += 1f / 60f;
-            if (stage > 22f && boss.stateName == "punish") { stage = 0f; boss.TakeHit(new HitInfo { team = Team.Player, damage = 310f, dir = 1f, power = 1 }); }
+            if (stage > 22f && boss.stateName == "punish") { stage = 0f; boss.TakeHit(new HitInfo { team = Team.Player, damage = 410f, dir = 1f, power = 1 }); }
             yield return null;
         }
         Assert.IsTrue(boss.dead, "three times a third of its health");
@@ -301,7 +301,7 @@ public class DemoTests : GameFixture
         Tim.Relocate(boss.body.pos + new Vector2(-8f, 0.1f));
         yield return Until(() => boss.Awake0 && boss.stateName == "chase", 5f, "awake");
         Tim.SetInvulnUntil(1e9f);
-        boss.TakeHit(new HitInfo { team = Team.Player, damage = 310f, dir = 1f });
+        boss.TakeHit(new HitInfo { team = Team.Player, damage = 410f, dir = 1f });
         yield return Until(() => boss.stateName == "heat", 12f, "the oven heats up");
         Tim.SetInvulnUntil(-1f); Tim.hp = Tim.MaxHp;
         var cart = L.things.OfType<Cart>().First(c => c.Stands); int out_ = cart.pos.x > boss.body.pos.x ? 1 : -1;
@@ -313,7 +313,7 @@ public class DemoTests : GameFixture
         Assert.AreEqual(hp, boss.hp, "shut in the oven it only clanks");
         Tim.SetInvulnUntil(1e9f);
         yield return Until(() => boss.stateName == "punish", 15f, "out of breath");
-        boss.TakeHit(new HitInfo { team = Team.Player, damage = 310f, dir = 1f });
+        boss.TakeHit(new HitInfo { team = Team.Player, damage = 410f, dir = 1f });
         yield return Until(() => boss.stateName == "gaze", 14f, () => "the look " + boss.stateName + boss.Phase + " " + boss.hp + Log());
         Tim.SetInvulnUntil(-1f); Tim.hp = Tim.MaxHp; hurt = Tim.HurtCount;
         Tim.Relocate(new Vector2(L.Current.inner.center.x, boss.body.pos.y + 0.1f));
@@ -327,7 +327,7 @@ public class DemoTests : GameFixture
     // ------------------------------------------------------------------ the tavern
     [UnityTest] public IEnumerator Tavern_ThreeGuests_RackAndDummy_ServeAnyone()
     {
-        yield return Boot();
+        yield return Boot(); if (Content.Biome("mine") != null) Assert.Ignore("past the demo there are more guests: EarlyTests");
         Game.Meta = Game.Fresh(); var m = Game.Meta; m.runs = 2; m.lastEnd = "win";
         Guests.Arrivals(m); Guests.Arrivals(m);
         Assert.IsNotNull(m.Guest("skeleton")); Assert.Contains("cleaver", m.weapons, "he brings the cleaver");
@@ -359,7 +359,7 @@ public class DemoTests : GameFixture
         yield return Boot();
         Assert.GreaterOrEqual(Talk.Lines.Count, 200);
         var m = Game.Fresh(); foreach (var g in Content.I.guests) m.guests.Add(new GuestSave { id = g });
-        foreach (var l in Talk.Lines) { Assert.Contains(l.who, Content.I.guests, l.id); foreach (var c in l.cond) Talk.Holds(c, l.who, m); }
+        foreach (var l in Talk.Lines) { if (Content.Biome("mine") != null) Assert.Contains(l.who, Content.I.guests, l.id); foreach (var c in l.cond) Talk.Holds(c, l.who, m); }      // the table holds the lines of guests still to come
         // ids named in conditions exist
         var ids = Talk.Lines.Select(l => l.id).ToHashSet();
         foreach (var l in Talk.Lines) foreach (var c in l.cond.Where(c => c.StartsWith("said:"))) Assert.Contains(c.Substring(5), ids.ToList(), l.id);

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean cel-shaded ice cube and plump pale blue shrimp with dark blue-violet outlines, crisp highlights, and the requested golden glow rim. Reads clearly even at small game size with no loose particles or forbidden colors.",
+ "frame": "The item sits at the proper scale relative to Tim and stands out crisply against the background in both color and greyscale without interfering with characters or danger markers.",
+ "attempt": 2,
+ "sheet": "pantry_goods_2.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean side-view frosted wooden shelf with dark brown-violet outlines, crisp end plates, and a plain stretchable middle section that matches the frozen pantry palette.",
+ "frame": "All three pieces sit at the right scale next to Tim and read clearly against the dark backing and floor in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "pantry_planks_1.png"
+}

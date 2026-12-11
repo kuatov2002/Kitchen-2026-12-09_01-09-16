@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, readable silhouette at game scale with warm golden cel-shading, crisp glossy highlights, dark colored outlines, and a soft glow that fits the style guide.",
+ "frame": "Both props sit cleanly against the dark mine background at appropriate scales relative to Tim, popping clearly in both full colour and greyscale without competing with the danger mark.",
+ "attempt": 2,
+ "sheet": "mine_things_2.png"
+}

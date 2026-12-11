@@ -64,6 +64,8 @@ namespace Kitchen
                     break;
                 case "ready": Ready(dt); break;
                 case "hop": Hop(dt); break;
+                case "crouch": Crouch(dt); break;
+                case "flop": Flop(dt); break;
                 case "windup": Windup(dt); break;
                 case "attack": Exhale(dt); break;
                 case "punish":
@@ -72,7 +74,7 @@ namespace Kitchen
             }
             TickCloud();
             Gravity(dt);
-            if (stateName != "hop") body.vel.x = 0f;
+            if (stateName is not ("hop" or "flop")) body.vel.x = 0f;
             Arena.I.Move(body, body.vel * dt);
         }
 
@@ -129,7 +131,8 @@ namespace Kitchen
             FaceTim();
             _cooldown -= dt;
             float adx = Mathf.Abs(TimDx);
-            if (_cooldown <= 0f && adx <= data.attackRange && Mathf.Abs(TimDy) < 1.2f && Combat.CanStartWindup(this, WindupTime)) { StartWindup(); return; }
+            if (_cooldown <= 0f && Game.I && data.attack2 && _breaths >= 2 && adx < 6f && Mathf.Abs(TimDy) < 1.2f && body.grounded && Combat.CanStartWindup(this, FlopTime)) { StartFlop(); return; }
+            if (_cooldown <= 0f && adx <= data.attackRange && Mathf.Abs(TimDy) < 1.2f && Combat.CanStartWindup(this, WindupTime)) { _breaths++; StartWindup(); return; }
             if (_cooldown <= 0f && body.grounded && Mathf.Abs(TimDy) >= 1.2f && (adx < 3f || body.wallDir != 0 || _blocked))
             {
                 // Tim is on another level: leap up onto the ledge or shelf, or drop off the shelf toward him
@@ -170,6 +173,40 @@ namespace Kitchen
                 _vain = _blocked && Mathf.Abs(body.pos.y - _fromY) < 0.3f ? _vain + 1 : 0;
                 if (_vain >= 2) { _vain = 0; _blocked = false; _cooldown = 2.5f; }      // the wall is too high: sits and waits, offended
                 SetState("ready");
+            }
+        }
+
+        // ------------------------------------------------------------------ the flop: it has breathed twice, now it comes down on him
+        int _breaths; float _flopX; bool _flopped;
+        float FlopTime => elite ? Mathf.Max(EliteWindup, data.attack2.windup) * GameSettings.TelegraphMult : data.attack2.Windup;
+        void StartFlop()
+        {
+            _breaths = 0; FaceTim(); SetState("crouch"); BeginWindup(FlopTime); Play(data.id + "_notice");
+            Sfx.I?.Play(data.attack2.warnSfx, 0.9f, 1f, 0.03f, 1.4f, x: body.pos.x);
+            fx.outlineRect = new Vector4(-100, -100, 100, 100);
+            _flopX = Mathf.Clamp(Tim.body.pos.x, zone.xMin + 1f, zone.xMax - 1f);
+            var surf = body.ground ?? Arena.I.SurfaceBelow(body.pos.x, body.pos.y + 0.1f);
+            _stripe = Telegraphs.I?.Stripe(_flopX - 1.2f, _flopX + 1.2f, surf != null ? surf.Top : body.pos.y, surf);
+            _tall = Telegraphs.I?.Column(_flopX, 2f, body.pos.y, body.pos.y + 2.4f);
+        }
+        void Crouch(float dt)
+        {
+            float k = stateT / FlopTime; fx.outline = 1f; fx.hold = new Vector2(1f + 0.18f * k, 1f - 0.3f * k);
+            if (_stripe != null) Telegraphs.I.Pulse(_stripe, k); if (_tall != null) Telegraphs.I.Pulse(_tall, k);
+            if (stateT < FlopTime - 0.0005f) return;
+            EndWindup(); fx.outline = 0f; fx.hold = Vector2.one; fx.Squash(0.75f, 1.35f); SetState("flop"); _flopped = false;
+            body.vel = new Vector2((_flopX - body.pos.x) / 0.62f, 30f * 0.31f); body.grounded = false;
+            Sfx.I?.Play("toad_hop", 0.8f, 0.8f, x: body.pos.x);
+        }
+        void Flop(float dt)
+        {
+            if (!body.grounded || stateT < 0.1f) { if (stateT > 1.6f) { ClearStripe(); SetState("ready"); } return; }
+            if (!_flopped)
+            {
+                _flopped = true; ClearStripe(); body.vel = Vector2.zero; fx.Squash(1.4f, 0.6f);
+                Fx.I?.Spawn("vfx_dust", body.pos, 0, 1.5f, facing, 18); Fx.I?.Shake(0.3f, Vector2.down); Sfx.I?.Play("toad_land", 1f, 0.8f, x: body.pos.x);
+                HitTim(new Rect(body.pos.x - 1f, body.pos.y, 2f, 1f), data.attack2);
+                SetState("punish"); BeginPunish(); Play(data.id + "_deflate");
             }
         }
 

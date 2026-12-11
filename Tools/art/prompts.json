@@ -1233,6 +1233,17 @@
    "refs": [
     "food_sheet__approved.png"
    ]
+  },
+  {
+   "id": "camp_pot",
+   "names": [
+    "camp_pot"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png",
+    "gameplay_campfire__approved.png"
+   ]
   }
  ],
  "items": {
@@ -2293,8 +2304,8 @@
    "text": "a thick heavy wooden rolling pin with two handles lying horizontally, strictly from the side"
   },
   "cap": {
-   "tolerance": 1.6,
-   "text": "one crimped metal bottle cap seen from the side, steel grey with a cream rim"
+   "tolerance": 1.7,
+   "text": "one crimped round metal bottle cap seen flat from the front as a circle with a toothed rim, steel grey with a cream rim, as wide as it is high"
   },
   "cap_big": {
    "tolerance": 1.6,
@@ -2356,6 +2367,10 @@
   "sign_mammoth": {
    "tolerance": 1.35,
    "text": "a wide low wooden board with a painted mammoth calf inside a block of ice, two very short iron hooks on its upper edge, no text"
+  },
+  "camp_pot": {
+   "tolerance": 1.4,
+   "text": "a tall camp tripod of three sturdy wooden poles tied with rope at the top, a big round dark-copper cooking pot hangs from it on a chain in the middle, a wooden ladle hangs on one pole, open space under the pot for a fire, strictly from the side"
   }
  }
 }

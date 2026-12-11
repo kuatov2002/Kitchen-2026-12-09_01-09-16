@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Reads clearly at game scale with bold colored outlines, crisp cel shading, neat rope loops at the ends, and an unbroken middle section suitable for stretching.",
+ "frame": "All three platforms sit at the proper scale relative to Tim and maintain clear value separation in both color and greyscale without competing with the characters or danger marker.",
+ "attempt": 1,
+ "sheet": "mine_planks_1.png"
+}

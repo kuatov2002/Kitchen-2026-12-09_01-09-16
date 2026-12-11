@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, bold hand-drawn bottle cap with a dark brown colored outline, crisp cel-shading, and glossy highlight that matches the description and reads clearly even at small game scale.",
+ "frame": "The bottle cap sits cleanly against the dark dungeon background at proper scale next to Tim, remaining crisp and readable in both color and greyscale.",
+ "attempt": 6,
+ "sheet": "ea_weapons_6.png"
+}

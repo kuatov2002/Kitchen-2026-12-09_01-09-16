@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, low-contrast grey-lilac stone blocks with flat cel shading that match the frozen pantry reference nicely. It tiles seamlessly in both directions without visible joints or repeating artifacts.",
+ "frame": "The stone texture sits calmly at a believable scale relative to Tim, keeping the characters and the magenta danger bar clearly readable in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "pantry_fill_1.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, readable horizontal soda siphon with crisp cel-shaded steel highlights and a warm dark brown outline that matches the reference cookware.",
+ "frame": "The siphon sits at an appropriate scale next to Tim and pops clearly against the dark dungeon background in both color and greyscale.",
+ "attempt": 2,
+ "sheet": "ea_weapons_2.png"
+}

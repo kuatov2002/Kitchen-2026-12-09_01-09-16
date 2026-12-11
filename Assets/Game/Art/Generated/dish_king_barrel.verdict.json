@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Strong silhouette, warm colors, and cel-shaded rendering fit the recipe card style and prompt accurately.",
+ "frame": "The dishes read clearly at card scale in both color and greyscale, though white halos on the stroganina VFX clash slightly against the parchment.",
+ "attempt": 1,
+ "sheet": "ea_dish6_1.png"
+}

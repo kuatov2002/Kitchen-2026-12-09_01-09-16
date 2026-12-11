@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Warm orange tones, crisp char marks, glossy dripping sauce, and dark brown outlines match the approved food references and read clearly on the card.",
+ "frame": "All four dishes sit cleanly inside the recipe cards at a consistent icon scale and viewing angle, reading clearly in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "ea_dish1_1.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Readable hanging hams and sausages with flat, lineless fills and restrained desaturated tones free of any pink or highlights. The iron beam matches the icicle prop in width and hardware, keeping the background set cohesive.",
+ "frame": "All three background props match Tim's scale, sit cleanly behind the characters and foreground frame in both colour and greyscale, and keep play elements and the magenta danger bar fully readable.",
+ "attempt": 1,
+ "sheet": "pantry_bg2_1.png"
+}

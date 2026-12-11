@@ -31,6 +31,7 @@ namespace Kitchen
         public bool collide = true;
         public const float FootHalf = 0.15f;   // standing needs the middle of the body over the edge, not a corner
         public bool homebody;        // a beast: boards between rooms are solid for it
+        public float grip = 1f;      // how much of a belt's pull it feels
         public float corner;         // a head that clips a corner by no more than this slips round it
         public bool passOneWay;      // never lands on shelves (moles live in the floor)
 
@@ -94,7 +95,7 @@ namespace Kitchen
             if (b.ignoreTimer > 0f) { b.ignoreTimer -= GameTime.Delta; if (b.ignoreTimer <= 0f) b.ignore = null; }
             b.wallDir = 0; b.wallSolid = null;
             if (!b.collide) { b.pos += delta; return; }
-            if (b.grounded && b.ground != null && b.ground.belt != 0f) delta.x += b.ground.belt * GameTime.Delta;
+            if (b.grounded && b.ground != null && b.ground.belt != 0f) delta.x += b.ground.belt * b.grip * GameTime.Delta;
             // X
             b.pos.x += delta.x;
             float reach = b.size.x * 0.5f + 1f;

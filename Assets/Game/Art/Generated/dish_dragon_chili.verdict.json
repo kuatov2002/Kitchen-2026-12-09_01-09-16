@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Expressive dragon-mouth bowl with rich, glossy chili, cream steam wisps, and warm dark-brown linework that reads clearly at card scale.",
+ "frame": "Both dishes sit naturally on the recipe cards with strong contrast, matching perspective, and clear readability in both color and greyscale.",
+ "attempt": 2,
+ "sheet": "ea_dish6_2.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean lineless silhouette with good cartoon shapes that read immediately as a rack of big frozen fish. The dark, desaturated blue-grey palette stays low-contrast and recedes properly behind Tim and the foreground props.",
+ "frame": "All three background props match Tim's scale, sit cleanly behind the characters and foreground frame in both colour and greyscale, and keep play elements and the magenta danger bar fully readable.",
+ "attempt": 1,
+ "sheet": "pantry_bg2_1.png"
+}

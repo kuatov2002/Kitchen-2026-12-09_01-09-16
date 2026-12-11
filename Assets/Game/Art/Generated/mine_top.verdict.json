@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the wet slate palette, flat cel-shaded style, strict side view, and tiles cleanly across the floor.",
+ "frame": "The floor slab scale fits Tim well and keeps the characters foregrounded in colour and greyscale, while the magenta danger bar stays visible as a break in the bright top rim highlight though subtle in greyscale against the mid-tone slate.",
+ "attempt": 7,
+ "sheet": "mine_strips_7.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Polished gold star plate matches the plain variant cleanly with rich warm cel tones, crisp highlights, and a dark brown outline.",
+ "frame": "All tested play-layer props match Tim's scale and stand out clearly against the darker dungeon background in both full colour and greyscale without interfering with character or hazard readability.",
+ "attempt": 1,
+ "sheet": "ea_things_1.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Good flat grouping of barrels, crates, and draped nets with no visible top planes or outlines. Even the lighter net tone stays dull enough to recede properly in both color and greyscale.",
+ "frame": "All four props match Tim's scale and recede cleanly against the far mine wall, keeping characters, platforms, and the magenta danger bar clearly readable in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "mine_bg1_1.png"
+}

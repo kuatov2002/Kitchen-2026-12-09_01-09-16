@@ -333,6 +333,7 @@ namespace Kitchen.EditorTools
             float[] Crack(float len, float a, float b) => Env(Svf(Noise(len), a, b, 0.4f, 1), Decay(len * 0.2f));
             float[] Thump(float f, float len) => Env(Sweep(len, f, f * 0.35f, 0.6f), Decay(len * 0.4f));
             float[] Rise(float len, float a, float b, int shape, float wob) => Env(Sweep(len, a, b, 1.4f, shape), t => Mathf.Clamp01(t / (len * 0.4f)) * (0.75f + 0.25f * Mathf.Sin(t * wob)));
+            d["warn_flop"] = Mix((chirp, 0.4f, 0f), (Env(Formant(Sweep(0.6f, 95f, 210f, 1.3f, 2), 420f, 0.4f), t => Mathf.Clamp01(t / 0.08f) * (0.7f + 0.3f * Mathf.Sin(t * 34f))), 1f, 0f), (Env(Sweep(0.12f, 180f, 90f), Decay(0.05f)), 0.8f, 0.02f));
             d["splash"] = Mix((Env(Svf(Noise(0.45f), 1800f, 500f, 0.5f, 1), Decay(0.13f, 0.005f)), 1f, 0f), (Drip(320f), 0.5f, 0.05f), (Drip(480f), 0.4f, 0.14f), (Drip(390f), 0.4f, 0.23f));
             d["cap_pop"] = Mix((Env(Sweep(0.05f, 380f, 950f, 0.5f), Decay(0.02f)), 1f, 0f), (Env(Svf(Noise(0.12f), 5200f, 3000f, 0.5f, 1), Decay(0.03f)), 0.5f, 0.01f));
             d["cap_hit"] = Mix((Metal(2100f, 0.12f, new[] { 1f, 1.6f, 2.8f }, new[] { 1f, 0.5f, 0.2f }, new[] { 0.03f, 0.02f, 0.01f }), 0.6f, 0f), (Thump(220f, 0.1f), 1f, 0f), (Crack(0.04f, 4200f, 2000f), 0.6f, 0f));

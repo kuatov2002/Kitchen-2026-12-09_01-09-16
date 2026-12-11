@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean silhouette, expressive dreamy pose, and dark blue and brown outlines that match the approved tavern reference closely. Reads clearly at game scale in both color and greyscale.",
+ "frame": "guest_ghost sits at the proper height next to Tim and reads clearly against the dark fireplace background in both color and greyscale.",
+ "attempt": 2,
+ "sheet": "ghost_2.png"
+}

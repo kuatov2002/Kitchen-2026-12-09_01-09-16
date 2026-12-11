@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Dynamic curling broth wave, rich warm golden tones against the deep blue bowl, and clean cel-shading match the approved food icons very well.",
+ "frame": "All four dishes sit comfortably inside the recipe cards at a consistent angle and scale, maintaining strong contrast and readability in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "ea_dish0_1.png"
+}

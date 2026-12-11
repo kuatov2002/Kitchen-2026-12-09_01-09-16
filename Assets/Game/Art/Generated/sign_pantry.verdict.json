@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "All three icons and hooks read clearly with proper dark brown and blue outlines and flat cel-shaded fills.",
+ "frame": "All four signs match Tim's scale and pop clearly against the darker background in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "ea_signs_1.png"
+}

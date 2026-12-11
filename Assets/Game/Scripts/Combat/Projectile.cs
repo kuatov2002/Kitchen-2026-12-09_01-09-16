@@ -46,6 +46,11 @@ namespace Kitchen
             return p;
         }
 
+        DangerShape _mark;
+        /// <summary>A stripe on the ground where the lob will land, for as long as it flies.</summary>
+        public void Mark(Vector2 to) { var s = Arena.I.SurfaceBelow(to.x, to.y + 0.1f); _mark = Telegraphs.I?.Stripe(to.x - 0.7f, to.x + 0.7f, s != null ? s.Top : to.y, s); if (_mark != null) Telegraphs.I.Pulse(_mark, 1f); }
+        void Unmark() { if (_mark != null) Telegraphs.I?.Release(_mark); _mark = null; }
+
         System.Action<Vector2> _landed;
         /// <summary>Another look and another end for a lobbed thing: an egg cracks, a gob of fire flares up.</summary>
         public void Dress(Sprite look, float scale, System.Action<Vector2> landed) { if (look) _sr.sprite = look; _go.transform.localScale = Vector3.one * scale; _landed = landed; }
@@ -160,7 +165,7 @@ namespace Kitchen
                         break;
                     }
                 }
-                if (kill) { Active.RemoveAt(i); p._go.SetActive(false); Free.Push(p); }
+                if (kill) { Active.RemoveAt(i); p.Unmark(); p._go.SetActive(false); Free.Push(p); }
             }
         }
 
@@ -184,7 +189,7 @@ namespace Kitchen
 
         public static void ClearAll()
         {
-            for (int i = Active.Count - 1; i >= 0; i--) { Active[i]._go.SetActive(false); Free.Push(Active[i]); }
+            for (int i = Active.Count - 1; i >= 0; i--) { Active[i].Unmark(); Active[i]._go.SetActive(false); Free.Push(Active[i]); }
             Active.Clear();
         }
 

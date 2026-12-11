@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean, low-contrast flat slate stonework in the right wet blue-grey palette that tiles cleanly without hard seams. The horizontal mortar course along the top/bottom tile boundary is slightly straighter than the inner courses, but it blends naturally and is ready to ship.",
+ "frame": "The stone texture sits calmly at a believable scale beneath Tim and the monsters, keeping the characters and the magenta danger bar clearly readable in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "mine_fill_1.png"
+}

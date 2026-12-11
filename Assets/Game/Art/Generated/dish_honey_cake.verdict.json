@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Appetizing warm golden palette, glossy honey drips, and dark brown outlines match the approved food references cleanly.",
+ "frame": "All four dishes sit cleanly inside the recipe cards at a consistent scale and angle, maintaining strong contrast and readability in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "ea_dish5_1.png"
+}

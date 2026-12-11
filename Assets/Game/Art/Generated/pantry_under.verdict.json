@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Dark ceiling stones match the requested palette with no upper highlight, a level underside, seamless joints, and properly restrained tiny icicles.",
+ "frame": "The floor top edge matches Tim's scale and keeps the characters and magenta danger bar clearly readable in both color and greyscale without competing for attention.",
+ "attempt": 1,
+ "sheet": "pantry_strips_1.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, bold play-layer prop with warm saturated colours, dark brown outlines, crisp cel-shading and a silhouette that reads immediately at game scale.",
+ "frame": "The tripod pot sits cleanly on the floor at an accurate scale relative to Tim and separates clearly from the dark dungeon background in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "camp_pot_1.png"
+}

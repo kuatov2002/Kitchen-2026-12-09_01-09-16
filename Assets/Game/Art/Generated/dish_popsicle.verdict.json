@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Clean silhouette, glossy highlights, and warm mint-lemon palette fit the recipe card style well.",
+ "frame": "All three icons match Tim's scale and remain readable on the cards in both color and greyscale without interfering with gameplay elements.",
+ "attempt": 2,
+ "sheet": "ea_dish2_2.png"
+}

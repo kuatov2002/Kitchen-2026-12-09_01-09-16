@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean hand-drawn cartoon style with dark brown and colored outlines, crisp cel shading, and glossy mint syrup drips that match the approved food icons.",
+ "frame": "The shaved ice cone reads clearly inside the recipe card in both color and greyscale without competing with the UI frame.",
+ "attempt": 2,
+ "sheet": "ea_dish3_2.png"
+}

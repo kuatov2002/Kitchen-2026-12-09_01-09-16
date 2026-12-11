@@ -126,7 +126,7 @@ namespace Kitchen
         }
 
         public static void CloseAll() { if (Stack.Count > 0) CombatLog.Add("ui", "close"); while (Stack.Count > 0) { var m = Stack[^1]; Stack.RemoveAt(Stack.Count - 1); if (m) Destroy(m.gameObject); } if (TimeManager.I) TimeManager.I.Paused = false; }
-        public static void ResetStatics() { Stack.Clear(); _deafUntil = -9f; }
+        public static void ResetStatics() { Stack.Clear(); _deafUntil = ClosedAt = -9f; }
 
         void Update()
         {

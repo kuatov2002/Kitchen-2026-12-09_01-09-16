@@ -146,7 +146,7 @@ public class GameTests : GameFixture
         yield return Tap(_pad.dpad.down); yield return Tap(_pad.dpad.left); yield return Tap(_pad.buttonSouth);
         Assert.AreEqual(0, Run.spice); var second = s.offer.Select(o => o.id).ToList();
         Assert.GreaterOrEqual(second.Count(x => !first.Contains(x)), 2, "other dishes: " + string.Join(",", first) + " -> " + string.Join(",", second));
-        yield return Tap(_pad.buttonEast); Assert.IsFalse(Modal.Any);
+        yield return Tap(_pad.buttonEast); Assert.IsFalse(Modal.Any); yield return Seconds(0.4f);      // the press that closed it does not open it again
         yield return Tap(_pad.buttonEast); yield return Frames(3);
         Assert.AreEqual(string.Join(",", second), string.Join(",", ((CampfireScreen)Modal.Top).offer.Select(o => o.id)), "leaving and coming back changes nothing");
     }

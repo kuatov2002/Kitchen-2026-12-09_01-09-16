@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean wedge silhouette with well-defined green-blue veins, crumbs, and cartoon bubbles that fit the style guide.",
+ "frame": "All four dishes sit cleanly inside the recipe cards at a consistent angle and scale, reading well in both color and greyscale against the parchment backing.",
+ "attempt": 1,
+ "sheet": "ea_dish4_1.png"
+}

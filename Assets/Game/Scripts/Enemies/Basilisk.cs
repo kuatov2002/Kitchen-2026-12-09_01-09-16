@@ -15,6 +15,9 @@ namespace Kitchen
         readonly float[] _aim = new float[3]; readonly float[] _tops = new float[3]; readonly Solid[] _on = new Solid[3];
         int _last = -1, _same, _breaths, _sweepDir, _sweeps, _turn; float _beam; bool _hit;
 
+        /// <summary>The head sticks out far before the trunk, and it is the first thing one hits.</summary>
+        public override Rect Hurtbox { get { var r = body.Rect; if (Guarded) return r; float d = InPunish ? 1.8f : 1.2f; if (facing > 0) r.xMax += d; else r.xMin -= d; return r; } }
+
         protected override void OnInit() { base.OnInit(); _last = -1; _breaths = 0; _turn = 0; _carts[0] = _carts[1] = null; }
         protected override void Live(float dt) { body.vel.x = 0f; }
         protected override void PhaseBegan(int phase) { _turn = 0; _cooldown = 0.2f; if (phase == 2) Carts(); }

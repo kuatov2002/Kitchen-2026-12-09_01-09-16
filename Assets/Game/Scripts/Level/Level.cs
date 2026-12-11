@@ -39,7 +39,7 @@ namespace Kitchen
 
         public const int ClearedId = 100000, PackId = 1000000;      // a pack's second and third beast: the mark's id + 1, 2 million
         char[] _grid; int _w, _h; Vector2Int _origin;
-        Vector2 _safe; float _safeT;
+        Vector2 _safe; float _safeT, _since = 9f; Room _before;
         Transform _root;
 
         // ------------------------------------------------------------------ building
@@ -329,12 +329,14 @@ namespace Kitchen
         void Enter(Room r, bool save = true)
         {
             if (Current != null && Current != r && Current.hurtMark >= 0 && !Current.cleared) Current.hurtMark = -2;   // left a fight: no longer a clean room
+            if (Current != null && Current != r && !r.cleared && r.node.type != RoomType.Boss) Combat.QuietUntil = GameTime.Now + 0.9f;
+            if (Current != r) { _before = Current; _since = 0f; }
             Current = r;
             if (r.hurtMark == -1) r.hurtMark = Tim.HurtCount;
             Run.room = r.node.id;
             if (!Run.seen.Contains(r.node.id)) { Run.seen.Add(r.node.id); Telemetry.Log("room", r.node.type.ToString(), r.node.template.name); }
             var f = r.rect; float pad = 1.5f, low = Biome.id == "tavern" ? -1.1f : pad;      // the tavern's cellar stones need not fill the screen
-            LevelCamera.I.frame = new Rect(f.x - pad, f.y - low, f.width + pad * 2f, f.height + pad + low);
+            LevelCamera.I.frame = new Rect(f.x - pad, f.y - low, f.width + pad * 2f, f.height + pad + low); LevelCamera.I.Glide();
             foreach (var other in rooms) if (!other.awake && Close(other)) Wake(other);
             if (r.node.type == RoomType.Boss)
             {
@@ -530,7 +532,10 @@ namespace Kitchen
                 // the frame changes when Tim stands in the next room or is well inside it: a jump under an opening does not flick the camera to and fro
                 var r = rooms.Find(x => x.rect.Contains(c));
                 var q = r?.rect ?? default; float deep = Mathf.Min(Mathf.Min(c.x - q.xMin, q.xMax - c.x), Mathf.Min(c.y - q.yMin, q.yMax - c.y));
-                if (r != null && r != Current && (Current == null || Tim.Grounded || deep > 1.8f)) Enter(r);
+                _since += dt;
+                // back over the threshold he has just crossed: only when he really goes there
+                bool back = r != null && r == _before && _since < 2.5f;
+                if (r != null && r != Current && (Current == null || (back ? deep > 2.6f || Tim.Grounded && deep > 1.2f : Tim.Grounded || deep > 1.8f))) Enter(r);
             }
             foreach (var e in Combat.Ticking) e.asleep = !e.dead && !e.IsBoss && (Mathf.Abs(e.body.pos.x - c.x) > 26f || Mathf.Abs(e.body.pos.y - c.y) > 16f);
             RoomDirector.SpreadEnemies(dt);

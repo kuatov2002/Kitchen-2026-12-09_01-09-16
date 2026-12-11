@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean silhouette with three distinct oysters on cel-shaded ice cubes and a bright lemon wedge; appetizing highlights and zero pink tones.",
+ "frame": "All four dishes sit cleanly inside the recipe cards at a consistent icon scale and viewing angle, reading clearly in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "ea_dish1_1.png"
+}

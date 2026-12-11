@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean hand-drawn frosted wood post with proper dark brown-violet outlines, crisp cel-shaded frost, and seamless vertical tiling.",
+ "frame": "The post sits at an appropriate thickness relative to Tim and reads clearly as a cold structural element in both colour and greyscale without competing with the characters or the danger bar.",
+ "attempt": 3,
+ "sheet": "pantry_uprights_3.png"
+}

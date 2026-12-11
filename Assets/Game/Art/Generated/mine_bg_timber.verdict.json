@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean lineless silhouette in the exact dark blue-teal palette and flat front view. Sits quietly behind the foreground play elements without competing for attention.",
+ "frame": "All four props match Tim's scale and recede cleanly against the far mine wall, keeping characters, platforms, and the magenta danger bar clearly readable in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "mine_bg1_1.png"
+}

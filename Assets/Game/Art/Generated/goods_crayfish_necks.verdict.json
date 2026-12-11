@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Very appetizing plump shapes with rich warm orange tones, non-black dark brown outlines, crisp glossy highlights, and a clean golden glow rim that reads clearly at small scale.",
+ "frame": "Both props sit cleanly against the dark mine background at appropriate scales relative to Tim, popping clearly in both full colour and greyscale without competing with the danger mark.",
+ "attempt": 2,
+ "sheet": "mine_things_2.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean cel-shaded wood and slate with dark brown outlines, readable five hooks and chef's hat crest, and no forbidden text or top planes.",
+ "frame": "All tested play-layer props match Tim's scale and stand out clearly against the darker dungeon background in both full colour and greyscale without interfering with character or hazard readability.",
+ "attempt": 1,
+ "sheet": "ea_things_1.png"
+}

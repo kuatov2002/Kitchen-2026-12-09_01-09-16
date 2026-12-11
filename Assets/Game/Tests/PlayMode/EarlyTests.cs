@@ -213,7 +213,7 @@ public class EarlyTests : GameFixture
         Set(_pad.leftStick, Vector2.right, queueEventOnly: true); yield return Seconds(0.4f); Set(_pad.leftStick, Vector2.zero, queueEventOnly: true); yield return Frames(3);
         float x = Tim.body.pos.x, v = Tim.body.vel.x; yield return Seconds(0.4f); Assert.Greater(Tim.body.pos.x - x, 0.5f, $"carried on over the ice: {Tim.body.pos} of {_room.inner}, slippery {L.Slippery(Tim.body.pos)}, speed was {v}, {Tim.state}, wall {Tim.body.wallSolid?.name} {Tim.body.wallDir}, modal {Modal.Any}");
         int hurt = Tim.HurtCount; yield return Seconds(1f); Tim.body.vel = Vector2.zero; Tim.Relocate(new Vector2(ice.pos.x, Arena.I.SurfaceBelow(ice.pos.x, ice.pos.y - 0.6f).Top + 0.1f));
-        yield return Until(() => Tim.HurtCount > hurt, 4f, () => $"the icicle came down: {ice.pos} {ice.gone}, tim {Tim.body.pos}" + Log()); Assert.IsTrue(ice.gone);
+        yield return Until(() => Tim.HurtCount > hurt, 4f, () => $"the icicle came down: {ice.pos} {ice.gone}, tim {Tim.body.pos}" + Log()); yield return Seconds(0.3f); Assert.IsTrue(ice.gone, "and broke");
         yield return InRoom("pantry", "first_freezer"); var f = L.things.OfType<Oven>().First(o => o.room == _room);
         Tim.Relocate(f.pos + new Vector2(f.Dir * 2.5f, 0.1f)); yield return Until(() => Tim.Chilled, 9f, "its breath chills");
     }

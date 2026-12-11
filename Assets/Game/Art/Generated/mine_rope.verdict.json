@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean hand-drawn wet hemp rope with a dark brown outline, crisp cel shading, and a completely seamless vertical repeat.",
+ "frame": "Both props match the scale and readability of the scene in colour and greyscale without competing with Tim or the danger bar, though the horizontal tile seam on mine_post is visible even at game size.",
+ "attempt": 1,
+ "sheet": "mine_uprights_1.png"
+}

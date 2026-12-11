@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, lineless silhouette of stacked ice blocks and tongs using the exact dark desaturated palette and low contrast of the frozen pantry background layer.",
+ "frame": "The ice blocks blend seamlessly with the rest of the background props and stay dark enough that Tim reads clearly right in front of them in both colour and greyscale.",
+ "attempt": 2,
+ "sheet": "pantry_bg1_2.png"
+}

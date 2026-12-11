@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Strong silhouette, clean cel shading, and proper cold grey-lilac and frost palette with dark blue-violet outlines. The side-facing mouth, rivets, and text-free pressure gauge read clearly at game scale.",
+ "frame": "All six props match Tim's scale, share consistent in-game line weights and cold pantry colours, and maintain clear value contrast in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "pantry_things_1.png"
+}

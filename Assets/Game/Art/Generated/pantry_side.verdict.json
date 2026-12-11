@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Matches the frozen stone style, value range, and strict side view; the vertical border line splits the edge stone into two narrow halves at the repeat, but it reads naturally as mortar at game scale.",
+ "frame": "The floor top edge matches Tim's scale and keeps the characters and magenta danger bar clearly readable in both color and greyscale without competing for attention.",
+ "attempt": 1,
+ "sheet": "pantry_strips_1.png"
+}

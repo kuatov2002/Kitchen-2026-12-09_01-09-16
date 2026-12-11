@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 10,
+ "notes": "Clean, completely flat edge-to-edge fill in the exact deep teal tone requested, tiling seamlessly with zero artifacts or competing detail.",
+ "frame": "The flat teal water tile sits calmly in the mine palette at the proper scale relative to Tim, keeping characters and the magenta danger bar clearly readable in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "mine_waterbody_1.png"
+}

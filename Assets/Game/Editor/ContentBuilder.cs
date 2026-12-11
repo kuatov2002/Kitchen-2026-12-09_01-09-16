@@ -174,6 +174,7 @@ namespace Kitchen.EditorTools
                 e.id = "honey-slime"; e.hp = 40; e.weight = Weight.Light; e.moveSpeed = 2.3f; e.noticeRange = 9f; e.attackRange = 2.4f; e.bodySize = new Vector2(1.3f, 0.85f);
                 e.attack = set.slimePlop; e.attack2 = spit; e.provision = 1; e.likes = "y"; e.minDepth = 0.45f; e.frequency = 0.7f;
             });
+            set.toad.attack2 = DataBuilder.Atk("Attacks/toad-flop", true, a => { a.warnSfx = "warn_flop"; a.windup = 0.7f; a.punishWindow = 1f; a.damage = 12; a.knockDistance = 0.7f; a.knockTime = 0.2f; a.hitstopFrames = 6; a.blockable = true; });
             var cellar = new List<EnemyData> { set.slime, set.toad, set.mole, honey };
             // ---- the bakeries: fast small things, a ram, a threat from above and one slow anchor
             AttackData Blow(string n, string warn, float windup, float punish, float dmg, float knock, bool block = true) => DataBuilder.Atk("Attacks/" + n, true, a => { a.warnSfx = warn; a.windup = windup; a.punishWindow = punish; a.damage = dmg; a.knockDistance = knock; a.knockTime = 0.2f; a.hitstopFrames = 6; a.blockable = block; });
@@ -183,7 +184,7 @@ namespace Kitchen.EditorTools
             var hen = Beast("fire-hen", "f", 36f, Weight.Light, 6.5f, 8f, 4f, new Vector2(1f, 1f), Blow("hen-dive", "warn_hen", 0.7f, 1.2f, 13f, 0.7f), e => { e.flies = true; e.minDepth = 0.25f; e.attack2 = Blow("hen-egg", "warn_hen", 0.8f, 0f, 8f, 0.4f); });
             var dough = Beast("dough-toad", "o", 110f, Weight.Heavy, 3f, 7f, 5f, new Vector2(1.5f, 1.25f), Blow("dough-slap", "warn_dough", 0.8f, 1.2f, 18f, 0.9f), e => { e.minDepth = 0.45f; e.frequency = 0.6f; });
             var bakery = new List<EnemyData> { mouse, sal, hen, dough };
-            var basilisk = Beast("oven-basilisk", "z", 900f, Weight.Heavy, 2.2f, 15f, 6f, new Vector2(3.4f, 3f), Blow("basilisk-spit", "warn_spit", 0.8f, 1f, 14f, 0.7f), e => e.provision = 12);
+            var basilisk = Beast("oven-basilisk", "z", 1200f, Weight.Heavy, 2.2f, 15f, 6f, new Vector2(3.4f, 3f), Blow("basilisk-spit", "warn_spit", 0.8f, 1f, 14f, 0.7f), e => e.provision = 12);
             Blow("basilisk-tail", "warn_tail", 0.8f, 1.4f, 18f, 1.4f, false); Blow("basilisk-heat", "warn_heat", 1.2f, 3f, 16f, 0.4f, false); Blow("basilisk-gaze", "warn_gaze", 1f, 1.6f, 20f, 0.8f, false);
             c.enemies = cellar.Concat(bakery).Append(basilisk).ToList();
             var mine = new List<EnemyData>(); var pantry = new List<EnemyData>(); EnemyData crab = null, mammoth = null;

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Consistent style, flat cel-shading, and clear fracture lines make it immediately readable as a destructible block.",
+ "frame": "Both blocks scale properly next to Tim and maintain strong value contrast and readability in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "pantry_cracks_1.png"
+}

@@ -46,11 +46,14 @@ namespace Kitchen
 
         /// <summary>Freeze the game for <paramref name="frames"/> frames at 60 fps, counted in unscaled seconds.
         /// Overlapping requests keep the longer one.</summary>
+        float _spreeT = -9f, _spree;
         public void HitStop(int frames)
         {
             if (frames <= 0) return;
-            float t = frames / 60f;
-            if (t > _hitstopLeft) _hitstopLeft = t;
+            // a chain of pops does not freeze the screen for half a second: a quarter of a second at most in any half
+            float now = GameTime.RealNow; if (now - _spreeT > 0.5f || now < _spreeT) { _spreeT = now; _spree = 0f; }
+            float t = Mathf.Min(frames / 60f, Mathf.Max(1f / 60f, 0.25f - _spree));
+            if (t > _hitstopLeft) { _spree += t - _hitstopLeft; _hitstopLeft = t; }
             LastHitstopFrames = frames;
             HitStopStarted?.Invoke(frames);
         }

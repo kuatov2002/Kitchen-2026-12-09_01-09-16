@@ -35,7 +35,7 @@ sound (synthesized; there is no music yet). Judge what the game does: timing, re
 
 Fixed design rules, do not propose breaking them (if one hurts, say so under rule_concerns): no parry, a dodge roll with 0.35 s of
 invulnerability; enemy windups at least 0.5 s (0.8 s for garnished elites); danger is shown only by flat magenta shapes plus a warning
-sound; no button prompts, no text tutorials, no minimap, no numbers on the HUD (health is the soup in the ladle, lives of snack are the
+sound; no button prompts, no text tutorials, no minimap on the screen (the map of visited rooms on View and in the pause is intended), the pan's raised block is a hold without timing and is intended, no numbers on the HUD (health is the soup in the ladle, lives of snack are the
 baskets, gadgets bottom left); after death a scene in the tavern instead of statistics; no vignette, light rays or colour grading.
 {extra}
 Your three tasks:

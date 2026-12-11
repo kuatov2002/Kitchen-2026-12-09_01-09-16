@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the slate palette, cel-shaded style, and reads clearly as breakable masonry at game scale.",
+ "frame": "Both blocks match Tim's scale, integrate naturally with the mine floor palette, and remain distinct in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "mine_cracks_1.png"
+}

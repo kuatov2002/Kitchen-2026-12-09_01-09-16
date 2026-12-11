@@ -31,8 +31,10 @@ namespace Kitchen
         bool Slippery(Vector2 feet) => false;
         /// <summary>B beside a campfire, a chest, a guest. True when the press was used, so it does not roll.</summary>
         bool Interact(Player p) => false;
-        /// <summary>Something to use lies just ahead and no beast is about: B pressed now is meant for it.</summary>
-        bool UseAhead(Player p) => false;
+        /// <summary>The way (-1, 1) to something to use a few steps from Tim while no beast is about, or 0: B pressed now is meant for it.</summary>
+        int UseAhead(Player p) => 0;
+        /// <summary>He has come up to the thing: it is in focus.</summary>
+        bool Near(Player p) => false;
     }
 
     public static class Stage { public static IStage I; }
@@ -60,8 +62,12 @@ namespace Kitchen
 
         /// <summary>Attack token: an enemy may start a windup only if its strike would not land within
         /// <paramref name="spacing"/> seconds of another enemy's pending strike, so mixed waves stay readable.</summary>
+        /// <summary>A room Tim has just climbed into gives him a breath to look round.</summary>
+        public static float QuietUntil = -99f;
+
         public static bool CanStartWindup(Enemy self, float windup, float spacing = 0.35f)
         {
+            if (!self.IsBoss && GameTime.Now < QuietUntil && QuietUntil - GameTime.Now < 5f) return false;
             if (!self.IsBoss && !OnScreen(self.Center)) return false;       // a blow from beyond the edge of the screen is nobody's fault but the game's
             // quiet mercy: a hurt player gets the strikes one at a time (nothing on screen says so)
             if (Player && FeelSettings.I && Player.hp < FeelSettings.I.mercyHp) spacing = Mathf.Max(spacing, FeelSettings.I.mercySpacing);

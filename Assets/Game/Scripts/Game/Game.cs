@@ -289,6 +289,7 @@ namespace Kitchen
         void Cook(RunDish d)
         {
             Cookbook.Take(Run, d, Content.I.dishes);
+            if (Content.Dish(d.id)?.slot == DishSlot.Snack && tim.snacks < Run.snackMax) tim.snacks++;      // cooked for the basket: one goes in at once
             if (!Meta.cooked.Contains(d.id)) { Meta.cooked.Add(d.id); SaveSystem.Save(Meta); }
             Sizzle(Content.Dish(d.id));
         }

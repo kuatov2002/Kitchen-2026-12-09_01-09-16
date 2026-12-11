@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Warm brass palette, bold dark-brown outlines, and a clean numberless dial that reads at once at thumbnail size.",
+ "frame": "All six gadgets match Tim's scale and separate cleanly from the background shelves and floor in both colour and greyscale while keeping the magenta danger bar visible.",
+ "attempt": 1,
+ "sheet": "ea_gadgets_1.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Crisp lineless silhouette and low-contrast dark teal tones that read immediately as hanging nets with floats without pulling focus.",
+ "frame": "All three props sit naturally on the far background wall at proper scale relative to Tim, keeping characters and gameplay elements clearly separated in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "mine_bg2_1.png"
+}

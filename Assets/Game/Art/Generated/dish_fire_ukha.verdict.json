@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the reference cauldron style closely with clear silhouette, thick cream steam, vibrant red broth, and proper colored outlines.",
+ "frame": "All four dishes sit cleanly inside the recipe cards at a consistent scale and angle, maintaining strong contrast and readability in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "ea_dish5_1.png"
+}

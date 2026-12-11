@@ -104,13 +104,16 @@ namespace Kitchen
     public class Jar : Thing
     {
         public Jar(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { Look("jam_jar" + (id % 3), 7); }
-        Rect Box => new(pos.x - 0.4f, pos.y, 0.8f, 0.95f);
+        Rect Box => new(pos.x - 0.4f, pos.y, 0.8f, 0.95f); float _clink;
         public override bool Struck(Rect hb, AttackData a, int dir) { if (!hb.Overlaps(Box)) return false; Break(); return true; }
         public override void Tick(float dt)
         {
             base.Tick(dt);
             if (dt <= 0f) return;
             foreach (var e in Combat.Enemies) if (!e.asleep && e.stateName == "attack" && Box.Overlaps(e.Hurtbox)) { Break(); return; }
+            _clink -= dt; if (!Box.Overlaps(Tim.Hurtbox)) return;
+            if (Tim.state == Player.State.Roll) { Break(); return; }
+            if (_clink <= 0f && Mathf.Abs(Tim.body.vel.x) > 1f) { _clink = 0.6f; fx.Squash(0.86f, 1.12f); Sfx.I?.Play("glaze_hit", 0.35f, 1.4f, x: pos.x); }      // it wobbles and clinks: glass, not a gift
         }
         void Break()
         {
@@ -223,8 +226,8 @@ namespace Kitchen
 
     public class Campfire : Thing
     {
-        float _spark;
-        public Campfire(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { teach = "campfire"; reach = 1.6f; Look("campfire_logs", 4); Burn(); }
+        float _spark, _warm;
+        public Campfire(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { teach = "campfire"; reach = 1.6f; Look("campfire_logs", 4); if (Content.Spr("camp_pot")) LevelDecor.Put(l.transform, "camp_pot", at, 3); Burn(); }
         Effect _flame;
         void Burn()
         {
@@ -240,7 +243,7 @@ namespace Kitchen
         {
             base.Tick(dt);
             Burn();
-            if (_flame != null && Done) _flame.fx.baseScale = 0.75f;
+            if (_flame != null) { float near = Done ? 0f : Mathf.Clamp01(1f - Mathf.Abs(Tim.body.pos.x - pos.x) / 5f); _warm = Mathf.Lerp(_warm, near, 1f - Mathf.Exp(-5f * dt)); _flame.fx.baseScale = Done ? 0.75f : 1.5f + 0.7f * _warm; }
             if ((_spark -= dt) > 0f) return;
             _spark = 0.5f;
             Fx.I?.Spawn("vfx_steam", pos + new Vector2(Random.Range(-0.3f, 0.3f), 1.3f), 0, 0.5f, 1, 3);
@@ -321,9 +324,9 @@ namespace Kitchen
         {
             base.Tick(dt);
             fx.offset = new Vector2(0f, 0.12f + 0.08f * Mathf.Sin(t * 3f));
-            if (_left && Mathf.Abs(Tim.body.pos.x - pos.x) > 2f) _left = false;
-            if (Done || _left) return;
             int slot = Run.utensils[0] == "" ? 0 : Run.utensils[1] == "" ? 1 : -1;
+            if (_left && (slot >= 0 || Mathf.Abs(Tim.body.pos.x - pos.x) > 2f)) _left = false;      // only what he has just swapped out lies there until he walks off
+            if (Done || _left) return;
             if (slot < 0 || Mathf.Abs(Tim.body.pos.x - pos.x) > 0.9f || Mathf.Abs(Tim.body.pos.y - pos.y) > 1.6f) return;
             Take(slot);
         }

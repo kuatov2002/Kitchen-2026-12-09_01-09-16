@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the approved ghost portrait reference in character design, colored outlines, cel shading, and clean lower-edge crop.",
+ "frame": "The portrait is not placed in the mock play frame, while the existing scene elements remain readable in both color and greyscale.",
+ "attempt": 5,
+ "sheet": "ghost_5.png"
+}

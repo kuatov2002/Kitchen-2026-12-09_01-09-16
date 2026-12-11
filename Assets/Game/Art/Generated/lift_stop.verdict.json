@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Readable open-cabin dumbwaiter booth with rope pulley, brass bell, green flag, strict flat elevation, and warm dark-brown outlines matching the play layer.",
+ "frame": "All tested play-layer props match Tim's scale and stand out clearly against the darker dungeon background in both full colour and greyscale without interfering with character or hazard readability.",
+ "attempt": 1,
+ "sheet": "ea_things_1.png"
+}

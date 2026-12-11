@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, calm side-view water surface that tiles seamlessly without visible joints and matches the reference water style and palette.",
+ "frame": "The water strip sits at an appropriate scale next to Tim and maintains clear value separation without competing with the characters or the danger bar in colour or greyscale.",
+ "attempt": 1,
+ "sheet": "mine_water_1.png"
+}

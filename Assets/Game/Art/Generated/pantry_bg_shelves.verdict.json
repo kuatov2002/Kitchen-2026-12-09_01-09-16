@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean lineless silhouette, readable props, and dark desaturated tones that sit comfortably behind Tim and foreground elements.",
+ "frame": "Scale works well with Tim across all four pieces and the first three recede cleanly behind the characters, while pantry_bg_blocks pops forward because its value is as light as the foreground stone floor.",
+ "attempt": 1,
+ "sheet": "pantry_bg1_1.png"
+}

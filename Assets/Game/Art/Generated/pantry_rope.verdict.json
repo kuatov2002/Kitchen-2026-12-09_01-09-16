@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean cold grey-blue iron chain with dark slate outlines, crisp cel highlights, and a seamless vertical repeat that reads clearly at game scale.",
+ "frame": "Both assets match the frozen pantry palette, scale well against Tim, and keep the characters and floor danger bar clearly readable, though the post's repetitive snow clumps stand out across tall spans.",
+ "attempt": 1,
+ "sheet": "pantry_uprights_1.png"
+}

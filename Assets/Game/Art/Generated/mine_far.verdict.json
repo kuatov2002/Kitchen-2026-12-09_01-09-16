@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the three-tone dark blue-teal palette, flat unoutlined silhouette style, and frame layout with seamless horizontal tiling and aligned vertical posts.",
+ "frame": "The backdrop stays low-contrast and recedes cleanly behind Tim, enemies, platforms, and the danger bar in both colour and greyscale.",
+ "attempt": 2,
+ "sheet": "mine_far_2.png"
+}

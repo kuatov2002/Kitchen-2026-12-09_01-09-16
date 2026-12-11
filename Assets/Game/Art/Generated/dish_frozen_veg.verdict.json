@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean dark brown outlines, saturated appetizing vegetables, and crisp cel-shaded frost that match the approved ice icons closely. Reads clearly at card size with no cutout defects or forbidden hues.",
+ "frame": "Both icons fit the recipe cards at the right scale and perspective, reading clearly in both colour and greyscale without interfering with the gameplay layer below.",
+ "attempt": 1,
+ "sheet": "ea_dish2_1.png"
+}

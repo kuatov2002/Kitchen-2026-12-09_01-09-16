@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Strong, recognizable pump silhouette with wheel and pipes in strict flat elevation. Uses only three dark desaturated teal tones with no highlights or outlines, matching the background layer rules.",
+ "frame": "All four props match Tim's scale and recede cleanly against the far mine wall, keeping characters, platforms, and the magenta danger bar clearly readable in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "mine_bg1_1.png"
+}

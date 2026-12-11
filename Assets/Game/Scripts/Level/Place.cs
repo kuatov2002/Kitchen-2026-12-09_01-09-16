@@ -70,17 +70,22 @@ namespace Kitchen
             return true;
         }
 
-        public bool UseAhead(Player p)
+        public bool Near(Player p) => Focus != null && !Focus.gone && Focus.Usable;
+        public int UseAhead(Player p)
         {
-            if (Combat.Threat || Tavern.Supper || Mathf.Abs(p.body.vel.x) < 0.5f) return false;
-            int dir = p.body.vel.x > 0f ? 1 : -1;
+            if (Combat.Threat || Tavern.Supper) return 0;
+            float v = p.body.vel.x, best = 99f; int to = 0;
             foreach (var t in things)
             {
-                if (t.gone || !t.Usable || Mathf.Abs(t.pos.y - p.body.pos.y) > 1.6f) continue;
-                float dx = (t.pos.x - p.body.pos.x) * dir;
-                if (dx > -t.reach && dx < t.reach + 3f) return true;
+                if (t.gone || !t.Usable || Mathf.Abs(t.pos.y - p.body.pos.y) > 1.2f) continue;
+                float dx = t.pos.x - p.body.pos.x, d = Mathf.Abs(dx); int dir = dx < 0f ? -1 : 1;
+                // running away from it he means the roll
+                if (d > t.reach + (v * dir > 0.5f ? 3f : 2f) || v * dir < -0.5f || d >= best) continue;
+                var under = Arena.I.SurfaceBelow(p.body.pos.x + dx * 0.5f, p.body.pos.y + 0.1f);
+                if (under == null || Mathf.Abs(under.Top - p.body.pos.y) > 0.2f) continue;      // a gap between them
+                best = d; to = dir;
             }
-            return false;
+            return to;
         }
 
         public bool Struck(Rect hb, AttackData a, int dir)

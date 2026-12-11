@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Reads clearly at game scale and aligns with the approved ice and produce references.",
+ "frame": "The icons sit at an appropriate scale on the cards and remain readable in both color and greyscale without interfering with characters or UI markers.",
+ "attempt": 1,
+ "sheet": "ea_dish3_1.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the frozen pantry palette and cel-shaded style with coloured dark outlines, chunky readable salt crystals, and no loose particles. Reads clearly at game scale.",
+ "frame": "All three items match Tim's scale and stand out cleanly against the dark background and floor in both colour and greyscale without interfering with the characters or the magenta danger bar.",
+ "attempt": 1,
+ "sheet": "pantry_goods_1.png"
+}

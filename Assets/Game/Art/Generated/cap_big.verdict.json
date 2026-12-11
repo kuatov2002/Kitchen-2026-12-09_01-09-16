@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Readable caged cork stopper in strict side view with warm saturated colors, colored dark outlines, and crisp highlights that hold up well at small scale.",
+ "frame": "All props match Tim's scale and sit cleanly in front of the background without interfering with the characters or danger bar, though weapon_siphon's dark nozzle loses contrast in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "ea_weapons_1.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Appetizing grilled mackerel with warm glossy highlights, cream steam, and dark brown outlines that read clearly at card size. The fish skin has slightly finer detail than the simplest references, but it still holds together cleanly as cel-shaded cartoon art.",
+ "frame": "All four dishes sit comfortably inside the recipe cards at a consistent angle and scale, maintaining strong contrast and readability in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "ea_dish0_1.png"
+}

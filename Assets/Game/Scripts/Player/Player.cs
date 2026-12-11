@@ -93,7 +93,7 @@ namespace Kitchen
             state = State.Move; stateT = 0f; facing = 1;
             _jumpT = _attackT = _rollT = _snackT = _specialT = -99f;
             GraterUntil = -99f; Held = false; _coldT = -99f; _water = null; fx.tint = Color.white; Glaze = 0f; _crust = null; _empty = false; _thrownT = -99f;
-            _spat = false; _invulnUntil = _trailSafe = -99f; _rollCdUntil = -99f; _rollStartT = -99f; _lastGroundedT = -99f; _wasGrounded = true; _airRollUsed = false;
+            _spat = false; _invulnUntil = _trailSafe = _useT = -99f; _rollCdUntil = -99f; _rollStartT = -99f; _lastGroundedT = -99f; _wasGrounded = true; _airRollUsed = false;
             _knockT = _knockTime = 0f; _bongToggleOn = false; comboIndex = 0;
             fx.alpha = 1f; fx.squash = fx.hold = Vector2.one; fx.facing = 1;
             Combat.Player = this;
@@ -137,22 +137,22 @@ namespace Kitchen
         int InputX()
         {
             float x = input.Move.x;
-            if (Mathf.Abs(x) < F.stickDeadzone) return 0;
+            if (Mathf.Abs(x) < F.stickDeadzone) return GameTime.Now - _useT < 0.7f && state == State.Move ? _useDir : 0;
             return x > 0 ? 1 : -1;
         }
 
         bool DownHeld => input.Move.y < -0.5f;
         bool UpHeld => input.Move.y > 0.5f;
         float _trailSafe = -99f;
-        float _useT = -99f;      // B pressed a few steps short of a thing
+        float _useT = -99f; int _useDir;      // B pressed a few steps short of a thing: he walks up to it
 
         void ReadInput()
         {
             float now = GameTime.Now;
             // B beside something to use is not a roll
             bool used = input.interact.WasPressedThisFrame() && state == State.Move && body.grounded && Stage.I != null && Stage.I.Interact(this);
-            if (!used && input.interact.WasPressedThisFrame() && state is State.Move or State.Attack && Stage.I != null && Stage.I.UseAhead(this)) { _useT = now; used = true; }
-            else if (!used && now - _useT < 0.55f && state == State.Move && body.grounded && Stage.I != null && Stage.I.Interact(this)) _useT = -99f;
+            if (!used && input.interact.WasPressedThisFrame() && state is State.Move or State.Attack && Stage.I != null && (_useDir = Stage.I.UseAhead(this)) != 0) { _useT = now; used = true; }
+            else if (!used && now - _useT < 0.7f && state == State.Move && body.grounded && Stage.I != null && Stage.I.Near(this)) { _useT = -99f; Stage.I.Interact(this); }
             if (used) { _rollT = -99f; _rollDenied = false; }
             int ix = InputX();
             if (ix != 0) { _tiltX = ix; _tiltT = now; if (ix != _lastIx) _tiltStartT = now; }
@@ -164,11 +164,12 @@ namespace Kitchen
                 _attackT = now; _attackPressReal = GameTime.RealNow; LastAttackPressGameTime = now; Log(state == State.Move ? "press_attack" : "press_attack_buffered");
                 _pressDir = tilt; _pressUp = UpHeld;
                 if (state == State.Attack) _nextSwingQueued = true;
+                if (_empty) { fx.Squash(0.95f, 1.04f); Sfx.I?.Play("miss", 0.35f, 1.3f); }      // nothing in the hand yet: a shrug, the swing comes with the catch
             }
             if (!used && input.roll.WasPressedThisFrame())
             {
                 _rollT = now; _rollPressDir = tilt;
-                if (state == State.Roll || now < _rollCdUntil - F.rollBuffer) { _rollDenied = true; _rollDeniedT = now; }   // too early even for the buffer
+                if (state == State.Roll || now < _rollCdUntil - F.rollBuffer) { _rollDenied = true; _rollDeniedT = now; if (state == State.Move) { fx.Squash(1.05f, 0.95f); Sfx.I?.Play("ui_refuse", 0.35f, 1.4f, 0f); } }   // too early even for the buffer
             }
             // the shoulder buttons belong to the gadgets (in the prototype's room, which has none, they are food)
             bool food = Game.Run == null && !Game.I;
@@ -395,6 +396,7 @@ namespace Kitchen
 
         void Step(float dt, int pushDir)
         {
+            body.grip = Mathf.Clamp01((GameTime.Now - _landT - 0.1f) / 0.25f);      // a belt takes hold a moment after the landing
             Arena.I.Move(body, body.vel * dt);
             if (body.grounded && body.vel.y <= 0f) _lastGroundedT = GameTime.Now;
             // auto-grab: pushing into a ledge whose top is within reach snaps Tim onto it
@@ -448,6 +450,7 @@ namespace Kitchen
                 if (!me.Overlaps(r)) continue;
                 float push = body.pos.x < e.body.pos.x ? r.xMin - me.xMax : r.xMax - me.xMin;
                 if (Mathf.Abs(push) < 0.4f) body.pos.x += push * 0.5f;
+                else if (e.IsBoss) body.pos.x += Mathf.Sign(push) * 5f * GameTime.Delta;      // nobody fights from inside a boss
             }
         }
 
@@ -814,7 +817,7 @@ namespace Kitchen
 
         void Caught()
         {
-            _empty = false;
+            _empty = false; if (weapon.special == "throw") _jetReady = GameTime.Now + 0.5f;
             if (state == State.Dead) return;
             Sfx.I?.Play("cleaver_catch", 0.7f);
             fx.Squash(0.94f, 1.06f);

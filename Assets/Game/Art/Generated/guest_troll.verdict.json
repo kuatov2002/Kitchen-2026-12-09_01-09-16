@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the style guide and character design accurately with grey stone skin, dark colored outlines, clean cel-shading, and clear readability at game size.",
+ "frame": "The full-figure troll scales properly against Tim and separates cleanly from the dark tavern background in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "troll_1.png"
+}

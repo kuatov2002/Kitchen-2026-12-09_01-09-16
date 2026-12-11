@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clear half-frosted, half-fiery read with bold cartoon shapes, appetizing contrast, and consistent line weight and shading.",
+ "frame": "All four dishes sit cleanly inside the recipe cards at a consistent scale and angle, maintaining strong contrast and readability in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "ea_dish5_1.png"
+}

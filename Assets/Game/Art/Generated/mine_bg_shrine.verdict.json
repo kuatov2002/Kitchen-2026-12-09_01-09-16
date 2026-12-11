@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean lineless flat shapes in the exact dark desaturated blue-teal palette, strict front view on the shelves, and clear readability behind Tim.",
+ "frame": "All three props sit naturally on the far background wall at proper scale relative to Tim, keeping characters and gameplay elements clearly separated in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "mine_bg2_1.png"
+}

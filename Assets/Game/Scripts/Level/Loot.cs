@@ -73,7 +73,8 @@ namespace Kitchen
             if (r.vipLeft <= 0) return;
             r.vipLeft--;
             Sfx.I?.Play("pickup", 0.7f, 0.8f + 0.2f * (Need(r.vip) - r.vipLeft));
-            Floaters.Show(Content.Spr("vip_mark"), Combat.Player.Center + new Vector2(0f, 1.2f));
+            int need = Need(r.vip), got = need - r.vipLeft;
+            for (int i = 0; i < need; i++) Floaters.Show(Content.Spr("vip_mark"), Combat.Player.Center + new Vector2((i - (need - 1) * 0.5f) * 0.75f, 1.2f), i < got ? 1f : 0.3f);
             if (r.vipLeft > 0) return;
             Telemetry.Log("vip", "done", r.vip);
             string kind = r.vip; r.vip = "";

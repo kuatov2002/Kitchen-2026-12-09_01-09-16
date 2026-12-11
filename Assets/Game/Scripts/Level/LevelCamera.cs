@@ -19,7 +19,9 @@ namespace Kitchen
         public float wantSize = Size;
         public Transform closeUp;                                // a campfire's meal: lean in to this
         float _ahead, _groundY, _size = Size, _look, _lookT;
-        Vector2 _pos;
+        Vector2 _pos, _from; float _glide = 1f;
+        /// <summary>Another room: the picture slides over in a smooth half a second instead of jumping.</summary>
+        public void Glide() { _from = _pos; _glide = 0f; }
 
         void Awake() { I = this; }
         void OnDestroy() { if (I == this) I = null; }
@@ -28,7 +30,7 @@ namespace Kitchen
         {
             if (!tim) return;
             _ahead = tim.facing * lookAhead; _groundY = tim.body.pos.y; _size = wantSize;
-            _pos = Target();
+            _pos = Target(); _glide = 1f;
             Apply();
             cam.PreviousStateIsValid = false;
             var brain = Camera.main ? Camera.main.GetComponent<CinemachineBrain>() : null;
@@ -62,7 +64,12 @@ namespace Kitchen
             if (tim.Grounded || y < _groundY) _groundY = Mathf.Lerp(_groundY, y, 1f - Mathf.Exp((y < _groundY ? -9f : -6f) * dt));
             float want = closeUp ? wantSize * 0.72f : still ? Mathf.Max(frame.height * 0.5f, frame.width * 0.5f / Aspect) : wantSize;
             _size = Mathf.Lerp(_size, want, 1f - Mathf.Exp(-4f * dt));
-            _pos = Vector2.Lerp(_pos, Target(), 1f - Mathf.Exp(-(closeUp ? 5f : 6.5f) * dt));
+            if (_glide < 1f)
+            {
+                _glide = Mathf.Min(1f, _glide + dt / 0.45f); float k = _glide * _glide * (3f - 2f * _glide);
+                _pos = Vector2.Lerp(_from, Target(), k);
+            }
+            else _pos = Vector2.Lerp(_pos, Target(), 1f - Mathf.Exp(-(closeUp ? 5f : 6.5f) * dt));
             Apply();
         }
 

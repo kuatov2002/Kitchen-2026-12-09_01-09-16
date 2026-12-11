@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Cleanly drawn bust with the requested hurried smile, colored outlines, flat cel shading, and a neat straight cut along the bottom edge.",
+ "frame": "The frog guest scales properly next to Tim and stands out clearly against the dark tavern background in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "frog_1.png"
+}

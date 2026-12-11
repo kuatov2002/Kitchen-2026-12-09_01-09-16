@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Strong heavy silhouette in strict side view with rich warm wood colors, dark brown ink lines, and clean cel shading that matches the approved style.",
+ "frame": "All props match Tim's scale and sit cleanly in front of the background without interfering with the characters or danger bar, though weapon_siphon's dark nozzle loses contrast in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "ea_weapons_1.png"
+}

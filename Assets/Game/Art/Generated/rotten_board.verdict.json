@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Strong silhouette with splintered ends and a prominent center crack that instantly signals a fragile platform in strict side view without pure black outlines.",
+ "frame": "All three platforms sit at the proper scale relative to Tim and maintain clear value separation in both color and greyscale without competing with the characters or danger marker.",
+ "attempt": 1,
+ "sheet": "mine_planks_1.png"
+}
