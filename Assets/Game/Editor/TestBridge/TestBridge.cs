@@ -29,15 +29,18 @@ namespace Kitchen.EditorTools
             return "started";
         }
 
-        class Callbacks : ICallbacks
+        class Callbacks : IErrorCallbacks
         {
             public void RunStarted(ITestAdaptor testsToRun) { }
-            public void TestStarted(ITestAdaptor test) { }
+            static bool _held;      // files edited meanwhile must not recompile under the run
+            public void TestStarted(ITestAdaptor test) { if (!_held) { _held = true; AssetDatabase.DisallowAutoRefresh(); } }
+            static void Free() { if (_held) { _held = false; AssetDatabase.AllowAutoRefresh(); } }
+            public void OnError(string message) { Free(); File.WriteAllText(ResultPath, "RESULT broken off: " + message); File.Delete(ResultPath + ".running"); }
             public void TestFinished(ITestResultAdaptor result) { }
 
             public void RunFinished(ITestResultAdaptor result)
             {
-                if (!File.Exists(ResultPath + ".running")) return;
+                Free(); if (!File.Exists(ResultPath + ".running")) return;
                 var sb = new StringBuilder();
                 sb.AppendLine($"RESULT {result.TestStatus} passed={result.PassCount} failed={result.FailCount} skipped={result.SkipCount}");
                 Walk(result, sb);

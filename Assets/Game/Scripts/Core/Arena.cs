@@ -164,6 +164,20 @@ namespace Kitchen
             return null;
         }
 
+        /// <summary>The lowest board over the body's feet and within a pull of them, with room to stand where the body would come up.</summary>
+        public Solid BoardAbove(Body b, float height)
+        {
+            Solid best = null;
+            foreach (var s in Near(b.pos.x - 1f, b.pos.x + 1f))
+            {
+                if (!s.oneWay || s == b.ignore || s.homeOnly || s.Top - b.pos.y <= 0.02f || s.Top - b.pos.y > height || b.pos.x < s.rect.xMin - 0.6f || b.pos.x > s.rect.xMax + 0.6f || best != null && best.Top <= s.Top) continue;
+                var r = new Rect(Mathf.Clamp(b.pos.x, s.rect.xMin + 0.05f, s.rect.xMax - 0.05f) - b.size.x * 0.5f, b.pos.y, b.size.x, s.Top - b.pos.y + b.size.y); bool free = true;
+                foreach (var o in Near(r.xMin, r.xMax, _far)) if (!o.oneWay && r.Overlaps(o.rect)) { free = false; break; }
+                if (free) best = s;
+            }
+            return best;
+        }
+
         static bool Stands(Body b, Solid s) => b.pos.x + Body.FootHalf > s.rect.xMin && b.pos.x - Body.FootHalf < s.rect.xMax;
 
         bool Free(float x, Body b, Solid except)

@@ -155,9 +155,15 @@ namespace Kitchen
 
         /// <summary>The King waits with his mouth open. An ordinary dish puts him to sleep for a night; his mother's soup, once the guests have told the
         /// whole recipe, makes him a man again.</summary>
+        public string BestDish => Run?.dishes.OrderByDescending(d => d.rarity * 3 + d.level).Select(d => "dish_" + d.id).FirstOrDefault() ?? "provision";
+
+        /// <summary>The Glutton King has a voice of his own only here, before and after the plate.</summary>
+        void KingSays(string id, Action then = null) => Modal.Open<TalkScreen>(s => { s.who = "glutton"; s.line = new Talk.Line { id = "glutton." + id, who = "glutton", text = Loc.T("glutton." + id) }; s.done = then; });
+        public void KingWaits() => StartCoroutine(Later(1.3f, () => { if (Run != null && !_dying) KingSays(Meta.kingFed == 0 ? "wait" : "wait2"); }));
+
         public void ServeKing(King king, KingsPlate plate)
         {
-            string best = Run.dishes.OrderByDescending(d => d.rarity * 3 + d.level).Select(d => "dish_" + d.id).FirstOrDefault() ?? "provision";
+            string best = BestDish;
             if (!Guests.SoupKnown(Meta)) { Serve(best, false); return; }
             Modal.Open<AskScreen>(s =>
             {
@@ -169,7 +175,7 @@ namespace Kitchen
                 plate.Serve(what); Meta.kingFed++; Sfx.I?.Play("king_eats", 1f, x: king.body.pos.x); Telemetry.Log("king_fed", what);
                 StartCoroutine(Later(1.6f, () =>
                 {
-                    king.Sleep(); if (!cure) { SaveSystem.Save(Meta); return; }
+                    king.Sleep(); if (!cure) { SaveSystem.Save(Meta); StartCoroutine(Later(0.9f, () => KingSays(Meta.kingFed == 1 ? "fed" : "fed2"))); return; }
                     Meta.SetFlag("cured"); SaveSystem.Save(Meta);
                     StartCoroutine(Later(1.2f, () => { PrologueScreen p = null; p = Modal.Open<PrologueScreen>(s => { s.set = "cure_"; s.done = () => { p.Close(false); EndRun("win"); }; }); }));
                 }));
@@ -323,7 +329,7 @@ namespace Kitchen
         {
             Sfx.I?.Play("sizzle", 0.9f, 1f, 0f);
             tim.fx.Squash(1.2f, 0.85f);
-            if (d) Floaters.Show(d.icon, tim.Center + new Vector2(0f, 1.2f));
+            if (d) Floaters.Show(d.icon, tim.Center + new Vector2(0f, 1.6f), size: 1.7f);
             for (int i = -1; i <= 1; i++) Fx.I?.Spawn("vfx_steam", tim.Center + new Vector2(i * 0.4f, 0.8f), 0, 1f, 1, 42);
             tim.Bite();
         }

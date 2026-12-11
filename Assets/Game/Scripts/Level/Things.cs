@@ -367,7 +367,7 @@ namespace Kitchen
             string old = Run.utensils[slot];
             Run.utensils[slot] = gadget; Utensils.Ready[slot] = -1f;
             Sfx.I?.Play("gadget_get", 0.9f); Tim.fx.Squash(1.15f, 0.9f);
-            Floaters.Show(Content.Spr("gadget_" + gadget), Tim.Center + new Vector2(0f, 1.1f));
+            Floaters.Show(Content.Spr("gadget_" + gadget), Tim.Center + new Vector2(0f, 1.4f), size: 1.4f);
             Telemetry.Log("gadget", gadget, old);
             Done = true; SetFocus(false); Remove(); Run.drops.RemoveAll(d => d.id == id);
             if (old != "") PutDown(level, pos, old);

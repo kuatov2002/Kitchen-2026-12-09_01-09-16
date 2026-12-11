@@ -33,7 +33,7 @@ namespace Kitchen
         // input buffer timestamps (game time, so hit-stop never eats a press)
         float _jumpT = -99f, _attackT = -99f, _rollT = -99f, _snackT = -99f, _specialT = -99f;
         float _lastGroundedT = -99f;
-        bool _jumpCut, _airRollUsed, _wasGrounded = true, _bongToggleOn, _anyHit, _missChecked;
+        bool _pulled, _thrownUp, _jumpCut, _airRollUsed, _wasGrounded = true, _bongToggleOn, _anyHit, _missChecked;
         float _rollStartT = -99f, _rollCdUntil = -99f, _invulnUntil = -99f, _rollDir = 1f;
         float _lungeSpeed, _lungeEnd, _knockDist, _knockTime, _knockDir, _knockT, _stepT;
         bool _plopHit, _attackFromAir, _rollDenied;
@@ -304,7 +304,7 @@ namespace Kitchen
             // invulnerability blink after a hit (not during the roll's own i-frames)
             // no blink when the pan took the mole's blow: blinking means "hurt"
             bool blink = GameTime.Now < _invulnUntil && GameTime.Now >= _noBlinkUntil && state != State.Dead;
-            fx.alpha = blink ? (Mathf.Repeat(GameTime.Now * F.blinkHz, 1f) < 0.5f ? 0.55f : 1f) : 1f;
+            fx.alpha = blink || GameTime.Now < _gluedT && state == State.Move && body.vel == Vector2.zero ? (Mathf.Repeat(GameTime.Now * F.blinkHz, 1f) < 0.5f ? 0.55f : 1f) : 1f;
             if (Hidden) fx.alpha = 0f;
             fx.facing = facing;
             transform.position = body.pos;
@@ -336,6 +336,7 @@ namespace Kitchen
                 else if (body.grounded || GameTime.Now - _lastGroundedT <= F.coyoteTime) Jump();
             }
             if (TryActions()) return;
+            if (weapon && weapon.stream && input.attack.IsPressed() && !Hot && !_empty && (body.grounded || !DownHeld)) { StartSpray(); return; }      // held through a roll or a blow: it goes on pouring
             Gravity(dt, 1f);
             Step(dt, x);
             if (body.grounded)
@@ -378,10 +379,12 @@ namespace Kitchen
         float _gluedT = -99f, _pull;
         /// <summary>Stuck to something for a moment: the feet do not move, the pan does; a roll tears him off.</summary>
         public void Glue(float time) { _gluedT = GameTime.Now + time; body.vel = new Vector2(0f, Mathf.Min(0f, body.vel.y)); fx.Squash(0.9f, 1.12f); Sfx.I?.Play("slime_land", 0.7f, 1.4f); Log("glued"); }
+        /// <summary>Set down after a fall: a moment to look before the feet obey a stick that is still held.</summary>
+        public void Steady(float time) { _gluedT = GameTime.Now + time; _jumpT = -99f; }
         /// <summary>Dragged along by something, units per second, for this frame.</summary>
         public void Pull(float v) => _pull += v;
         /// <summary>Thrown up by a bud or a pillar of steam; the air roll comes back.</summary>
-        public void Bounce(float up) { if (state is State.PlopDive or State.Snack or State.Bong) { state = State.Move; stateT = 0f; fx.hold = Vector2.one; } body.vel.y = up; body.grounded = false; _jumpCut = true; _airRollUsed = false; _lastGroundedT = -99f; fx.Squash(0.75f, 1.3f); Log("bounce"); }
+        public void Bounce(float up) { if (state is State.PlopDive or State.Snack or State.Bong) { state = State.Move; stateT = 0f; fx.hold = Vector2.one; } body.vel.y = up; body.grounded = false; _jumpCut = _thrownUp = true; _pulled = false; _airRollUsed = false; _lastGroundedT = -99f; fx.Squash(0.75f, 1.3f); Log("bounce"); }
         Water _water; float _strokeT = -99f, _coldT = -99f;
         float Cold => GameTime.Now < _coldT ? 0.65f : 1f;
         /// <summary>Frost in the boots: a third slower for a while, pale to look at.</summary>
@@ -470,6 +473,14 @@ namespace Kitchen
                     Arena.I.Move(body, new Vector2(0f, -0.01f));
                     Log("ledge_grab");
                 }
+            }
+            // a full jump that ends just under a board: he pulls himself up onto it
+            if (body.grounded) _pulled = _thrownUp = false;
+            else if (!_pulled && state == State.Move && !DownHeld && (_thrownUp || !_jumpCut && input.jump.IsPressed()) && body.vel.y <= 0f && body.vel.y > -6f && Arena.I.BoardAbove(body, F.pullUpHeight) is { } board)
+            {
+                _pulled = _jumpCut = true; body.pos.x = Mathf.Clamp(body.pos.x, board.rect.xMin + 0.05f, board.rect.xMax - 0.05f);
+                body.vel.y = Mathf.Sqrt(4f * F.jumpHeight / (F.jumpRiseTime * F.jumpRiseTime) * (board.Top - body.pos.y + 0.15f));
+                fx.Squash(0.88f, 1.14f); Sfx.I?.Play("step", 0.6f, 0.8f); Log("pull_up");
             }
             // the roll passes through enemies; the swing step may press into a body instead of stopping dead at it
             if (state != State.Roll && !(state == State.Attack && stateT <= _lungeEnd)) Separate();

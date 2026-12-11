@@ -53,17 +53,18 @@ namespace Kitchen
             if (h.attack && h.attack.cuts > 0) { dealt *= 1f + 0.08f * status.Cuts; status.Cut(h.attack.cuts); }
             if (h.team == Team.Player) dealt = DishEffects.DamageTo(this, dealt * status.Shatter());
             Wound(dealt);
-            fx.Flash(F.impactFlashFrames); fx.Squash(1.03f, 0.97f);
+            if (h.hitstopFrames > 1) { fx.Flash(F.impactFlashFrames); fx.Squash(1.03f, 0.97f); }      // a stream of small blows must not bleach what he is about to do
             if (hp <= 0f) { Die(h); return HitResult.Killed; }
             if (InPunish && h.power >= 2) { openFor = Mathf.Max(openFor, stateT + Mathf.Max(0.6f, h.source is "utensil" ? h.stun : 0f)); fx.Squash(1.1f, 0.88f); }
             NextPhase();
             return HitResult.Hit;
         }
 
+        float _glintT = -99f;
         public override void Scald(float dmg)
         {
             if (dead || Guarded) return;
-            Wound(DishEffects.DamageTo(this, dmg)); fx.Glint(0.06f);
+            Wound(DishEffects.DamageTo(this, dmg)); if (GameTime.Now - _glintT > 0.5f) { _glintT = GameTime.Now; fx.Glint(0.06f); }
             if (hp <= 0f) Die(new HitInfo { team = Team.Player, dir = -facing, knockDistance = 0.1f, knockTime = 0.1f }); else NextPhase();
         }
 

@@ -97,6 +97,8 @@ namespace Kitchen
             tim.Spat(M.runs, M.lastEnd == "win");
             Sfx.I?.Play("lift_spit", 0.9f);
             foreach (var t in l.things) if (t is Guest g) g.Startle();
+            // the first night the King slept: the Mimic does not wait to be asked
+            if (M.lastEnd == "win" && M.kingFed == 1 && !M.Flag("king:told") && Talk.Next("mimic", M) is { } news) { M.SetFlag("king:told"); Game.I.After(2.2f, () => { if (!Modal.Any && Game.I.Where == "tavern") Say("mimic", news); }); }
             SaveSystem.Save(M);
         }
 

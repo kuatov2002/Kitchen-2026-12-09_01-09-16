@@ -35,6 +35,8 @@ namespace Kitchen
         {
             Trays(dt);
             if (Waiting) { body.vel = Vector2.zero; fx.hold = new Vector2(1f, 1f + 0.015f * Mathf.Sin(stateT * 2f)); return; }
+            // he fills the end of the hall: nobody gets behind the chair
+            float front = body.pos.x + facing * 1.3f; if (stateName != "asleep" && Tim && (Tim.body.pos.x - front) * facing < 0f) Tim.body.pos.x = front;
             base.Think(dt);
         }
 
@@ -75,7 +77,7 @@ namespace Kitchen
                     var r = HitTim(new Rect(f.pos.x - 0.5f, f.pos.y - 0.2f, 1f, 0.4f), data.attack);
                     if (r == HitResult.Blocked) { f.vx = -f.vx * 1.3f; f.back = true; Sfx.I?.Play("reflect", 1f, x: f.pos.x); }
                 }
-                if (f.back && Mathf.Abs(f.pos.x - body.pos.x) < 2f) { base.TakeHit(new HitInfo { team = Team.Player, damage = 40f, point = f.pos, dir = -facing, power = 3 }); gone = true; Sfx.I?.Play("pan_bong", 1f, 0.8f, x: f.pos.x); }
+                if (f.back && Mathf.Abs(f.pos.x - body.pos.x) < 2f) { base.TakeHit(new HitInfo { team = Team.Player, damage = 150f, point = f.pos, dir = -facing, power = 3 }); gone = true; Sfx.I?.Play("pan_bong", 1f, 0.8f, x: f.pos.x); }
                 if (gone) { if (f.look) Destroy(f.look.gameObject); _fly.RemoveAt(i); } else _fly[i] = f;
             }
         }
@@ -95,7 +97,7 @@ namespace Kitchen
         public override Rect Hurtbox { get { var r = body.Rect; if (InPunish && _last == 1) { float a = Mathf.Min(r.xMin, _to - 1f), b = Mathf.Max(r.xMax, _to + 1f); return new Rect(a, r.yMin, b - a, r.height); } return r; } }
 
         // ------------------------------------------------------------------ everything into the mouth
-        void StartInhale() { Wind("inhale-windup", data.id + "_inhale-windup", Windup(inhale)); Sfx.I?.Play("warn_inhale", 1f, x: body.pos.x); float a = body.pos.x, b = facing > 0 ? Field.xMax : Field.xMin; Mark(a + facing * 1f, a + facing * 3.2f, FloorY, FloorSolid); }
+        void StartInhale() { Wind("inhale-windup", data.id + "_inhale-windup", Windup(inhale)); Sfx.I?.Play("warn_inhale", 1f, x: body.pos.x); float a = body.pos.x + facing * 1f, b = a + facing * 2f; Mark(Mathf.Min(a, b), Mathf.Max(a, b), FloorY, FloorSolid); column = Telegraphs.I?.Column((a + b) * 0.5f, 2f, FloorY, FloorY + 3.4f); }
         void Inhale(float dt)
         {
             _pull -= dt; Pulse(0.8f); var m = Mouth;
@@ -104,9 +106,9 @@ namespace Kitchen
             foreach (var e in _crew) if (e && !e.dead && e.gameObject.activeSelf) { e.body.pos.x -= facing * 2.5f * dt; if (Mathf.Abs(e.body.pos.x - m.x) < 1f) e.Scald(9999f); }
             if (Utensils.Swallow(new Rect(Mathf.Min(m.x, m.x + facing * 14f), FloorY - 0.5f, 14f, 5f), m, 9f * dt) is { } eaten)
             {
-                ClearMarks(); bool bomb = eaten == "pressure_cooker"; Sfx.I?.Play("gulp", 1f, 0.6f, x: m.x); Fx.I?.Shake(0.8f, Vector2.up); for (int i = 0; i < 4; i++) Fx.I?.Spawn("vfx_steam", m + Random.insideUnitCircle, 0f, 1.8f, 1, 42); base.TakeHit(new HitInfo { team = Team.Player, damage = bomb ? 120f : 40f, point = m, dir = -facing, power = 3 }); if (!Waiting && stateName != "react") Open(data.id + "_dazed", bomb ? 2f : 1.2f); return;
+                ClearMarks(); bool bomb = eaten == "pressure_cooker"; Sfx.I?.Play("gulp", 1f, 0.6f, x: m.x); Fx.I?.Shake(0.8f, Vector2.up); for (int i = 0; i < 4; i++) Fx.I?.Spawn("vfx_steam", m + Random.insideUnitCircle, 0f, 1.8f, 1, 42); base.TakeHit(new HitInfo { team = Team.Player, damage = bomb ? 400f : 150f, point = m, dir = -facing, power = 3 }); if (!Waiting && stateName != "react") Open(data.id + "_dazed", bomb ? 2f : 1.2f); return;
             }
-            if (!_hit && HitTim(new Rect(Mathf.Min(m.x - 0.8f, m.x + 0.8f), FloorY, 1.6f, 3.4f), inhale) != HitResult.Ignored) { _hit = true; Tim.body.vel = new Vector2(facing * 9f, 9f); }
+            if (!_hit && HitTim(new Rect(m.x - 0.75f, FloorY, 1.6f, 3.4f), inhale) != HitResult.Ignored) { _hit = true; Tim.body.vel = new Vector2(facing * 9f, 9f); }
             if (_pull <= 0f) Open(data.id + "_spent", 1.2f);
         }
 
@@ -117,7 +119,7 @@ namespace Kitchen
             for (int i = 0; i < 2 && Crew() < 2; i++)
             {
                 int slot = _crew[0] && !_crew[0].dead && _crew[0].gameObject.activeSelf ? 1 : 0; var e = EnemyPool.I.Take(helpers[Random.Range(0, helpers.Length)]); if (!e) return;
-                e.zone = Field; e.beyond = 2.5f; e.elite = false; e.spawnId = -1; e.facing = -facing; float far = facing > 0 ? Field.xMax - 2f : Field.xMin + 2f; e.Init(new Vector2(slot == 0 ? far : Field.center.x, FloorY + 4f)); e.Alert(); _crew[slot] = e; Fx.I?.Spawn("vfx_crumbs", e.body.pos, 0f, 1.6f, 1, 24);
+                e.zone = Field; e.beyond = 2.5f; e.elite = false; e.spawnId = -1; e.facing = -facing; float far = facing > 0 ? Field.xMax - 2f : Field.xMin + 2f; e.Init(new Vector2(slot == 0 ? far : Field.center.x, FloorY + 0.1f)); e.Alert(); _crew[slot] = e; Fx.I?.Spawn("vfx_crumbs", e.body.pos, 0f, 1.6f, 1, 24);
             }
         }
 
@@ -138,7 +140,7 @@ namespace Kitchen
         {
             if (stateName != "order") return; foreach (var d in _dishes) if (!d.gone) d.Fall();
             if (c != _wish) { Wrong(); return; }
-            Show(false); Sfx.I?.Play("gulp", 1f, 0.7f, x: body.pos.x); Fx.I?.Spawn("vfx_steam", Mouth, 0f, 2f, 1, 42); base.TakeHit(new HitInfo { team = Team.Player, damage = 60f, point = Mouth, dir = -facing, power = 1 }); if (Waiting || stateName == "react") return;
+            Show(false); Sfx.I?.Play("gulp", 1f, 0.7f, x: body.pos.x); Fx.I?.Spawn("vfx_steam", Mouth, 0f, 2f, 1, 42); base.TakeHit(new HitInfo { team = Team.Player, damage = 400f, point = Mouth, dir = -facing, power = 1 }); if (Waiting || stateName == "react") return;
             SetState("chew"); BeginPunish(); Play(data.id + "_chew");
         }
         void Wrong() { Show(false); foreach (var d in _dishes) if (!d.gone) d.Fall(); Sfx.I?.Play("boss_roar", 1f, 1.2f, x: body.pos.x); Fx.I?.Shake(0.6f, Vector2.up); _bangs = 1; _last = 1; StartLadle(); }
@@ -154,11 +156,11 @@ namespace Kitchen
         void Sit()
         {
             hp = 1f; Interrupt(); OnInterrupted(); EndPunish(); Show(false); Telegraphs.I?.ClearAll(); foreach (var d in _dishes) if (!d.gone) d.Fall(); foreach (var e in _crew) if (e && !e.dead && e.gameObject.activeSelf) e.Scald(9999f); foreach (var f in _fly) if (f.look) Destroy(f.look.gameObject); _fly.Clear();
-            SetState("waiting"); Play(data.id + "_waiting"); Sfx.I?.Play("king_sigh", 1f, x: body.pos.x); Level.I.things.Add(new KingsPlate(Level.I, this, new Vector2(body.pos.x + facing * 3.2f, FloorY)));
+            SetState("waiting"); Play(data.id + "_waiting"); Sfx.I?.Play("king_sigh", 1f, x: body.pos.x); Level.I.things.Add(new KingsPlate(Level.I, this, new Vector2(body.pos.x + facing * 3.2f, FloorY))); Game.I.KingWaits();
         }
         /// <summary>He has eaten. Slowly, for the first time.</summary>
         public void Sleep() { SetState("asleep"); Play(data.id + "_asleep"); Die(new HitInfo { team = Team.Player, dir = -facing }); }
-        protected override void Popped() { base.Popped(); spriteRenderer.enabled = false; var e = Fx.I?.Spawn(data.id + "_asleep", body.pos, 0f, 1f, facing, 10); if (e != null) e.life = 9999f; }
+        protected override void Popped() { base.Popped(); spriteRenderer.enabled = false; var e = Fx.I?.Spawn(data.id + "_asleep", body.pos, 0f, 1f, facing, 10); if (e != null) { e.life = 9999f; e.fx.baseScale = fx.baseScale; } }
 
         protected override void ClearMarks() { base.ClearMarks(); foreach (var m in _marks) if (m != null) Telegraphs.I?.Release(m); _marks.Clear(); }
         protected override void OnDespawn() { base.OnDespawn(); Show(false); foreach (var f in _fly) if (f.look) Destroy(f.look.gameObject); _fly.Clear(); }
@@ -168,7 +170,7 @@ namespace Kitchen
     public class FallingDish : Thing
     {
         readonly King _king; readonly Cuisine _c; Vector2 _v = new(0f, -1.6f); bool _hit; float _down;
-        public FallingDish(Level l, King k, Vector2 at, Cuisine c) : base(l, l.Current, -1, at) { _king = k; _c = c; Look("cuisine_" + c.ToString().ToLowerInvariant(), 34, 1.4f); }
+        public FallingDish(Level l, King k, Vector2 at, Cuisine c) : base(l, l.Current, -1, at) { _king = k; _c = c; Look("cuisine_" + c.ToString().ToLowerInvariant(), 34, 1.4f); fx.Cream(); fx.outline = 1f; }      // outlined like everything that answers a touch
         public override bool Struck(Rect hb, AttackData a, int dir)
         {
             if (_hit || gone || !hb.Overlaps(new Rect(pos.x - 0.6f, pos.y - 0.2f, 1.2f, 1.3f))) return false;
@@ -192,6 +194,7 @@ namespace Kitchen
         bool _full;
         public override bool Usable => !gone && !_full && _king && _king.Waiting;
         public void Serve(string what) { _full = true; SetFocus(false); LevelDecor.Put(level.transform, what, pos + new Vector2(0f, 0.35f), 8, 1f); for (int i = -1; i <= 1; i++) Fx.I?.Spawn("vfx_steam", pos + new Vector2(i * 0.4f, 1f), 0f, 1f, 1, 42); }
+        public override void Tick(float dt) { base.Tick(dt); Beckon(Usable && !Modal.Any, Content.Spr(Game.I.BestDish), 1.2f, dt); }
         public override void Use(Player p) => Game.I.ServeKing(_king, this);
     }
 }

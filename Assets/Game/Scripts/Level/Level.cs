@@ -214,7 +214,7 @@ namespace Kitchen
                     Close();
                 }
             }
-            foreach (var l in _ladders) if (feet.x > l.xMin - 0.9f && feet.x < l.xMax + 0.9f && feet.y > l.yMin - 0.15f && feet.y < l.yMax + 0.1f) return l;
+            foreach (var l in _ladders) if (feet.x > l.xMin - (feet.y > l.yMax - 0.2f ? 1.4f : 0.9f) && feet.x < l.xMax + (feet.y > l.yMax - 0.2f ? 1.4f : 0.9f) && feet.y > l.yMin - 0.15f && feet.y < l.yMax + 0.1f) return l;
             return default;
         }
 
@@ -643,7 +643,7 @@ namespace Kitchen
         public void BackToSafety()
         {
             Fx.I?.Spawn("vfx_pop-cloud", Tim.Center, 0, 0.7f, 1, 42);
-            Tim.Relocate(_safe);
+            Tim.Relocate(_safe); Tim.Steady(0.4f);
             Fx.I?.Spawn("vfx_dust", _safe, 0, 1f, 1, 18);
         }
 

@@ -70,6 +70,26 @@ namespace Kitchen
             // the heaviest fight: ten beasts, every dish that fills the air
             foreach (var d in new[] { "hot_roll", "sauerkraut", "adjika", "pickled_utensil" }) Cookbook.Take(Game.Run, new RunDish { id = d, rarity = 2 }, Content.I.dishes);
             Game.Run.utensils[0] = "pressure_cooker"; Game.Run.utensils[1] = "mousetrap";
+            _log.AppendLine($"display {Screen.currentResolution.refreshRateRatio.value:0} Hz, window {Screen.width}x{Screen.height}, development {Debug.isDebugBuild}");
+            foreach (var b in Content.I.biomes.Where(b => b.id is "cellar" or "bakery" or "mine" or "pantry" or "garden" or "king"))
+            {
+                if (b.id != "cellar")
+                {
+                    Game.Run.place = "kitchen"; Game.Run.nextBiome = b.id; Game.I.LeaveBiome(b.id);
+                    while (Game.Run.biome != b.id || Game.I.Where != "biome" || Game.I.Busy) yield return null;
+                    Tim.Relocate(Level.I.Entry(Level.I.rooms.Where(r => r.node.type == RoomType.Combat).OrderByDescending(r => r.rect.width * r.rect.height).First().node));
+                    yield return new WaitForSecondsRealtime(1f);
+                }
+                Tim.hp = Tim.MaxHp; Tim.SetInvulnUntil(1e9f);
+                yield return Fight(b.id);
+            }
+            File.WriteAllText(_out, _log.ToString());
+            Application.Quit();
+        }
+
+        /// <summary>The largest fighting room of a biome with ten more of everything that lives in this game.</summary>
+        IEnumerator Fight(string biome)
+        {
             for (int i = 0; i < 10; i++)
             {
                 var e = EnemyPool.I.Take(Content.I.enemies[i % Content.I.enemies.Count]);
@@ -78,7 +98,7 @@ namespace Kitchen
             }
             var dt = new List<float>(); float start = Time.realtimeSinceStartup; int step = 0;
             var keys = new[] { GamepadButton.X, GamepadButton.X, GamepadButton.X, GamepadButton.RightTrigger, GamepadButton.Y, GamepadButton.LeftShoulder, GamepadButton.A, GamepadButton.X };
-            while (Time.realtimeSinceStartup - start < 20f)
+            while (Time.realtimeSinceStartup - start < 10f)
             {
                 var b = keys[step++ % keys.Length];
                 _pad.Stick = new Vector2(Mathf.Sin(step * 0.7f), 0f); _pad.Set(b, true); _pad.Push();
@@ -87,10 +107,7 @@ namespace Kitchen
                 for (int i = 0; i < 12; i++) { yield return null; dt.Add(Time.unscaledDeltaTime * 1000f); }
             }
             dt.Sort();
-            _log.AppendLine($"display {Screen.currentResolution.refreshRateRatio.value:0} Hz, window {Screen.width}x{Screen.height}, development {Debug.isDebugBuild}");
-            _log.AppendLine($"heaviest fight, 20 s: {dt.Count} frames, mean {dt.Average():0.0} ms, median {dt[dt.Count / 2]:0.0}, 99% {dt[(int)(dt.Count * 0.99f)]:0.0}, worst {dt[^1]:0.0}; over 17.5 ms: {100f * dt.Count(x => x > 17.5f) / dt.Count:0.0}%");
-            File.WriteAllText(_out, _log.ToString());
-            Application.Quit();
+            _log.AppendLine($"{biome}, heaviest fight: {dt.Count} frames, mean {dt.Average():0.0} ms, median {dt[dt.Count / 2]:0.0}, 99% {dt[(int)(dt.Count * 0.99f)]:0.0}, worst {dt[^1]:0.0}; over 17.5 ms: {100f * dt.Count(x => x > 17.5f) / dt.Count:0.0}%");
         }
     }
 }

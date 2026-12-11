@@ -39,10 +39,3 @@ MonoBehaviour:
     stun: 1
     reach: 1
     rule: slide
-  - id: pancake
-    tempo: 1
-    damage: 1
-    knock: 1
-    stun: 1
-    reach: 1
-    rule: boomerang

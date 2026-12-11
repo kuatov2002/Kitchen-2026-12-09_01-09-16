@@ -324,4 +324,14 @@ public class RoundTests : GameFixture
         }
         Assert.IsEmpty(bad, string.Join("; ", bad.Distinct().Take(8))); if (biome != "king") Assert.Greater(holes, 4);
     }
+
+    [UnityTest] public IEnumerator F1_AFullJumpUnderABoardFourUpEndsOnIt_AShortOneDoesNot()
+    {
+        yield return StartRun(); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove(); foreach (var r in L.rooms) r.spawns.Clear();
+        float x = Tim.body.pos.x, y = Tim.body.pos.y; var board = Arena.I.Add(new Rect(x - 1.5f, y + 3.8f, 3f, 0.2f), true, false, "shelf"); yield return Frames(2);
+        Down(_pad.buttonSouth); yield return Seconds(0.08f); Up(_pad.buttonSouth); yield return Seconds(1f);
+        Assert.AreEqual(y, Tim.body.pos.y, 0.05f, "a hop stays below");
+        Down(_pad.buttonSouth); yield return Seconds(0.9f); Up(_pad.buttonSouth); yield return Seconds(0.3f);
+        Assert.AreEqual(board.Top, Tim.body.pos.y, 0.05f, "pulled up onto the board"); Assert.IsTrue(Tim.Grounded);
+    }
 }

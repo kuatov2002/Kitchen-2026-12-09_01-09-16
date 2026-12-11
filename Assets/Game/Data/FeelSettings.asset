@@ -28,6 +28,7 @@ MonoBehaviour:
   hurry: 0.4
   ledgeAssistHeight: 1
   shelfAssistHeight: 0.55
+  pullUpHeight: 1.25
   dropThroughTime: 0.25
   attackBuffer: 0.25
   rollBuffer: 0.25

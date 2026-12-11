@@ -75,11 +75,11 @@ icon_swords;ui;1;1;100;c;;a crossed frying pan and fork
 icon_tim;ui;1;1;100;c;;the head of Tim the cook in a yellow bandana with shaggy brown hair, calm half closed eyes, profile to the right
 icon_tavern;ui;1;1;100;c;;a cosy tavern house with a warm window and smoke
 icon_lock;ui;1;1;100;c;;a closed recipe scroll with a wax seal
-cuisine_spicy;ui;1;1;100;c;;a red chili pepper
-cuisine_sea;ui;1;1;100;c;;a small blue fish
-cuisine_sweet;ui;1;1;100;c;;a yellow wrapped candy
-cuisine_ferment;ui;1;1;100;c;;a pickle jar with bubbles, cucumber green
-cuisine_ice;ui;1;1;100;c;;a pale blue snowflake
+cuisine_spicy;ui;1;1;100;c+;;a red chili pepper
+cuisine_sea;ui;1;1;100;c+;;a small blue fish
+cuisine_sweet;ui;1;1;100;c+;;a yellow wrapped candy
+cuisine_ferment;ui;1;1;100;c+;;a pickle jar with bubbles, cucumber green
+cuisine_ice;ui;1;1;100;c+;;a pale blue snowflake
 basket;ui;0.9;0.9;100;c;;a small picnic basket with a red checkered napkin
 hud_ladle;ui;5.2;1.267;100;c;;the wooden ladle of the health bar (drawn by Tools/art/hud.py)
 hud_soup;ui;5.2;1.267;100;c;;the shape of the soup in the ladle (cut by Tools/art/hud.py)

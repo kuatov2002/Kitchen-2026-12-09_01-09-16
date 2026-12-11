@@ -96,7 +96,7 @@ namespace Kitchen
             _full = s; _shown = 0f; _blips = 0;
             _text.fontStyle = gesture ? FontStyle.BoldAndItalic : FontStyle.Bold;
             _name.text = Loc.T("guest." + _speaker);
-            _face.sprite = Content.Spr("portrait_" + _speaker); _face.enabled = _face.sprite;
+            _face.sprite = Content.Spr("portrait_" + _speaker) ?? (_speaker == "glutton" ? Content.Spr("trophy_king") : null); _face.enabled = _face.sprite;
             _text.text = "";
         }
 
