@@ -362,7 +362,7 @@ namespace Kitchen
                 switch (cmd.cmd)
                 {
                     case "look": Reply(c, _lastObs); continue;
-                    case "dev": Reply(c, "{\"ok\":\"" + Esc(Dev(cmd.arg)) + "\"}"); continue;
+                    case "dev": { string got; try { got = "{\"ok\":\"" + Esc(Dev(cmd.arg)) + "\"}"; } catch (Exception ex) { got = "{\"error\":\"" + Esc(ex.GetType().Name + ": " + ex.Message) + "\"}"; } Reply(c, got); continue; }
                     case "finish": Finish(); Reply(c, "{\"ok\":true}"); Application.Quit(); return;
                     case "step":
                         if (cmd.frames < 1) { Reply(c, "{\"error\":\"frames < 1\"}"); continue; }

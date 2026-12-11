@@ -3,14 +3,14 @@
 // [ вход, ] выход: путь идёт через всю комнату, D тогда ведёт только вбок. Отражённая комната проходится задом наперёд: подъём становится спуском.
 // Мест для зверей больше, чем их придёт: сколько - решает длина пути (Level.Settle).
 first start intro/toad combat campfire:*secret intro/climb combat/utensil combat:treasure climb campfire/lift combat:arena shop combat exit
-graph start/board combat climb:*secret combat campfire combat:combat>treasure arena combat/utensil climb:timed combat campfire/shop combat exit/fork
-graph start combat:event combat/utensil climb:combat>treasure campfire/shop combat combat:*secret climb arena:timed combat campfire/lift combat exit/fork
-graph start/board climb combat:*secret campfire combat:arena combat/utensil combat:treasure climb combat:?cursed campfire/shop combat climb exit/fork
-graph start/board combat combat:timed climb campfire/shop combat/utensil:climb>combat>treasure combat:*secret arena combat campfire/lift exit/fork
-graph start combat:event arena climb combat:*secret campfire combat/utensil:combat>cursed climb combat:treasure combat campfire/shop combat exit/fork
-graph start/board climb combat/utensil combat:*secret campfire/shop combat:combat>treasure climb combat:timed combat arena campfire/lift combat:key combat exit/fork
-graph start/board combat:*secret combat campfire combat:arena climb combat/utensil:timed combat campfire/shop climb combat:combat>treasure exit/fork
-graph start combat:event climb campfire/shop combat:combat>combat>treasure combat/utensil climb:*secret arena combat:timed campfire/lift combat exit/fork
+graph start/board combat climb^ combat:*secret campfire combat:combat>treasure arena combat/utensil climb:timed combat campfire/shop combat exit/fork
+graph start combat:event combat/utensil:combat>treasure climbv campfire/shop combat combat:*secret climb arena:timed combat combat exit/fork
+graph start/board climbv combat:*secret campfire combat:arena combat climb^ combat/utensil:treasure combat:?cursed campfire/shop combat climb exit/fork
+graph start/board combat combat:timed climb^ combat campfire/shop combat:climb>combat>treasure combat/utensil:*secret arena combat campfire/lift exit/fork
+graph start combat:event arena climbv combat:*secret campfire/shop combat:combat>cursed climb combat/utensil:treasure combat combat exit/fork
+graph start/board climb combat combat/utensil:*secret campfire/shop combat:combat>treasure climb^ combat:timed combat arena campfire/lift combat:key combat exit/fork
+graph start/board combat:*secret combatv campfire combat:arena climb combat/utensil:timed combat climb^ combat:combat>treasure campfire/shop combat exit/fork
+graph start combat:event climb^ combat campfire/shop combat:combat>combat>treasure combat climbv combat:*secret arena combat/utensil:timed combat campfire/lift exit/fork
 
 == rack_alley Combat
 ##############################################
@@ -148,9 +148,9 @@ D...........m.........s....j......m.j...s..#
 ########DDD###########################################
 #.......................#####........................#
 #.......................#####........................#
-#.......................#####........................#
-#.......................#####........................#
-#.......................#####...............j..y.....#
+#.......................#####........................]
+#.......................#####........................]
+#.......................#####...............j..y.....]
 #.......................#####............#############
 #........................................#############
 #....................................................#
@@ -158,9 +158,9 @@ D...........m.........s....j......m.j...s..#
 #........---------......#####...e.......-------......#
 #..................e....#####.-----..................#
 #................------.#####..............----......#
-[.......................#####..---.................j.]
-[................------.#####..................-----.]
-[.......j....s......m..j#####.j..t..s..e...m.....s...]
+[.......................#####..---.................j.D
+[................------.#####..................-----.D
+[.......j....s......m..j#####.j..t..s..e...m.....s...D
 ######################################################
 ########################################]]]###########
 
@@ -211,15 +211,15 @@ D...........m.........s....j......m.j...s..#
 ##################################################]]]#####
 #........................................................#
 #........................................................#
-#........................................................#
-#........................................................#
-#.............j...y....j....j....e...j.......y...........#
-#............------------..------------..--------........#
-#........................................................#
-#....................--................--................#
-[.........e.......##.............t.........##............]
-[........###......##.--........####.--.....##............]
-[........###..s.j.##..t..s..m..####....s.j.##...m...s.e..]
+#........................................................]
+#........................................................]
+#.............j...y....j....j....e...j.......y...........]
+#............------------..------------..--------....#####
+#.................................................---#####
+#....................--................--............#####
+[.........e.......##.............t.........##.....---#####
+[........###......##.--........####.--.....##........#####
+[........###..s.j.##..t..s..m..####....s.j.##...m...s#####
 ##########################################################
 ###########################DDD############################
 

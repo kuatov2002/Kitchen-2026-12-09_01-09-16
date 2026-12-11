@@ -15,6 +15,7 @@ namespace Kitchen
         public int id;
         public RoomType type;
         public string want;                // a tag the template must have ("toad", "utensil"…), or null
+        public char rise;                  // '^' the way on leaves through the ceiling, 'v' through the floor
         public RoomNode parent;            // the room it hangs on; the main path is a chain of parents
         public bool main;                  // on the way to the exit
         public bool hidden;                // its door is a cracked wall
@@ -40,7 +41,8 @@ namespace Kitchen
     public static class LevelGenerator
     {
         /// <summary>The graph as text: rooms of the main path in order; after a colon the branches of that room.
-        /// "combat/utensil" wants a tag, "?cursed" appears in half of the levels, "*secret" hides behind a cracked wall, "combat>treasure" is a branch of two rooms.</summary>
+        /// "combat/utensil" wants a tag, "?cursed" appears in half of the levels, "*secret" hides behind a cracked wall, "combat>treasure" is a branch of two rooms,
+        /// "climb^" goes on up through its ceiling, "combatv" down through its floor.</summary>
         public static List<RoomNode> Graph(string pattern, System.Random rng)
         {
             var list = new List<RoomNode>();
@@ -52,7 +54,8 @@ namespace Kitchen
                 string want = null;
                 int slash = word.IndexOf('/');
                 if (slash >= 0) { want = word.Substring(slash + 1); word = word.Substring(0, slash); }
-                var n = new RoomNode { id = list.Count, type = (RoomType)Enum.Parse(typeof(RoomType), word, true), want = want, parent = parent, main = main, hidden = hidden, depth = parent == null ? 0 : parent.depth + (main ? 1 : 0) };
+                char rise = word[^1] is '^' or 'v' ? word[^1] : ' '; word = word.TrimEnd('^', 'v');
+                var n = new RoomNode { rise = rise, id = list.Count, type = (RoomType)Enum.Parse(typeof(RoomType), word, true), want = want, parent = parent, main = main, hidden = hidden, depth = parent == null ? 0 : parent.depth + (main ? 1 : 0) };
                 list.Add(n);
                 return n;
             }
@@ -79,7 +82,7 @@ namespace Kitchen
         class Socket : IDoorSocket { public bool IsCompatibleWith(IDoorSocket o) => ReferenceEquals(this, o); }
         static readonly Socket On = new(), Aside = new(), Hidden = new();
         static bool CanEnter(RoomDoor d, RoomNode n, RoomTemplate t) => n.main ? d.side != Side.Right && (d.role == Role.In || d.role == Role.Any && !t.doors.Any(o => o.role == Role.In)) : !n.hidden || d.side != Side.Bottom;      // a hidden room is never under a ladder in plain sight
-        static bool CanGoOn(RoomDoor d, RoomTemplate t) => d.side != Side.Left && (d.role == Role.Out || d.role == Role.Any && !t.doors.Any(o => o.role == Role.Out));
+        static bool CanGoOn(RoomDoor d, RoomTemplate t, RoomNode n) => d.side != Side.Left && (d.role == Role.Out || d.role == Role.Any && !t.doors.Any(o => o.role == Role.Out)) && (n.rise == '^' ? d.side == Side.Top : n.rise != 'v' || d.side == Side.Bottom);
         static bool CanTurn(RoomDoor d, RoomNode n, RoomTemplate t) => !n.main || d.role == Role.Any && d.side != Side.Left;
 
         public static LevelLayout Generate(string biome, IReadOnlyList<RoomTemplate> templates, string[] patterns, int seed)
@@ -89,7 +92,7 @@ namespace Kitchen
             {
                 Attempts++;
                 var rng = new System.Random(seed * 31 + attempt);
-                var nodes = Graph(patterns[(int)((uint)(seed + attempt / 6) % patterns.Length)], rng);
+                var nodes = Graph(patterns[(int)((uint)(seed * 2654435761u + (uint)(attempt / 6)) % patterns.Length)], rng);      // seeds next to each other get unlike graphs
                 if (nodes.Count == 1) { nodes[0].template = templates.First(t => t.type == nodes[0].type); nodes[0].pos = Vector2Int.zero; }   // the tavern, the field kitchen
                 else if (Place(nodes, templates, rng) == null) continue;
                 var level = new LevelLayout { biome = biome, seed = seed, rooms = nodes };
@@ -106,10 +109,10 @@ namespace Kitchen
             var byName = new Dictionary<string, RoomTemplate>();
             var used = new Dictionary<string, int>();
             // three candidates per room, and no room is a candidate twice while there are others: a level never shows one room two times
-            var fits = nodes.ToDictionary(n => n, n => templates.Where(t => t.type == n.type && (n.want == null ? !t.tags.Contains("special") : t.tags.Contains(n.want)) && HasDoors(t, n, nodes)).OrderBy(_ => rng.Next()).ToList());
+            var fits = nodes.ToDictionary(n => n, n => templates.Where(t => t.type == n.type && (n.want == null ? !t.tags.Contains("special") : t.tags.Contains(n.want) || n.want == "utensil" && !t.tags.Contains("special")) && HasDoors(t, n, nodes) && Meets(t, n)).OrderBy(_ => rng.Next()).ToList());
             foreach (var n in nodes.OrderBy(n => fits[n].Count))
             {
-                if (fits[n].Count == 0) throw new InvalidOperationException($"no template for {n.type}/{n.want} with {nodes.Count(k => k.parent == n)} ways on");
+                if (fits[n].Count == 0) { Debug.LogWarning($"[Level] no template for {n.type}/{n.want}{n.rise} with {nodes.Count(k => k.parent == n)} ways on"); return null; }      // another graph then
                 int rivals = nodes.Count(k => k.type == n.type && k.want == n.want), bases = fits[n].Select(Base).Distinct().Count();
                 var pick = fits[n].OrderBy(t => used.TryGetValue(Base(t), out var u) ? u : 0).Take(Mathf.Clamp(bases / rivals, 1, 3)).ToList();
                 foreach (var t in pick) used[Base(t)] = (used.TryGetValue(Base(t), out var u) ? u : 0) + 1;
@@ -161,12 +164,15 @@ namespace Kitchen
 
         static string Base(RoomTemplate t) => t.name.TrimEnd('~');
 
+        /// <summary>After a way up through a ceiling the next room is entered through its floor, after a way down through its ceiling.</summary>
+        static bool Meets(RoomTemplate t, RoomNode n) => !n.main || n.parent == null || n.parent.rise == ' ' || t.doors.Any(d => CanEnter(d, n, t) && d.side == (n.parent.rise == '^' ? Side.Bottom : Side.Top));
+
         static bool HasDoors(RoomTemplate t, RoomNode n, List<RoomNode> nodes)
         {
             int kids = nodes.Count(k => k.parent == n), aside = nodes.Count(k => k.parent == n && !k.main), hidden = nodes.Count(k => k.parent == n && k.hidden), on = kids - aside;
-            int enter = t.doors.Count(d => CanEnter(d, n, t)), go = t.doors.Count(d => CanGoOn(d, t)), turn = t.doors.Count(d => CanTurn(d, n, t)), low = t.doors.Count(d => CanTurn(d, n, t) && d.side != Side.Top);
+            int enter = t.doors.Count(d => CanEnter(d, n, t)), go = t.doors.Count(d => CanGoOn(d, t, n)), turn = t.doors.Count(d => CanTurn(d, n, t)), low = t.doors.Count(d => CanTurn(d, n, t) && d.side != Side.Top);
             // a door without a role may serve as any of the three, but only once
-            return (n.parent == null || enter > 0) && go >= on && turn >= aside && low >= hidden && t.doors.Count(d => CanEnter(d, n, t) || CanGoOn(d, t) || CanTurn(d, n, t)) >= kids + (n.parent == null ? 0 : 1);
+            return (n.parent == null || enter > 0) && go >= on && turn >= aside && low >= hidden && t.doors.Count(d => CanEnter(d, n, t) || CanGoOn(d, t, n) || CanTurn(d, n, t)) >= kids + (n.parent == null ? 0 : 1);
         }
 
         static List<DoorGrid2D> Doors(RoomTemplate t, RoomNode n, List<RoomNode> nodes)
@@ -183,7 +189,7 @@ namespace Kitchen
                 };
                 // a door open both ways is two doors: Edgar never pairs undirected with directed
                 if (n.parent != null && CanEnter(d, n, t)) list.Add(new DoorGrid2D(a, b, n.main ? On : n.hidden ? Hidden : Aside, DoorType.Entrance));
-                if (on && CanGoOn(d, t)) list.Add(new DoorGrid2D(a, b, On, DoorType.Exit));
+                if (on && CanGoOn(d, t, n)) list.Add(new DoorGrid2D(a, b, On, DoorType.Exit));
                 if (aside && CanTurn(d, n, t)) list.Add(new DoorGrid2D(a, b, Aside, DoorType.Exit));
                 if (hidden && CanTurn(d, n, t) && d.side != Side.Top) list.Add(new DoorGrid2D(a, b, Hidden, DoorType.Exit));
             }

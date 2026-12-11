@@ -40,7 +40,7 @@ namespace Kitchen
                 }
             if (best != Focus) { if (Focus != null && !Focus.gone) Focus.SetFocus(false); Focus = best; Focus?.SetFocus(true); _still = 0f; }
             // the first campfire, merchant, guest… of a save opens for whoever just stops beside it: that is how B is learned
-            if (Focus == null || Focus.teach == "" || Game.Meta == null || Game.Meta.Flag("used:" + Focus.teach) || Combat.Threat) { _still = 0f; return; }
+            if (Focus == null || Focus.teach == "" || Tour.Active || Game.Meta == null || Game.Meta.Flag("used:" + Focus.teach) || Combat.Threat) { _still = 0f; return; }
             _still = Mathf.Abs(Tim.body.vel.x) < 0.1f ? _still + GameTime.Delta : 0f;
             if (_still > 0.7f) { _still = 0f; Modal.Deafen(0.5f); Interact(Tim); }      // the B pressed at that very moment must not close it again
         }

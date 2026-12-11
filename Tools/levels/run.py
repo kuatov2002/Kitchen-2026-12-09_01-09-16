@@ -27,7 +27,7 @@ class Copy:
     def __init__(self, port, video=False):
         self.port, self.dir = port, os.path.join(TMP, str(port))
         shutil.rmtree(self.dir, ignore_errors=True)
-        stand.launch_copy(self.dir, port, 1, extra=() if video else ('-playtestNoVideo',))
+        self.proc = stand.launch_copy(self.dir, port, 1, extra=() if video else ('-playtestNoVideo',))
         self.frame = self.step(2)
 
     def step(self, frames): self.frame = stand.send(self.port, {'cmd': 'step', 'frames': frames, 'events': []}, timeout=1800)['frame'] + 1; return self.frame
@@ -44,6 +44,8 @@ class Copy:
     def close(self):
         try: stand.send(self.port, {'cmd': 'finish'}, timeout=300, tries=2)
         except (ConnectionError, OSError): pass
+        try: self.proc.wait(60)
+        except subprocess.TimeoutExpired: self.proc.kill()      # a copy left standing holds the build and the next one cannot be made
 
 
 def name(seed, first): return ('first' if first else 'seed') + str(seed)
@@ -51,13 +53,18 @@ def name(seed, first): return ('first' if first else 'seed') + str(seed)
 
 def maps(a, seeds, port=9300):
     c = Copy(port); out = []
+    try: return maps_in(c, a, seeds, out)
+    finally: c.close()
+
+
+def maps_in(c, a, seeds, out):
     for s in seeds:
         f = c.build(a.biome, s, a.first)
         if a.out:
             d = os.path.join(a.out, name(s, a.first)); os.makedirs(d, exist_ok=True); shutil.copy(f, os.path.join(d, 'map.json')); f = os.path.join(d, 'map.json')
         l = Level(f); bad = l.check(); out.append((s, l.stats(), bad))
         if a.out: draw(l, os.path.join(d, 'map.png'))
-    c.close(); return out
+    return out
 
 
 def stamp(t): return f'{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}'
@@ -66,6 +73,12 @@ def stamp(t): return f'{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}
 def film(a, seeds, port):
     """One copy films several seeds in a row; each flight is cut out of its recording and gets room names burnt in."""
     c = Copy(port, video=True); cuts = []
+    try: film_in(c, a, seeds, cuts)
+    finally: c.close()
+    cut(c, cuts)
+
+
+def film_in(c, a, seeds, cuts):
     for s in seeds:
         d = os.path.join(a.out, name(s, a.first)); os.makedirs(d, exist_ok=True)
         shutil.copy(c.build(a.biome, s, a.first), os.path.join(d, 'map.json'))
@@ -75,7 +88,9 @@ def film(a, seeds, port):
         c.dev(f'tour {path}'); c.step(20); fr = c.frame
         c.step(int(keys[-1][0] * 60) + 30); cuts.append((d, l, keys, fr / 60, c.frame / 60))
         print(a.biome, s, l.stats(), l.check(), f'{keys[-1][0]:.0f} s', flush=True)
-    c.close()
+
+
+def cut(c, cuts):
     for d, l, keys, t0, t1 in cuts:
         # the label: the room the frame is in, and what is being done there
         rows, last = [], None

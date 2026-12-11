@@ -289,6 +289,8 @@ namespace Kitchen
                 if (to.hidden && to.parent == n) things.Add(new CrackedWall(this, r, 90000 + to.id, Through(n, d)));
             if (n.type == RoomType.Key) foreach (var (d, to) in n.doors) if (to == n.parent) things.Add(n.template.tags.Contains("tin") ? new CanDoor(this, r, 92000 + n.id, DoorWorld(n, d)) : n.template.tags.Contains("tiles") ? null : new FireWall(this, r, 92000 + n.id, DoorWorld(n, d)));
             things.RemoveAll(x => x == null);
+            // a gadget asked of a room that has no crate for it lies at the far end of the fight
+            if (n.want == "utensil" && !things.Any(x => x is GadgetStand && x.room == r) && !Run.done.Contains(n.id * 100 + 96) && Far(r, n) is { } top) things.Add(new GadgetStand(this, r, n.id * 100 + 96, top, rng));
             if (Game.Meta?.Guest("frog") != null && Biome.tier > 0 && Biome.boss == "" && n.type is RoomType.Start or RoomType.Campfire or RoomType.Exit && Biome.beasts.Count > 0) Stop(r, n, t);
             if (n.type == RoomType.Timed) foreach (var (d, to) in n.doors) if (to == n.parent) things.Add(new TimedGate(this, r, 91000 + n.id, DoorWorld(n, d)));
             // the far end of a long branch, or an arena aside, has a dumbwaiter back onto the way, a room ahead of where the branch began

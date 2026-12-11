@@ -31,6 +31,18 @@ namespace Kitchen
             return dist;
         }
 
+        /// <summary>The standing place farthest along the air from where Tim comes in.</summary>
+        Vector2? Far(Room r, RoomNode n)
+        {
+            var far = Spread(n, Entry(n)); Vector2? best = null; int most = -1;
+            foreach (var (p, d) in far)
+            {
+                if (d <= most || !(Solid(p.x, p.y - 1) || ShelfAt(p.x, p.y - 1)) || Cell(p.x, p.y) != '.' || Cell(p.x, p.y + 1) != '.' || things.Exists(o => o.room == r && (o.pos - new Vector2(p.x + 0.5f, p.y)).sqrMagnitude < 4f)) continue;
+                most = d; best = new Vector2(p.x + 0.5f, p.y);
+            }
+            return best;
+        }
+
         void Settle(Room r, List<(char c, Vector2 at, int id)> marks, System.Random rng)
         {
             var n = r.node; bool arena = n.type == RoomType.Arena;

@@ -135,8 +135,8 @@ def check(name, rows):
     return doors, bad
 
 
-def mend(head, rows):
-    for _ in range(6):
+def mend(head, rows, times=6):
+    for _ in range(times):
         _, bad = check(head, rows)
         if not bad: break
         best = (len(bad), None)
