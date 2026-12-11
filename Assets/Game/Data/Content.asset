@@ -156,14 +156,16 @@ MonoBehaviour:
     tier: 1
     rooms: {fileID: 4900000, guid: fdc58fabc8016ba4281ebcaac8515f91, type: 3}
     graphs:
-    - start combat event campfire:*secret combat:timed climb combat/utensil combat:treasure
-      climb combat:arena campfire/lift combat exit/fork
-    - start combat:timed climb event combat campfire:*secret combat/utensil combat:arena
-      shop climb combat:treasure campfire/lift combat exit/fork
-    - start climb combat campfire:*secret event combat:treasure combat/utensil climb
-      combat:?cursed campfire/lift combat:arena combat exit/fork
-    - start combat event combat:timed campfire:*secret climb combat:cursed combat/utensil
-      shop combat:key campfire/lift combat:treasure exit/fork
+    - start/board combat combat:*secret climb campfire combat:combat>treasure combat/utensil
+      climb:timed combat arena campfire/shop combat climb combat exit/fork
+    - start combat:event climb combat combat:timed campfire/shop combat/utensil climb:*secret
+      combat combat:arena campfire/lift combat combat exit/fork
+    - start/board climb combat:treasure combat:*secret campfire climb combat/utensil:?cursed
+      combat arena climb combat campfire/lift combat:key combat exit/fork
+    - start/board combat combat:timed campfire climb combat:*secret combat/utensil:combat>treasure
+      climb campfire/shop combat arena combat exit/fork
+    - start combat combat/utensil:event climb campfire:*secret combat combat:treasure
+      climb arena campfire/shop combat:cursed climb combat exit/fork
     firstGraph: start intro/toad combat campfire:*secret intro/climb combat/utensil
       combat:treasure climb campfire/lift combat:arena shop combat exit
     beasts:

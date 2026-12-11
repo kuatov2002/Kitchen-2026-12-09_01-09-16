@@ -7,7 +7,7 @@ namespace Kitchen
     /// <summary>A biome being played: builds the generated layout in the world, wakes rooms up as Tim comes near, counts them
     /// cleared, locks the arena, keeps the run save in step. Every object and enemy has an id, so a reload finds the same level
     /// with the same things already taken.</summary>
-    public class Level : Place
+    public partial class Level : Place
     {
         public static new Level I { get; private set; }
 
@@ -67,6 +67,8 @@ namespace Kitchen
 
         public static int Seed(RunSave run, BiomeData b) { int h = run.seed; foreach (char c in b.id) h = h * 31 + c; return h & 0x3fffffff; }
 
+        /// <summary>The level as it was built, for the map (Tour).</summary>
+        public void Cells(out char[] grid, out int w, out int h, out Vector2Int origin) { grid = _grid; w = _w; h = _h; origin = _origin; }
         char Cell(int x, int y) { x -= _origin.x; y -= _origin.y; return x < 0 || y < 0 || x >= _w || y >= _h ? '#' : _grid[y * _w + x]; }
         void Set(int x, int y, char c) { x -= _origin.x; y -= _origin.y; if (x >= 0 && y >= 0 && x < _w && y < _h) _grid[y * _w + x] = c; }
         public bool ShelfAt(int x, int y) => RoomTemplate.IsShelf(Cell(x, y));
@@ -250,8 +252,6 @@ namespace Kitchen
         {
             var n = r.node; var t = n.template;
             var rng = new System.Random(Layout.seed ^ (n.id * 7919 + 13));
-            int last = Mathf.Max(1, Layout.rooms.Where(x => x.main).Max(x => x.depth));
-            float progress = n.depth / (float)last;
             var marks = new List<(char c, Vector2 at, int id)>();
             int serial = 0;
             for (int y = 0; y < t.h; y++)
@@ -277,27 +277,7 @@ namespace Kitchen
             r.cleared = Run.done.Contains(ClearedId + n.id);
             if (n.type == RoomType.Arena && r.cleared) things.Add(new Chest(this, r, n.id * 100 + 99, r.reward, Chest.Kind.Arena));   // won before the reload, maybe not opened
 
-            // beasts: more of them and more kinds the deeper the room; a species keeps to the places it likes
-            bool arena = n.type == RoomType.Arena;
-            int want = arena ? marks.Count : Mathf.Clamp(Mathf.RoundToInt(marks.Count * Mathf.Lerp(0.6f, 1f, progress)), Mathf.Min(1, marks.Count), 5);
-            if (n.type == RoomType.Combat && n.depth <= 2) want = Mathf.Min(want, 2);
-            if (!arena && Game.Meta != null && Game.Meta.runs < 3) want = Mathf.Min(want, 3);      // a newcomer meets them by threes at most
-            // nobody lies in wait right behind the door Tim comes through
-            if (n.parent != null && !arena) { var door = Entry(n); float near = n.doors.Any(d => d.to == n.parent && d.door.side is Side.Bottom or Side.Top) ? 7f : 4.5f; for (int i = marks.Count - 1; i >= 0 && marks.Count > 1; i--) if ((marks[i].at - door).sqrMagnitude < near * near) marks.RemoveAt(i); }
-            while (marks.Count > want) marks.RemoveAt(rng.Next(marks.Count));
-            int k = 0;
-            foreach (var m in marks)
-            {
-                var data = Pick(m.c, progress, rng);
-                if (!data) continue;
-                int wave = arena ? (m.c == 'E' ? 2 : k++ / 2) : 0;
-                for (int i = 0; i < Mathf.Max(1, data.pack); i++)
-                {
-                    float x = m.at.x + (i == 0 ? 0f : i == 1 ? 1.1f : -1.1f);
-                    if (i > 0 && RoomTemplate.IsSolid(Cell(Mathf.FloorToInt(x), Mathf.FloorToInt(m.at.y)))) x = m.at.x;
-                    r.spawns.Add(new Spawn { id = m.id + i * PackId, pos = new Vector2(x, m.at.y), data = data, elite = (m.c == 'E' || Biome.garnished.Contains(data)) && i == 0, wave = wave });
-                }
-            }
+            Settle(r, marks, rng); bool arena = n.type == RoomType.Arena;
             if (arena && r.spawns.Count > 0)
             {
                 // two, then three or four, then the garnished one with company
@@ -348,24 +328,6 @@ namespace Kitchen
             if (Cell(Mathf.FloorToInt(feet.x), Mathf.FloorToInt(feet.y - 0.3f)) is '*' or '_') return true;
             foreach (var p in Patch.Active) if (p.kind == Patch.Kind.Ice && Mathf.Abs(p.pos.x - feet.x) < p.width * 0.5f && Mathf.Abs(p.pos.y - feet.y) < 0.3f) return true;
             return false;
-        }
-
-        EnemyData Pick(char mark, float progress, System.Random rng)
-        {
-            bool Knows(EnemyData b) => b && (b.needs == "" || Game.Meta != null && Game.Meta.flags.Any(f => f.StartsWith(b.needs)));
-            // the King's own guests: whatever he keeps from the other floors comes only with parsley
-            if (mark is 'e' or 'E' && Biome.garnished.Count > 0 && rng.NextDouble() < 0.75) return Biome.garnished[rng.Next(Biome.garnished.Count)];
-            var can = Biome.beasts.Where(b => Knows(b) && b.minDepth <= progress + 0.001f).ToList();
-            var own = Biome.beasts.Where(b => Knows(b) && b.likes.Contains(mark)).ToList();
-            if (mark is not ('e' or 'E') && own.Count > 0)
-            {
-                var due = own.Where(can.Contains).ToList(); if (due.Count > 0) return due[rng.Next(due.Count)];      // too early for it: somebody else keeps its place
-            }
-            can = can.Where(b => !b.flies).ToList();
-            if (can.Count == 0) can = Biome.beasts;
-            float total = can.Sum(b => b.frequency), v = (float)rng.NextDouble() * total;
-            foreach (var b in can) { v -= b.frequency; if (v <= 0f) return b; }
-            return can[^1];
         }
 
         /// <summary>The whole plug of a hidden door: for a hole in the floor it reaches up to the surface.</summary>
@@ -459,8 +421,8 @@ namespace Kitchen
         void Wake(Room r)
         {
             r.awake = true;
-            if (r.node.type == RoomType.Arena) return;
-            var list = r.spawns.Where(s => !Run.done.Contains(s.id)).ToList();
+            if (r.node.type == RoomType.Arena && !Tour.Active) return;
+            var list = r.spawns.Where(s => !Run.done.Contains(s.id) && s.wave == 0).ToList();
             // rooms won without a scratch bring something tougher: only for someone who is already winning
             int elites = r.node.depth >= 3 && CleanStreak >= 2 && list.Count > 1 ? 1 : 0;
             if (Run.vip == "elites" && list.Count > 0 && Run.vipLeft > 0) elites = Mathf.Max(elites, 1);
@@ -545,7 +507,7 @@ namespace Kitchen
         void TickArena(float dt)
         {
             var r = Current;
-            if (r == null || r.node.type != RoomType.Arena || r.cleared) return;
+            if (r == null || r.node.type != RoomType.Arena || r.cleared || Tour.Active) return;
             if (!r.locked)
             {
                 if (Tim.body.pos.x > r.inner.xMin + 3f && Tim.body.pos.x < r.inner.xMax - 3f && Tim.Grounded && Tim.body.pos.y < r.inner.yMax - 4f && !NearDoor(r)) Lock(r);

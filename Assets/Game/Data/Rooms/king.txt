@@ -1,5 +1,10 @@
 // Кухня Короля-Обжоры. Легенда - RoomTemplate.cs: > < лента с тарелками, h котёл на огне, + вертел, | поднос на цепях, b стопка тарелок,
 // s толстый слизень, t толстая жаба, f толстая курица, r мышь в кастрюльке, u суповой слизень, e любой зверь с гарниром. Проверка: python Tools/rooms/check.py
+graph start intro/plates combat:*secret campfire event combat:timed climb combat/utensil combat:key climb combat:arena campfire/lift combat exit
+graph start intro/boiler combat campfire:*secret event combat climb combat:cursed shop combat:treasure climb combat:key campfire/lift combat:arena exit
+graph start intro/plates climb combat campfire:*secret combat:timed event combat/utensil climb combat:arena combat:?cursed campfire/lift combat:treasure exit
+graph start intro/boiler combat:treasure campfire:*secret climb event combat combat:arena combat/utensil climb shop campfire/lift combat exit
+
 == start Start oneway
 ##############################
 #............................#

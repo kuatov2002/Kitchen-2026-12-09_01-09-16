@@ -1,5 +1,10 @@
 // Брошенные пекарни. Легенда - RoomTemplate.cs: h печь, > < конвейер, b мешок муки, a пожарный колокол, r мыши, d саламандра, f курица, o тестяная жаба.
 // Первая комната показывает печь за решёткой ямы: огонь дышит, врагов нет. Проверка: python Tools/rooms/check.py
+graph start intro/mice combat:*secret campfire event combat:timed climb combat/utensil combat:key climb combat:arena campfire/lift combat exit
+graph start intro/belt combat campfire:*secret event combat climb combat:cursed shop combat:treasure climb combat:key campfire/lift combat:arena exit
+graph start intro/mice climb combat:key campfire:*secret combat:timed event combat/utensil climb combat:arena combat:?cursed campfire/lift combat:treasure exit
+graph start intro/belt combat:treasure campfire:*secret climb event combat combat:arena combat/utensil climb combat:key campfire/lift shop combat exit
+
 == start Start oneway
 ##############################
 #............................#

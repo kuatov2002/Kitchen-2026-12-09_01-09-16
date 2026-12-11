@@ -40,7 +40,7 @@ namespace Kitchen
     public static class LevelGenerator
     {
         /// <summary>The graph as text: rooms of the main path in order; after a colon the branches of that room.
-        /// "combat/utensil" wants a tag, "?cursed" appears in half of the levels, "*secret" hides behind a cracked wall.</summary>
+        /// "combat/utensil" wants a tag, "?cursed" appears in half of the levels, "*secret" hides behind a cracked wall, "combat>treasure" is a branch of two rooms.</summary>
         public static List<RoomNode> Graph(string pattern, System.Random rng)
         {
             var list = new List<RoomNode>();
@@ -61,15 +61,26 @@ namespace Kitchen
                 var parts = token.Split(':');
                 prev = Add(parts[0], prev, true);
                 for (int i = 1; i < parts.Length; i++)
-                    if (!parts[i].Contains('?') || rng.Next(2) == 0) Add(parts[i], prev, false);
+                    if (!parts[i].Contains('?') || rng.Next(2) == 0) { var at = prev; foreach (var word in parts[i].Split('>')) at = Add(word, at, false); }
             }
             return list;
         }
 
         public static int Attempts;      // layouts tried since the last reset (the tests and tuning read it)
 
-        static bool CanEnter(RoomDoor d, RoomNode n) => !n.main || d.side != Side.Right;
-        static bool CanLeave(RoomDoor d, RoomNode n) => d.side != Side.Left;
+        /// <summary>The graphs of a biome stand in its room file, before the first room: "graph start combat…", "first start…" for the teaching run.</summary>
+        public static (string first, string[] graphs) Graphs(string text)
+        {
+            var lines = text.Split('\n').Select(l => l.Trim()).TakeWhile(l => !l.StartsWith("==")).ToList();
+            return (lines.FirstOrDefault(l => l.StartsWith("first "))?.Substring(6) ?? "", lines.Where(l => l.StartsWith("graph ")).Select(l => l.Substring(6)).ToArray());
+        }
+
+        // the way on and the ways aside never swap doors: a room says which is which
+        class Socket : IDoorSocket { public bool IsCompatibleWith(IDoorSocket o) => ReferenceEquals(this, o); }
+        static readonly Socket On = new(), Aside = new();
+        static bool CanEnter(RoomDoor d, RoomNode n) => !n.main || d.side != Side.Right && d.role != Role.Out;
+        static bool CanGoOn(RoomDoor d, RoomTemplate t) => d.side != Side.Left && (d.role == Role.Out || d.role == Role.Any && !t.doors.Any(o => o.role == Role.Out));
+        static bool CanTurn(RoomDoor d, RoomNode n, RoomTemplate t) => !n.main || d.role == Role.Any && d.side != Side.Left;
 
         public static LevelLayout Generate(string biome, IReadOnlyList<RoomTemplate> templates, string[] patterns, int seed)
         {
@@ -94,20 +105,20 @@ namespace Kitchen
             var desc = new LevelDescriptionGrid2D<int> { MinimumRoomDistance = 0, RoomTemplateRepeatModeDefault = RoomTemplateRepeatMode.AllowRepeat };
             var byName = new Dictionary<string, RoomTemplate>();
             var used = new Dictionary<string, int>();
-            foreach (var n in nodes)
+            // three candidates per room, and no room is a candidate twice while there are others: a level never shows one room two times
+            var fits = nodes.ToDictionary(n => n, n => templates.Where(t => t.type == n.type && (n.want == null ? !t.tags.Contains("special") : t.tags.Contains(n.want)) && HasDoors(t, n, nodes)).OrderBy(_ => rng.Next()).ToList());
+            foreach (var n in nodes.OrderBy(n => fits[n].Count))
             {
-                int kids = nodes.Count(k => k.parent == n);
-                // three candidates per room, the least used first, so a level never shows one room twice while others wait
-                var fits = templates.Where(t => t.type == n.type && (n.want == null ? !t.tags.Contains("special") : t.tags.Contains(n.want)) && HasDoors(t, n, kids)).ToList();
-                if (fits.Count == 0) throw new InvalidOperationException($"no template for {n.type}/{n.want} with {kids} ways on");
-                var pick = fits.OrderBy(t => used.TryGetValue(Base(t), out var u) ? u : 0).ThenBy(_ => rng.Next()).Take(3).ToList();
+                if (fits[n].Count == 0) throw new InvalidOperationException($"no template for {n.type}/{n.want} with {nodes.Count(k => k.parent == n)} ways on");
+                int rivals = nodes.Count(k => k.type == n.type && k.want == n.want), bases = fits[n].Select(Base).Distinct().Count();
+                var pick = fits[n].OrderBy(t => used.TryGetValue(Base(t), out var u) ? u : 0).Take(Mathf.Clamp(bases / rivals, 1, 3)).ToList();
                 foreach (var t in pick) used[Base(t)] = (used.TryGetValue(Base(t), out var u) ? u : 0) + 1;
                 var list = new List<RoomTemplateGrid2D>();
                 foreach (var t in pick)
                 {
                     string key = n.id + "|" + t.name;
                     byName[key] = t;
-                    list.Add(new RoomTemplateGrid2D(PolygonGrid2D.GetRectangle(t.w, t.h), new ManualDoorModeGrid2D(Doors(t, n, kids)), key, null, null));
+                    list.Add(new RoomTemplateGrid2D(PolygonGrid2D.GetRectangle(t.w, t.h), new ManualDoorModeGrid2D(Doors(t, n, nodes)), key, null, null));
                 }
                 desc.AddRoom(n.id, new RoomDescriptionGrid2D(false, list));
             }
@@ -150,15 +161,17 @@ namespace Kitchen
 
         static string Base(RoomTemplate t) => t.name.TrimEnd('~');
 
-        static bool HasDoors(RoomTemplate t, RoomNode n, int kids)
+        static bool HasDoors(RoomTemplate t, RoomNode n, List<RoomNode> nodes)
         {
-            int enter = t.doors.Count(d => CanEnter(d, n)), leave = t.doors.Count(d => CanLeave(d, n));
-            return (n.parent == null || enter > 0) && leave >= kids && t.doors.Count >= kids + (n.parent == null ? 0 : 1);
+            int kids = nodes.Count(k => k.parent == n), aside = nodes.Count(k => k.parent == n && !k.main), on = kids - aside;
+            int enter = t.doors.Count(d => CanEnter(d, n)), go = t.doors.Count(d => CanGoOn(d, t)), turn = t.doors.Count(d => CanTurn(d, n, t));
+            // a door without a role may serve as any of the three, but only once
+            return (n.parent == null || enter > 0) && go >= on && turn >= aside && t.doors.Count(d => CanEnter(d, n) || CanGoOn(d, t) || CanTurn(d, n, t)) >= kids + (n.parent == null ? 0 : 1);
         }
 
-        static List<DoorGrid2D> Doors(RoomTemplate t, RoomNode n, int kids)
+        static List<DoorGrid2D> Doors(RoomTemplate t, RoomNode n, List<RoomNode> nodes)
         {
-            var list = new List<DoorGrid2D>();
+            var list = new List<DoorGrid2D>(); bool on = nodes.Any(k => k.parent == n && k.main), aside = nodes.Any(k => k.parent == n && !k.main);
             foreach (var d in t.doors)
             {
                 var (a, b) = d.side switch
@@ -168,9 +181,10 @@ namespace Kitchen
                     Side.Bottom => (new EdgarVector2Int(d.at, 0), new EdgarVector2Int(d.at + 3, 0)),
                     _ => (new EdgarVector2Int(d.at, t.h), new EdgarVector2Int(d.at + 3, t.h)),
                 };
-                bool enter = n.parent != null && CanEnter(d, n), leave = kids > 0 && CanLeave(d, n);
-                if (enter) list.Add(new DoorGrid2D(a, b, null, DoorType.Entrance));      // a door open both ways is two doors: Edgar never pairs undirected with directed
-                if (leave) list.Add(new DoorGrid2D(a, b, null, DoorType.Exit));
+                // a door open both ways is two doors: Edgar never pairs undirected with directed
+                if (n.parent != null && CanEnter(d, n)) list.Add(new DoorGrid2D(a, b, n.main ? On : Aside, DoorType.Entrance));
+                if (on && CanGoOn(d, t)) list.Add(new DoorGrid2D(a, b, On, DoorType.Exit));
+                if (aside && CanTurn(d, n, t)) list.Add(new DoorGrid2D(a, b, Aside, DoorType.Exit));
             }
             return list;
         }

@@ -98,6 +98,12 @@ namespace Kitchen
             return I._rooms[biome] = l;
         }
 
+        /// <summary>Other rooms and graphs for a biome, without a new build (the stand reads them from a file).</summary>
+        public static void Override(string biome, string text)
+        {
+            var b = Biome(biome); b.rooms = new TextAsset(text); I._rooms?.Remove(biome); var (first, graphs) = LevelGenerator.Graphs(text); b.firstGraph = first; if (graphs.Length > 0) b.graphs = graphs;
+        }
+
         void OnEnable() { _sprites = null; _textures = null; _rooms = null; }
     }
 }

@@ -313,6 +313,16 @@ namespace Kitchen
             fx.Tick();
         }
 
+        /// <summary>Carried along a path (Tour): he looks as if he walked it, and nothing else happens.</summary>
+        public void Carry(Vector2 at, float dt)
+        {
+            if (dt <= 0f) return;
+            var d = at - body.pos; if (Mathf.Abs(d.x) > 0.001f) facing = d.x > 0f ? 1 : -1;
+            body.pos = at; body.vel = Vector2.zero; body.grounded = Mathf.Abs(d.y) < 0.01f; state = State.Move; _invulnUntil = _noBlinkUntil = GameTime.Now + 9f;
+            PlayAnim(!body.grounded ? d.y > 0f ? "tim_jump-rise" : "tim_jump-fall" : Mathf.Abs(d.x) > 0.001f ? "tim_run" : "tim_idle", false);
+            anim.Tick(dt); fx.alpha = 1f; fx.facing = facing; transform.position = at; fx.Tick();
+        }
+
         // ------------------------------------------------------------------ move
         void TickMove(float dt)
         {

@@ -392,6 +392,16 @@ namespace Kitchen
                 case "rooms": return Level.I ? string.Join(" ", Level.I.rooms.ConvertAll(r => r.node.id + ":" + r.node.template.name + (r.node.main ? "" : "*") + (r.cleared ? "+" : ""))) : "no level";
                 case "room": { var n = Level.I.Layout.rooms[int.Parse(p[1])]; tim.Relocate(Level.I.Entry(n)); return n.template.name; }
                 case "to": { char k = p[1][0]; foreach (var t in Level.I.things) if (t.GetType().Name.StartsWith(p[1]) && !t.gone && (p.Length < 3 || Level.I.Current == t.room)) { tim.Relocate(t.pos + new Vector2(p.Length > 3 ? float.Parse(p[3], CultureInfo.InvariantCulture) : -1f, 0.1f)); return t.GetType().Name + " " + t.pos; } return "none"; }
+                // a level for review: "level cellar 5 [first]" builds it and writes map.json, "tour file" flies through it
+                case "level":
+                {
+                    Modal.CloseAll(); Tour.Active = true; Game.Meta = Game.Fresh(); bool first = p.Length > 3; Game.Meta.runs = first ? 1 : 6; if (!first) Game.Meta.SetFlag("boss:crab");
+                    Game.Run = new RunSave { seed = int.Parse(p[2]), biome = p[1], weapon = "pan", place = "biome", hp = 100f, maxHp = 100f }; Game.Run.route.Add(p[1]);
+                    Game.I.EnterPlace(false); Game.I.hud.Show(false); Game.I.fader.FadeIn(0.01f);
+                    File.WriteAllText(Path.Combine(Cfg.outDir, "map.json"), Tour.Map(Level.I)); return "ok";
+                }
+                case "rooms-from": Content.Override(p[1], File.ReadAllText(p[2])); return "ok";
+                case "tour": return Tour.Begin(p[1]).ToString(CultureInfo.InvariantCulture);
                 case "run": Modal.CloseAll(); Game.I.StartRun(); return "down";
                 case "go": run.place = "kitchen"; run.nextBiome = p[1]; Game.I.LeaveBiome(p[1]); return "on the way";
                 case "wound": foreach (var b in Combat.Enemies.ToArray()) if (b.IsBoss) b.TakeHit(new HitInfo { team = Team.Player, damage = float.Parse(p[1], CultureInfo.InvariantCulture), dir = 1f }); return "ok";

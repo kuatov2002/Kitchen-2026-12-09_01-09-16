@@ -26,6 +26,7 @@ MonoBehaviour:
   pack: 2
   minDepth: 0.66
   frequency: 0.8
+  most: 9
   needs: 'boss:'
   provision: 0
   scale: 1

@@ -1,0 +1,106 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace Kitchen
+{
+    /// <summary>Who waits where. A room has more places for beasts than it uses: how many come is counted from the length of the fighting
+    /// way through it, so a long hall holds a crowd and a closet one; which of the places are taken differs from seed to seed.</summary>
+    public partial class Level
+    {
+        /// <summary>Units of the way per one light beast at the start of a biome and at its end.</summary>
+        public const float StepFirst = 10.5f, StepLast = 7.5f;
+
+        static float Cost(EnemyData d) => (d.weight == Weight.Heavy ? 1.5f : d.flies ? 1.2f : 1f) * (d.pack > 1 ? 0.55f * d.pack : 1f);
+
+        /// <summary>Steps through the air of a room from a point to every cell of it.</summary>
+        Dictionary<Vector2Int, int> Spread(RoomNode n, Vector2 from)
+        {
+            var dist = new Dictionary<Vector2Int, int>(); var q = new Queue<Vector2Int>();
+            var a = new Vector2Int(Mathf.FloorToInt(from.x), Mathf.FloorToInt(from.y + 0.1f)); dist[a] = 0; q.Enqueue(a);
+            while (q.Count > 0)
+            {
+                var p = q.Dequeue();
+                foreach (var d in new[] { Vector2Int.left, Vector2Int.right, Vector2Int.up, Vector2Int.down })
+                {
+                    var to = p + d;
+                    if (dist.ContainsKey(to) || !n.Rect.Contains(to) || Solid(to.x, to.y)) continue;
+                    dist[to] = dist[p] + 1; q.Enqueue(to);
+                }
+            }
+            return dist;
+        }
+
+        void Settle(Room r, List<(char c, Vector2 at, int id)> marks, System.Random rng)
+        {
+            var n = r.node; bool arena = n.type == RoomType.Arena;
+            int last = Mathf.Max(1, Layout.rooms.Where(x => x.main).Max(x => x.depth));
+            float progress = n.depth / (float)last;
+            var entry = Entry(n); var far = Spread(n, entry);
+            int Far(Vector2 p) => far.TryGetValue(new Vector2Int(Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.y + 0.1f)), out int d) ? d : 999;
+
+            // the way that is fought for: to the door that leads on (a branch: to its far end), and a third of every way aside
+            float way = 0f;
+            if (n.main) foreach (var (d, to) in n.doors) if (to != n.parent && to.parent == n) { var h = DoorWorld(n, d).center; float s = 999f; foreach (var kv in far) if ((kv.Key + new Vector2(0.5f, 0.5f) - h).sqrMagnitude < 9f) s = Mathf.Min(s, kv.Value); if (s < 900f) way = to.main ? Mathf.Max(way, s) : way + s / 3f; }
+            if (way <= 0f && far.Count > 0) way = marks.Count > 0 ? marks.Max(m => Far(m.at) % 999) : 0f;
+            float budget = way / Mathf.Lerp(StepFirst, StepLast, progress);
+            // a hall with floors above its way has room for more
+            budget *= 1f + 0.5f * Mathf.Clamp01(far.Count / Mathf.Max(1f, way * 7f) - 1f);
+            if (Game.Meta != null && Game.Meta.runs < 3) budget *= 0.7f;      // a newcomer meets fewer of them
+            budget = Mathf.Max(1f, budget);
+
+            // nobody lies in wait right behind the door Tim comes through, nor on the edge of a ladder that comes up
+            if (n.parent != null && !arena)
+            {
+                float near = n.doors.Any(d => d.to == n.parent && d.door.side is Side.Bottom or Side.Top) ? 8f : 7f;
+                for (int i = marks.Count - 1; i >= 0 && marks.Count > 1; i--) if (Far(marks[i].at) < near) marks.RemoveAt(i);
+            }
+            var here = new List<(Vector2 at, EnemyData data)>(); int k = 0; float spent = 0f;
+            void Take((char c, Vector2 at, int id) m)
+            {
+                var data = Pick(m.c, progress, rng, here);
+                if (!data) return;
+                here.Add((m.at, data)); spent += Cost(data);
+                int wave = arena ? (m.c == 'E' ? 2 : k++ / 2) : 0;
+                for (int i = 0; i < Mathf.Max(1, data.pack); i++)
+                {
+                    float x = m.at.x + (i == 0 ? 0f : i == 1 ? 1.1f : -1.1f);
+                    if (i > 0 && RoomTemplate.IsSolid(Cell(Mathf.FloorToInt(x), Mathf.FloorToInt(m.at.y)))) x = m.at.x;
+                    r.spawns.Add(new Spawn { id = m.id + i * PackId, pos = new Vector2(x, m.at.y), data = data, elite = (m.c == 'E' || Biome.garnished.Contains(data)) && i == 0, wave = wave });
+                }
+            }
+            if (arena) { foreach (var m in marks) Take(m); return; }
+            // places are taken one by one, each as far from the taken ones as it goes, give or take: no empty half of a room, and no two seeds alike
+            while (marks.Count > 0 && spent < budget - 0.35f)
+            {
+                var m = marks.OrderByDescending(m => (here.Count == 0 ? 0f : Mathf.Min(11f, here.Min(h => Mathf.Abs(h.at.x - m.at.x) + 1.5f * Mathf.Abs(h.at.y - m.at.y)))) + (float)rng.NextDouble() * 6f).First();
+                marks.Remove(m); Take(m);
+            }
+        }
+
+        EnemyData Pick(char mark, float progress, System.Random rng, List<(Vector2 at, EnemyData data)> here)
+        {
+            bool Knows(EnemyData b) => b && (b.needs == "" || Game.Meta != null && Game.Meta.flags.Any(f => f.StartsWith(b.needs)));
+            int Same(EnemyData b) => here.Count(h => h.data == b);
+            // the King's own guests: whatever he keeps from the other floors comes only with parsley
+            if (mark is 'e' or 'E' && Biome.garnished.Count > 0 && here.Count(h => Biome.garnished.Contains(h.data)) < 2 && rng.NextDouble() < 0.6) return Biome.garnished[rng.Next(Biome.garnished.Count)];
+            EnemyData Draw(List<EnemyData> from)
+            {
+                // a kind that is already here gives way to the others: groups come out mixed
+                float total = from.Sum(b => Share(b)), v = (float)rng.NextDouble() * total;
+                foreach (var b in from) { v -= Share(b); if (v <= 0f) return b; }
+                return from[^1];
+            }
+            float Share(EnemyData b) => Mathf.Max(0.05f, b.frequency) / Mathf.Pow(1 + Same(b), 2);
+            var can = Biome.beasts.Where(b => Knows(b) && b.minDepth <= progress + 0.001f && Same(b) < b.most).ToList();
+            if (mark is not ('e' or 'E'))
+            {
+                var due = can.Where(b => b.likes.Contains(mark)).ToList(); if (due.Count > 0) return Draw(due);      // too early for it or enough of it: somebody else keeps its place
+            }
+            can = can.Where(b => !b.flies && b.moveSpeed > 0f).ToList();
+            if (can.Count == 0) can = Biome.beasts.Where(b => Knows(b) && !b.flies && b.moveSpeed > 0f).ToList();
+            if (can.Count == 0) can = Biome.beasts;
+            return Draw(can);
+        }
+    }
+}

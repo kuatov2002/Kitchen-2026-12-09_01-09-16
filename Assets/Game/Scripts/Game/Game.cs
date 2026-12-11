@@ -110,7 +110,7 @@ namespace Kitchen
             Telemetry.Log("gift", gift, from);
         }
 
-        void EnterPlace(bool save)
+        internal void EnterPlace(bool save)
         {
             Clean(); Stars.Apply();
             string id = Run.place == "kitchen" ? "kitchen" : Run.biome;

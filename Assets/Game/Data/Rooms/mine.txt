@@ -1,5 +1,10 @@
 // Затопленная рыбная шахта. Легенда - RoomTemplate.cs: ~ вода по часам (в яме не мельче 4 клеток), { } жёлоб с течением, % гнилая крепь, c вагонетка, b бочка с рудой,
 // k рак, g угорь, n удильщик, q болотная жаба. Проверка: python Tools/rooms/check.py
+graph start intro/cray combat:*secret campfire event combat:timed climb combat/utensil combat:key climb combat:arena campfire/lift combat exit
+graph start intro/chute combat campfire:*secret event combat climb combat:cursed shop combat:treasure climb combat:key campfire/lift combat:arena exit
+graph start intro/cray climb combat campfire:*secret combat:timed event combat/utensil climb combat:arena combat:?cursed campfire/lift combat:treasure exit
+graph start intro/chute combat:treasure campfire:*secret climb event combat combat:arena combat/utensil climb shop campfire/lift combat exit
+
 == start Start oneway
 ##############################
 #............................#

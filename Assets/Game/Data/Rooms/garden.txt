@@ -1,5 +1,10 @@
 // Сад хищных растений. Легенда - RoomTemplate.cs: " лиана, которая качается, ( бутон-батут, ; болото, ' капля росы под полкой или потолком, b горшок с рассадой,
 // f мухоловка, w оса, g паук на нитке, t нектарная жаба, m колючий крот. Проверка: python Tools/rooms/check.py
+graph start intro/flytrap combat:*secret campfire event combat:timed climb combat/utensil combat:treasure climb combat:arena campfire/lift combat exit
+graph start intro/vines combat campfire:*secret event combat climb combat:cursed shop combat:treasure climb combat campfire/lift combat:arena exit
+graph start intro/flytrap climb combat campfire:*secret combat:timed event combat/utensil climb combat:arena combat:?cursed campfire/lift combat:treasure exit
+graph start intro/vines combat:treasure campfire:*secret climb event combat combat:arena combat/utensil climb shop campfire/lift combat exit
+
 == start Start oneway
 ##############################
 #............................#
