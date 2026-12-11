@@ -640,6 +640,19 @@ def make_fx():
     def stone(p, k, s):
         r = (20, 14, 10)[k % 3] * (0.5 + 0.5 * s)
         p.put(p.poly([(r, 0), (r * 0.5, r * 0.8), (-r * 0.6, r * 0.8), (-r, -r * 0.1), (-r * 0.3, -r), (r * 0.7, -r * 0.7)]), ('#6f94a0', '#4f6f80', '#86a6ae')[k % 3], 4)
+    fr = []
+    for i in range(6):                                         # cold breath along the floor: pale tongues and flakes instead of fire
+        p = Pen(256, (128, 238), '#5b83a6', 3, 0); ph = i * math.pi / 3
+        for k, (x, h, w) in enumerate(((-92, 44, 24), (-48, 66, 30), (0, 52, 28), (46, 70, 30), (92, 46, 24))):
+            hh = h * (1 + 0.14 * math.sin(ph + k * 1.9)); sway = 8 * math.sin(ph + k)
+            b = p.put(p.poly([(x - w, -4), (x - w * 0.7 + sway * 0.4, hh * 0.55), (x + sway, hh), (x + w * 0.6 + sway * 0.4, hh * 0.5), (x + w, -4)]), '#bfe3f2')
+            p.put(p.poly([(x - w * 0.5, -4), (x + sway * 0.5, hh * 0.6), (x + w * 0.5, -4)]), '#eaf7fd', clip=b)
+        for k in range(4):
+            y = (i * 18 + k * 34) % 110 + 30; x = -80 + k * 52 + 6 * math.sin(ph + k)
+            for a in (0, 60, 120):
+                c, q = math.cos(math.radians(a)) * 7, math.sin(math.radians(a)) * 7; p.stroke([(x - c, y - q), (x + c, y + q)], 2, '#eaf7fd')
+        fr.append(p.image(floor=True))
+    S('frost-floor', fr, [83] * 6, True, (128, 238))
     S('foam', scatter(11, 5, 5, blob, 60, -14, 0.7, '#a7a08c'), [60] * 5)
     S('frost-dust', scatter(16, 6, 8, flake, 100, 60, 0.7), [90] * 6)
     S('rock', scatter(9, 5, 2, stone, 92, 50, 0.8, '#24363f'), [80] * 5)
@@ -663,4 +676,4 @@ if __name__ == '__main__':
         if want(g):
             f()
     beasts = ['enemies/' + g for g in GROUPS if g not in ('siphon', 'pin', 'crab', 'mammoth', 'fx')]
-    da.contact(['tim/siphon', 'tim/pin'] + beasts + ['bosses/crab-foreman', 'bosses/icicle-mammoth'], ('vfx_foam', 'vfx_frost-dust', 'vfx_rock', 'vfx_wave'), 'ea')
+    da.contact(['tim/siphon', 'tim/pin'] + beasts + ['bosses/crab-foreman', 'bosses/icicle-mammoth'], ('vfx_foam', 'vfx_frost-dust', 'vfx_frost-floor', 'vfx_rock', 'vfx_wave'), 'ea')

@@ -227,4 +227,38 @@ public class RoundTests : GameFixture
         var fire = (CampfireScreen)Modal.Top; fire.take(new RunDish { id = "donut" }); Modal.CloseAll(); yield return Frames(3);
         Assert.AreEqual(1, Tim.snacks, "cooked for the basket");
     }
+
+    // ------------------------------------------------------------------ the demo's third round
+    [UnityTest] public IEnumerator D3_TheStickUpClimbsALadderOfBoards_AndDownGoesBack()
+    {
+        yield return StartRun(); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
+        Rect ladder = default;
+        foreach (var r in L.rooms) { for (float x = r.rect.xMin; x < r.rect.xMax && ladder.width <= 0f; x += 0.5f) for (float y = r.rect.yMin; y < r.rect.yMax && ladder.width <= 0f; y += 0.5f) ladder = L.Ladder(new Vector2(x, y)); r.spawns.Clear(); }
+        Assert.Greater(ladder.width, 0f, "a cellar without a ladder"); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
+        Tim.Relocate(new Vector2(ladder.center.x, ladder.yMin + 0.05f)); yield return Frames(10); float y0 = Tim.body.pos.y; Tim.SetInvulnUntil(1e9f);
+        Set(_pad.leftStick, Vector2.up, queueEventOnly: true);
+        yield return Until(() => Tim.body.pos.y > ladder.yMax - 0.1f, 6f, () => $"up to {ladder.yMax}: {Tim.body.pos} from {y0}, {Tim.state}");
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true); yield return Frames(10); Assert.IsTrue(Tim.Grounded, "stands on the last board");
+        Set(_pad.leftStick, Vector2.down, queueEventOnly: true); yield return Until(() => Tim.body.pos.y < ladder.yMin + 0.6f, 6f, () => "down again: " + Tim.body.pos);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+    }
+
+    [UnityTest] public IEnumerator D3_AToadStruckInItsFlopLeavesNoMark()
+    {
+        yield return StartRun(); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
+        var toad = Beast("spore-toad", 3.5f, false, 9999f);
+        for (int i = 0; i < 30 * 60 && toad.stateName != "flop"; i++) { Tim.hp = Tim.MaxHp; Tim.SetInvulnUntil(1e9f); yield return null; }
+        Assert.AreEqual("flop", toad.stateName); yield return Frames(6);
+        toad.TakeHit(new HitInfo { team = Team.Player, damage = 5f, dir = 1f, stun = 1.5f, stunsHeavy = true, power = 2 }); yield return Seconds(0.5f);
+        Assert.AreEqual(0, Telegraphs.I.active.Count(a => a.active));
+        toad.TakeHit(new HitInfo { team = Team.Player, damage = 99999f, dir = 1f, power = 3 }); yield return Seconds(2f);
+        Assert.AreEqual(0, Telegraphs.I.active.Count(a => a.active));
+    }
+
+    [UnityTest] public IEnumerator D3_ThePieByTheHotDoorIsEaten()
+    {
+        yield return StartRun(3, RoomType.Timed); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove(); foreach (var r in L.rooms) r.spawns.Clear();
+        Tim.hp = 40f; var pie = Find<TimedGate>(); Tim.Relocate(pie.pos + new Vector2(0f, -0.4f)); yield return Frames(4);
+        Assert.AreEqual(52f, Tim.hp, 0.1f); yield return Seconds(0.3f); Assert.AreEqual(52f, Tim.hp, 0.1f, "once");
+    }
 }

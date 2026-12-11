@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fire_ukha
   cuisine: 0
   slot: 5
-  icon: {fileID: 21300000, guid: d4d309df22703444ea8e7f2890ccb963, type: 3}
+  icon: {fileID: 21300000, guid: 1e02d0be5e448c9418598fef98c4ff95, type: 3}
   a: 20
   b: 0
   c: 0

@@ -165,6 +165,29 @@ namespace Kitchen
         }
 
         /// <summary>Boards that close a hole in a floor (stone on both sides of them).</summary>
+        List<Rect> _ladders;
+        /// <summary>Three boards or more, one over another, each a step from the next: it looks like a ladder, so it is one.</summary>
+        public override Rect Ladder(Vector2 feet)
+        {
+            if (_ladders == null)
+            {
+                _ladders = new List<Rect>();
+                foreach (var g in Arena.I.solids.Where(s => s.oneWay && !s.homeOnly && s.name is "shelf" or "plank" && s.rect.width < 3.6f).GroupBy(s => (Mathf.RoundToInt(s.rect.xMin), Mathf.RoundToInt(s.rect.width))))
+                {
+                    var run = new List<Solid>();
+                    void Close()
+                    {
+                        if (run.Count >= 3) { var under = Arena.I.SurfaceBelow(run[0].rect.center.x, run[0].rect.yMin - 0.05f); float y = under != null && run[0].Top - under.Top < 2.6f ? under.Top : run[0].Top; _ladders.Add(new Rect(run[0].rect.x, y, run[0].rect.width, run[^1].Top - y)); }
+                        run.Clear();
+                    }
+                    foreach (var s in g.OrderBy(s => s.Top)) { if (run.Count > 0 && s.Top - run[^1].Top > 2.2f) Close(); run.Add(s); }
+                    Close();
+                }
+            }
+            foreach (var l in _ladders) if (feet.x > l.xMin - 0.9f && feet.x < l.xMax + 0.9f && feet.y > l.yMin - 0.15f && feet.y < l.yMax + 0.1f) return l;
+            return default;
+        }
+
         bool InFloor(int x, int y) => Solid(x - 1, y) && Solid(x + RoomDoor.Size, y);
 
         // ------------------------------------------------------------------ what lives in a room
@@ -319,7 +342,7 @@ namespace Kitchen
             var stood = new Vector2(Run.x, Run.y);
             bool back = stood != Vector2.zero && rooms[n.id].inner.Contains(stood + new Vector2(0f, 0.2f)) && (n.type is not (RoomType.Arena or RoomType.Boss) || Run.done.Contains(ClearedId + n.id));
             Tim.Init(back ? stood : Entry(n));
-            if (back) Tim.SetInvulnUntil(GameTime.Now + 1f);
+            if (back) { Tim.SetInvulnUntil(GameTime.Now + 1f); Combat.QuietUntil = GameTime.Now + 1.5f; }
             Tim.hp = Run.hp; Tim.snacks = Run.snacks;
             _safe = Tim.body.pos;
             Enter(rooms[n.id], false);

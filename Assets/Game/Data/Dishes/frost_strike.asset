@@ -15,7 +15,7 @@ MonoBehaviour:
   id: frost_strike
   cuisine: 4
   slot: 0
-  icon: {fileID: 21300000, guid: a5560e8aea692bd45a106e1b2424da40, type: 3}
+  icon: {fileID: 21300000, guid: b77f50d911e526948af3e3b656d6638c, type: 3}
   a: 22
   b: 0
   c: 0

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fish_oil
   cuisine: 1
   slot: 5
-  icon: {fileID: 21300000, guid: e8071239cbd55ae46bdd6b3797063650, type: 3}
+  icon: {fileID: 21300000, guid: a25e8138fca94284fa146d47913fb37b, type: 3}
   a: 40
   b: 0
   c: 0

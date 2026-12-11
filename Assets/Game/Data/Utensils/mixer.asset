@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: mixer
   m_EditorClassIdentifier: Kitchen.Game::Kitchen.UtensilData
   id: mixer
-  icon: {fileID: 21300000, guid: a84454b4c6258e042a88e74bfe62505f, type: 3}
+  icon: {fileID: 21300000, guid: b5a49026732a8194d9c823b2514497a1, type: 3}
   cooldown: 14
   damage: 4
   time: 2.4

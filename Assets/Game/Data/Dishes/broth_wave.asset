@@ -15,7 +15,7 @@ MonoBehaviour:
   id: broth_wave
   cuisine: 1
   slot: 1
-  icon: {fileID: 21300000, guid: ebee1314ce6df75499ed3ac913f7ad36, type: 3}
+  icon: {fileID: 21300000, guid: a5450cd8010044147a4eb71654dfd308, type: 3}
   a: 10
   b: 4.5
   c: 0

@@ -181,7 +181,7 @@ namespace Kitchen
         float FlopTime => elite ? Mathf.Max(EliteWindup, data.attack2.windup) * GameSettings.TelegraphMult : data.attack2.Windup;
         void StartFlop()
         {
-            _breaths = 0; FaceTim(); SetState("crouch"); BeginWindup(FlopTime); Play(data.id + "_notice");
+            ClearStripe(); _breaths = 0; FaceTim(); SetState("crouch"); BeginWindup(FlopTime); Play(data.id + "_notice");
             Sfx.I?.Play(data.attack2.warnSfx, 0.9f, 1f, 0.03f, 1.4f, x: body.pos.x);
             fx.outlineRect = new Vector4(-100, -100, 100, 100);
             _flopX = Mathf.Clamp(Tim.body.pos.x, zone.xMin + 1f, zone.xMax - 1f);
@@ -212,6 +212,7 @@ namespace Kitchen
 
         void StartWindup()
         {
+            ClearStripe();
             SetState("windup");
             float w = WindupTime;
             PlayFit(data.id + "_inflate", w);
@@ -326,11 +327,12 @@ namespace Kitchen
             if (_tongue) _tongue.gameObject.SetActive(false);
         }
 
-        protected override void OnStunned() { Play(data.id + "_hurt"); }
+        protected override void OnStunned() { ClearStripe(); Play(data.id + "_hurt"); }      // struck out of the flop in mid-air too
+        protected override void Popped() { base.Popped(); ClearStripe(); }
 
         protected override void OnRecoverFromHit()
         {
-            base.OnRecoverFromHit();
+            base.OnRecoverFromHit(); ClearStripe(); fx.hold = Vector2.one;
             if (dead) return;
             _cooldown = Mathf.Max(_cooldown, 0.5f);
             SetState("ready");

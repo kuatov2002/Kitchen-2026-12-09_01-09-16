@@ -15,7 +15,7 @@ MonoBehaviour:
   id: frozen_veg
   cuisine: 4
   slot: 3
-  icon: {fileID: 21300000, guid: 33b5dd52835f9f944a0cbc0992641c56, type: 3}
+  icon: {fileID: 21300000, guid: 0263f3fdcaa808c42a340c0264b2cafb, type: 3}
   a: 50
   b: 0
   c: 0

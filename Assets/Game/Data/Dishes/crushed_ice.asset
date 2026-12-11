@@ -15,7 +15,7 @@ MonoBehaviour:
   id: crushed_ice
   cuisine: 4
   slot: 5
-  icon: {fileID: 21300000, guid: c2fa67b0c091e7d439804dff399496ba, type: 3}
+  icon: {fileID: 21300000, guid: 8d61ed6bc493c0446b48541a78ef3c38, type: 3}
   a: 50
   b: 0
   c: 0

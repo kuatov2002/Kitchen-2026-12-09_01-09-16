@@ -1859,7 +1859,7 @@
    "tolerance": 2,
    "as_drawn": true,
    "bricks": true,
-   "text": "one row of rough slate stones of different widths, the edge of a rock wall: blue-teal (#5d7f8c, #527280), a thin light rim along the upper side, a dark teal outline, the lower side is the uneven contour of the stones. Seen strictly from the side, seamless from left to right"
+   "text": "one single row of rough slate stones of different widths side by side, the edge of a rock wall: blue-teal stone (#4c6c79, #446170), a thin slightly lighter rim (#6f94a0, not white) along the upper side, a dark teal outline below, the lower side is the uneven contour of the stones. The row runs off the canvas on the left and on the right: a stone is cut by the left edge and the rest of the very same stone is cut by the right edge at the same height, so the picture repeats without any joint; no rounded ends, no vertical outline at the two edges, never two stones on top of each other. Seen strictly from the side"
   },
   "mine_under": {
    "tile": "x",
@@ -1957,7 +1957,7 @@
     "#30334c"
    ],
    "opaque": true,
-   "text": "a seamless repeating backdrop of a huge dark frozen royal pantry seen flat from the front. Exactly three identical tall shelf stands side by side at strictly equal distances: each is two thin vertical posts with four thick horizontal shelves between them, on every shelf stand three plain lumps: a round cheese, a square crate, a tall jar. The centres of the stands are at 427, 1280 and 2133 px from the left edge of this 2560x1920 canvas, every stand is 520 px wide, and its posts run straight from the upper edge to the lower edge of the canvas, the shelves are spaced evenly at 240, 720, 1200 and 1680 px below the upper edge, so that when the picture repeats upward the posts join into endless straight lines. The left and right edges of the canvas are wide plain darkness, nothing touches them. Posts, shelves and lumps are ONE silhouette in exactly one tone #30334c, the wall is #26283f with nothing on it, and between the shelves the space is #1d1e33. Flat silhouettes in only these three very close, very dark grey-lilac tones. No icicles, no lights, no texture, no noise, no outlines, no gradients"
+   "text": "a seamless repeating backdrop of a huge dark frozen pantry hall seen flat from the front. Exactly three identical tall round-arched niches stand side by side at strictly equal distances, their centres at 427, 1280 and 2133 px from the left edge of this 2560x1920 canvas, each niche is 440 px wide and 900 px high and stands in the middle of the height of the canvas. Between the niches run four identical thick straight vertical pillars, 110 px wide, with their centres at 0, 853, 1707 and 2560 px: the first and the last are cut in half by the edges of the canvas and make one whole pillar when the picture repeats. Every pillar runs straight from the upper edge to the lower edge, so that when the picture repeats upward the pillars join into endless lines. Nothing else: no shelves, no jars, no icicles. The pillars are exactly one tone #30334c, the wall is #26283f, the niches are #1d1e33. Flat silhouettes in only these three very close, very dark grey-lilac tones. No lights, no texture, no noise, no outlines, no gradients"
   },
   "pantry_shelf": {
    "tolerance": 2,

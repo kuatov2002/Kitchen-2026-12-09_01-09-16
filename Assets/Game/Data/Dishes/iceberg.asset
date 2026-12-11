@@ -15,7 +15,7 @@ MonoBehaviour:
   id: iceberg
   cuisine: 4
   slot: 5
-  icon: {fileID: 21300000, guid: 49dc006d22cd42d42a55e59bb9c7e90e, type: 3}
+  icon: {fileID: 21300000, guid: 99b848cb41c42bc4a854557377d02ee3, type: 3}
   a: 18
   b: 0
   c: 0

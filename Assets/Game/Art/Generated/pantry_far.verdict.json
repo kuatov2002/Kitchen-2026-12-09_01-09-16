@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 10,
+ "notes": "Clean, exact, flat 3-tone far background with three evenly spaced round-arched niches and split edge pillars that tile seamlessly both horizontally and vertically without any outlines, textures, or seam artifacts.",
+ "frame": "The dark, low-contrast backdrop pushes cleanly behind the mid-ground props, foreground platforms, characters, and danger bar, keeping everything clearly readable in both color and greyscale.",
+ "attempt": 13,
+ "sheet": "pantry_far_13.png"
+}

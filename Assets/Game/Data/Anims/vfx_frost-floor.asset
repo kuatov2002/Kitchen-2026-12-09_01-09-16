@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: vfx_frost-floor
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: vfx_frost-floor
+  frames:
+  - {fileID: 111969597, guid: f4a82615391d6ea4bb1be01a2ef08c9e, type: 3}
+  - {fileID: 1012568659, guid: f4a82615391d6ea4bb1be01a2ef08c9e, type: 3}
+  - {fileID: -488979404, guid: f4a82615391d6ea4bb1be01a2ef08c9e, type: 3}
+  - {fileID: 1291966990, guid: f4a82615391d6ea4bb1be01a2ef08c9e, type: 3}
+  - {fileID: 1056452763, guid: f4a82615391d6ea4bb1be01a2ef08c9e, type: 3}
+  - {fileID: -2004271702, guid: f4a82615391d6ea4bb1be01a2ef08c9e, type: 3}
+  frameMs: 530000005300000053000000530000005300000053000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0703}
+  worldScale: 1
+  tops:
+  - {x: 0.3825, y: 0.695016}
+  - {x: 0.122499995, y: 0.615016}
+  - {x: 0.0925, y: 0.705016}
+  - {x: -0.16749999, y: 0.62501603}
+  - {x: -0.16749999, y: 0.715016}
+  - {x: -0.42749998, y: 0.635016}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/vfx/vfx_frost-floor__placeholder.json

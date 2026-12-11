@@ -15,7 +15,7 @@ MonoBehaviour:
   id: tikka
   cuisine: 0
   slot: 5
-  icon: {fileID: 21300000, guid: 63cb97d727390984d8b742f564e9ad18, type: 3}
+  icon: {fileID: 21300000, guid: 932ee5696b365f24e9a494d86a727645, type: 3}
   a: 6
   b: 0
   c: 0

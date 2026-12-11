@@ -392,6 +392,7 @@ namespace Kitchen
                 case "rooms": return Level.I ? string.Join(" ", Level.I.rooms.ConvertAll(r => r.node.id + ":" + r.node.template.name + (r.node.main ? "" : "*") + (r.cleared ? "+" : ""))) : "no level";
                 case "room": { var n = Level.I.Layout.rooms[int.Parse(p[1])]; tim.Relocate(Level.I.Entry(n)); return n.template.name; }
                 case "to": { char k = p[1][0]; foreach (var t in Level.I.things) if (t.GetType().Name.StartsWith(p[1]) && !t.gone && (p.Length < 3 || Level.I.Current == t.room)) { tim.Relocate(t.pos + new Vector2(p.Length > 3 ? float.Parse(p[3], CultureInfo.InvariantCulture) : -1f, 0.1f)); return t.GetType().Name + " " + t.pos; } return "none"; }
+                case "run": Modal.CloseAll(); Game.I.StartRun(); return "down";
                 case "go": run.place = "kitchen"; run.nextBiome = p[1]; Game.I.LeaveBiome(p[1]); return "on the way";
                 case "wound": foreach (var b in Combat.Enemies.ToArray()) if (b.IsBoss) b.TakeHit(new HitInfo { team = Team.Player, damage = float.Parse(p[1], CultureInfo.InvariantCulture), dir = 1f }); return "ok";
                 case "weapon": run.weapon = p[1]; run.aspect = p.Length > 2 ? p[2] : ""; tim.Equip(Content.Weapon(p[1]), run.aspect); return "ok";

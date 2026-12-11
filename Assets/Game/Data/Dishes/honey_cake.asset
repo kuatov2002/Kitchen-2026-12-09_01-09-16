@@ -15,7 +15,7 @@ MonoBehaviour:
   id: honey_cake
   cuisine: 2
   slot: 1
-  icon: {fileID: 21300000, guid: c1870d517635f5a46801075c61d42eeb, type: 3}
+  icon: {fileID: 21300000, guid: 1741b652e62073b459fa6342d943ec5b, type: 3}
   a: 4
   b: 0
   c: 0

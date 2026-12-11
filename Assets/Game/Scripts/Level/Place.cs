@@ -97,6 +97,7 @@ namespace Kitchen
 
         public virtual void OnEnemyKilled(Enemy e) { }
         public virtual void OnTimDied() => Game.I?.OnTimDied();
+        public virtual Rect Ladder(Vector2 feet) => default;
         public virtual bool Slippery(Vector2 feet) => false;      // here, or the interface's own answer hides the level's
         public virtual float SniffX(Enemy e, int i) => Mathf.Lerp(e.zone.xMin + 1.5f, e.zone.xMax - 1.5f, i / 7f);
         public virtual void MarkLimits(float x0, float x1, out float lo, out float hi) { lo = -1e5f; hi = 1e5f; }

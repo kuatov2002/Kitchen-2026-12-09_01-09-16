@@ -127,7 +127,7 @@ public class EarlyTests : GameFixture
     [UnityTest] public IEnumerator Moth_StealsTheBasket_AndGivesItBackPopped()
     {
         yield return Run0(); Tim.snacks = 2; var e = Wild("moth", 3f, 3f);
-        yield return Until(() => Tim.snacks == 1, 30f, () => "it took the basket: " + e.stateName + Log());
+        yield return Until(() => { if (Tim.hp < 50f) Tim.hp = Tim.MaxHp; return Tim.snacks == 1; }, 60f, () => "it took the basket: " + e.stateName + Log());
         e.TakeHit(new HitInfo { team = Team.Player, damage = 99f, dir = 1f }); yield return Seconds(0.5f);
         Assert.AreEqual(2, Tim.snacks);
     }

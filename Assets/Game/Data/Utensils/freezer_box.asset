@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: freezer_box
   m_EditorClassIdentifier: Kitchen.Game::Kitchen.UtensilData
   id: freezer_box
-  icon: {fileID: 21300000, guid: fcb07944c3e894b4b83f3d381b56b876, type: 3}
+  icon: {fileID: 21300000, guid: 3f0ac97fc8ec2e54bb9399022f81fb2c, type: 3}
   cooldown: 16
   damage: 30
   time: 3

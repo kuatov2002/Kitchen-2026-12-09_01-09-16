@@ -133,6 +133,7 @@ namespace Kitchen
                 float pace = dead ? 1f : status.Pace;
                 if (pace <= 0f) { body.vel.x = 0f; Gravity(dt); Arena.I.Move(body, body.vel * dt); goto drawn; }   // ice: nothing moves but the fall
                 if (stunLeft <= 0f && hitstunLeft <= 0f) dt *= pace * (InWindup ? 1f : PaceMult);      // hungry beasts are quicker on their feet, never shorter in their warnings
+                if (Sweet > 0f) { Sweet -= dt; if (!InWindup && stunLeft <= 0f && hitstunLeft <= 0f) dt *= 1.25f; if ((_sweetFx -= dt) <= 0f) { _sweetFx = 0.4f; var e = Fx.I?.Spawn("vfx_drops", Center + new Vector2(0f, body.size.y * 0.4f), 0f, 0.6f, 1, 42); if (e != null) e.fx.tint = new Color(1f, 0.8f, 0.3f); } }
                 if (InWindup) _windupT += dt;
                 stateT += dt;
                 if (dead) TickDeath(dt);
@@ -193,6 +194,9 @@ namespace Kitchen
             if (zone.width > body.size.x) body.pos.x = Mathf.Clamp(body.pos.x, zone.xMin - door + half, zone.xMax + door - half);
         }
 
+        /// <summary>Breathed nectar: hits harder and moves quicker for this long.</summary>
+        public float Sweet { get; private set; } float _sweetFx;
+        public void Sweeten(float t) => Sweet = Mathf.Max(Sweet, t);
         public static float HpMult = 1f, PaceMult = 1f;   // Michelin stars
 
         // the stun stars hang above the silhouette, not inside the toad's mushrooms
@@ -344,7 +348,7 @@ namespace Kitchen
         /// <summary>Frozen solid: whatever it was doing is over.</summary>
         public virtual void Freeze() { if (dead) return; Interrupt(); fx.Flash(2); fx.Squash(0.9f, 1.1f); }
 
-        void StartKnock(float dir, float dist, float time) { _knockDir = dir; _knockDist = dist; _knockTime = Mathf.Max(0.01f, time); _knockT = 0f; }
+        protected void StartKnock(float dir, float dist, float time) { _knockDir = dir; _knockDist = dist; _knockTime = Mathf.Max(0.01f, time); _knockT = 0f; }
 
         protected void Interrupt()
         {
@@ -496,7 +500,7 @@ namespace Kitchen
             if (!Tim || !r.Overlaps(Tim.Hurtbox)) return HitResult.Ignored;
             var info = new HitInfo
             {
-                team = Team.Enemy, damage = a.damage * (FedUp ? FedUpDamage : 1f), point = Combat.ContactPoint(r, Tim.Hurtbox),
+                team = Team.Enemy, damage = a.damage * (FedUp ? FedUpDamage : 1f) * (Sweet > 0f ? 1.4f : 1f), point = Combat.ContactPoint(r, Tim.Hurtbox),
                 dir = Tim.body.pos.x >= body.pos.x ? 1 : -1, knockDistance = a.knockDistance, knockTime = a.knockTime,
                 hitstopFrames = a.hitstopFrames, blockable = a.blockable, source = this, attack = a
             };

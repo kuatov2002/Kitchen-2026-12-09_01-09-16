@@ -59,7 +59,7 @@ namespace Kitchen
         public void Release(DangerShape d)
         {
             if (d == null || !d.active) return;
-            d.active = false; d.go.SetActive(false); active.Remove(d); _free.Push(d);
+            d.active = false; d.go.transform.rotation = Quaternion.identity; d.go.SetActive(false); active.Remove(d); _free.Push(d);
         }
 
         /// <summary>Thin stripe along the top edge of a platform from x0 to x1.</summary>
@@ -99,6 +99,13 @@ namespace Kitchen
             d.go.transform.position = new Vector3(r.center.x, r.center.y, 0f);
             d.go.transform.localScale = new Vector3(r.width / sw, r.height / sh, 1f);
             d.sr.sortingOrder = order;
+        }
+
+        /// <summary>A stripe laid along any line: the way of a dive.</summary>
+        public void Line(DangerShape d, Vector2 a, Vector2 b, float width)
+        {
+            float l = (b - a).magnitude; Place(d, new Rect((a + b) * 0.5f - new Vector2(l * 0.5f, width * 0.5f), new Vector2(l, width)), 26);
+            d.go.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg);
         }
 
         public void Set(DangerShape d, float alpha, float core, float axis, float coreAlpha, float pulse, float progress = 0f)

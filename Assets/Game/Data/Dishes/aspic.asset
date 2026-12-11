@@ -15,7 +15,7 @@ MonoBehaviour:
   id: aspic
   cuisine: 4
   slot: 5
-  icon: {fileID: 21300000, guid: 9ca508a2a938f7c419e12ad3e5e3ec3b, type: 3}
+  icon: {fileID: 21300000, guid: c51814e768a579045b7567cf6155c6b4, type: 3}
   a: 1
   b: 0
   c: 0

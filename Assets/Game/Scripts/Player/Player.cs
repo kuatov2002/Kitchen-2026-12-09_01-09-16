@@ -315,6 +315,7 @@ namespace Kitchen
             if (body.grounded) { _lastGroundedT = GameTime.Now; _airRollUsed = false; }
             else if (_water != null && GameTime.Now - _strokeT > 0.28f) { _lastGroundedT = GameTime.Now; _airRollUsed = false; }      // afloat: every press is a stroke up
 
+            if (TryClimb(dt)) return;
             if (Buffered(_jumpT, F.jumpBuffer))
             {
                 if (DownHeld && body.grounded && body.ground != null && body.ground.oneWay) DropThrough();
@@ -373,6 +374,26 @@ namespace Kitchen
             Sfx.I?.Play("jump", 0.5f);
             Fx.I?.Spawn("vfx_dust", body.pos, 0, 0.6f, facing, 18);
             Log("jump");
+        }
+
+        float _rung;
+        /// <summary>The stick up or down at a ladder of boards: he climbs it himself. A jump, a blow or a roll lets go.</summary>
+        bool TryClimb(float dt)
+        {
+            float y = input.Move.y;
+            if (Mathf.Abs(y) < 0.6f || Mathf.Abs(input.Move.x) > 0.5f || Stage.I == null || Buffered(_jumpT, F.jumpBuffer)) return false;
+            var l = Stage.I.Ladder(body.pos); if (l.width <= 0f) return false;
+            bool up = y > 0f;
+            if (up ? body.pos.y > l.yMax - 0.03f : body.pos.y < l.yMin + 0.03f || body.grounded && body.ground != null && !body.ground.oneWay) return false;
+            if (TryActions()) return true;
+            float to = Mathf.Clamp(body.pos.x, l.xMin + 0.6f, l.xMax - 0.6f), step = (up ? 6f : -7f) * dt;
+            if (up && body.pos.y + step > l.yMax) step = l.yMax + 0.001f - body.pos.y;
+            body.vel = Vector2.zero; body.passOneWay = true;
+            Arena.I.Move(body, new Vector2(Mathf.Clamp(to - body.pos.x, -7f * dt, 7f * dt), step));
+            body.passOneWay = false; _lastGroundedT = GameTime.Now; _airRollUsed = false; _wasGrounded = true; _airT = 0f;
+            PlayAnim("tim_jump-rise", false);
+            if ((_rung += Mathf.Abs(step)) > 1f) { _rung = 0f; Sfx.I?.Play("step", 0.45f, 1.2f); fx.Squash(0.95f, 1.05f); }
+            return true;
         }
 
         void DropThrough()

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean hand-drawn slate row with the right blue-teal palette, non-black dark teal outlines, flat cel shading, and a seamless horizontal wrap without edge outlines or visible joints.",
+ "frame": "The stone trim integrates naturally atop the mine floor at the right scale, staying calm behind Tim, the creatures, and the danger bar in both colour and greyscale.",
+ "attempt": 16,
+ "sheet": "mine_strips_16.png"
+}

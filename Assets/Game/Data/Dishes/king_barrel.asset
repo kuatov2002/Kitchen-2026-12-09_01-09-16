@@ -15,7 +15,7 @@ MonoBehaviour:
   id: king_barrel
   cuisine: 3
   slot: 5
-  icon: {fileID: 21300000, guid: c7275fe3f73655047a54502d6c1b3877, type: 3}
+  icon: {fileID: 21300000, guid: 9dd56a63615d85340b2ef79dfd0a07af, type: 3}
   a: 14
   b: 0
   c: 0

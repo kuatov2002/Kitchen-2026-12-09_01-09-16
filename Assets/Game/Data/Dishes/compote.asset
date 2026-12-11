@@ -15,7 +15,7 @@ MonoBehaviour:
   id: compote
   cuisine: 4
   slot: 1
-  icon: {fileID: 21300000, guid: 5ecc52c1cf693b94190c287df7de4c4e, type: 3}
+  icon: {fileID: 21300000, guid: 374d88eb709172d43b5acf23ef344fcf, type: 3}
   a: 45
   b: 0
   c: 0

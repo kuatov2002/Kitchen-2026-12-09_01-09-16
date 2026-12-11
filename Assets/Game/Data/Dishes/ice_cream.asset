@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ice_cream
   cuisine: 4
   slot: 4
-  icon: {fileID: 21300000, guid: 4ded8ebfa9d49644ca94e6d14066b239, type: 3}
+  icon: {fileID: 21300000, guid: 41a1d2fcbc6dc934dbe5a29f259e25cd, type: 3}
   a: 8
   b: 0
   c: 0
