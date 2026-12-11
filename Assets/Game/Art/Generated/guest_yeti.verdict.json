@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the style, palette, and proportions of the approved yeti reference very well, with clean colored outlines, flat cel shading, peach blush, striped apron, and an appetizing ice-cream cone.",
+ "frame": "The full-figure yeti sits at a convincing large scale next to Tim and pops clearly against the dark tavern background in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "yeti_1.png"
+}

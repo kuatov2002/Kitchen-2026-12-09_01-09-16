@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Very appetizing chocolate ice cream bar with juicy drips, flying crumbs, bold dark brown outlines, and strong value contrast.",
+ "frame": "All three dish icons sit cleanly on the recipe cards at a consistent scale and angle, reading clearly in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "full_dish4_1.png"
+}

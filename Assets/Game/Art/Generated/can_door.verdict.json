@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Reads immediately at game size as a giant front-facing tin can lid with concentric ridges, a dent, and a pull-tab that reinforces the silhouette. Warm metallic tones, crisp highlights, and dark brown outlines match the play-layer rules cleanly.",
+ "frame": "",
+ "attempt": 1,
+ "sheet": "full_doors_1.png"
+}

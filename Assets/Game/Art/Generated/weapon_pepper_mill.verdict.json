@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean hand-drawn cartoon style with warm saturated wood and brass tones, dark brown outlines, and crisp cel highlights. The silhouette and orientation match the brief and read clearly at game scale, though the dark wood body is a bit close in value to mid-tone background props in greyscale.",
+ "frame": "Both weapons match Tim's scale and the play-layer saturation, separating cleanly from the darker purple background while keeping the characters and floor danger bar readable.",
+ "attempt": 1,
+ "sheet": "full_weapons_1.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Shows four thick meat skewers with onion rings on a clay plate in full accordance with the style guide. Warm colours, glossy highlights, dark brown outlines, and cream steam look very appetizing and read clearly.",
+ "frame": "The dishes fit the recipe card scale well relative to Tim and maintain crisp contrast and readability in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "full_dish0_1.png"
+}

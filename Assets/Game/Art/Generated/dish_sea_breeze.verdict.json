@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Vibrant greens, glossy sauce drizzle, and colored outlines keep the salad appetizing and readable against the pale blue plate.",
+ "frame": "All four dishes sit cleanly inside the recipe cards at a consistent scale and angle, maintaining strong contrast and readability in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "full_dish1_1.png"
+}

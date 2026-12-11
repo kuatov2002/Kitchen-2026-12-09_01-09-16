@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, appetizing cartoon rendering with colored dark-wine and brown outlines, crisp cel-shading, and glossy highlights that match the approved food props. The silhouette and burning wick read clearly even at small gameplay scale.",
+ "frame": "The jam bomb sits at the right proportion next to Tim and maintains strong value contrast and readability against the dungeon background in both color and greyscale.",
+ "attempt": 2,
+ "sheet": "full_gadgets1_2.png"
+}

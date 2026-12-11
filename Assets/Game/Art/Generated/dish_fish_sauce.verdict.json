@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Rich amber glass shading, clean text-free fish label, and matching saucer read immediately and fit the recipe card style.",
+ "frame": "All four dishes sit at a consistent icon scale and angle on the recipe cards and remain clearly readable in both colour and greyscale without clashing with the world or characters.",
+ "attempt": 1,
+ "sheet": "full_dish5_1.png"
+}

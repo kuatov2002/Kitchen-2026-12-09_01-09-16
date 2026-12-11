@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Clean cel-shaded translucent jelly with warm palette, dark brown outlines, and strong readability.",
+ "frame": "The dishes fit the recipe cards at a consistent scale while keeping characters, UI, and the floor danger bar readable in colour and greyscale.",
+ "attempt": 1,
+ "sheet": "full_dish2_1.png"
+}

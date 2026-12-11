@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the style guide, palette, and prompt details accurately, including the chipped bowl and memory scene. Tim is slightly short and shows a subtle top plane on the table, though acceptable for a full-screen illustration.",
+ "frame": "As a full-screen illustration without a mock frame provided, the staging, scale, and dark plum-to-amber value contrast read clearly.",
+ "attempt": 1,
+ "sheet": "cure_1_1.png"
+}

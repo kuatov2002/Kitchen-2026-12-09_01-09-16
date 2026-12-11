@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Strong, readable silhouette with warm wood fills, dark brown outlines, and simple cel-shaded grain that fits the reference style well. Reads immediately at game size in both colour and greyscale without any unwanted effects or artifacts.",
+ "frame": "Both weapons match Tim's scale and the play-layer saturation, separating cleanly from the darker purple background while keeping the characters and floor danger bar readable.",
+ "attempt": 1,
+ "sheet": "full_weapons_1.png"
+}

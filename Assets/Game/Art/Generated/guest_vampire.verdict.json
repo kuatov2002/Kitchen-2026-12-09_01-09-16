@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Great silhouette, expressive pose, and clean cel-shaded palette with dark brown outlines that match the approved references and requested green tailcoat.",
+ "frame": "The vampire guest scales accurately next to Tim and reads clearly against the dark tavern background in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "vampire_1.png"
+}

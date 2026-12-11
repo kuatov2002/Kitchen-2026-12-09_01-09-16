@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Follows the style guide well with dark brown outlines, warm colors, and clear ingredients.",
+ "frame": "The dishes sit comfortably within the recipe cards at an appropriate scale and contrast well in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "full_dish3_1.png"
+}

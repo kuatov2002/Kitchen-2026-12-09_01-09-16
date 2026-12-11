@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Clean full-screen illustration with on-model characters, clear staging, and proper cel-shaded palette.",
+ "frame": "As a full-screen illustration without a mock frame, the composition fills the canvas cleanly with readable silhouettes and balanced foreground separation.",
+ "attempt": 1,
+ "sheet": "cure_3_1.png"
+}

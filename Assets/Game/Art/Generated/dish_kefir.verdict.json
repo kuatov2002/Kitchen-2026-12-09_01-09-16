@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, appetizing food icon that matches the approved style, warm palette, dark brown outlines, and cel-shaded gloss. The clay mug, foam moustache, and seeded rye bread read clearly at game size with no technical defects.",
+ "frame": "The dish icon sits cleanly against the recipe card parchment and maintains strong contrast and readability in both color and greyscale.",
+ "attempt": 2,
+ "sheet": "full_dish3_2.png"
+}

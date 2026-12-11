@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Reads clearly as a royal iced ham with crisp faceted highlights, appetizing warm meat tones, and proper colored outlines.",
+ "frame": "All three icons sit at a consistent scale and angle inside the recipe cards while keeping good contrast in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "full_dish6_1.png"
+}

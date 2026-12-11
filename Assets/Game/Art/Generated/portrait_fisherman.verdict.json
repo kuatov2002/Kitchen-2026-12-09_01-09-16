@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the approved character design and cartoon cel-shaded style very closely, with colored dark outlines, the requested fish hook on the hat brim, and a clean straight cut along the bottom edge.",
+ "frame": "As a UI bust portrait, the asset is not placed inside the mock gameplay frame, leaving Tim and the tavern scene clean and readable.",
+ "attempt": 2,
+ "sheet": "fisherman_2.png"
+}

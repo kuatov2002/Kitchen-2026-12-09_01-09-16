@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean hand-drawn cartoon silhouette with warm dark-brown outlines, crisp cel shading, and clear readability at game size.",
+ "frame": "All four gadgets match Tim's scale, sit cleanly on the floor plane above the magenta danger bar, and remain distinguishable from the darker background in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "full_gadgets2_1.png"
+}

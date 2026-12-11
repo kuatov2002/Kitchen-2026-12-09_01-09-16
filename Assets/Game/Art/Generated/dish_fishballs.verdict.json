@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Golden fish balls with glossy sauce, toppings, and rising steam match the line weight, cel shading, and viewing angle of the set.",
+ "frame": "All four dishes sit cleanly inside the recipe cards at a consistent scale and angle, maintaining strong contrast and readability in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "full_dish1_1.png"
+}

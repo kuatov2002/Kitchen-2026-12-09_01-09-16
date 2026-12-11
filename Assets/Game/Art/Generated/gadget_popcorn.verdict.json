@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Reads clearly at game scale with great cel-shading, warm appetizing colors, and colored outlines matching the reference style.",
+ "frame": "All three props sit naturally on the play layer, matching Tim's scale and popping clearly against the dark background in both color and greyscale without interfering with the magenta danger bar.",
+ "attempt": 1,
+ "sheet": "full_gadgets1_1.png"
+}

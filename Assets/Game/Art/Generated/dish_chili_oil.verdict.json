@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Rich deep red chilli oil with whole peppers inside the glass jar and a dripping spoon looks punchy and appetizing. Line weights, dark brown outlines, and flat cel-shading match the recipe card art bar.",
+ "frame": "The dishes fit the recipe card scale well relative to Tim and maintain crisp contrast and readability in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "full_dish0_1.png"
+}

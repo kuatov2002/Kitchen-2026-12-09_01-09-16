@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clearly depicts the jagged cut tin opening with a deep warm-dark interior and the bent lid attached to the side, using matching warm brown outlines and cel shading. The oval rim is slightly narrower than can_door to fit the bent flap within the 2.0 x 3.0 box, but it reads cleanly and ships well.",
+ "frame": "",
+ "attempt": 1,
+ "sheet": "full_doors_1.png"
+}

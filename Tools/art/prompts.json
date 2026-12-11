@@ -1340,7 +1340,9 @@
    "names": [
     "garden_fill"
    ],
-   "layer": "garden_tex"
+   "layer": "garden_tex",
+   "opaque": true,
+   "size": "2048x2048"
   },
   {
    "id": "garden_strips",
@@ -1349,14 +1351,18 @@
     "garden_side",
     "garden_under"
    ],
-   "layer": "garden_tex"
+   "layer": "garden_tex",
+   "full": true,
+   "stack": true
   },
   {
    "id": "garden_far",
    "names": [
     "garden_far"
    ],
-   "layer": "garden_wall"
+   "layer": "garden_wall",
+   "opaque": true,
+   "size": "2560x1920"
   },
   {
    "id": "garden_uprights",
@@ -1364,7 +1370,9 @@
     "garden_rope",
     "garden_post"
    ],
-   "layer": "garden"
+   "layer": "garden",
+   "row": true,
+   "extra": "Two tall narrow things side by side, each running almost the full height of the canvas and perfectly vertical and straight, with even thickness from top to bottom."
   },
   {
    "id": "garden_planks",
@@ -1372,7 +1380,9 @@
     "garden_shelf",
     "garden_plank"
    ],
-   "layer": "garden"
+   "layer": "garden",
+   "stack": true,
+   "extra": "Long horizontal things under each other, each almost as wide as the canvas, perfectly level. They are walked on: the upper side of each is one straight level line."
   },
   {
    "id": "garden_cracks",
@@ -1387,7 +1397,9 @@
    "names": [
     "king_fill"
    ],
-   "layer": "king_tex"
+   "layer": "king_tex",
+   "opaque": true,
+   "size": "2048x2048"
   },
   {
    "id": "king_strips",
@@ -1396,14 +1408,18 @@
     "king_side",
     "king_under"
    ],
-   "layer": "king_tex"
+   "layer": "king_tex",
+   "full": true,
+   "stack": true
   },
   {
    "id": "king_far",
    "names": [
     "king_far"
    ],
-   "layer": "king_wall"
+   "layer": "king_wall",
+   "opaque": true,
+   "size": "2560x1920"
   },
   {
    "id": "king_uprights",
@@ -1411,7 +1427,9 @@
     "king_rope",
     "king_post"
    ],
-   "layer": "king"
+   "layer": "king",
+   "row": true,
+   "extra": "Two tall narrow things side by side, each running almost the full height of the canvas and perfectly vertical and straight, with even thickness from top to bottom."
   },
   {
    "id": "king_planks",
@@ -1419,7 +1437,9 @@
     "king_shelf",
     "king_plank"
    ],
-   "layer": "king"
+   "layer": "king",
+   "stack": true,
+   "extra": "Long horizontal things under each other, each almost as wide as the canvas, perfectly level. They are walked on: the upper side of each is one straight level line."
   },
   {
    "id": "king_cracks",
@@ -1497,14 +1517,17 @@
    "names": [
     "bog_top"
    ],
-   "layer": "garden_tex"
+   "layer": "garden_tex",
+   "stack": true,
+   "full": true
   },
   {
    "id": "garden_bog",
    "names": [
     "bog_body"
    ],
-   "layer": "garden_tex"
+   "layer": "garden_tex",
+   "opaque": true
   },
   {
    "id": "garden_up",
@@ -3207,7 +3230,7 @@
   },
   "king_bg_cauldrons": {
    "loose": true,
-   "tolerance": 1.4,
+   "tolerance": 1.9,
    "text": "three huge cauldrons on a low steel frame, seen flat from the front, flat dark desaturated tones, no outline, no light"
   },
   "king_bg_dishes": {
@@ -3290,10 +3313,12 @@
    "text": "a small glass jar of golden honey with one small green chilli pepper inside"
   },
   "goods_sundew_nectar": {
-   "text": "a small round flask of amber nectar closed with a green leaf"
+   "text": "a small round flask of amber nectar closed with a green leaf",
+   "tolerance": 1.6
   },
   "trophy_sundew": {
-   "text": "a big curled green sundew feeler with one amber drop at its end, a trophy"
+   "text": "a big curled green sundew feeler with one amber drop at its end, a trophy",
+   "tolerance": 1.6
   },
   "king_belt": {
    "tolerance": 1.6,
@@ -3322,7 +3347,7 @@
    "text": "a wobbly high stack of seven white enamel plates with blue rims, seen strictly from the side, no top surface visible"
   },
   "tray_flying": {
-   "tolerance": 2,
+   "tolerance": 2.4,
    "text": "a round polished steel tray with a sharp rim flying edge-on, seen strictly from the side"
   },
   "king_plate": {
@@ -3344,16 +3369,20 @@
    "text": "a plain deep clay bowl with one chipped edge, full of clear golden soup with three potato pieces, one crooked carrot slice and dill, a soft wisp of steam"
   },
   "sign_garden": {
-   "text": "a hanging wooden sign with a painted a green leaf, a yellow flower and a round wasp, no text"
+   "text": "a hanging wooden sign with a painted a green leaf, a yellow flower and a round wasp, no text",
+   "tolerance": 1.35
   },
   "sign_king": {
-   "text": "a hanging wooden sign with a painted a big copper cauldron under a tiny crown, no text"
+   "text": "a hanging wooden sign with a painted a big copper cauldron under a tiny crown, no text",
+   "tolerance": 1.35
   },
   "sign_sundew": {
-   "text": "a hanging wooden sign with a painted a green sundew with one amber drop, no text"
+   "text": "a hanging wooden sign with a painted a green sundew with one amber drop, no text",
+   "tolerance": 1.35
   },
   "sign_throne": {
-   "text": "a hanging wooden sign with a painted a tiny golden crown over a wide open mouth, no text"
+   "text": "a hanging wooden sign with a painted a tiny golden crown over a wide open mouth, no text",
+   "tolerance": 1.35
   },
   "dish_shashlik": {
    "tolerance": 1.5,

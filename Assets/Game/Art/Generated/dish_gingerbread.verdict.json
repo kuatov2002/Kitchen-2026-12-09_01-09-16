@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the outline weight, flat cel shading, and appetizing warm tones of the approved icons.",
+ "frame": "The dishes fit the recipe cards at a consistent scale while keeping characters, UI, and the floor danger bar readable in colour and greyscale.",
+ "attempt": 1,
+ "sheet": "full_dish2_1.png"
+}

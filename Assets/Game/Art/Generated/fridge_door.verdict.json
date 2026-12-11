@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Warm cream-white enamel, bold steel lever handle, and attached rim frost read clearly at game size without any floating bits or pure black lines. Colored dark brown and slate-blue outlines with crisp cel shadows fit the reference style.",
+ "frame": "",
+ "attempt": 1,
+ "sheet": "full_doors_1.png"
+}

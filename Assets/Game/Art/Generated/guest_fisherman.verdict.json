@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches description, character design reference, and cel-shaded style with colored outlines.",
+ "frame": "The full-figure fisherman scales appropriately next to Tim and maintains strong readability against the dark tavern background in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "fisherman_1.png"
+}

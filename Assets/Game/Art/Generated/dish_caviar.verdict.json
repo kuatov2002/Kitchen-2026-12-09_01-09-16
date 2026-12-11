@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Glossy orange roe, crisp cel-shaded ice cubes, and warm dark-brown outlines match the approved food references and read clearly at card size.",
+ "frame": "All four dishes sit cleanly inside the recipe cards at a consistent scale and angle, maintaining strong contrast and readability in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "full_dish1_1.png"
+}

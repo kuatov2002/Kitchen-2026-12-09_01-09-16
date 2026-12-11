@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Crisp upward spike silhouette with dark coloured outlines, flat cel-shaded tones, and a bright highlight that keeps the sharp point readable at small size.",
+ "frame": "Both props sit at the proper scale relative to Tim and remain distinct against the dark dungeon background in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "full_small_1.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Cleanly rendered bust with proper cel-shading, expression, and straight bottom crop.",
+ "frame": "The guest character aligns well with Tim's scale and maintains strong contrast against the background in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "king_guest_1.png"
+}

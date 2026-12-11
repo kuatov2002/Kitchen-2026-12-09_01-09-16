@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches description and layer rules with colored outlines, clean cel-shading, and clear readability at game size.",
+ "frame": "Both props sit at appropriate scale relative to Tim and maintain strong value separation against the background in color and greyscale.",
+ "attempt": 1,
+ "sheet": "full_keys_1.png"
+}

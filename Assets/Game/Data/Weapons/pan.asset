@@ -24,4 +24,18 @@ MonoBehaviour:
   special: bong
   throwing: {fileID: 0}
   stream: {fileID: 0}
-  aspects: []
+  aspects:
+  - id: iron
+    tempo: 0.85
+    damage: 1.15
+    knock: 1
+    stun: 1.5
+    reach: 1
+    rule: 
+  - id: nonstick
+    tempo: 1.15
+    damage: 0.92
+    knock: 1
+    stun: 1
+    reach: 1
+    rule: slide

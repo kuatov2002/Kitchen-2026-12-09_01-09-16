@@ -815,3 +815,330 @@ ghost.cook20;ghost;33;cooked>=20;Двадцать рецептов ожили. �
 frog.cook20;frog;33;cooked>=20;Двадцать блюд! Если отправлять по одному в день, хватит почти на месяц счастливых людей.
 troll.spicy2;troll;36;cuisine:Spicy,runs>=10;Я переоценил острое. Оно не скрывает. Оно кричит «смотрите сюда». Иногда есть на что.
 ghost.sweet2;ghost;36;cuisine:Sweet,runs>=11;Попросите Скелета рассказать про сахарный череп его бабушки. Это лучшая глава в этом доме.
+# ---- 1.0: Водяной-рыбак
+fisherman.first;fisherman;100;runs>=1;(Входит. За ним входит лужа.) | Водяной. Рыбачу. | У вас протекает потолок. Нет, это я.
+fisherman.scene.1;fisherman;100;runs>=1;(Долго смотрит в тарелку.) | Она не плавает. | (Ест.) | Хорошо, что не плавает.
+fisherman.scene.2;fisherman;90;said:fisherman.scene.1;Я ловлю и отпускаю. Ловлю и отпускаю. | Люди спрашивают: «Зачем?» | А вы зачем моете посуду, она ведь опять испачкается.
+fisherman.scene.3;fisherman;80;said:fisherman.scene.2;Раньше я жил в реке. Широкая была. Говорила всё время. | (Прислушивается.) | Здесь вода молчит. Обиделась. | Возьмите вантуз. В Шахте белые плитки высоко, а вода туда больше не поднимается. Вам нужнее.
+fisherman.scene.4;fisherman;70;said:fisherman.scene.3;На берегу стоял дом. Маленький, с одной трубой. | Каждое утро выходила женщина с ведром. | Я придерживал течение, чтобы ей было легче черпать. Она так и не узнала. И хорошо.
+fisherman.scene.5;fisherman;60;said:fisherman.scene.4;С ней приходил мальчик. Бросал камешки. | Я бросал обратно. | (Почти улыбается. Вовремя останавливается.) | Он думал, что это рыба.
+fisherman.scene.6;fisherman;50;said:fisherman.scene.5;Потом мальчик вырос. Надел что-то блестящее. И велел перегородить реку: рыбы хотел. Всей сразу. | Река ушла под землю. И я с ней. Куда мне без неё.
+fisherman.scene.7;fisherman;40;said:fisherman.scene.6;Ведро осталось стоять на берегу. Я видел его, когда уходил. | Полное. | Никто за ним не вернулся.
+fisherman.scene.8;fisherman;30;said:fisherman.scene.7;Для вашей бумажки. Воду брать из реки, а не из колодца. | Колодезная стоит. Речная знает дорогу. | (Ставит на стол флягу.) | Я донёс немного. С тех самых пор.
+fisherman.crab;fisherman;90;boss:crab;Краб мне свистел. Тридцать лет. | Теперь тихо. Я сижу и слушаю, как тихо.
+fisherman.sundew;fisherman;88;boss:sundew;Росянка. Липкая. Вся вода в ней и осталась. Ни с кем не делилась.
+fisherman.mammoth;fisherman;88;boss:mammoth;Мамонтёнок — это та же вода, только упрямая. Вы её уговорили.
+fisherman.king;fisherman;92;boss:king;Видели его? Короля. | (Молчит.) | Камешки он больше не бросает?
+fisherman.cured;fisherman;99;flag:cured;Он сидит там, у окна. Маленький. | Я сходил к ручью и бросил ему под ноги камешек. | (Пауза.) | Он бросил обратно.
+fisherman.mine;fisherman;70;flag:been:mine;Шахта раньше была рекой. Не кричите там. Она спит.
+fisherman.garden;fisherman;70;flag:been:garden;В Саду болото. Это вода, которой стало лень. Не стойте в ней долго: заразно.
+fisherman.kingkitchen;fisherman;72;flag:been:king;На его кухне воду кипятят. Всю. Без остановки. | Я бы тоже кричал крышкой.
+fisherman.pantry;fisherman;66;flag:been:pantry;Лёд — это вода на паузе.
+fisherman.bakery;fisherman;64;flag:been:bakery;Пекарни. Сухо. Мне там снится песок.
+fisherman.win;fisherman;60;end=win;Вернулись. Через верх. | Река тоже всегда возвращается. Просто дольше.
+fisherman.win5;fisherman;52;end=win,wins>=5;Пять раз дошли. Вы как лосось. Только без икры.
+fisherman.win10;fisherman;54;end=win,wins>=10;Десять. | (Кивает. У него это длинная речь.)
+fisherman.home;fisherman;50;end=left;Ушли сами. Вода тоже обходит камень. Камень обижается, а вода уже далеко.
+fisherman.death;fisherman;40;end=death;Утонули? Нет? | Жаль. Я бы понял.
+fisherman.death.toad;fisherman;76;end=death:spore-toad;Жаба дышит грибами. Моя знакомая дышит тиной. Характер тот же.
+fisherman.death.slime;fisherman;75;end=death:truffle-slime;Слизень прыгнул. Капля тоже прыгает. Обижаться на неё глупо.
+fisherman.death.mole;fisherman;75;end=death:moss-mole;Крот роет под берегом. Я это никогда не любил.
+fisherman.death.cray;fisherman;79;end=death:crayfish;Рак. Я его отпускал восемь раз. Он помнит. Не вас. Меня.
+fisherman.death.eel;fisherman;79;end=death:eel;Угорь светится изнутри. Говорят, от счастья. Врут.
+fisherman.death.angler;fisherman;79;end=death:angler;Удильщик ловит на свет. Я ловлю на хлеб. Он считает меня дилетантом.
+fisherman.death.bog;fisherman;78;end=death:bog-toad;Болотная жаба пускает пузыри. В пузыре тихо. Надо было посидеть.
+fisherman.death.crab;fisherman;84;end=death:crab-foreman;Краб ходит боком, а бьёт прямо. Запомните только второе.
+fisherman.death.shrimp;fisherman;76;end=death:shrimp;Креветка летает от стены к стене. На дне она такой не была. Это всё холод.
+fisherman.death.rabbit;fisherman;74;end=death:rabbit;Кролики не рыба. Больше мне сказать нечего.
+fisherman.death.mammoth;fisherman;83;end=death:icicle-mammoth;Топот по льду. Под лёд ушли все разумные. Я там и сидел.
+fisherman.death.basilisk;fisherman;82;end=death:oven-basilisk;Печка посмотрела на вас. От неё всё высыхает. Сочувствую лично.
+fisherman.death.trap;fisherman;80;end=death:flytrap;Мухоловка ждёт. Хороший рыбак. Плохой человек.
+fisherman.death.wasp;fisherman;78;end=death:pepper-wasp;Осы. На реке от них ныряли. У вас реки не было. Понимаю.
+fisherman.death.spider;fisherman;78;end=death:pumpkin-spider;Паук тоже ставит сеть. Но он свою не чинит, а ест. Неряха.
+fisherman.death.sundew;fisherman;84;end=death:sundew-matriarch;Она вас проглотила? | (С уважением.) | Меня однажды щука. Та же темнота.
+fisherman.death.fatslime;fisherman;78;end=death:fat-slime;Большая капля. От неё волна. Вы стояли в волне.
+fisherman.death.fattoad;fisherman;78;end=death:fat-toad;Отрыжка. Я слышал её отсюда. Решил, что трубы.
+fisherman.death.king;fisherman;88;end=death:glutton-king;Он втягивает всё. Так же, как втянул реку. | Плыть против него нельзя. Только вбок.
+fisherman.fish_slap;fisherman;46;cooked:fish_slap;Рыбный хлопок. Рыба не возражала? Я бы спросил.
+fisherman.broth;fisherman;46;cooked:broth_wave;Бульон волной. Наконец-то суп, который понимает, кто он.
+fisherman.sushi;fisherman;45;cooked:sushi;Суши. Рыба спит на рисе. Не будите.
+fisherman.net;fisherman;52;cooked:fishing_net;Уха в сети. Сеть моя. Узел видите? Третий справа. Горжусь.
+fisherman.breeze;fisherman;51;cooked:sea_breeze;Морской бриз. Я на море не был. Река туда впадает, рассказывала.
+fisherman.balls;fisherman;51;cooked:fishballs;Рыбные шарики. Катятся. Рыба при жизни так не умела. Рост.
+fisherman.caviar;fisherman;48;cooked:caviar;Икра. Это много маленьких рыб, которые передумали.
+fisherman.octopus;fisherman;46;cooked:octopus;Осьминог обнял всех сразу. Мне бы восемь рук. Нет. Двух много.
+fisherman.seaweed;fisherman;44;cooked:seaweed;Водоросли. Это у меня в бороде. То есть у вас в миске тоже.
+fisherman.ukha;fisherman;50;cooked:fire_ukha;Огненная уха. Вода и огонь в одной тарелке. Пар — это они помирились.
+fisherman.sauce;fisherman;49;cooked:fish_sauce;Рыбный соус стоял год. Молчал. Я сразу понял: друг.
+fisherman.stroganina;fisherman;49;cooked:stroganina;Строганина. Рыба и лёд. Мой отпуск.
+fisherman.leviathan;fisherman;60;cooked:leviathan;Левиафан? В кастрюле? | (Снимает шляпу.) | Я его помню маленьким.
+fisherman.steak;fisherman;40;cooked:pepper_steak;Стейк. Корова. Она тоже пила из реки. Вежливая.
+fisherman.kvass;fisherman;40;cooked:kvass;Квас — вода с характером.
+fisherman.adjika;fisherman;38;cooked:adjika;Острое. Пришлось выпить пруд.
+fisherman.jelly;fisherman;42;cooked:jelly;Желе. Вода, которую попросили постоять. Стоит. Дрожит. Старается.
+fisherman.soup_snack;fisherman;38;cooked:kharcho;Харчо на бегу. Вода на бегу — это ручей. Значит, вы ручей.
+fisherman.pickles;fisherman;42;cooked:pickles;Огурцы в рассоле. У них там целое маленькое море. Ограниченное.
+fisherman.snowcone;fisherman;42;cooked:snow_cone;Снег с сиропом. Вода нарядилась.
+fisherman.plunger;fisherman;74;key:plunger;Вантуз чавкает? Значит, держит. Не чавкает — летите.
+fisherman.caviar_goods;fisherman;44;goods:lantern_caviar;Фонарная икра светится. Я читаю при ней. Одну и ту же книгу. Про воду.
+fisherman.necks;fisherman;43;goods:crayfish_necks;Рачьи шейки. Не показывайте ракам. Они родня.
+fisherman.shrimps;fisherman;42;goods:ice_shrimp;Ледяные креветки. Замёрзли на полуслове.
+fisherman.nectar;fisherman;42;goods:sundew_nectar;Нектар. Липнет к бороде. Теперь на мне живёт мотылёк.
+fisherman.royal;fisherman;44;goods:royal_spice;Королевская пряность. Пахнет его детством. Или моей старостью.
+fisherman.trophy_crab;fisherman;48;goods:trophy_crab;Свисток висит у вас? | Не свистите.
+fisherman.trophy_king;fisherman;50;goods:trophy_king;Корона маленькая. Голова, видно, тоже когда-то была.
+fisherman.eels10;fisherman;34;beast:eel>=10;Десять угрей. В шахте стало темнее. Мне так уютнее.
+fisherman.crays10;fisherman;34;beast:crayfish>=10;Раки передают привет. Клешнёй. Вы знаете какой.
+fisherman.toads10;fisherman;33;beast:bog-toad>=8;Болотных жаб поубавилось. Ночью некому петь. Пою я. Извините.
+fisherman.wasps10;fisherman;32;beast:pepper-wasp>=10;Осы летят через реку и никогда не садятся. Теперь поняли, куда летели. К вам.
+fisherman.fats;fisherman;34;beast:fat-slime>=5;Толстый слизень лопнул, и стало на ведро воды больше. Я проверил ведром.
+fisherman.fed3;fisherman;36;fed>=3;Третий ужин. Я начал считать это место берегом.
+fisherman.fed6;fisherman;35;fed>=6;Вы ставите мне тарелку поглубже. Заметил. | (Смотрит в пол.) | Течёт.
+fisherman.fed10;fisherman;35;fed>=10;Десять раз вы меня кормили и ни разу не спросили, клюёт ли. | Клюёт.
+fisherman.star;fisherman;33;stars>=1;Звёзды над дверью. В реке их было вдвое больше. Половина настоящие.
+fisherman.frog;fisherman;42;guest:frog;Лягушка всё время бежит. | frog: Срочно! Посылка! Из реки! Шестьдесят лет в пути! | Это моё ведро.
+fisherman.goblin;fisherman;40;guest:goblin;goblin: Вы мокрый. Это очень безопасно. Можно я сяду рядом? | Садитесь. Не дымите.
+fisherman.yeti;fisherman;41;guest:yeti;yeti: Извините… вы не замёрзнете? Я холодный… | Я тоже. | (Сидят рядом. Оба довольны.)
+fisherman.vampire;fisherman;41;guest:vampire;vampire: Вы, простите, капаете на мою салфетку. | Она пить хотела.
+fisherman.troll;fisherman;40;guest:troll;troll: Вы ни разу не похвалили суп. | И вы. | troll: … | Сидим.
+fisherman.skeleton;fisherman;39;guest:skeleton;skeleton: А я уху пил! Насквозь! | Вот. Он понял реку.
+fisherman.mimic;fisherman;39;guest:mimic;mimic: Я однажды проглотил аквариум. | (Водяной медленно отодвигает стул.)
+fisherman.ghost;fisherman;39;guest:ghost;Призрак прозрачный. Я сначала решил, что это утренняя вода. Поздоровался.
+fisherman.kingguest;fisherman;60;guest:king;king: Мы раньше не встречались? | Встречались. | king: Я был хороший? | Вы меткий были.
+fisherman.run10;fisherman;30;runs>=10;Десять раз туда и обратно. Прилив.
+fisherman.run20;fisherman;30;runs>=20;Двадцать. Камень за это время не стёрся бы. А вы стали глаже.
+fisherman.run30;fisherman;30;runs>=30;Тридцать. Скоро у вас будет дельта.
+fisherman.deaths10;fisherman;31;deaths>=10;Десять раз на дне. Дно к вам привыкло. Подушку положить?
+fisherman.deaths25;fisherman;31;deaths>=25;Двадцать пять раз. Другой бы уже всплыл и ушёл.
+fisherman.home30;fisherman;32;home>=30;Полный садок. И всё утащили. Я бы отпустил. Но я ужинал.
+fisherman.home60;fisherman;33;home>=60;Столько провизии. Корабль бы сел на мель.
+fisherman.kills40;fisherman;31;kills>=40;Сорок за раз. Это уже не рыбалка. Это невод.
+fisherman.siphon;fisherman;36;weapon:siphon;Сифон. Вода с пузырями, которую заставили драться. Она говорит, ей весело.
+fisherman.mill;fisherman;36;weapon:pepper_mill;Перечница жжёт. Я сижу подальше. Ничего личного. Личное тоже.
+fisherman.peel;fisherman;35;weapon:pizza_peel;Лопатой. Подцепил и бросил. Я так делаю с щуками. Бережнее.
+fisherman.idle1;fisherman;20;runs>=5;Клюёт? | (Смотрит в тарелку.) | Нет.
+fisherman.idle2;fisherman;19;runs>=6;Если сидеть тихо, слышно, как под полом идёт ручей. Если не тихо, слышно скелета.
+fisherman.idle3;fisherman;18;runs>=7;У меня есть шутка про рыбу. | (Пауза.) | Я её отпустил.
+fisherman.idle4;fisherman;17;runs>=8;Борода сегодня цветёт. К дождю. Или ко мне.
+fisherman.idle5;fisherman;16;runs>=10;Вы готовите и молчите. Это редкость. Обычно выбирают что-то одно и делают плохо.
+fisherman.idle6;fisherman;15;runs>=12;Вода всё помнит. Поэтому я и не моюсь: жалко.
+fisherman.idle7;fisherman;14;runs>=14;Сидел у колодца. Говорил с ним. Глубокий. Но повторяет за мной.
+fisherman.idle8;fisherman;13;runs>=16;Сегодня поймал башмак. Отпустил. Второй его ждал.
+fisherman.idle9;fisherman;12;runs>=18;Дождь стучал в окно. Я открыл. Посидели.
+fisherman.idle10;fisherman;11;runs>=20;Хороший вечер. | (Через час.) | Да.
+# ---- 1.0: Вампир-вегетарианец
+vampire.first;vampire;100;runs>=1;(Стоит на пороге.) | Добрый вечер. Меня нужно пригласить. | (Ждёт.) | Вы кивнули. Благодарю, этого довольно. | Вампир. Вегетарианец. Прошу не шутить, я уже всё слышал.
+vampire.scene.1;vampire;100;runs>=1;(Расправляет салфетку. Прикрывает ею рот.) | Превосходно. | (За салфеткой хрустит.) | Вы этого не слышали.
+vampire.scene.2;vampire;90;said:vampire.scene.1;Вы заметили клыки. Все замечают. | Они для моркови. | Сначала были не для неё. Мы об этом не говорим. Мы говорим о свёкле.
+vampire.scene.3;vampire;80;said:vampire.scene.2;Консервы, сударь, придумали враги. Но я вскрываю их за четыре секунды. | (Показывает как. Прикрывается салфеткой.) | Возьмите открывашку. Мне неловко делать это при посторонних, а за жестяными дверями, говорят, целые кладовые.
+vampire.scene.4;vampire;70;said:vampire.scene.3;Я был кондитером при дворе. Безе, марципаны. Сахарная карета в натуральную величину. | Её съели вместе с кучером. Кучер был тоже сахарный. Надеюсь.
+vampire.scene.5;vampire;60;said:vampire.scene.4;Сладкое полагалось мальчику за съеденный ужин. Таков был порядок. | Потом порядок решили сократить. | И ужин убрали.
+vampire.scene.6;vampire;50;said:vampire.scene.5;Он просил: «Ещё». Я пёк ещё. Мне льстило. | (Очень тихо.) | Мне так льстило, сударь, что я не спросил, чего именно ещё.
+vampire.scene.7;vampire;40;said:vampire.scene.6;Однажды он спрятал в карман морковку. Кривую, с кухни для слуг. | Я увидел и отобрал: не подобает. | Он не плакал. Он просто больше ничего не прятал.
+vampire.scene.8;vampire;30;said:vampire.scene.7;В вашу бумажку, будьте любезны. Одна морковка. Самая кривая, какую найдёте. | Для сладости. Сладость должна прятаться, а не кричать. | (Достаёт из кармана морковку. Кривую.) | Я хранил её. Не спрашивайте, в каком она состоянии.
+vampire.basilisk;vampire;84;boss:basilisk;Василиск повержен. Его печь пекла идеальные корки. Я почти носил траур. Почти.
+vampire.crab;vampire;82;boss:crab;Краб-Бригадир. Я не ем тех, у кого есть должность.
+vampire.sundew;vampire;90;boss:sundew;Матриарх-Росянка была дальней роднёй моему фикусу. Фикус просил передать, что рад.
+vampire.mammoth;vampire;85;boss:mammoth;Мамонтёнок растаял? Какое счастье. То есть какая жалость. Я выбираю слова.
+vampire.king;vampire;92;boss:king;Он ел то, что вы подали? Медленно? | (Роняет салфетку. Не замечает.) | При мне он ни разу не жевал.
+vampire.cured;vampire;99;flag:cured;Его величество… то есть дедушка попросил добавки. | Я спросил: «Чего именно?» | (Долго протирает очки, которых у него нет.) | Моркови.
+vampire.garden;vampire;74;flag:been:garden;В Саду растут мои коллеги. Тоже кусаются, тоже стесняются. Не все.
+vampire.kingkitchen;vampire;74;flag:been:king;Вы были на его кухне! Третий шкаф слева, нижний ящик. Там мой венчик. | Нет? Ну и пусть. Пусть.
+vampire.cellar;vampire;62;flag:been:cellar;Погреб сырой и тёмный. Я там жил до того, как это стало модно.
+vampire.bakery;vampire;64;flag:been:bakery;Брошенные пекарни. Я вёл там курсы. Мыши сдали все, кроме глазури.
+vampire.pantry;vampire;63;flag:been:pantry;В Ледяной кладовой я хранил пломбир. И обиды. Пломбир растаял первым.
+vampire.win;vampire;60;end=win;С победой, сударь. Я позволил себе аплодировать одной рукой. Во второй морковь.
+vampire.win5;vampire;53;end=win,wins>=5;Пятая победа. На седьмую по этикету дарят торт. Я начну заранее.
+vampire.win7;vampire;56;end=win,wins>=7;Седьмая! Торт готов. | (На торте ничего не написано.) | Я не знал, как пишется ваше молчание.
+vampire.win10;vampire;55;end=win,wins>=10;Десять раз вы кормили его. Я кормил его тысячу. Ваши десять лучше.
+vampire.left;vampire;50;end=left;Вы вернулись сами. Уйти вовремя — лучшая из манер.
+vampire.death;vampire;40;end=death;Вы очень бледны. Вам идёт.
+vampire.death.toad;vampire;76;end=death:spore-toad;Жаба дохнула вам в лицо. Ни «позвольте», ни «простите». Болото.
+vampire.death.slime;vampire;75;end=death:truffle-slime;Трюфельный слизень. Дорогая смерть. Одобряю вкус, осуждаю результат.
+vampire.death.mouse;vampire;78;end=death:ash-mouse;Мыши. Втроём на одного. На курсах я учил их другому: вдвоём на эклер.
+vampire.death.hen;vampire;77;end=death:fire-hen;Жар-курица падает сверху без предупреждения. Я хотя бы стучался.
+vampire.death.sal;vampire;77;end=death:oven-salamander;Саламандра пробежала сквозь вас. Я бы тоже загорелся. От стыда.
+vampire.death.dough;vampire;78;end=death:dough-toad;Вас раскатало тесто. Обычно наоборот. Перечитайте рецепт.
+vampire.death.basilisk;vampire;82;end=death:oven-basilisk;Василиск посмотрел на вас. На меня смотрело солнце. Обнимемся мысленно.
+vampire.death.eel;vampire;77;end=death:eel;Угорь ударил током. Волосы у вас теперь, простите, как у моего дядюшки. Он был летучей мышью.
+vampire.death.cray;vampire;77;end=death:crayfish;Рак с клешнёй. И подал, и приборы забрал.
+vampire.death.rabbit;vampire;77;end=death:rabbit;Кролик! Мы с ним соперники. Моркови на двоих не хватает.
+vampire.death.moth;vampire;77;end=death:moth;Моль съела перекус. Мой фрак она ела одиннадцать лет. Я её понимаю. Он был вкусный.
+vampire.death.mammoth;vampire;83;end=death:icicle-mammoth;Мамонтёнок рыдал, а пострадали вы. Так бывает во всех приличных семьях.
+vampire.death.trap;vampire;81;end=death:flytrap;Мухоловка кусает, и ей не стыдно. Пять минут я ею восхищался.
+vampire.death.wasp;vampire;79;end=death:pepper-wasp;Оса ужалила и осталась торчать. Я после укуса хотя бы откланивался. До моркови.
+vampire.death.spider;vampire;80;end=death:pumpkin-spider;Паук свалился вам на голову. Он вязал? Что вязал? | Мне к зиме нужен шарф.
+vampire.death.sundew;vampire;84;end=death:sundew-matriarch;Матриарх проглотила вас, не разрезав. Вилки ей, видимо, тоже жмут.
+vampire.death.fatslime;vampire;79;end=death:fat-slime;На вас сел слизень. Я помню его худеньким. Это я его закармливал. Безе.
+vampire.death.fathen;vampire;79;end=death:fat-hen;Курица вас переехала. Корж ей давали через день. Я протестовал. Письменно. Кремом.
+vampire.death.king;vampire;88;end=death:glutton-king;Он требовал блюдо? Он всегда требовал. Я пугался и подавал сразу все. | Не делайте, как я.
+vampire.caramel;vampire;48;cooked:caramel_apple;Яблоко в карамели. Слышно хруст. Карамель не шумит, шумит совесть.
+vampire.lollipop;vampire;46;cooked:lollipop;Леденец на палочке как щит. Я сорок лет защищался ими от неловких разговоров.
+vampire.donut;vampire;46;cooked:donut;Пончик. Посередине пусто. Как в замке зимой.
+vampire.meringue;vampire;47;cooked:meringue;Безе не держит форму, если на него кричать. Я тоже.
+vampire.honey;vampire;46;cooked:honey_cake;Медовик. Восемь слоёв. На седьмом я обычно извиняюсь, на восьмом — ем.
+vampire.jelly;vampire;54;cooked:jelly;Желе по моему рецепту! Оно дрожит не от страха. От предвкушения.
+vampire.ginger;vampire;54;cooked:gingerbread;Пряничный домик. В таком я хотел жить. Выяснилось, что крыша съедобна, а дождь об этом знает.
+vampire.zephyr;vampire;54;cooked:marshmallow;Жареный зефир взрывается. На свадьбе герцога тоже взорвался. Герцог женился повторно.
+vampire.tart;vampire;50;cooked:jam_tart;Тарт с вареньем. Красный. | (Пауза.) | Слива. Я проверил. Дважды.
+vampire.cake;vampire;62;cooked:jubilee_cake;Юбилейный торт. Тот самый? С подгоревшим боком? | (Пробует.) | Бок — лучшее. Я тогда не решился вам сказать.
+vampire.chili;vampire;50;cooked:glazed_chili;Перец в карамели. Как я. Снаружи манеры, внутри лучше не надо.
+vampire.salted;vampire;50;cooked:salted_caramel;Солёная карамель. Кто-то плакал в кастрюлю, и стало вкуснее. Узнаю кухню.
+vampire.steak;vampire;44;cooked:pepper_steak;Стейк. С кровью? | (Салфетка взлетает ко рту.) | Со свёклой. Я имел в виду, со свёклой.
+vampire.kraut;vampire;42;cooked:sauerkraut;Капуста воюет. Овощи наконец-то дали сдачи.
+vampire.kimchi;vampire;44;cooked:kimchi_bomb;Кимчи-бомба. Овощи перешли в наступление. Я в них верил.
+vampire.seaweed;vampire;42;cooked:seaweed;Морской салат. Овощ, который утонул и не сдался.
+vampire.tofu;vampire;46;cooked:stinky_tofu;Тофу с запахом. Наш человек. То есть соя.
+vampire.natto;vampire;44;cooked:natto;Натто тянется нитями. Паук интересовался, нельзя ли пряжу.
+vampire.icecream;vampire;44;cooked:ice_cream;Мороженое. Холодное сладкое. Я тоже, говорят.
+vampire.ham;vampire;40;cooked:permafrost;Окорок во льду. На него можно смотреть. Я смотрю. Только смотрю.
+vampire.opener;vampire;74;key:opener;Открывашка по руке? Слева направо, с достоинством. Не грызите. Я серьёзно.
+vampire.honey_goods;vampire;46;goods:pepper_honey;Перечный мёд. Осы извинялись? Мне тоже не извинялись.
+vampire.nectar;vampire;46;goods:sundew_nectar;Нектар Росянки! Янтарный. Сударь, вы умеете произвести впечатление на скромного кондитера.
+vampire.spice;vampire;46;goods:royal_spice;Королевская пряность. Её клали во всё, чтобы он не заметил, что это одно и то же.
+vampire.mushroom;vampire;42;goods:mushroom_honey;Грибной мёд. Сладкий, тёмный, из подвала. Мы бы поладили.
+vampire.trophy_sundew;vampire;50;goods:trophy_sundew;Щупальце на стене. Прекрасно держит шляпу. Не отдаёт.
+vampire.trophy_king;vampire;52;goods:trophy_king;Корона на гвоздике. Я украшал её марципаном. Он сгрызал до золота.
+vampire.traps;vampire;35;beast:flytrap>=8;Мухоловок стало меньше. Фикус взволнован. Я сказал ему, что вы избирательны.
+vampire.wasps;vampire;34;beast:pepper-wasp>=10;Осы не гудят. Чай теперь можно пить с вареньем и без паники.
+vampire.mice;vampire;34;beast:ash-mouse>=15;Мыши. Пятнадцать. Выпускной не состоится.
+vampire.fathens;vampire;35;beast:fat-hen>=5;Откормленные куры больше не катаются по кухне. Я слышу, как отдыхает посуда.
+vampire.rabbits;vampire;33;beast:rabbit>=10;Кроликов убыло. Морковь подешевела. Я не радуюсь. Я просто пеку.
+vampire.fed3;vampire;37;fed>=3;Третий ужин. Я перестал проверять, есть ли в супе чеснок. Это больше, чем доверие.
+vampire.fed6;vampire;36;fed>=6;Вы стали класть мне салфетку слева. | (Кланяется.) | Только один дом так делал. Тот сгорел. Надеюсь, совпадение.
+vampire.fed10;vampire;36;fed>=10;Десять ужинов. Я приглашаю вас к себе. | (Думает.) | Там темно, гроб и фикус. Лучше я приду сюда.
+vampire.star;vampire;34;stars>=1;Звёзды над дверью. Их заметно даже днём. Мне рассказывали.
+vampire.star6;vampire;34;stars>=6;Шесть звёзд разом. Во дворце за это давали орден или увольняли. Иногда в один день.
+vampire.mimic;vampire;42;guest:mimic;mimic: А вилку ты будешь? | Это прибор, а не блюдо. | mimic: То есть не будешь.
+vampire.skeleton;vampire;41;guest:skeleton;skeleton: Мы с тобой оба не стареем! | Я слежу за собой. | skeleton: А я просто не слежу!
+vampire.goblin;vampire;41;guest:goblin;goblin: Вы боитесь солнца? Это же самый большой пожар! Вы такой разумный! | Наконец-то меня поняли.
+vampire.frog;vampire;40;guest:frog;frog: Вам письмо! От фикуса! | (Читает. Складывает. Молчит весь вечер.) | Он цветёт.
+vampire.troll;vampire;42;guest:troll;troll: Безе сухое. | Безе и должно быть сухим. | troll: Я не жаловался. Я описал. | (Жмут друг другу руки.)
+vampire.ghost;vampire;40;guest:ghost;Мы с Призраком обсудили, кто из нас мертвее. Вежливо. Сошлись на ничьей.
+vampire.yeti;vampire;41;guest:yeti;yeti: Вы такой… элегантный. А у меня шерсть… | Сударь, у вас самая дорогая шуба в этом зале. И она вам впору.
+vampire.kingguest;vampire;62;guest:king;king: Сынок, а сладкое есть? | (Встаёт. Садится. Встаёт.) | После супа. Сначала суп. | king: Хорошо.
+vampire.run10;vampire;31;runs>=10;Десятый спуск. Вы ходите в подземелье, как я в прачечную. Тоже ночью.
+vampire.run20;vampire;31;runs>=20;Двадцать раз. Вам полагается собственный крючок для фартука. Я подписал.
+vampire.run35;vampire;31;runs>=35;Тридцать пять. В моём возрасте не считают. Но я всё равно сбился после трёхсот.
+vampire.deaths10;vampire;32;deaths>=10;Десять кончин. У меня была одна, а сколько с ней носился.
+vampire.deaths25;vampire;32;deaths>=25;Двадцать пять. Вы превращаете трагедию в распорядок дня. Восхищён.
+vampire.home30;vampire;33;home>=30;Полные сумки овощей! Не говорите остальным. Мы успеем раньше.
+vampire.kills40;vampire;32;kills>=40;Сорок созданий. Я однажды за вечер съел сорок редисок. Понимаю вашу усталость.
+vampire.cleaver;vampire;37;weapon:cleaver;Тесак. Им удобно шинковать капусту. Вы ведь для капусты?
+vampire.mill;vampire;38;weapon:pepper_mill;Перечница-огнемёт. Чихнуть у стола — дурной тон. Чихнуть, чтобы все чихнули, — уже дипломатия.
+vampire.peel;vampire;38;weapon:pizza_peel;Лопатой для пиццы сажают в печь. Гостей — никогда. Я уточняю, потому что раньше приходилось.
+vampire.idle1;vampire;21;runs>=8;Вы не находите, что луна сегодня с сыром?
+vampire.idle2;vampire;20;runs>=9;Я не отражаюсь в ложке. Поэтому всегда спрашиваю, нет ли чего на подбородке. | (Есть.)
+vampire.idle3;vampire;19;runs>=10;Считал рассыпанные зёрна. Не от скуки. Мы иначе не можем.
+vampire.idle4;vampire;18;runs>=11;Сегодня видел томат. Мы посмотрели друг на друга и оба покраснели.
+vampire.idle5;vampire;17;runs>=12;Мизинец сам отгибается. Я давно им не управляю.
+vampire.idle6;vampire;16;runs>=14;Если найдёте внизу серебряную ложечку с вензелем, не несите её мне. Обожгусь. Просто скажите, что нашли.
+vampire.idle7;vampire;15;runs>=16;Ночью я летучая мышь. Маленькая. Не убирайте, пожалуйста, морковь с полки.
+vampire.idle8;vampire;14;runs>=18;Чеснок я терплю. На расстоянии. Расстояние он не терпит.
+vampire.idle9;vampire;13;runs>=20;Я сел поближе к окну. За окном ночь. Риск, конечно.
+vampire.idle10;vampire;12;runs>=22;Вы никогда не спросили, сколько мне лет. Это и есть воспитание.
+# ---- 1.0: Йети-мороженщик
+yeti.first;yeti;100;runs>=1;(Дверь открывается на ладонь. Закрывается. Открывается.) | Извините. Я не сломал? | Я Йети. Делаю мороженое. Если вам не надо, я постою снаружи…
+yeti.scene.1;yeti;100;runs>=1;(Ест маленькой ложечкой. Ложечка тонет в лапе.) | Горячее… | (Дует. На соседнем столе замерзает кружка.) | Ой. Извините. Очень вкусно…
+yeti.scene.2;yeti;90;said:yeti.scene.1;Я большой. Когда вхожу, все замолкают. | Я думал, от страха. А Скелет сказал, от сквозняка. | (Улыбается в лапу.)
+yeti.scene.3;yeti;80;said:yeti.scene.2;Вот ключ от холодильника. От белой двери. | Она после босса, сразу за костром. Выйдете в самую середину кладовой, там тоже горит огонь… | Только закройте за собой. Пожалуйста. А то лампочка не гаснет, и я переживаю…
+yeti.scene.4;yeti;70;said:yeti.scene.3;Я служил в Ледяной кладовой. Двигал глыбы, чтобы им было не тесно. | Королю приносили мороженое вёдрами. Никто не спрашивал, какое. Я написал на ведре: «Земляничное». | Надпись съели тоже…
+yeti.scene.5;yeti;60;said:yeti.scene.4;Там на нижней полке, за окороками, стояла кастрюлька. Маленькая, с синим краем. Не дворцовая. | К крышке примёрзла бумажка. «На завтра». | Я каждый день проверял, целая ли.
+yeti.scene.6;yeti;50;said:yeti.scene.5;Я не открыл. Это же не мне… | Спросил у главного повара. Он сказал: «Выброси». | Я кивнул. И переставил её подальше. Я тогда первый раз соврал…
+yeti.scene.7;yeti;40;said:yeti.scene.6;Она была его. Мальчика. Кто-то сварил и оставил, чтобы назавтра стало вкуснее. | А назавтра за ним приехала карета. | (Очень тихо.) | Он ждал завтрашнего супа и не дождался. Поэтому и ест всё сразу…
+yeti.scene.8;yeti;30;said:yeti.scene.7;Для вашей бумажки. Можно я напишу сам? У меня крупно… | «Варить с вечера. Наутро он вкуснее». | (Буквы занимают всю страницу.) | А кастрюлька у меня. Она вам пригодится. Я всё время её проверял…
+yeti.mammoth;yeti;92;boss:mammoth;Вы его не обидели? Мамонтёнка? Он хороший, просто замёрз, когда был сердитый… | Он теперь пьёт какао. Я видел.
+yeti.basilisk;yeti;80;boss:basilisk;Василиск очень горячий. Я к нему не хожу. Я после него меньше…
+yeti.crab;yeti;80;boss:crab;Краб свистел, и лёд трескался. Теперь не трескается. Спасибо вам от льда…
+yeti.sundew;yeti;84;boss:sundew;В Саду было душно, да? Я бы там растаял и стал лужей. Вежливой…
+yeti.king;yeti;92;boss:king;Вы его накормили… | (Прячет глаза в лапу.) | Он спросил, что будет завтра?
+yeti.cured;yeti;99;flag:cured;Он доел и оставил половину. «На завтра», говорит. | (Шмыгает.) | Я поставил в холодильник. Проверяю…
+yeti.pantry;yeti;72;flag:been:pantry;Вы были в Ледяной кладовой! Вам понравилось? Там слева я сам складывал…
+yeti.bakery;yeti;62;flag:been:bakery;В Пекарнях жарко. Я один раз зашёл и вышел на размер меньше.
+yeti.mine;yeti;62;flag:been:mine;В Шахте мокро. Мокрая шерсть сохнет неделю. И пахнет. Извините заранее…
+yeti.garden;yeti;66;flag:been:garden;Росянка обнимает всех? Мне говорили, это плохо. А звучит хорошо…
+yeti.kingkitchen;yeti;70;flag:been:king;Там, на Кухне, есть морозильник без ручки. Это я её сломал. Когда уходил. Случайно… Нарочно.
+yeti.win;yeti;60;end=win;Вы победили! | (Хлопает. Со стены падает картина.) | Извините…
+yeti.win5;yeti;53;end=win,wins>=5;Пять раз… Я сделал пять шариков. Они вам. Я только подержу, пока вы не попросите.
+yeti.win10;yeti;55;end=win,wins>=10;Десять. Можно я обниму вас? | (Обнимает. Тепло. И холодно.) | Уже можно выдыхать…
+yeti.left;yeti;50;end=left;Вы ушли пораньше. Я тоже всегда ухожу пораньше. С дней рождения…
+yeti.death;yeti;40;end=death;Вам больно? Приложите лёд. Хотите, приложу себя?..
+yeti.death.toad;yeti;76;end=death:spore-toad;Жаба надышала? Я тоже, когда волнуюсь, дышу на людей. Потом их отогревают…
+yeti.death.slime;yeti;75;end=death:truffle-slime;Слизень прыгнул вам на голову. Может, хотел дружить. У меня так было…
+yeti.death.honey;yeti;75;end=death:honey-slime;Медовый слизень липкий… У меня потом неделю в шерсти жила оса. Мы расстались хорошо.
+yeti.death.rabbit;yeti;79;end=death:rabbit;Кролики бодаются рогами. Мне не больно. Я им не говорю, они стараются…
+yeti.death.shrimp;yeti;79;end=death:shrimp;Креветки скачут. Я стоял и боялся наступить. Вы, наверно, тоже…
+yeti.death.moth;yeti;80;end=death:moth;Моль! Она… она ест шубы. | (Отодвигается в угол.) | Я надеваю на ночь дождевик.
+yeti.death.frost;yeti;78;end=death:frost-slime;Ледяной слизень скользкий. Я на нём катался. Он не просил. Извинялся потом оба раза…
+yeti.death.snow;yeti;78;end=death:snow-mole;Снежный крот кидается снежками. Я думал, это игра, и сложил из них дом.
+yeti.death.mammoth;yeti;84;end=death:icicle-mammoth;Он на вас наступил? Он не видит под ноги, у него чёлка… | Я его постригу.
+yeti.death.basilisk;yeti;81;end=death:oven-basilisk;Вы сгорели?! | (Осторожно кладёт лапу на лоб Тима.) | Вот. Подержу, пока не остынет…
+yeti.death.eel;yeti;76;end=death:eel;Меня один раз ударило током. Я стал круглый. Два дня не мог войти в дверь…
+yeti.death.crab;yeti;80;end=death:crab-foreman;Краб уронил на вас потолок? Я держу потолок, когда сплю. На всякий случай.
+yeti.death.trap;yeti;79;end=death:flytrap;Мухоловка закрылась, и вам было темно. Я в темноте напеваю. Хотите, научу?..
+yeti.death.wasp;yeti;77;end=death:pepper-wasp;Осы жалят меня, а жало застревает в шерсти. Я потом их распутываю. Они ругаются…
+yeti.death.spider;yeti;77;end=death:pumpkin-spider;Паук вяжет. Я спросил, можно ли шапку. Он измеряет меня уже месяц…
+yeti.death.sundew;yeti;83;end=death:sundew-matriarch;Вы были внутри? Там… тепло? | Извините. Глупый вопрос.
+yeti.death.fathen;yeti;78;end=death:fat-hen;Курица прокатилась по вам. Она не со зла. Ей просто некуда остановиться…
+yeti.death.tin;yeti;77;end=death:tin-mouse;Мышка в кастрюльке! Она меня испугалась, а я её. Мы убежали в одну сторону…
+yeti.death.king;yeti;87;end=death:glutton-king;Он кричал «Подать!»? | (Вжимает голову в плечи.) | Когда кричат, я роняю. Вы не уронили. Вы упали сами, это лучше…
+yeti.icecream;yeti;50;cooked:ice_cream;Мороженое! Вы сделали мороженое! | (Плачет. Слёзы стучат по столу.) | Оно не растаяло…
+yeti.popsicle;yeti;48;cooked:popsicle;Фруктовый лёд. Палочку можно не выбрасывать. У меня их четыреста. Я строю…
+yeti.compote;yeti;46;cooked:compote;Компот со льдом. Лёд там отдыхает…
+yeti.frost;yeti;46;cooked:frost_strike;Морозный удар… А можно морозный «здравствуйте»?
+yeti.iceberg;yeti;47;cooked:iceberg;Айсберг. Над водой маленький, а под водой стесняется…
+yeti.snowcone;yeti;55;cooked:snow_cone;Снежок с сиропом, мой! Вам правда вкусно? Вы кивнули или уронили голову?..
+yeti.frappe;yeti;55;cooked:frappe;Фраппе. Это кофе, который взяли в лапы и не отпускали…
+yeti.candy;yeti;55;cooked:icicle_candy;Сосульки я срывал с крыши по утрам. Самую длинную оставлял. Чтобы крыше не было обидно.
+yeti.eskimo;yeti;56;cooked:eskimo;Эскимо. Шоколад снаружи, а внутри белое и мягкое. | (Смотрит на свои лапы.) | Наоборот тоже бывает…
+yeti.permafrost;yeti;60;cooked:permafrost;Вечная мерзлота! Бабушкин рецепт. Бабушка до сих пор его готовит. Медленно…
+yeti.kefir;yeti;50;cooked:frozen_kefir;Мороженый кефир. Я разбил кружку, когда чокался. Извините. И вторую тоже…
+yeti.sundae;yeti;48;cooked:sundae;Пломбир с вареньем. Варенье стекает, как будто тоже спешит…
+yeti.stroganina;yeti;47;cooked:stroganina;Строганина. Дома её ели молча, чтобы не спугнуть зиму.
+yeti.pepperice;yeti;47;cooked:pepper_ice_cream;Мороженое с перцем?.. Ему не страшно?.. | (Пробует.) | Мне страшно. Ещё можно?
+yeti.adjika;yeti;42;cooked:adjika;Аджика… | (Из ушей идёт пар.) | Спасибо, теперь я знаю, как это.
+yeti.taffy;yeti;41;cooked:taffy;Тянучка прилипла к лапе. Я здоровался ею до вечера…
+yeti.kraut;yeti;40;cooked:sauerkraut;Капуста хрустит, как наст под ногами. Я закрыл глаза. Как дома…
+yeti.sushi;yeti;41;cooked:sushi;Суши такие маленькие. Я ел их по одному и каждому говорил «извините»…
+yeti.fridge;yeti;74;key:fridge;Вы закрыли за собой белую дверь? | (Считает в уме.) | Я схожу проверю. Вы пейте, пейте…
+yeti.salt;yeti;46;goods:eternal_salt;Вечная соль. Дорожки ею не посыпайте. Лёд плачет…
+yeti.shrimps;yeti;45;goods:ice_shrimp;Ледяные креветки. Я хранил их по росту. Вы не перепутали?..
+yeti.tusk;yeti;50;goods:trophy_mammoth;Это его бивень? | Молочный… | (Выдыхает.) | Новый вырастет.
+yeti.nectar;yeti;42;goods:sundew_nectar;Нектар тянется. Я тоже тяну. С ответами на вопросы…
+yeti.crown;yeti;50;goods:trophy_king;Корона… Маленькая. На мизинец. | Я не мерил!
+yeti.rabbits;yeti;35;beast:rabbit>=15;Кроликов стало меньше. Я прибрал их следы. Красивые. Один оставил…
+yeti.moths;yeti;36;beast:moth>=10;Моли почти нет? Правда? | (Снимает дождевик.)
+yeti.moles;yeti;33;beast:snow-mole>=8;Снежки больше не летят. Тихо. Я слепил одного и бросил сам себе…
+yeti.slimes;yeti;33;beast:frost-slime>=10;Каток растаял. Ничего. Я и стоя хорошо провожу время…
+yeti.fed3;yeti;37;fed>=3;Вы снова дали мне большую тарелку. Вы не ошиблись?..
+yeti.fed6;yeti;36;fed>=6;Я сегодня вошёл и не извинился перед дверью. | (Пауза.) | Потом вернулся и извинился.
+yeti.fed10;yeti;36;fed>=10;Можно я скажу громко? | (Шёпотом.) | Мне здесь хорошо.
+yeti.star;yeti;34;stars>=1;Звёздочки! Я такие видел дома. Только те не снимали с крючка…
+yeti.frog;yeti;42;guest:frog;frog: Распишитесь! Посылка! Холодная! | Это… лёд. От мамы. | (Прижимает к щеке.) | Она помнит…
+yeti.mimic;yeti;41;guest:mimic;mimic: Я внутри сухой. Хочешь, хранись у меня. | Я… не помещусь. | mimic: Да я не про еду. Я в гости зову.
+yeti.skeleton;yeti;41;guest:skeleton;skeleton: Обними! Крепче! | (Хруст.) | skeleton: Всё хорошо! Это третье ребро, оно и раньше уходило!
+yeti.goblin;yeti;42;guest:goblin;goblin: Вы самый безопасный посетитель за всю историю журнала. | (Йети краснеет. В зале теплеет на градус.)
+yeti.troll;yeti;42;guest:troll;troll: Мороженое ровное. | Это… хорошо? | troll: Это ровно.
+yeti.ghost;yeti;41;guest:ghost;Призрак читал мне вслух. Про метель. Я попросил перечитать место, где все дома…
+yeti.fisherman;yeti;42;guest:fisherman;fisherman: Лёд — вода. Вода — лёд. | Да… | fisherman: Хорошо поговорили.
+yeti.kingguest;yeti;62;guest:king;king: Это ты сберёг кастрюльку? | (Йети кивает и прячется за дверь. Дверь маленькая, его видно.) | king: Спасибо, маленький.
+yeti.run10;yeti;31;runs>=10;Вы спускались десять раз. Я десять раз смотрел на люк. Он выучил моё лицо…
+yeti.run20;yeti;31;runs>=20;Двадцать. Я вяжу вам варежки. Одна уже готова. Она большая. Это на обе…
+yeti.run35;yeti;31;runs>=35;Тридцать пять… Я перестал бояться, когда вы уходите. Нет, не перестал. Извините.
+yeti.deaths10;yeti;32;deaths>=10;Десять раз… Я постелил под люком сугроб. Мягче?
+yeti.deaths25;yeti;32;deaths>=25;Я меняю сугроб каждое утро. Вам не надо знать. Я случайно сказал…
+yeti.home30;yeti;33;home>=30;Столько еды! В холодильник не влезло. Я сел рядом и подержал…
+yeti.kills40;yeti;32;kills>=40;Сорок… Они хоть чуть-чуть были сердитые?..
+yeti.pin;yeti;36;weapon:rolling_pin;Скалка тяжёлая? Мне как зубочистка. Извините. Вы сильный. По-своему…
+yeti.siphon;yeti;36;weapon:siphon;Сифон шипит. Я сначала подумал, что на меня…
+yeti.peel;yeti;35;weapon:pizza_peel;Вы подняли лягушку лопатой? Не нашу?.. Уф.
+yeti.idle1;yeti;21;runs>=6;Я сижу на двух стульях. Одному было бы обидно…
+yeti.idle2;yeti;20;runs>=7;Сегодня снег. У меня в кармане.
+yeti.idle3;yeti;19;runs>=8;Я сказал «доброе утро» вывеске. Она скрипнула! | Можно я завтра тоже?
+yeti.idle4;yeti;18;runs>=9;Если я мешаю, я могу стать сугробом. Я умею…
+yeti.idle5;yeti;17;runs>=11;Птица села мне на плечо и заснула. Это было во вторник. Я до сих пор не двигал плечом…
+yeti.idle6;yeti;16;runs>=13;Вы режете лук и не плачете. Можно я за вас?
+yeti.idle7;yeti;15;runs>=15;Я придумал новый вкус. «Тихий вечер». Он белый.
+yeti.idle8;yeti;14;runs>=17;В зеркале большой кто-то. Я ему улыбнулся, и он не убежал…
+yeti.idle9;yeti;13;runs>=19;Хотите, я посторожу ваш сон? Я всё равно стою в коридоре. Дверь узкая.
+yeti.idle10;yeti;12;runs>=21;Сегодня никто не замолчал, когда я вошёл. | (Счастлив. Иней на люстре.)

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Appetizing glossy caramel swirl with clear sea salt crystals and shell prop, rendered with crisp cel shading and proper colored outlines.",
+ "frame": "All four dishes sit at a consistent icon scale and angle on the recipe cards and remain clearly readable in both colour and greyscale without clashing with the world or characters.",
+ "attempt": 1,
+ "sheet": "full_dish5_1.png"
+}

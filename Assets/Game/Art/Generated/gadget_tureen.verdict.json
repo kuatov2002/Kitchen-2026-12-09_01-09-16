@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Reads instantly at game scale with appetizing warm soup, glossy enamel highlights, and dark colored outlines matching the style guide.",
+ "frame": "All four gadgets match Tim's scale, sit cleanly on the floor plane above the magenta danger bar, and remain distinguishable from the darker background in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "full_gadgets2_1.png"
+}

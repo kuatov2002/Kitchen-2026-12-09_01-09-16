@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the approved food style with dark brown outlines, glossy cel-shading, and a clear burnt side while staying appetizing.",
+ "frame": "The cake icon sits cleanly on the recipe card at the right scale with strong contrast in both color and greyscale.",
+ "attempt": 2,
+ "sheet": "full_dish6_2.png"
+}

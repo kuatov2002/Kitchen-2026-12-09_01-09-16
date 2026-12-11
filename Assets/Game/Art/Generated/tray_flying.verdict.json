@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, bold side-view steel tray with proper dark blue-grey ink outlines, crisp cel-shaded metallic tones, and sharp glossy highlights that will read clearly at small game sizes.",
+ "frame": "No mock frame was provided, though the tray's ~3:1 proportions and crisp high-contrast steel silhouette match the 1.1 x 0.35 unit spec and will read cleanly alongside Tim.",
+ "attempt": 8,
+ "sheet": "king_things2_8.png"
+}

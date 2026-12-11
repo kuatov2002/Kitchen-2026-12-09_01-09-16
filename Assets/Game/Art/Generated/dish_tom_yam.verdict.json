@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the approved reference style seamlessly with vibrant red-orange broth, shrimps, lemongrass, and a small green chilli. Outlines, cel-shading, and steam wisps are clean and appetizing.",
+ "frame": "The dishes fit the recipe card scale well relative to Tim and maintain crisp contrast and readability in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "full_dish0_1.png"
+}

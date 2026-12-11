@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the prompt, character sheet, strict side-view rule, and colored-outline cel style cleanly, though the background shadows lean warm brown rather than the requested dark plum.",
+ "frame": "As a standalone full-screen illustration with no mock frame provided, the composition reads clearly with strong foreground-background separation and accurate character scale.",
+ "attempt": 1,
+ "sheet": "cure_2_1.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the character designs, strict side-view staging, warm palette, and cel-shaded style accurately with clear silhouettes and appetizing food.",
+ "frame": "As a full-screen illustration, the composition fills the frame cleanly with balanced staging and clear character separation against the darker background.",
+ "attempt": 1,
+ "sheet": "cure_4_1.png"
+}

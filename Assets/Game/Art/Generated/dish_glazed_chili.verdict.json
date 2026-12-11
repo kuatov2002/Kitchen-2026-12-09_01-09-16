@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Strong silhouette, warm saturated reds and golden caramel glaze, and clean dark brown outlines that match the approved food references.",
+ "frame": "All four dishes sit at a consistent icon scale and angle on the recipe cards and remain clearly readable in both colour and greyscale without clashing with the world or characters.",
+ "attempt": 1,
+ "sheet": "full_dish5_1.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Warm, appetizing cream-yellow palette with a rich dark brown outline, clean cel shading, and a puffy silhouette that reads clearly even at tiny game scale.",
+ "frame": "Both props sit at the proper scale relative to Tim and remain distinct against the dark dungeon background in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "full_small_1.png"
+}

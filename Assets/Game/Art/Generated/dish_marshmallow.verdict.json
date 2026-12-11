@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean cel-shaded rendering, warm toasted palette, dark brown outlines, and glossy highlights match the approved food references closely and look very appetizing.",
+ "frame": "The icon reads clearly against the cream recipe card in both colour and greyscale, with proper scale relative to Tim and strong outline contrast.",
+ "attempt": 2,
+ "sheet": "full_dish2_2.png"
+}

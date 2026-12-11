@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Solid construction, warm colored outlines, and clear side-view silhouette; the cast-iron body is slightly dark in greyscale against background props, but the meat, wood, and highlights keep it readable.",
+ "frame": "All four gadgets match Tim's scale, sit cleanly on the floor plane above the magenta danger bar, and remain distinguishable from the darker background in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "full_gadgets2_1.png"
+}

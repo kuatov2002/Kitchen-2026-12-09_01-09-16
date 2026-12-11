@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Rich warm stew colors, cream steam wisp, and clean rope-net wrapping fit the style guide and look very appetizing.",
+ "frame": "All four dishes sit cleanly inside the recipe cards at a consistent scale and angle, maintaining strong contrast and readability in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "full_dish1_1.png"
+}

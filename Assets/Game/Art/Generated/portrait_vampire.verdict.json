@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Cleanly rendered bust portrait matching the full-figure design and approved portrait style, with a neat straight bottom crop and no extra marks.",
+ "frame": "The vampire guest scales accurately next to Tim and reads clearly against the dark tavern background in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "vampire_1.png"
+}
