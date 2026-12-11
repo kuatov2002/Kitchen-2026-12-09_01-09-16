@@ -73,7 +73,7 @@ namespace Kitchen
                 case 'N': return new Merchant(l, r, id, at);
                 case 'V': return new VipNote(l, r, id, at);
                 case 'X': return new WayOut(l, r, id, at, 0);
-                case 'Y': return new WayOut(l, r, id, at, 1);
+                case 'Y': return l.Biome.next.Length > 1 ? new WayOut(l, r, id, at, 1) : null;
                 case 'h': return new Oven(l, r, id, at);
                 case 'v': return used ? null : new Icicle(l, r, id, at + new Vector2(0f, 1f));
                 case 'c': return new MineCart(l, r, id, at);
@@ -144,7 +144,7 @@ namespace Kitchen
             if (!hb.Overlaps(box)) return false;
             if (a != Tim.plop && Tim.state == Player.State.Attack) { if (_swing == Tim.LastAttackStartFrame) return true; _swing = Tim.LastAttackStartFrame; }   // a swing lasts several frames, the wall feels it once
             _hp -= Mathf.Max(1, a.power + (a.power >= 1 ? 1 : 0));
-            fx.Squash(0.94f, 1.05f); fx.Flash(2);
+            fx.Squash(0.94f, 1.05f);
             Fx.I?.Spawn("vfx_dirt", new Vector2(dir > 0 ? _hole.xMin : _hole.xMax, _hole.center.y), 0, 0.9f, dir, 24);
             Sfx.I?.Play("wall_crack", 0.8f, 1f + 0.1f * _hp, x: pos.x); Fx.I?.Shake(0.15f, new Vector2(dir, 0f)); TimeManager.I?.HitStop(3);
             if (_hp > 0) return true;
@@ -362,7 +362,7 @@ namespace Kitchen
         public override void Tick(float dt)
         {
             base.Tick(dt); Burn(); _bite -= dt;
-            if (!new Rect(_hole.x - 0.25f, _hole.y, _hole.width + 0.5f, _hole.height).Overlaps(Tim.Hurtbox) || dt <= 0f) return;
+            if (!new Rect(_hole.x - 0.25f, _hole.y - 0.45f, _hole.width + 0.5f, _hole.height + 0.7f).Overlaps(Tim.Hurtbox) || dt <= 0f) return;
             if (Game.Meta.keys.Contains("mitts"))
             {
                 Done = true; Arena.I.Remove(_solid); foreach (var f in _flames) if (f != null) { f.life = f.t + 0.4f; f.fadeFrom = f.t; f.velocity = new Vector2(0f, 3f); }

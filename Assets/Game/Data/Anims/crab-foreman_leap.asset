@@ -19,10 +19,10 @@ MonoBehaviour:
   frameMs: 7800000078000000
   loop: 1
   hitFrame: -1
-  pivotNorm: {x: 0.5, y: 0.0183}
+  pivotNorm: {x: 0.5, y: 0.082}
   worldScale: 2
   tops:
-  - {x: 2.6399999, y: 9.539904}
-  - {x: 1.6999999, y: 10.009904}
+  - {x: 2.6399999, y: 9.540159}
+  - {x: 1.6999999, y: 10.0101595}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/bosses/crab-foreman/crab-foreman_leap__placeholder.json

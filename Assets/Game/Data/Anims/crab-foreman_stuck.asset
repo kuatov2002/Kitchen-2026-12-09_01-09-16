@@ -19,10 +19,10 @@ MonoBehaviour:
   frameMs: b4000000b4000000
   loop: 1
   hitFrame: -1
-  pivotNorm: {x: 0.5, y: 0.0183}
+  pivotNorm: {x: 0.5, y: 0.082}
   worldScale: 2
   tops:
-  - {x: 0.575, y: 6.689904}
-  - {x: 0.58, y: 6.559904}
+  - {x: 0.575, y: 6.69016}
+  - {x: 0.58, y: 6.5601597}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/bosses/crab-foreman/crab-foreman_stuck__placeholder.json

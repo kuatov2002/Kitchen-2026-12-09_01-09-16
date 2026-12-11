@@ -88,6 +88,8 @@ namespace Kitchen
         int _openedFrame;
         static float _deafUntil = -9f;
         /// <summary>Something is about to open by itself: the press that was under way belongs to the fight, not to the menu.</summary>
+        /// <summary>When the last screen went away: the press that closed it does not open it again.</summary>
+        public static float ClosedAt { get; private set; } = -9f;
         public static void Deafen(float seconds) => _deafUntil = GameTime.RealNow + seconds;
         float _nav;
 
@@ -118,7 +120,7 @@ namespace Kitchen
             if (!Stack.Remove(this)) return;
             if (sound) Sfx.I?.Play("ui_close", 0.6f, 1f, 0f);
             if (Top) { Top.OnCovered(false); Top._openedFrame = Time.frameCount; }
-            else { if (TimeManager.I) TimeManager.I.Paused = false; CombatLog.Add("ui", "close"); }
+            else { if (TimeManager.I) TimeManager.I.Paused = false; CombatLog.Add("ui", "close"); ClosedAt = GameTime.RealNow; }
             Destroy(gameObject);
             OnClosed();
         }

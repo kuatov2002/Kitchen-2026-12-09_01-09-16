@@ -26,5 +26,6 @@ MonoBehaviour:
   pack: 1
   minDepth: 0
   frequency: 1
+  needs: 
   provision: 12
   scale: 1

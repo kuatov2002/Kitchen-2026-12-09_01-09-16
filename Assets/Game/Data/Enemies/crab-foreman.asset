@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 053de9e673cd09245a365561c0b11745, type: 3}
+  m_Name: crab-foreman
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.EnemyData
+  id: crab-foreman
+  hp: 1150
+  weight: 1
+  moveSpeed: 2
+  noticeRange: 15
+  attackRange: 5
+  bodySize: {x: 4.2, y: 3.8}
+  attack: {fileID: 11400000, guid: 774272a5b18dac54397c4da7ec8b1fe2, type: 2}
+  attack2: {fileID: 0}
+  likes: z
+  flies: 0
+  pack: 1
+  minDepth: 0
+  frequency: 1
+  needs: 
+  provision: 14
+  scale: 1

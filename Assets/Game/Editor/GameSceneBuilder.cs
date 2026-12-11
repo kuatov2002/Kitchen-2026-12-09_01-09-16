@@ -130,8 +130,27 @@ namespace Kitchen.EditorTools
 
         static Enemy Beast(Transform root, EnemyData e, AnimLibrary lib, Material mat, DataBuilder.Set d)
         {
+            AttackData A(string n) => AssetDatabase.LoadAssetAtPath<AttackData>($"Assets/Game/Data/Attacks/{n}.asset");
             switch (e.id)
             {
+                case "puffball-mouse": return SceneBuilder.MakeEnemy<Mouse>(root, e.id, e, lib, mat, 13);
+                case "crayfish": return SceneBuilder.MakeEnemy<Crayfish>(root, e.id, e, lib, mat, 12);
+                case "eel": return SceneBuilder.MakeEnemy<Eel>(root, e.id, e, lib, mat, 14);
+                case "angler": return SceneBuilder.MakeEnemy<Angler>(root, e.id, e, lib, mat, 11);
+                case "bog-toad": return SceneBuilder.MakeEnemy<BogToad>(root, e.id, e, lib, mat, 11);
+                case "rabbit": return SceneBuilder.MakeEnemy<Rabbit>(root, e.id, e, lib, mat, 12);
+                case "shrimp": return SceneBuilder.MakeEnemy<Shrimp>(root, e.id, e, lib, mat, 13);
+                case "moth": return SceneBuilder.MakeEnemy<Moth>(root, e.id, e, lib, mat, 14);
+                case "frost-slime": return SceneBuilder.MakeEnemy<FrostSlime>(root, e.id, e, lib, mat, 12);
+                case "snow-mole": return SceneBuilder.MakeEnemy<Mole>(root, e.id, e, lib, mat, 10);
+                case "crab-foreman":
+                    var cr = SceneBuilder.MakeEnemy<Crab>(root, e.id, e, lib, mat, 10);
+                    cr.slam = A("crab-slam"); cr.roof = A("crab-roof"); cr.leap = A("crab-leap"); cr.helper = Content.Enemy("crayfish");
+                    return cr;
+                case "icicle-mammoth":
+                    var ma = SceneBuilder.MakeEnemy<Mammoth>(root, e.id, e, lib, mat, 10);
+                    ma.icicle = A("mammoth-icicle"); ma.roar = A("mammoth-roar"); ma.stomp = A("mammoth-stomp"); ma.sulk = A("mammoth-sulk");
+                    return ma;
                 case "truffle-slime":
                 case "honey-slime":
                     return SceneBuilder.MakeEnemy<Slime>(root, e.id, e, lib, mat, 12);
@@ -148,7 +167,6 @@ namespace Kitchen.EditorTools
                 case "dough-toad": return SceneBuilder.MakeEnemy<DoughToad>(root, e.id, e, lib, mat, 11);
                 case "oven-basilisk":
                     var b = SceneBuilder.MakeEnemy<Basilisk>(root, e.id, e, lib, mat, 10);
-                    AttackData A(string n) => AssetDatabase.LoadAssetAtPath<AttackData>($"Assets/Game/Data/Attacks/{n}.asset");
                     b.tail = A("basilisk-tail"); b.breath = A("basilisk-heat"); b.gaze = A("basilisk-gaze");
                     return b;
                 default: throw new System.Exception("no class for " + e.id);

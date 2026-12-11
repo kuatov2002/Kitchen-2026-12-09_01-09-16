@@ -910,7 +910,8 @@ namespace Kitchen
         int _crumbs;
         bool TrySnack()
         {
-            if (!Buffered(_snackT, F.rollBuffer) || !body.grounded || snacks <= 0) return false;
+            if (!Buffered(_snackT, F.rollBuffer) || !body.grounded) return false;
+            if (snacks <= 0) { _snackT = -99f; Sfx.I?.Play("ui_refuse", 0.7f, 1f, 0f); if (Hud.I) Hud.I.NoSnack(); return false; }
             if (hp < MaxHp - (Game.Run != null ? MaxHp * 0.1f : 0.5f)) { StartSnack(); return true; }      // not for a scratch
             _snackT = -99f;   // full: Tim shrugs it off and keeps the basket
             fx.Squash(0.94f, 1.05f);

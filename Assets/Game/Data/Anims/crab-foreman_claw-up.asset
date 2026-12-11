@@ -21,12 +21,12 @@ MonoBehaviour:
   frameMs: 53000000530000005300000027020000
   loop: 0
   hitFrame: -1
-  pivotNorm: {x: 0.5, y: 0.0183}
+  pivotNorm: {x: 0.5, y: 0.082}
   worldScale: 2
   tops:
-  - {x: 0.095, y: 7.159904}
-  - {x: 3.405, y: 7.469904}
-  - {x: 2.8149998, y: 8.829904}
-  - {x: 1.77, y: 9.619904}
+  - {x: 0.095, y: 7.1601596}
+  - {x: 3.405, y: 7.4701595}
+  - {x: 2.8149998, y: 8.83016}
+  - {x: 1.77, y: 9.62016}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/bosses/crab-foreman/crab-foreman_claw-up__placeholder.json

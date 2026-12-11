@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcb2f28ebb89e25448d317dd7c9499b5, type: 3}
+  m_Name: siphon-1
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.AttackData
+  anim: tim_siphon_attack-1
+  activeMs: 80
+  comboFromMs: 200
+  windup: 0
+  elite: 0
+  punishWindow: 0
+  warnSfx: 
+  blockable: 1
+  damage: 5
+  hitstopFrames: 2
+  knockDistance: 0.35
+  knockTime: 0.12
+  stun: 0.26
+  stunsHeavy: 0
+  power: 0
+  launch: 0
+  bowls: 0
+  cuts: 0
+  hitboxOffset: {x: 0.95, y: 0.95}
+  hitboxSize: {x: 1.7, y: 1.7}
+  shot: 17
+  flatten: 0
+  wets: 0
+  chill: 0
+  lungeDistance: 0
+  lungeMs: 70
+  magnetRange: 0
+  shake: 0.08
+  rumbleLow: 0.08
+  rumbleHigh: 0.2
+  rumbleTime: 0.06
+  swingSfx: cap_pop
+  hitSfx: cap_hit
+  bodySfx: body_thud
+  missSfx: miss

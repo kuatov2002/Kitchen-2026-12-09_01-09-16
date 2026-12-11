@@ -21,12 +21,12 @@ MonoBehaviour:
   frameMs: aa000000aa000000aa000000aa000000
   loop: 1
   hitFrame: -1
-  pivotNorm: {x: 0.5, y: 0.0183}
+  pivotNorm: {x: 0.5, y: 0.082}
   worldScale: 2
   tops:
-  - {x: 0.044999998, y: 7.169904}
-  - {x: 0.035, y: 7.279904}
-  - {x: 0.095, y: 7.159904}
-  - {x: 0.095, y: 7.049904}
+  - {x: 0.044999998, y: 7.17016}
+  - {x: 0.035, y: 7.28016}
+  - {x: 0.095, y: 7.1601596}
+  - {x: 0.095, y: 7.05016}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/bosses/crab-foreman/crab-foreman_idle__placeholder.json

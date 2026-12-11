@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 053de9e673cd09245a365561c0b11745, type: 3}
+  m_Name: snow-mole
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.EnemyData
+  id: snow-mole
+  hp: 46
+  weight: 0
+  moveSpeed: 3.4
+  noticeRange: 9
+  attackRange: 8
+  bodySize: {x: 1.1, y: 1}
+  attack: {fileID: 11400000, guid: 045d717c01b82154c98fcd1460a9aebc, type: 2}
+  attack2: {fileID: 11400000, guid: b1e3a475430956a41ba475aa116914ad, type: 2}
+  likes: y
+  flies: 0
+  pack: 1
+  minDepth: 0.35
+  frequency: 0.8
+  needs: 
+  provision: 1
+  scale: 1

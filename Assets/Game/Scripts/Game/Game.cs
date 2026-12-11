@@ -271,7 +271,7 @@ namespace Kitchen
                 s.offer = offer; s.roll = Roll; s.free = Run.fires == 0;
                 s.spice = () => { if (Run.spice <= 0) return false; foreach (var o in s.offer) seen.Add(o.id); Run.offer = fire.id + ":" + string.Join(",", seen); Run.spice--; Run.rerolls++; Telemetry.Log("reroll"); return true; };
                 s.take = d => { if (d != null) Cook(d); else Sizzle(null); Finish(fire); };
-                s.rest = () => { Rest(); Finish(fire); }; s.full = tim.hp > tim.MaxHp - 1f;
+                s.rest = () => { Rest(); Finish(fire); }; s.full = tim.hp > tim.MaxHp - 1f && tim.snacks >= Run.snackMax;
                 s.left = () => { LevelCamera.I.closeUp = null; Level.SaveRun(); };
             });
         }
@@ -306,6 +306,7 @@ namespace Kitchen
         void Rest()
         {
             tim.hp = Mathf.Min(tim.MaxHp, tim.hp + tim.MaxHp * 0.25f);
+            if (tim.snacks < Run.snackMax) { tim.snacks++; Floaters.Show(Content.Spr("basket"), tim.Center + new Vector2(0f, 1.1f)); }
             Sfx.I?.Play("snack_done", 0.9f, 0.9f);
             for (int i = -1; i <= 1; i++) Fx.I?.Spawn("vfx_steam", tim.Center + new Vector2(i * 0.4f, 0.5f), 0, 0.9f, 1, 42);
             Telemetry.Log("rest");

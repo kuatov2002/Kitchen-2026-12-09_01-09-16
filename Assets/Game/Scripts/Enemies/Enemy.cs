@@ -441,6 +441,9 @@ namespace Kitchen
             }
         }
 
+        /// <summary>The moment of the pop, for those who leave something behind.</summary>
+        protected virtual void Popped() { }
+
         /// <summary>The cartoon "pop": a cloud, a "pop" sound and a provision portion jumping out toward Tim.</summary>
         void Pop()
         {
@@ -457,7 +460,7 @@ namespace Kitchen
             Sfx.I?.Play("pop", 1f, x: body.pos.x);
             if (_garnish) _garnish.enabled = false;
             for (int i = 0; i < Portions; i++) if (!Stars.On("small_portions") || Random.value > 0.3f) Provision.Spawn(c + new Vector2(0, 0.2f));
-            DishEffects.Killed(this);
+            DishEffects.Killed(this); Popped();
             status.Reset();
             Combat.Enemies.Remove(this);
             Stage.I?.OnEnemyKilled(this);

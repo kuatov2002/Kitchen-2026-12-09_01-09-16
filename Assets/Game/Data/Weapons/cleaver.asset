@@ -25,4 +25,18 @@ MonoBehaviour:
   plop: {fileID: 11400000, guid: 4ac2adc68b3471145932f89dd7e69117, type: 2}
   special: throw
   throwing: {fileID: 11400000, guid: 0b40667e1b12d3a4f84d07eb01e18966, type: 2}
-  aspects: []
+  aspects:
+  - id: butcher
+    tempo: 0.85
+    damage: 1.2
+    knock: 1
+    stun: 1
+    reach: 1
+    rule: crit
+  - id: fillet
+    tempo: 1
+    damage: 0.9
+    knock: 1
+    stun: 1
+    reach: 1
+    rule: long

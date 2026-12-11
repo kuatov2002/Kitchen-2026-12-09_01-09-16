@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 053de9e673cd09245a365561c0b11745, type: 3}
+  m_Name: frost-slime
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.EnemyData
+  id: frost-slime
+  hp: 54
+  weight: 0
+  moveSpeed: 2.4
+  noticeRange: 8
+  attackRange: 3.2
+  bodySize: {x: 1.3, y: 0.85}
+  attack: {fileID: 11400000, guid: d278efa9a03bf7d48bb703f375bdb48c, type: 2}
+  attack2: {fileID: 11400000, guid: 056be7d85d15a184bbbceb85193b4a11, type: 2}
+  likes: u
+  flies: 0
+  pack: 1
+  minDepth: 0
+  frequency: 1
+  needs: 
+  provision: 1
+  scale: 1

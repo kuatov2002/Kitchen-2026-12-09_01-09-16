@@ -18,7 +18,7 @@ MonoBehaviour:
   - {fileID: 622808740, guid: 16d6d6d2755a517438720ba1d843037d, type: 3}
   - {fileID: 360854317, guid: 16d6d6d2755a517438720ba1d843037d, type: 3}
   - {fileID: -999115732, guid: 16d6d6d2755a517438720ba1d843037d, type: 3}
-  frameMs: 21000000430000004300000053000000
+  frameMs: 21000000430000005300000075000000
   loop: 0
   hitFrame: 1
   pivotNorm: {x: 0.5, y: 0.0234}

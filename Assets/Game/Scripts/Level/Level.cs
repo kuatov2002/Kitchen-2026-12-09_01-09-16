@@ -199,6 +199,7 @@ namespace Kitchen
             bool arena = n.type == RoomType.Arena;
             int want = arena ? marks.Count : Mathf.Clamp(Mathf.RoundToInt(marks.Count * Mathf.Lerp(0.6f, 1f, progress)), Mathf.Min(1, marks.Count), 5);
             if (n.type == RoomType.Combat && n.depth <= 2) want = Mathf.Min(want, 2);
+            if (!arena && Game.Meta != null && Game.Meta.runs < 3) want = Mathf.Min(want, 3);      // a newcomer meets them by threes at most
             // nobody lies in wait right behind the door Tim comes through
             if (n.parent != null && !arena) { var door = Entry(n); for (int i = marks.Count - 1; i >= 0 && marks.Count > 1; i--) if ((marks[i].at - door).sqrMagnitude < 4.5f * 4.5f) marks.RemoveAt(i); }
             while (marks.Count > want) marks.RemoveAt(rng.Next(marks.Count));
@@ -257,7 +258,7 @@ namespace Kitchen
 
         /// <summary>Ice underfoot: a floor of ice stone, an ice shelf, or the crust a frost slime left.</summary>
         public Rect IcedOver;      // an arena that has turned to ice
-        public bool Slippery(Vector2 feet)
+        public override bool Slippery(Vector2 feet)
         {
             if (IcedOver.Contains(feet)) return true;
             if (Cell(Mathf.FloorToInt(feet.x), Mathf.FloorToInt(feet.y - 0.3f)) is '*' or '_') return true;
@@ -267,8 +268,9 @@ namespace Kitchen
 
         EnemyData Pick(char mark, float progress, System.Random rng)
         {
-            var can = Biome.beasts.Where(b => b && b.minDepth <= progress + 0.001f).ToList();
-            var own = Biome.beasts.Where(b => b && b.likes.Contains(mark)).ToList();
+            bool Knows(EnemyData b) => b && (b.needs == "" || Game.Meta != null && Game.Meta.flags.Any(f => f.StartsWith(b.needs)));
+            var can = Biome.beasts.Where(b => Knows(b) && b.minDepth <= progress + 0.001f).ToList();
+            var own = Biome.beasts.Where(b => Knows(b) && b.likes.Contains(mark)).ToList();
             if (mark is not ('e' or 'E') && own.Count > 0) return own[rng.Next(own.Count)];
             can = can.Where(b => !b.flies).ToList();
             if (can.Count == 0) can = Biome.beasts;
@@ -315,7 +317,7 @@ namespace Kitchen
             var n = Layout.rooms[Mathf.Clamp(Run.room, 0, Layout.rooms.Count - 1)];
             // back where he stood, unless a locked fight is going on there
             var stood = new Vector2(Run.x, Run.y);
-            bool back = stood != Vector2.zero && rooms[n.id].inner.Contains(stood) && (n.type is not (RoomType.Arena or RoomType.Boss) || Run.done.Contains(ClearedId + n.id));
+            bool back = stood != Vector2.zero && rooms[n.id].inner.Contains(stood + new Vector2(0f, 0.2f)) && (n.type is not (RoomType.Arena or RoomType.Boss) || Run.done.Contains(ClearedId + n.id));
             Tim.Init(back ? stood : Entry(n));
             if (back) Tim.SetInvulnUntil(GameTime.Now + 1f);
             Tim.hp = Run.hp; Tim.snacks = Run.snacks;

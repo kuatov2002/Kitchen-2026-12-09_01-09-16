@@ -21,6 +21,7 @@ namespace Kitchen
         public int pack = 1;             // how many come at one mark
         [Tooltip("How far into its biome it first appears, 0..1")] public float minDepth;
         public float frequency = 1f;
+        [Tooltip("Comes only to a save with a flag that begins like this (\"boss:\" - after the first boss beaten)")] public string needs = "";
         public int provision = 1;
         public float scale = 1f;
     }

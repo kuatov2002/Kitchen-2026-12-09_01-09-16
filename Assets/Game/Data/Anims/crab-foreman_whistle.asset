@@ -20,11 +20,11 @@ MonoBehaviour:
   frameMs: 5a0000005a0000005a000000
   loop: 1
   hitFrame: -1
-  pivotNorm: {x: 0.5, y: 0.0183}
+  pivotNorm: {x: 0.5, y: 0.082}
   worldScale: 2
   tops:
-  - {x: 0.035, y: 7.819904}
-  - {x: 0.03, y: 8.049904}
-  - {x: 0.024999999, y: 7.749904}
+  - {x: 0.035, y: 7.82016}
+  - {x: 0.03, y: 8.050159}
+  - {x: 0.024999999, y: 7.7501597}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/bosses/crab-foreman/crab-foreman_whistle__placeholder.json

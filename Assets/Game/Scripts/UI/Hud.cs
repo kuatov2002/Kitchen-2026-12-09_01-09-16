@@ -32,7 +32,9 @@ namespace Kitchen
         int _lastSnacks = -1;
         Vector2 _ladleBase;
         Vector3 _ladleScale;
-        float _hungryT, _chip = 1f, _chipT;
+        float _hungryT, _chip = 1f, _chipT, _noSnackT;
+        /// <summary>The food button with nothing left: the empty baskets shake and blush.</summary>
+        public void NoSnack() { _noSnackT = 0.7f; for (int i = 0; i < Mathf.Min(baskets.Length, 2); i++) _pop[i] = 0.25f; }
         readonly float[] _pop = new float[8];
 
         CanvasGroup _group;
@@ -102,6 +104,7 @@ namespace Kitchen
                 }
                 _lastSnacks = tim.snacks;
             }
+            if (_noSnackT > 0f) { _noSnackT -= GameTime.RealDelta; for (int i = 0; i < baskets.Length; i++) baskets[i].color = _noSnackT > 0f ? Color.Lerp(Color.white, new Color(1f, 0.55f, 0.4f), Mathf.Abs(Mathf.Sin(_noSnackT * 12f))) : Color.white; }
             // hungry: the next basket hops now and then while the soup is low, so the food is remembered without a word
             if (tim.snacks > 0 && tim.snacks <= baskets.Length && tim.state != Player.State.Dead && tim.hp < tim.MaxHp * 0.45f && (_hungryT -= GameTime.RealDelta) <= 0f)
             { _hungryT = 1.1f; _pop[tim.snacks - 1] = 0.25f; }

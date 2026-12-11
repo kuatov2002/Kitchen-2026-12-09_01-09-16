@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 053de9e673cd09245a365561c0b11745, type: 3}
+  m_Name: icicle-mammoth
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.EnemyData
+  id: icicle-mammoth
+  hp: 1500
+  weight: 1
+  moveSpeed: 2.2
+  noticeRange: 15
+  attackRange: 6
+  bodySize: {x: 3.9, y: 3.6}
+  attack: {fileID: 11400000, guid: 4e3d6f4758e696749b93d24e121e9a82, type: 2}
+  attack2: {fileID: 0}
+  likes: z
+  flies: 0
+  pack: 1
+  minDepth: 0
+  frequency: 1
+  needs: 
+  provision: 16
+  scale: 1

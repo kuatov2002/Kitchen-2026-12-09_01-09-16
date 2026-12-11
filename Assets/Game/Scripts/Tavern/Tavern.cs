@@ -288,7 +288,7 @@ namespace Kitchen
 
     public class Hatch : Thing
     {
-        public Hatch(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { teach = "hatch"; reach = 1.2f; Look("hatch", 4); }
+        public Hatch(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { teach = "hatch"; reach = 1.2f; Look("hatch", 4); LevelDecor.Put(l.transform, "lantern_way", at + new Vector2(0f, 3.2f), 3); }
         public override bool Usable => true;
         public override void Use(Player p)
         {

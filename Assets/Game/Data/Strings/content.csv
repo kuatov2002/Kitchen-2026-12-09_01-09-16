@@ -85,3 +85,160 @@ up.whetstone.name;Хорошая заточка
 up.whetstone.desc;Любые удары сильнее на 5%
 up.scale_pot.name;Котёл на чешуе
 up.scale_pot.desc;У первого костра в забеге все блюда хотя бы свежие
+# Ранний доступ: морская и ледяная кухни, добавки к старым, фьюжны и фирменные
+dish.fish_slap.name;Рыбой по морде
+dish.fish_slap.desc;Удары мочат врага на {0} с: мокрый отлетает дальше
+dish.broth_wave.name;Волна бульона
+dish.broth_wave.desc;Особый приём пускает волну: {0} урона, враги мокрые и отъезжают
+dish.slippery_roll.name;Ролл «Скользкий»
+dish.slippery_roll.desc;Перекат оставляет масло на {0} с: враги на нём падают
+dish.sushi.name;Суши на ходу
+dish.sushi.desc;Перекус лечит на {0} больше и окатывает всех вокруг
+dish.octopus.name;Осьминог на гриле
+dish.octopus.desc;Утварь подтягивает к себе врагов и мочит их
+dish.oysters.name;Устрицы
+dish.oysters.desc;Мокрый враг, лопаясь, плещет на соседей: {0} урона
+dish.seaweed.name;Салат из водорослей
+dish.seaweed.desc;Удар по мокрому врагу опутывает его: {0} с он еле ходит
+dish.fish_oil.name;Рыбий жир
+dish.fish_oil.desc;Пока рядом есть мокрый враг, перекат готов на {0}% раньше
+dish.frost_strike.name;Стейк глубокой заморозки
+dish.frost_strike.desc;Удары морозят: четыре-пять — и враг ледышка. Ледышку раскалывает тяжёлый удар
+dish.compote.name;Компот со льдом
+dish.compote.desc;Особый приём выплёскивает холод вперёд: враги промерзают почти наполовину
+dish.popsicle.name;Фруктовый лёд
+dish.popsicle.desc;Перекат сквозь врага морозит его почти наполовину
+dish.frozen_veg.name;Овощи из морозилки
+dish.frozen_veg.desc;Утварь морозит всех, кто рядом, наполовину
+dish.ice_cream.name;Мороженое
+dish.ice_cream.desc;Перекус лечит на {0} больше и превращает всех вплотную в ледышки
+dish.crushed_ice.name;Колотый лёд
+dish.crushed_ice.desc;Ледышки тают на {0}% дольше
+dish.aspic.name;Холодец
+dish.aspic.desc;Последний удар серии по озябшему врагу замораживает его целиком
+dish.iceberg.name;Салат «Айсберг»
+dish.iceberg.desc;Расколотая ледышка бьёт осколками всех рядом: {0} урона
+dish.tikka.name;Тикка масала
+dish.tikka.desc;За каждого горящего врага удары сильнее на {0}%, считаются до пяти
+dish.wasabi.name;Васаби
+dish.wasabi.desc;После переката первый удар сильнее на {0}% и поджигает
+dish.blue_cheese.name;Сыр с плесенью
+dish.blue_cheese.desc;Лопнувшее брожение иногда оставляет лишнюю порцию провизии
+dish.stinky_tofu.name;Вонючий тофу
+dish.stinky_tofu.desc;Последний удар серии оставляет облако брожения: враги в нём лопаются на {0} урона
+dish.honey_cake.name;Медовик
+dish.honey_cake.desc;Особый приём разливает вокруг Тима карамель на {0} с
+dish.syrup.name;Сироп
+dish.syrup.desc;В бою каждые {1} с Тим покрывается сахарной коркой на {0} урона
+dish.fire_ukha.name;Огненная уха
+dish.fire_ukha.desc;Огонь и вода на одном враге взрываются паром: {0} урона всем рядом
+dish.pepper_ice_cream.name;Мороженое с перцем
+dish.pepper_ice_cream.desc;Горящая ледышка раскалывается с двойным уроном
+dish.stroganina.name;Строганина
+dish.stroganina.desc;Мокрый враг от любого холода сразу становится ледышкой
+dish.sundae.name;Пломбир с вареньем
+dish.sundae.desc;Каждая новая ледышка лечит Тима на {0}
+dish.dragon_chili.name;Драконий чили
+dish.dragon_chili.desc;Каждый третий лопнувший враг — огненный выдох вокруг Тима: {0} урона
+dish.king_barrel.name;Королевская бочка
+dish.king_barrel.desc;Каждое пятое лопнувшее брожение раздувает всю дичь вокруг
+utensil.mixer.name;Миксер
+utensil.mixer.desc;Вихрь стягивает врагов в одну точку
+utensil.freezer_box.name;Морозильный ящик
+utensil.freezer_box.desc;Три секунды дует холодом: кто задержится, станет ледышкой
+utensil.skewers.name;Шампуры
+utensil.skewers.desc;Частокол: колет всех, кто бежит сквозь него
+utensil.mustard_jar.name;Банка горчицы
+utensil.mustard_jar.desc;Разбивается и поджигает всё вокруг
+utensil.kitchen_timer.name;Кухонный таймер
+utensil.kitchen_timer.desc;Четыре секунды тикает: враги рядом еле шевелятся
+utensil.grater.name;Тёрка
+utensil.grater.desc;Три секунды закрывает Тима спереди и ранит тех, кто в неё ударит
+weapon.siphon.name;Газировка
+weapon.siphon.desc;Сифон стреляет пробками издалека. Особый приём: встряхнуть, и струя разбросает всех, Тима тоже
+weapon.rolling_pin.name;Скалка
+weapon.rolling_pin.desc;Три медленных тяжёлых удара, третий раскатывает врага в блин. Особый приём: пустить её катком
+aspect.pan.iron.name;Чугунная сковорода
+aspect.pan.iron.desc;Медленнее, зато бьёт сильнее и оглушает в полтора раза дольше
+aspect.pan.nonstick.name;Антипригарная сковорода
+aspect.pan.nonstick.desc;Быстрее, а после третьего удара Тим проскальзывает вперёд
+aspect.cleaver.butcher.name;Мясницкий тесак
+aspect.cleaver.butcher.desc;Тяжелее и медленнее. По оглушённым — в полтора раза больнее
+aspect.cleaver.fillet.name;Филейный тесак
+aspect.cleaver.fillet.desc;Серия вдвое длиннее, в спину — на треть больнее
+aspect.siphon.cola.name;Кола
+aspect.siphon.cola.desc;Струя отбрасывает врагов вдвое дальше
+aspect.siphon.tonic.name;Тоник
+aspect.siphon.tonic.desc;Пробки чуть слабее, но пробивают всех насквозь
+aspect.rolling_pin.marble.name;Мраморная скалка
+aspect.rolling_pin.marble.desc;Ещё медленнее, ещё больнее, и враги летят дальше
+aspect.rolling_pin.dumpling.name;Пельменная скалка
+aspect.rolling_pin.dumpling.desc;Лёгкая и быстрая, катится недалеко
+goods.lantern_caviar;Светящаяся икра
+goods.lantern_caviar.dish;Бутерброд с икрой, видно в темноте: гость подарит блюдо своей кухни
+goods.crayfish_necks;Раковые шейки
+goods.crayfish_necks.dish;Раковые шейки в укропе: гость подарит утварь или корзинку перекуса
+goods.ice_shrimp;Ледяная креветка
+goods.ice_shrimp.dish;Коктейль из креветок, стучит зубами: гость подарит блюдо своей кухни
+goods.eternal_salt;Вечная соль
+goods.eternal_salt.dish;Рыба в соли, соль кончаться не собирается: гость подарит утварь или корзинку перекуса
+goods.trophy_crab;Свисток Бригадира
+goods.trophy_mammoth;Бивень Мамонтёнка
+guest.frog;Лягушка-курьер
+guest.troll;Тролль-критик
+guest.ghost;Призрак-библиотекарь
+up.frog_bag.name;Курьерская сумка
+up.frog_bag.desc;В забег Тим берёт с собой случайную утварь
+up.till.name;Касса Бригадира
+up.till.desc;В сундуках на пять медяков больше
+up.tusk.name;Крючок из бивня
+up.tusk.desc;Корзинки висят в холодке: перекус лечит на 10 больше
+biome.cellar;Грибной погреб
+biome.bakery;Заброшенные пекарни
+biome.mine;Затопленная рыбная шахта
+biome.pantry;Ледяная кладовая
+biome.crab;Затопленная рыбная шахта
+biome.mammoth;Ледяная кладовая
+biome.basilisk;Заброшенные пекарни
+beast.truffle-slime;Трюфельный слизень
+beast.truffle-slime.desc;Прыгает сверху и ненадолго растекается. Пахнет дороже, чем стоит.
+beast.spore-toad;Споровая жаба
+beast.spore-toad.desc;Дышит туда, куда смотрит. Со спины безобидна и очень этим обижена.
+beast.moss-mole;Моховой крот
+beast.moss-mole.desc;Роет под ногами. «Плюх» достаёт его прямо в земле.
+beast.honey-slime;Медовый слизень
+beast.honey-slime.desc;Плюётся мёдом. Прилипаешь — и он делает вид, что это гостеприимство.
+beast.puffball-mouse;Дождевиковая мышь
+beast.puffball-mouse.desc;Лопнула — отойди: гриб на спине пыхнет чуть позже.
+beast.ash-mouse;Пепельная мышь
+beast.ash-mouse.desc;Ходят по трое, кусают по очереди. Боятся звонка.
+beast.oven-salamander;Печная саламандра
+beast.oven-salamander.desc;Разбегается и оставляет огонь. Врежется в стену — приляжет.
+beast.fire-hen;Жар-курица
+beast.fire-hen.desc;Пикирует клювом и застревает. Яйца уже жареные.
+beast.dough-toad;Тестяная жаба
+beast.dough-toad.desc;Прыгает высоко, падает плашмя. Поднимается час, если не мешать.
+beast.crayfish;Рак-кирочник
+beast.crayfish.desc;Спереди клешня, сзади ничего. Перекат сквозь него решает спор.
+beast.eel;Фонарный угорь
+beast.eel.desc;Летит ровно на высоте фартука. В воде бьётся током весь пруд.
+beast.angler;Удильщик-шахтёр
+beast.angler.desc;Порция, которая качается и моргает, — не порция.
+beast.bog-toad;Болотная жаба
+beast.bog-toad.desc;Пускает пузыри. Лопаются от всего, даже от грубого слова.
+beast.rabbit;Рогатый кролик
+beast.rabbit.desc;Три скачка, и рога во льду. Делает вид, что так и стоял.
+beast.shrimp;Ледяная креветка
+beast.shrimp.desc;Летает от стен. Её можно вернуть отправителю.
+beast.moth;Шубная моль
+beast.moth.desc;Сыплет инеем и ворует корзинки. Лопнешь — отдаст.
+beast.frost-slime;Морозный слизень
+beast.frost-slime.desc;Где упал, там каток. Где лежал, тоже.
+beast.snow-mole;Снежный крот
+beast.snow-mole.desc;Лепит снежки с большим старанием. Любит, когда их возвращают, но не сразу.
+beast.oven-basilisk;Печной Василиск
+beast.oven-basilisk.desc;Печь со зверем или зверь с печью. Сам пока не решил.
+beast.crab-foreman;Краб-Бригадир
+beast.crab-foreman.desc;Объявляет перерыв только себе.
+beast.icicle-mammoth;Мамонтёнок-Сосулька
+beast.icicle-mammoth.desc;Злится, потому что холодно. Холодно, потому что он злится.

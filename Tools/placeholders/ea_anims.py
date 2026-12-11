@@ -95,8 +95,8 @@ def siphon_attacks():
     shake = [D(x=248, lean=4 + 4 * s, armF=(-30, 60 + 26 * s), pan=('hand', 80 + 16 * s), armB=(-40, 40 + 20 * s), eyes='wide') for s in (1, -1, 1)]
     fly = dict(x=236, lean=-18, legB=(-96, -110), legF=(-30, -62), eyes='wide', mouth='o')
     return {
-        'attack-1': (shot(10, 0), [33, 67, 67, 83], 1),
-        'attack-2': (shot(6, 14), [33, 67, 67, 83], 1),
+        'attack-1': (shot(10, 0), [33, 67, 83, 117], 1),
+        'attack-2': (shot(6, 14), [33, 67, 83, 117], 1),
         'attack-3': ([D(x=248, lean=-2, armF=(-30, 40), pan=('hand', 40), armB=(-60, 20)), D(x=246, lean=12, **aim, **DEEP),
                       D(x=236, lean=-14, eyes='wide', armF=(10, 40), pan=('hand', 30), armB=(-40, 20), **LUNGE), D(x=242, lean=-4, **aim, **LUNGE), end], [83, 84, 83, 83, 100], 2),
         'attack-4': ([D(x=244, lean=20, armF=(-100, -70), pan=('hand', -40), armB=(-140, -120), **LUNGE),      # the toss: the bottle goes up under the chin
@@ -512,6 +512,7 @@ def make_crab():
     S('crouch', [B(6, sy=0.9, sx=1.05), B(6, sy=0.8, sx=1.1)], [200, 600])
     S('leap', [B(2, sy=1.08, sx=0.94), B(3, sy=1.04, sx=0.96)], [120, 120], True)
     S('claw-up', [fr[0], fr[1], fr[2], fr[3]], [83, 83, 83, 551])
+    S('death', [B(6, rot=6, sy=0.92), B(6, rot=-8, sy=0.86, sx=1.05), B(6, sy=0.7, sx=1.15), B(6, sy=0.6, sx=1.2)], [160, 160, 160, 320])
 
 
 # ---------------------------------------------------------------- the Icicle mammoth: 100 px = 1 unit
@@ -607,6 +608,7 @@ def make_mammoth():
     S('out_spent', [O(sit=0.6, eyes='shut', mouth=0.5, trunk=sway(k), sy=1 + 0.02 * k) for k in (0, 1)], [200, 200], True)
     S('out_sniff', [O(sit=0.5, eyes='half', head=(0, -10, -6), trunk=curl), O(sit=0.9, eyes='shut', head=(0, -20, -12), trunk=curl, tears=0)], [200, 600])
     S('out_sulk', [O(sit=1, eyes='shut', mouth=0.7, trunk=up, tears=18 * i, rot=2 * (-1) ** i) for i in range(4)], [90] * 4, True)
+    S('death', [O(sit=0.6, eyes='wide', mouth=0.7, trunk=up), O(sit=1, eyes='shut', mouth=0.5, trunk=curl, rot=-4), O(sit=1, eyes='x', trunk=sway(0), sy=0.86, sx=1.08), O(sit=1, eyes='x', trunk=sway(0), sy=0.8, sx=1.12)], [180, 180, 180, 320])
     S('out_wipe', [O(sit=1, eyes='shut', trunk=[(112, 190, 34), (176, 196, 27), (190, 244, 21), (146 + 10 * k, 246, 15)]) for k in (0, 1)], [160, 160], True)
 
 

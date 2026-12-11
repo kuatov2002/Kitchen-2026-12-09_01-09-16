@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1c16640785658c488612c4f9ac3323d, type: 3}
+  m_Name: rolling_pin
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.WeaponData
+  id: rolling_pin
+  prefix: tim_pin_
+  combo:
+  - {fileID: 11400000, guid: aed1138eaa5cef6488d8411015a2ddfb, type: 2}
+  - {fileID: 11400000, guid: a180274d17e729241b4501ec0b0474ff, type: 2}
+  - {fileID: 11400000, guid: a31d1c1a2352fcd499260be04a7b944b, type: 2}
+  counter: {fileID: 11400000, guid: 2217ff46b3f6b2f469ea2238c5c1c5e9, type: 2}
+  toss: {fileID: 11400000, guid: 6ad8d9e324187e24a9dbeb78a4dc4ed2, type: 2}
+  plop: {fileID: 11400000, guid: 1e14189fbc78e454db39e9171a047081, type: 2}
+  special: roll
+  throwing: {fileID: 11400000, guid: b5bd881e2daa4ca44907bef1c8b2eef6, type: 2}
+  aspects:
+  - id: marble
+    tempo: 0.88
+    damage: 1.2
+    knock: 1.4
+    stun: 1
+    reach: 1
+    rule: 
+  - id: dumpling
+    tempo: 1.25
+    damage: 0.85
+    knock: 1
+    stun: 1
+    reach: 0.7
+    rule: 

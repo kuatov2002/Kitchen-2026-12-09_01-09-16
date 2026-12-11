@@ -19,10 +19,10 @@ MonoBehaviour:
   frameMs: c800000058020000
   loop: 0
   hitFrame: -1
-  pivotNorm: {x: 0.5, y: 0.0183}
+  pivotNorm: {x: 0.5, y: 0.082}
   worldScale: 2
   tops:
-  - {x: 0.49499997, y: 6.209904}
-  - {x: 0.52, y: 5.519904}
+  - {x: 0.49499997, y: 6.21016}
+  - {x: 0.52, y: 5.5201597}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/bosses/crab-foreman/crab-foreman_crouch__placeholder.json

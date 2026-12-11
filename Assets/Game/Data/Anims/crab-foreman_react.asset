@@ -21,12 +21,12 @@ MonoBehaviour:
   frameMs: 96000000960000009600000096000000
   loop: 0
   hitFrame: -1
-  pivotNorm: {x: 0.5, y: 0.0183}
+  pivotNorm: {x: 0.5, y: 0.082}
   worldScale: 2
   tops:
-  - {x: 0.035, y: 8.089904}
-  - {x: -0.415, y: 7.509904}
-  - {x: 0.049999997, y: 6.809904}
-  - {x: 0.044999998, y: 7.169904}
+  - {x: 0.035, y: 8.090159}
+  - {x: -0.415, y: 7.51016}
+  - {x: 0.049999997, y: 6.8101597}
+  - {x: 0.044999998, y: 7.17016}
   approved: 0
   sourcePath: Assets/Game/Art/Placeholders/bosses/crab-foreman/crab-foreman_react__placeholder.json

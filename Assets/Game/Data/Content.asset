@@ -33,6 +33,34 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c2f1294cdaff44b478903900116733e9, type: 2}
   - {fileID: 11400000, guid: 55a4ced7eb35d6d4899aefaefa06272a, type: 2}
   - {fileID: 11400000, guid: faefc65b2ac51844baa04be612bc168a, type: 2}
+  - {fileID: 11400000, guid: 4659c60da7ac51a4f8c64063be4c0c01, type: 2}
+  - {fileID: 11400000, guid: 87b907b7a02bb0c4d9283f44e14164ae, type: 2}
+  - {fileID: 11400000, guid: 8feb1ad1a3f5f8c4a8aac693258f8fd3, type: 2}
+  - {fileID: 11400000, guid: 3fc7295dc05d60449a3a4df63550c790, type: 2}
+  - {fileID: 11400000, guid: 0150feabc36ed7e4b85884a4bb7b34b8, type: 2}
+  - {fileID: 11400000, guid: 01e977cbd0c344448a193bba620031f5, type: 2}
+  - {fileID: 11400000, guid: f4036f0ed652cc6438c0ba2e715a1f07, type: 2}
+  - {fileID: 11400000, guid: bf7ee1a2c2b77a5459fc325e437b4ff8, type: 2}
+  - {fileID: 11400000, guid: e606bf7199a41594ba0ebbd9094f2be1, type: 2}
+  - {fileID: 11400000, guid: a335d9c5c51431840b36ecdb7878a0bf, type: 2}
+  - {fileID: 11400000, guid: 9e18255ceb71a3a4b9d06080680a7408, type: 2}
+  - {fileID: 11400000, guid: 84018fd611d4b8841aff2629864f0b06, type: 2}
+  - {fileID: 11400000, guid: 10c19c8ebb0e4a74f96b12aba888c9b0, type: 2}
+  - {fileID: 11400000, guid: 0e19da20263da7445a220aa9b0d1e7a5, type: 2}
+  - {fileID: 11400000, guid: 433d14555c9a78f4ead0204625baeeb1, type: 2}
+  - {fileID: 11400000, guid: e1564a8f5f6ddb84ea68e56381767243, type: 2}
+  - {fileID: 11400000, guid: aa17052792ae6a048b1950ebbf6c9996, type: 2}
+  - {fileID: 11400000, guid: 5661201bc932c824bb63236f2c2a7595, type: 2}
+  - {fileID: 11400000, guid: 6b3af3c1e5f38b745930440619e7e369, type: 2}
+  - {fileID: 11400000, guid: 69491a71d042c4c439315f59e3188ee8, type: 2}
+  - {fileID: 11400000, guid: 55d28d5d8ed67e643bfb9dc6b9a90cd3, type: 2}
+  - {fileID: 11400000, guid: 42e8a0a64480152449c67f15acc77838, type: 2}
+  - {fileID: 11400000, guid: 0e86b9fd8ddbdb945a369581aa780822, type: 2}
+  - {fileID: 11400000, guid: 352b9e7274a19a84dbaba8582f471292, type: 2}
+  - {fileID: 11400000, guid: 998a89686da062046be44daa09b38ced, type: 2}
+  - {fileID: 11400000, guid: 20d9fbcd92c46fa44a42b756de3d6d07, type: 2}
+  - {fileID: 11400000, guid: bcd3c2a83ea0cbe46a07ab091ada115e, type: 2}
+  - {fileID: 11400000, guid: 508b4b3f7fc708849ba516a69c640889, type: 2}
   utensils:
   - {fileID: 11400000, guid: c687537d3512f854f9758d5b83e98a23, type: 2}
   - {fileID: 11400000, guid: e2be8653d3e1fd941b22dd50f2067375, type: 2}
@@ -40,32 +68,52 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0e9b508fff5a65f40b794127309c2708, type: 2}
   - {fileID: 11400000, guid: b0ca2569877d29f4a9d77d0cbbaf075a, type: 2}
   - {fileID: 11400000, guid: 3ec413d609820be41815ea1e0bb3d477, type: 2}
+  - {fileID: 11400000, guid: 631304d9cb52cbb4abe4e07f448f498c, type: 2}
+  - {fileID: 11400000, guid: 0b6e41afd57051f4e93ebeaf08b41872, type: 2}
+  - {fileID: 11400000, guid: c599346ac11ee294ea65a96244604728, type: 2}
+  - {fileID: 11400000, guid: e7582c7098d4dea4a8423dc85fc1eee9, type: 2}
+  - {fileID: 11400000, guid: 87eb4f3aa09f64c498baf00df50107e4, type: 2}
+  - {fileID: 11400000, guid: d646dc22d60a67c459d9dc465244253d, type: 2}
   weapons:
   - {fileID: 11400000, guid: 279d4ff4f51dd644f9a7530d6add3d6e, type: 2}
   - {fileID: 11400000, guid: 732a09afdcd3d694dbd12d91df429fb4, type: 2}
+  - {fileID: 11400000, guid: e903f21490e5aaa458f8ca11fc7a2a47, type: 2}
+  - {fileID: 11400000, guid: 03c8af59fdf87884eaa826d25f2156b3, type: 2}
   enemies:
   - {fileID: 11400000, guid: 98bb2dcac26517848a5d38011879af7c, type: 2}
   - {fileID: 11400000, guid: 05cba515581ec1b4287a260ed97f6eb5, type: 2}
   - {fileID: 11400000, guid: d8c4b186b6c56c94580542f8fefacd59, type: 2}
   - {fileID: 11400000, guid: 1ec7d33bb47300e45a4580f56b119b98, type: 2}
+  - {fileID: 11400000, guid: 1c8bd7cc69e8cca43b30ab2179664aab, type: 2}
   - {fileID: 11400000, guid: 03731b1b3d80b3b4e8d98bd3ba7fa142, type: 2}
   - {fileID: 11400000, guid: 4bdc7517727355e4e9fac32d98222c9d, type: 2}
   - {fileID: 11400000, guid: ae85f0e1fb39ba64f9a7e04f72ba8b9d, type: 2}
   - {fileID: 11400000, guid: f68ecf9bd39ea804f8f3551085fd9425, type: 2}
   - {fileID: 11400000, guid: eff08ebc89839b6438d04f180fec98d3, type: 2}
+  - {fileID: 11400000, guid: 6c137e03649ddfa40b2670634d312342, type: 2}
+  - {fileID: 11400000, guid: bd1c64998ee3e8948b6450063273608c, type: 2}
+  - {fileID: 11400000, guid: 26f350facc562c545a318931d4703a2b, type: 2}
+  - {fileID: 11400000, guid: e2a5a4b6c27c4b34d82b59ff8a33704f, type: 2}
+  - {fileID: 11400000, guid: dc2a2b36b936ced4f88a209b695f9d49, type: 2}
+  - {fileID: 11400000, guid: 772c379f26dec54468780dce4e349138, type: 2}
+  - {fileID: 11400000, guid: 7138f7912309c6f43a67621bfb364838, type: 2}
+  - {fileID: 11400000, guid: 90f09b4b28c11b94aa81906dbb37c5c5, type: 2}
+  - {fileID: 11400000, guid: 436ca0ea9ea89ad4cbb9118f133f751c, type: 2}
+  - {fileID: 11400000, guid: 7ccabae7070c5ba4dbd18a0fd850c19d, type: 2}
+  - {fileID: 11400000, guid: caab12a3de13337419c3539d21aa54e9, type: 2}
   biomes:
   - id: cellar
     tier: 1
     rooms: {fileID: 4900000, guid: fdc58fabc8016ba4281ebcaac8515f91, type: 3}
     graphs:
     - start combat event campfire:*secret combat:timed climb combat/utensil combat:treasure
-      climb combat:arena campfire/lift combat exit
+      climb combat:arena campfire/lift combat exit/fork
     - start combat:timed climb event combat campfire:*secret combat/utensil combat:arena
-      shop climb combat:treasure campfire/lift combat exit
+      shop climb combat:treasure campfire/lift combat exit/fork
     - start climb combat campfire:*secret event combat:treasure combat/utensil climb
-      combat:?cursed campfire/lift combat:arena combat exit
+      combat:?cursed campfire/lift combat:arena combat exit/fork
     - start combat event combat:timed campfire:*secret climb combat:cursed combat/utensil
-      shop combat campfire/lift combat:treasure exit
+      shop combat campfire/lift combat:treasure exit/fork
     firstGraph: start intro/toad combat campfire:*secret intro/climb combat/utensil
       combat:treasure climb campfire/lift combat:arena shop combat exit
     beasts:
@@ -73,10 +121,12 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 05cba515581ec1b4287a260ed97f6eb5, type: 2}
     - {fileID: 11400000, guid: d8c4b186b6c56c94580542f8fefacd59, type: 2}
     - {fileID: 11400000, guid: 1ec7d33bb47300e45a4580f56b119b98, type: 2}
+    - {fileID: 11400000, guid: 1c8bd7cc69e8cca43b30ab2179664aab, type: 2}
     goods:
     - truffle
     - mushroom_honey
     next:
+    - mine
     - bakery
     boss: 
     skin: 
@@ -90,13 +140,13 @@ MonoBehaviour:
     rooms: {fileID: 4900000, guid: 27982c56411f0524f9d388158a320469, type: 3}
     graphs:
     - start intro/mice combat:*secret campfire event combat:timed climb combat/utensil
-      combat:treasure climb combat:arena campfire/lift combat exit
+      combat:key climb combat:arena campfire/lift combat exit
     - start intro/belt combat campfire:*secret event combat climb combat:cursed shop
-      combat:treasure climb combat campfire/lift combat:arena exit
-    - start intro/mice climb combat campfire:*secret combat:timed event combat/utensil
+      combat:treasure climb combat:key campfire/lift combat:arena exit
+    - start intro/mice climb combat:key campfire:*secret combat:timed event combat/utensil
       climb combat:arena combat:?cursed campfire/lift combat:treasure exit
     - start intro/belt combat:treasure campfire:*secret climb event combat combat:arena
-      combat/utensil climb shop campfire/lift combat exit
+      combat/utensil climb combat:key campfire/lift shop combat exit
     firstGraph: 
     beasts:
     - {fileID: 11400000, guid: 03731b1b3d80b3b4e8d98bd3ba7fa142, type: 2}
@@ -126,7 +176,8 @@ MonoBehaviour:
     goods:
     - fire_egg
     - salamander_pepper
-    next: []
+    next:
+    - pantry
     boss: basilisk
     skin: bakery
     breakable: flour_sack
@@ -135,6 +186,108 @@ MonoBehaviour:
     - bakery
     timedDoor: 150
     dark: {r: 0.16, g: 0.085, b: 0.06, a: 1}
+  - id: mine
+    tier: 2
+    rooms: {fileID: 4900000, guid: 7e1322a168955d146a8f4410c58163d8, type: 3}
+    graphs:
+    - start intro/cray combat:*secret campfire event combat:timed climb combat/utensil
+      combat:treasure climb combat:arena campfire/lift combat exit
+    - start intro/chute combat campfire:*secret event combat climb combat:cursed
+      shop combat:treasure climb combat campfire/lift combat:arena exit
+    - start intro/cray climb combat campfire:*secret combat:timed event combat/utensil
+      climb combat:arena combat:?cursed campfire/lift combat:treasure exit
+    - start intro/chute combat:treasure campfire:*secret climb event combat combat:arena
+      combat/utensil climb shop campfire/lift combat exit
+    firstGraph: 
+    beasts:
+    - {fileID: 11400000, guid: 6c137e03649ddfa40b2670634d312342, type: 2}
+    - {fileID: 11400000, guid: bd1c64998ee3e8948b6450063273608c, type: 2}
+    - {fileID: 11400000, guid: 26f350facc562c545a318931d4703a2b, type: 2}
+    - {fileID: 11400000, guid: e2a5a4b6c27c4b34d82b59ff8a33704f, type: 2}
+    goods:
+    - lantern_caviar
+    - crayfish_necks
+    next:
+    - crab
+    boss: 
+    skin: 
+    breakable: ore_barrel
+    cold: 0
+    backdrop: []
+    timedDoor: 165
+    dark: {r: 0.07, g: 0.12, b: 0.15, a: 1}
+  - id: crab
+    tier: 2
+    rooms: {fileID: 4900000, guid: 90e316a3cd87af1409d6be65c807b941, type: 3}
+    graphs:
+    - boss
+    firstGraph: 
+    beasts:
+    - {fileID: 11400000, guid: dc2a2b36b936ced4f88a209b695f9d49, type: 2}
+    goods:
+    - lantern_caviar
+    - crayfish_necks
+    next:
+    - pantry
+    boss: crab
+    skin: mine
+    breakable: ore_barrel
+    cold: 0
+    backdrop:
+    - mine
+    timedDoor: 150
+    dark: {r: 0.07, g: 0.12, b: 0.15, a: 1}
+  - id: pantry
+    tier: 3
+    rooms: {fileID: 4900000, guid: 17e63a2440da05c49ade8328de90d97f, type: 3}
+    graphs:
+    - start intro/rabbit combat:*secret campfire event combat:timed climb combat/utensil
+      combat:treasure climb combat:arena campfire/lift combat exit
+    - start intro/freezer combat campfire:*secret event combat climb combat:cursed
+      shop combat:treasure climb combat campfire/lift combat:arena exit
+    - start intro/rabbit climb combat campfire:*secret combat:timed event combat/utensil
+      climb combat:arena combat:?cursed campfire/lift combat:treasure exit
+    - start intro/freezer combat:treasure campfire:*secret climb event combat combat:arena
+      combat/utensil climb shop campfire/lift combat exit
+    firstGraph: 
+    beasts:
+    - {fileID: 11400000, guid: 772c379f26dec54468780dce4e349138, type: 2}
+    - {fileID: 11400000, guid: 7138f7912309c6f43a67621bfb364838, type: 2}
+    - {fileID: 11400000, guid: 90f09b4b28c11b94aa81906dbb37c5c5, type: 2}
+    - {fileID: 11400000, guid: 436ca0ea9ea89ad4cbb9118f133f751c, type: 2}
+    - {fileID: 11400000, guid: 7ccabae7070c5ba4dbd18a0fd850c19d, type: 2}
+    goods:
+    - ice_shrimp
+    - eternal_salt
+    next:
+    - mammoth
+    boss: 
+    skin: 
+    breakable: snowdrift
+    cold: 1
+    backdrop: []
+    timedDoor: 170
+    dark: {r: 0.11, g: 0.11, b: 0.19, a: 1}
+  - id: mammoth
+    tier: 3
+    rooms: {fileID: 4900000, guid: 5779380c2137b0848a89e181a2951287, type: 3}
+    graphs:
+    - boss
+    firstGraph: 
+    beasts:
+    - {fileID: 11400000, guid: caab12a3de13337419c3539d21aa54e9, type: 2}
+    goods:
+    - ice_shrimp
+    - eternal_salt
+    next: []
+    boss: mammoth
+    skin: pantry
+    breakable: snowdrift
+    cold: 1
+    backdrop:
+    - pantry
+    timedDoor: 150
+    dark: {r: 0.11, g: 0.11, b: 0.19, a: 1}
   - id: kitchen
     tier: 1
     rooms: {fileID: 4900000, guid: 70964b1b623bada46b35c4168c3a36cb, type: 3}
@@ -331,10 +484,310 @@ MonoBehaviour:
     kind: 
     gives: 
     icon: trophy_basilisk
+  - id: w_siphon
+    provision: 45
+    goods:
+    - id: lantern_caviar
+      n: 1
+    max: 1
+    guest: skeleton
+    needs: 
+    kind: weapon
+    gives: siphon
+    icon: 
+  - id: w_rolling_pin
+    provision: 60
+    goods:
+    - id: fire_egg
+      n: 1
+    max: 1
+    guest: skeleton
+    needs: 
+    kind: weapon
+    gives: rolling_pin
+    icon: 
+  - id: a_pan_iron
+    provision: 30
+    goods:
+    - id: crayfish_necks
+      n: 1
+    max: 1
+    guest: skeleton
+    needs: 
+    kind: aspect
+    gives: pan/iron
+    icon: 
+  - id: a_pan_nonstick
+    provision: 30
+    goods:
+    - id: fire_egg
+      n: 1
+    max: 1
+    guest: skeleton
+    needs: 
+    kind: aspect
+    gives: pan/nonstick
+    icon: 
+  - id: a_cleaver_butcher
+    provision: 35
+    goods:
+    - id: salamander_pepper
+      n: 1
+    max: 1
+    guest: skeleton
+    needs: 
+    kind: aspect
+    gives: cleaver/butcher
+    icon: 
+  - id: a_cleaver_fillet
+    provision: 35
+    goods:
+    - id: crayfish_necks
+      n: 1
+    max: 1
+    guest: skeleton
+    needs: 
+    kind: aspect
+    gives: cleaver/fillet
+    icon: 
+  - id: a_siphon_cola
+    provision: 40
+    goods:
+    - id: ice_shrimp
+      n: 1
+    max: 1
+    guest: skeleton
+    needs: 
+    kind: aspect
+    gives: siphon/cola
+    icon: 
+  - id: a_siphon_tonic
+    provision: 40
+    goods:
+    - id: eternal_salt
+      n: 1
+    max: 1
+    guest: skeleton
+    needs: 
+    kind: aspect
+    gives: siphon/tonic
+    icon: 
+  - id: a_rolling_pin_marble
+    provision: 45
+    goods:
+    - id: eternal_salt
+      n: 1
+    max: 1
+    guest: skeleton
+    needs: 
+    kind: aspect
+    gives: rolling_pin/marble
+    icon: 
+  - id: a_rolling_pin_dumpling
+    provision: 45
+    goods:
+    - id: ice_shrimp
+      n: 1
+    max: 1
+    guest: skeleton
+    needs: 
+    kind: aspect
+    gives: rolling_pin/dumpling
+    icon: 
+  - id: r_seaweed
+    provision: 25
+    goods:
+    - id: crayfish_necks
+      n: 1
+    max: 1
+    guest: frog
+    needs: 
+    kind: recipe
+    gives: seaweed
+    icon: 
+  - id: r_fish_oil
+    provision: 25
+    goods:
+    - id: lantern_caviar
+      n: 1
+    max: 1
+    guest: frog
+    needs: 
+    kind: recipe
+    gives: fish_oil
+    icon: 
+  - id: r_crushed_ice
+    provision: 30
+    goods:
+    - id: ice_shrimp
+      n: 1
+    max: 1
+    guest: troll
+    needs: 
+    kind: recipe
+    gives: crushed_ice
+    icon: 
+  - id: r_aspic
+    provision: 30
+    goods:
+    - id: eternal_salt
+      n: 1
+    max: 1
+    guest: troll
+    needs: 
+    kind: recipe
+    gives: aspic
+    icon: 
+  - id: r_tikka
+    provision: 30
+    goods:
+    - id: salamander_pepper
+      n: 1
+    max: 1
+    guest: goblin
+    needs: 
+    kind: recipe
+    gives: tikka
+    icon: 
+  - id: r_wasabi
+    provision: 30
+    goods:
+    - id: crayfish_necks
+      n: 1
+    max: 1
+    guest: goblin
+    needs: 
+    kind: recipe
+    gives: wasabi
+    icon: 
+  - id: r_stinky_tofu
+    provision: 30
+    goods:
+    - id: mushroom_honey
+      n: 2
+    max: 1
+    guest: mimic
+    needs: 
+    kind: recipe
+    gives: stinky_tofu
+    icon: 
+  - id: r_honey_cake
+    provision: 30
+    goods:
+    - id: mushroom_honey
+      n: 2
+    max: 1
+    guest: skeleton
+    needs: 
+    kind: recipe
+    gives: honey_cake
+    icon: 
+  - id: frog_bag
+    provision: 30
+    goods:
+    - id: crayfish_necks
+      n: 1
+    max: 1
+    guest: frog
+    needs: 
+    kind: 
+    gives: 
+    icon: portrait_frog
+  - id: u_mustard_jar
+    provision: 30
+    goods:
+    - id: salamander_pepper
+      n: 1
+    max: 1
+    guest: frog
+    needs: 
+    kind: utensil
+    gives: mustard_jar
+    icon: 
+  - id: u_skewers
+    provision: 30
+    goods:
+    - id: crayfish_necks
+      n: 1
+    max: 1
+    guest: frog
+    needs: 
+    kind: utensil
+    gives: skewers
+    icon: 
+  - id: u_mixer
+    provision: 35
+    goods:
+    - id: lantern_caviar
+      n: 1
+    max: 1
+    guest: frog
+    needs: 
+    kind: utensil
+    gives: mixer
+    icon: 
+  - id: u_kitchen_timer
+    provision: 35
+    goods:
+    - id: fire_egg
+      n: 1
+    max: 1
+    guest: frog
+    needs: 
+    kind: utensil
+    gives: kitchen_timer
+    icon: 
+  - id: u_freezer_box
+    provision: 40
+    goods:
+    - id: ice_shrimp
+      n: 1
+    max: 1
+    guest: frog
+    needs: 
+    kind: utensil
+    gives: freezer_box
+    icon: 
+  - id: u_grater
+    provision: 40
+    goods:
+    - id: eternal_salt
+      n: 1
+    max: 1
+    guest: frog
+    needs: 
+    kind: utensil
+    gives: grater
+    icon: 
+  - id: till
+    provision: 50
+    goods:
+    - id: trophy_crab
+      n: 1
+    max: 1
+    guest: mimic
+    needs: 
+    kind: 
+    gives: 
+    icon: trophy_crab
+  - id: tusk
+    provision: 60
+    goods:
+    - id: trophy_mammoth
+      n: 1
+    max: 1
+    guest: mimic
+    needs: 
+    kind: 
+    gives: 
+    icon: trophy_mammoth
   guests:
   - mimic
   - skeleton
   - goblin
+  - frog
+  - troll
+  - ghost
   strings:
   - {fileID: 4900000, guid: fc556c0b72060984594509309b130e57, type: 3}
   - {fileID: 4900000, guid: f42c990786681464db1d2342b9d8e8b7, type: 3}

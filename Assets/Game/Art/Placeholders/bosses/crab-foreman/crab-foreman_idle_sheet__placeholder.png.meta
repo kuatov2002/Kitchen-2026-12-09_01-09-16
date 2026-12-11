@@ -140,10 +140,10 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1312
-        height: 1312
+        width: 1512
+        height: 1512
       alignment: 9
-      pivot: {x: 0.5, y: 0.0183}
+      pivot: {x: 0.5, y: 0.082}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -160,12 +160,12 @@ TextureImporter:
       name: crab-foreman_idle_1
       rect:
         serializedVersion: 2
-        x: 1312
+        x: 1512
         y: 0
-        width: 1312
-        height: 1312
+        width: 1512
+        height: 1512
       alignment: 9
-      pivot: {x: 0.5, y: 0.0183}
+      pivot: {x: 0.5, y: 0.082}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -182,12 +182,12 @@ TextureImporter:
       name: crab-foreman_idle_2
       rect:
         serializedVersion: 2
-        x: 2624
+        x: 3024
         y: 0
-        width: 1312
-        height: 1312
+        width: 1512
+        height: 1512
       alignment: 9
-      pivot: {x: 0.5, y: 0.0183}
+      pivot: {x: 0.5, y: 0.082}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -204,12 +204,12 @@ TextureImporter:
       name: crab-foreman_idle_3
       rect:
         serializedVersion: 2
-        x: 3936
+        x: 4536
         y: 0
-        width: 1312
-        height: 1312
+        width: 1512
+        height: 1512
       alignment: 9
-      pivot: {x: 0.5, y: 0.0183}
+      pivot: {x: 0.5, y: 0.082}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []

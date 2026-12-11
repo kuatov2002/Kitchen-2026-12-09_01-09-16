@@ -47,7 +47,7 @@ namespace Kitchen
 
         public bool Interact(Player p)
         {
-            if (GameTime.RealNow - _usedAt < 0.4f) return true;          // one press, one thing: the second half of it is not a roll
+            if (GameTime.RealNow - _usedAt < 0.4f || Mathf.Abs(GameTime.RealNow - Modal.ClosedAt) < 0.35f) return true;          // one press, one thing: the second half of it is not a roll
             if (Tavern.Supper) return false;
             var f = Focus;
             if (f == null || f.gone || !f.Usable)
@@ -92,6 +92,7 @@ namespace Kitchen
 
         public virtual void OnEnemyKilled(Enemy e) { }
         public virtual void OnTimDied() => Game.I?.OnTimDied();
+        public virtual bool Slippery(Vector2 feet) => false;      // here, or the interface's own answer hides the level's
         public virtual float SniffX(Enemy e, int i) => Mathf.Lerp(e.zone.xMin + 1.5f, e.zone.xMax - 1.5f, i / 7f);
         public virtual void MarkLimits(float x0, float x1, out float lo, out float hi) { lo = -1e5f; hi = 1e5f; }
     }

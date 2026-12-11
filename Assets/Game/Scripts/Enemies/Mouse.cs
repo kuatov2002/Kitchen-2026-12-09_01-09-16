@@ -91,6 +91,6 @@ namespace Kitchen
         }
 
         protected override void OnInterrupted() { base.OnInterrupted(); _bites = 0; }
-        protected override void OnDespawn() { base.OnDespawn(); if (dead && data.attack2) Puff.Put(body.pos, data.attack2, elite ? 2 : 1); }
+        protected override void Popped() { if (data.attack2) Puff.Put(body.pos, data.attack2, elite ? 2 : 1); }
     }
 }

@@ -12,7 +12,7 @@ namespace Kitchen
             var run = Game.Run;
             int portions = kind switch { Kitchen.Chest.Kind.Plain => Random.Range(10, 14), Kitchen.Chest.Kind.Secret => Random.Range(12, 17), Kitchen.Chest.Kind.Arena => Random.Range(10, 14), Kitchen.Chest.Kind.Cursed => 20, _ => 0 };
             for (int i = 0; i < portions; i++) Provision.Spawn(at);
-            if (kind != Kitchen.Chest.Kind.Timed) Coins.Drop(at, kind == Kitchen.Chest.Kind.Cursed ? 20 : Random.Range(6, 11));
+            if (kind != Kitchen.Chest.Kind.Timed) Coins.Drop(at, (kind == Kitchen.Chest.Kind.Cursed ? 20 : Random.Range(6, 11)) + (Game.Meta.Upgrade("till") > 0 ? 5 : 0));
             if (kind is Kitchen.Chest.Kind.Secret) Provision.Spawn(at, Provision.Kind.Spice);
             if (kind is Kitchen.Chest.Kind.Arena or Kitchen.Chest.Kind.Cursed) Goods(l, at);
             if (kind == Kitchen.Chest.Kind.Secret && Random.value < 0.5f) Goods(l, at);

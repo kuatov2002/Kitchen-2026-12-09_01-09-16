@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1c16640785658c488612c4f9ac3323d, type: 3}
+  m_Name: siphon
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.WeaponData
+  id: siphon
+  prefix: tim_siphon_
+  combo:
+  - {fileID: 11400000, guid: 23c9437ba57d6a04da251b3ccf8631d9, type: 2}
+  - {fileID: 11400000, guid: 5551a9554c0b171438c3f19fbe9ec3ea, type: 2}
+  - {fileID: 11400000, guid: 9ad3da2dfc72a32438339677b40c1255, type: 2}
+  counter: {fileID: 11400000, guid: 952d5c3b0a875dd42ba4002c764d61bf, type: 2}
+  toss: {fileID: 11400000, guid: d14e3a053246d2b479e2961aad976b26, type: 2}
+  plop: {fileID: 11400000, guid: 63e6deb14df9994448daca89f119b8b2, type: 2}
+  special: jet
+  throwing: {fileID: 11400000, guid: 8503bb25ced5cee4da0b3b3e56e482f5, type: 2}
+  aspects:
+  - id: cola
+    tempo: 1
+    damage: 1
+    knock: 1
+    stun: 1
+    reach: 1
+    rule: cola
+  - id: tonic
+    tempo: 1
+    damage: 0.85
+    knock: 1
+    stun: 1
+    reach: 1
+    rule: tonic

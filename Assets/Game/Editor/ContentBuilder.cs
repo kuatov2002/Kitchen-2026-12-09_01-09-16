@@ -11,6 +11,12 @@ namespace Kitchen.EditorTools
     {
         const string Dir = "Assets/Game/Data", Rooms = Dir + "/Rooms", Strings = Dir + "/Strings";
 
+        /// <summary>What goes into the build: "demo" or "ea" (Assets/Game/Data/stage.txt). The demo knows nothing of what comes later.</summary>
+        static bool Early => File.ReadAllText(Dir + "/stage.txt").Trim() != "demo";
+
+        /// <summary>With two biomes ahead the way out is a room with two arches.</summary>
+        static string[] Fork(string[] graphs) => Early ? graphs.Select(g => g[..^4] + "exit/fork").ToArray() : graphs;
+
         static T Asset<T>(string path) where T : ScriptableObject
         {
             var a = AssetDatabase.LoadAssetAtPath<T>(path);
@@ -38,7 +44,7 @@ namespace Kitchen.EditorTools
             void Dish(string id, Cuisine k, DishSlot s, float a, float b = 0f, float n = 0f, bool starter = true)
             {
                 var d = Asset<DishData>($"{Dir}/Dishes/{id}.asset");
-                d.id = id; d.cuisine = k; d.slot = s; d.a = a; d.b = b; d.c = n; d.starter = starter; d.fusion = d.signature = false; d.icon = Pic("dish_" + id);
+                d.id = id; d.cuisine = k; d.slot = s; d.a = a; d.b = b; d.c = n; d.starter = starter; d.fusion = d.signature = false; d.guest = d.key = ""; d.icon = Pic("dish_" + id);
                 if (!d.icon) Debug.LogError("[Content] no picture for dish " + id);
                 EditorUtility.SetDirty(d); c.dishes.Add(d);
             }
@@ -64,6 +70,23 @@ namespace Kitchen.EditorTools
             void Fusion(string id, Cuisine k, Cuisine second, float a) { Dish(id, k, DishSlot.Passive, a); var d = c.dishes[^1]; d.fusion = true; d.second = second; }
             Fusion("kimchi_bomb", Cuisine.Spicy, Cuisine.Ferment, 8f);
             Fusion("caramel_kvass", Cuisine.Sweet, Cuisine.Ferment, 4f);
+            if (Early)
+            {
+                void From(string guest, string id, Cuisine k, DishSlot s, float a, float b = 0f, float n = 0f) { Dish(id, k, s, a, b, n, false); c.dishes[^1].guest = guest; }
+                From("frog", "fish_slap", Cuisine.Sea, DishSlot.Strike, 4f); From("frog", "broth_wave", Cuisine.Sea, DishSlot.Special, 10f, 4.5f); From("frog", "slippery_roll", Cuisine.Sea, DishSlot.Roll, 3f);
+                From("frog", "octopus", Cuisine.Sea, DishSlot.Utensil, 2.5f); From("frog", "sushi", Cuisine.Sea, DishSlot.Snack, 10f);
+                Dish("seaweed", Cuisine.Sea, DishSlot.Passive, 1.5f, starter: false); Dish("fish_oil", Cuisine.Sea, DishSlot.Passive, 40f, starter: false); Dish("oysters", Cuisine.Sea, DishSlot.Passive, 12f, starter: false);
+                From("troll", "frost_strike", Cuisine.Ice, DishSlot.Strike, 22f); From("troll", "compote", Cuisine.Ice, DishSlot.Special, 45f); From("troll", "popsicle", Cuisine.Ice, DishSlot.Roll, 45f);
+                From("troll", "frozen_veg", Cuisine.Ice, DishSlot.Utensil, 50f); From("troll", "ice_cream", Cuisine.Ice, DishSlot.Snack, 8f);
+                Dish("crushed_ice", Cuisine.Ice, DishSlot.Passive, 50f, starter: false); Dish("aspic", Cuisine.Ice, DishSlot.Passive, 1f, starter: false); Dish("iceberg", Cuisine.Ice, DishSlot.Passive, 18f, starter: false);
+                Dish("tikka", Cuisine.Spicy, DishSlot.Passive, 6f, starter: false); Dish("wasabi", Cuisine.Spicy, DishSlot.Roll, 40f, 8f, starter: false);
+                Dish("blue_cheese", Cuisine.Ferment, DishSlot.Passive, 35f, starter: false); Dish("stinky_tofu", Cuisine.Ferment, DishSlot.Strike, 12f, starter: false);
+                Dish("honey_cake", Cuisine.Sweet, DishSlot.Special, 4f, starter: false); Dish("syrup", Cuisine.Sweet, DishSlot.Passive, 10f, 8f, starter: false);
+                Fusion("fire_ukha", Cuisine.Spicy, Cuisine.Sea, 20f); Fusion("pepper_ice_cream", Cuisine.Spicy, Cuisine.Ice, 2f); Fusion("stroganina", Cuisine.Sea, Cuisine.Ice, 1f); Fusion("sundae", Cuisine.Sweet, Cuisine.Ice, 3f);
+                // the crown of a cuisine: three of its dishes, the key one among them
+                void Signature(string id, Cuisine k, string key, float a) { Dish(id, k, DishSlot.Passive, a, starter: false); var d = c.dishes[^1]; d.signature = true; d.key = key; }
+                Signature("dragon_chili", Cuisine.Spicy, "pepper_steak", 30f); Signature("king_barrel", Cuisine.Ferment, "sauerkraut", 14f);
+            }
 
             // ---------------------------------------------------------------- gadgets
             c.utensils.Clear();
@@ -79,12 +102,19 @@ namespace Kitchen.EditorTools
             Gadget("flour_bag", 12f, 0f, 3f);
             Gadget("gong", 14f, 8f, 1.2f);
             Gadget("whisk", 7f, 6f, 0.95f, starter: false);
-            Content.I.utensils[^1].blow = DataBuilder.Atk("Attacks/whisk", true, a => { a.damage = 6; a.hitstopFrames = 1; a.knockDistance = 0.12f; a.knockTime = 0.08f; a.stun = 0.18f; a.shake = 0.08f; a.rumbleHigh = 0.15f; a.hitSfx = "body_thud"; });
+            Content.I.utensils.Find(u => u.id == "whisk").blow = DataBuilder.Atk("Attacks/whisk", true, a => { a.damage = 6; a.hitstopFrames = 1; a.knockDistance = 0.12f; a.knockTime = 0.08f; a.stun = 0.18f; a.shake = 0.08f; a.rumbleHigh = 0.15f; a.hitSfx = "body_thud"; });
+
+            if (Early)
+            {
+                Gadget("mixer", 14f, 4f, 2.4f, starter: false); Gadget("freezer_box", 16f, 30f, 3f, starter: false); Gadget("skewers", 12f, 12f, 8f, starter: false);
+                Gadget("mustard_jar", 10f, 14f, 3.5f, starter: false); Gadget("kitchen_timer", 18f, 0f, 4f, starter: false); Gadget("grater", 13f, 10f, 3f, starter: false);
+            }
 
             // ---------------------------------------------------------------- weapons
             c.weapons.Clear();
+            WeaponAspect Style(string id, float tempo, float dmg, string rule = "", float knock = 1f, float stun = 1f, float reach = 1f) => new() { id = id, tempo = tempo, damage = dmg, rule = rule, knock = knock, stun = stun, reach = reach };
             var pan = Asset<WeaponData>(Dir + "/Weapons/pan.asset");
-            pan.id = "pan"; pan.prefix = "tim_"; pan.combo = new[] { set.pan1, set.pan2, set.pan3 }; pan.counter = set.counter; pan.toss = set.toss; pan.plop = set.plop; pan.special = "bong"; EditorUtility.SetDirty(pan); c.weapons.Add(pan);
+            pan.id = "pan"; pan.prefix = "tim_"; pan.combo = new[] { set.pan1, set.pan2, set.pan3 }; pan.counter = set.counter; pan.toss = set.toss; pan.plop = set.plop; pan.special = "bong"; pan.aspects = Early ? new[] { Style("iron", 0.85f, 1.15f, stun: 1.5f), Style("nonstick", 1.15f, 0.92f, "slide") } : new WeaponAspect[0]; EditorUtility.SetDirty(pan); c.weapons.Add(pan);
             AttackData Cut(string n, string anim, float dmg, int freeze, float knock, System.Action<AttackData> more = null) => DataBuilder.Atk("Attacks/" + n, true, a =>
             {
                 a.anim = anim; a.activeMs = 80; a.comboFromMs = 150; a.damage = dmg; a.hitstopFrames = freeze; a.knockDistance = knock; a.knockTime = 0.12f; a.stun = 0.26f; a.cuts = 1;
@@ -104,7 +134,31 @@ namespace Kitchen.EditorTools
             cl.toss = Cut("cleaver-toss", "tim_cleaver_attack-2", 8f, 4, 0.12f, a => { a.power = 1; a.launch = 11.5f; a.stun = 0.75f; a.knockTime = 0.2f; a.hitboxOffset = new Vector2(0.9f, 1.2f); a.hitboxSize = new Vector2(1.8f, 2.4f); });
             cl.plop = Cut("cleaver-plop", "tim_cleaver_plop-land", 15f, 8, 0.9f, a => { Heavy(a); a.power = 2; a.stun = 1f; a.activeMs = 60; a.knockTime = 0.22f; a.hitboxOffset = new Vector2(0f, 0.45f); a.hitboxSize = new Vector2(3f, 1.1f); a.shake = 0.6f; a.bowls = false; });
             cl.throwing = Cut("cleaver-throw", "tim_cleaver_throw", 10f, 2, 0.4f, a => { a.stun = 0.3f; a.knockTime = 0.14f; });
+            cl.aspects = Early ? new[] { Style("butcher", 0.85f, 1.2f, "crit"), Style("fillet", 1f, 0.9f, "long") } : new WeaponAspect[0];
             EditorUtility.SetDirty(cl); c.weapons.Add(cl);
+            if (Early)
+            {
+                // the siphon: caps from afar, weaker than any blade and safer than all of them
+                AttackData Cap(string n, string anim, float dmg, float speed, System.Action<AttackData> more = null) => Cut(n, anim, dmg, 2, 0.35f, a => { a.shot = speed; a.cuts = 0; a.comboFromMs = 200; a.lungeDistance = 0f; a.magnetRange = 0f; a.shake = 0.08f; a.rumbleHigh = 0.2f; a.swingSfx = "cap_pop"; a.hitSfx = "cap_hit"; more?.Invoke(a); });
+                var si = Asset<WeaponData>(Dir + "/Weapons/siphon.asset"); si.id = "siphon"; si.prefix = "tim_siphon_"; si.special = "jet";
+                si.combo = new[] { Cap("siphon-1", "tim_siphon_attack-1", 5f, 17f), Cap("siphon-2", "tim_siphon_attack-2", 5f, 17f), Cap("siphon-3", "tim_siphon_attack-3", 11f, 15f, a => { Heavy(a); a.bowls = false; a.lungeDistance = 0f; a.power = 1; a.stun = 0.7f; a.knockDistance = 1f; a.comboFromMs = 9999; a.swingSfx = "cap_pop"; a.hitSfx = "cap_hit"; a.shake = 0.25f; }) };
+                si.counter = Cap("siphon-counter", "tim_siphon_attack-2", 20f, 20f, a => { Heavy(a); a.bowls = false; a.lungeDistance = 0f; a.power = 3; a.stun = 1f; a.knockDistance = 1.3f; a.comboFromMs = 260; a.swingSfx = "cap_pop"; a.hitSfx = "cap_hit"; });
+                si.toss = Cut("siphon-toss", "tim_siphon_attack-4", 7f, 4, 0.12f, a => { a.cuts = 0; a.power = 1; a.launch = 11.5f; a.stun = 0.75f; a.knockTime = 0.2f; a.hitboxOffset = new Vector2(0.8f, 1.2f); a.hitboxSize = new Vector2(1.6f, 2.4f); a.swingSfx = "swing"; a.hitSfx = "glaze_hit"; });
+                si.plop = Cut("siphon-plop", "tim_siphon_plop-land", 13f, 8, 0.9f, a => { Heavy(a); a.cuts = 0; a.power = 2; a.stun = 1f; a.activeMs = 60; a.knockTime = 0.22f; a.hitboxOffset = new Vector2(0f, 0.45f); a.hitboxSize = new Vector2(3f, 1.1f); a.shake = 0.6f; a.bowls = false; a.wets = 4f; a.hitSfx = "splash"; });
+                si.throwing = Cut("siphon-jet", "tim_siphon_throw", 8f, 4, 3.2f, a => { a.cuts = 0; a.power = 2; a.stun = 0.5f; a.stunsHeavy = true; a.knockTime = 0.3f; a.wets = 5f; });
+                si.aspects = new[] { Style("cola", 1f, 1f, "cola"), Style("tonic", 1f, 0.85f, "tonic") };
+                EditorUtility.SetDirty(si); c.weapons.Add(si);
+                // the rolling pin: three slow blows, the last one rolls the beast out like dough
+                AttackData Roll(string n, string anim, float dmg, float knock, System.Action<AttackData> more = null) => Cut(n, anim, dmg, 6, knock, a => { Heavy(a); a.cuts = 0; a.power = 1; a.stun = 0.45f; a.knockTime = 0.2f; a.comboFromMs = 340; a.lungeDistance = 0.4f; a.hitboxOffset = new Vector2(1.1f, 0.95f); a.hitboxSize = new Vector2(2.1f, 1.9f); a.bowls = false; a.stunsHeavy = false; a.hitSfx = "pin_hit"; more?.Invoke(a); });
+                var pn = Asset<WeaponData>(Dir + "/Weapons/rolling_pin.asset"); pn.id = "rolling_pin"; pn.prefix = "tim_pin_"; pn.special = "roll";
+                pn.combo = new[] { Roll("pin-1", "tim_pin_attack-1", 16f, 0.7f), Roll("pin-2", "tim_pin_attack-2", 16f, 0.9f), Roll("pin-3", "tim_pin_attack-3", 30f, 0.2f, a => { a.hitstopFrames = 9; a.stunsHeavy = true; a.stun = 2f; a.flatten = 2f; a.comboFromMs = 9999; a.shake = 0.6f; }) };
+                pn.counter = Roll("pin-counter", "tim_pin_attack-4", 34f, 0.4f, a => { a.hitstopFrames = 8; a.power = 3; a.stunsHeavy = true; a.stun = 1.4f; a.flatten = 1.4f; a.magnetRange = 3f; a.comboFromMs = 300; });
+                pn.toss = Roll("pin-toss", "tim_pin_attack-4", 11f, 0.12f, a => { a.launch = 12f; a.stun = 0.8f; a.hitboxOffset = new Vector2(0.9f, 1.2f); a.hitboxSize = new Vector2(1.9f, 2.4f); });
+                pn.plop = Roll("pin-plop", "tim_pin_plop-land", 22f, 1f, a => { a.hitstopFrames = 9; a.power = 2; a.stunsHeavy = true; a.stun = 1.1f; a.activeMs = 60; a.hitboxOffset = new Vector2(0f, 0.45f); a.hitboxSize = new Vector2(3.4f, 1.1f); a.shake = 0.7f; });
+                pn.throwing = Roll("pin-roll", "tim_pin_throw", 14f, 0.8f, a => { a.hitstopFrames = 4; a.power = 2; a.stunsHeavy = true; a.stun = 1.6f; a.flatten = 1.6f; });
+                pn.aspects = new[] { Style("marble", 0.88f, 1.2f, knock: 1.4f), Style("dumpling", 1.25f, 0.85f, reach: 0.7f) };
+                EditorUtility.SetDirty(pn); c.weapons.Add(pn);
+            }
 
             // ---------------------------------------------------------------- beasts
             set.slime.likes = "s"; set.slime.frequency = 1.2f;
@@ -132,29 +186,60 @@ namespace Kitchen.EditorTools
             var basilisk = Beast("oven-basilisk", "z", 900f, Weight.Heavy, 2.2f, 15f, 6f, new Vector2(3.4f, 3f), Blow("basilisk-spit", "warn_spit", 0.8f, 1f, 14f, 0.7f), e => e.provision = 12);
             Blow("basilisk-tail", "warn_tail", 0.8f, 1.4f, 18f, 1.4f, false); Blow("basilisk-heat", "warn_heat", 1.2f, 3f, 16f, 0.4f, false); Blow("basilisk-gaze", "warn_gaze", 1f, 1.6f, 20f, 0.8f, false);
             c.enemies = cellar.Concat(bakery).Append(basilisk).ToList();
+            var mine = new List<EnemyData>(); var pantry = new List<EnemyData>(); EnemyData crab = null, mammoth = null;
+            if (Early)
+            {
+                var puff = Beast("puffball-mouse", "p", 14f, Weight.Light, 5.6f, 8f, 3.4f, new Vector2(0.75f, 0.6f), Blow("puffball-bite", "warn_mouse", 0.5f, 0.5f, 6f, 0.4f), e => { e.pack = 2; e.provision = 0; e.minDepth = 0.66f; e.frequency = 0.8f; e.needs = "boss:"; e.attack2 = Blow("puffball-puff", "warn_puff", 0.6f, 0f, 8f, 0.5f, false); });
+                cellar.Add(puff);
+                // ---- the flooded mine: a shield, a thread across the screen, an ambush and slow bubbles
+                var cray = Beast("crayfish", "k", 80f, Weight.Heavy, 1.9f, 8f, 2.6f, new Vector2(1.2f, 1.15f), Blow("crayfish-pound", "warn_crayfish", 0.7f, 1.1f, 15f, 0.9f));
+                var eel = Beast("eel", "g", 34f, Weight.Light, 4.4f, 10f, 7f, new Vector2(1.2f, 0.5f), Blow("eel-zap", "warn_eel", 0.6f, 1.1f, 12f, 0.5f), e => { e.flies = true; e.minDepth = 0.3f; });
+                var angler = Beast("angler", "n", 95f, Weight.Heavy, 1.7f, 6f, 2.2f, new Vector2(1.4f, 1.2f), Blow("angler-snap", "warn_angler", 0.6f, 1.3f, 18f, 0.8f, false), e => { e.minDepth = 0.45f; e.frequency = 0.7f; });
+                var bog = Beast("bog-toad", "q", 105f, Weight.Heavy, 2.6f, 10f, 9f, new Vector2(1.5f, 1.2f), Blow("bog-bubbles", "warn_bog", 0.8f, 1.2f, 6f, 0.1f, false), e => { e.minDepth = 0.45f; e.frequency = 0.6f; });
+                mine.AddRange(new[] { cray, eel, angler, bog });
+                // ---- the ice pantry: hops, ricochets, stolen food, slippery floor and snowballs
+                AttackData Cold(AttackData a, float chill) { a.chill = chill; EditorUtility.SetDirty(a); return a; }
+                var rabbit = Beast("rabbit", "x", 48f, Weight.Light, 3.2f, 9f, 7f, new Vector2(1f, 0.85f), Blow("rabbit-hops", "warn_rabbit", 0.6f, 0.9f, 11f, 0.7f));
+                var shrimp = Beast("shrimp", "i", 30f, Weight.Light, 2.8f, 10f, 9f, new Vector2(0.8f, 0.85f), Blow("shrimp-ricochet", "warn_shrimp", 0.7f, 1f, 10f, 0.5f));
+                var moth = Beast("moth", "w", 38f, Weight.Light, 4f, 9f, 5f, new Vector2(0.95f, 0.8f), Cold(Blow("moth-frost", "warn_moth", 0.7f, 1f, 6f, 0.2f, false), 2.5f), e => { e.flies = true; e.minDepth = 0.3f; e.attack2 = Blow("moth-basket", "warn_moth_dive", 0.8f, 0f, 0f, 0.2f); });
+                var frost = Beast("frost-slime", "u", 54f, Weight.Light, 2.4f, 8f, 3.2f, new Vector2(1.3f, 0.85f), Blow("frost-plop", "warn_frost", 0.6f, 0.7f, 12f, 0.7f), e => e.attack2 = Blow("frost-slide", "warn_slide", 0.6f, 0.7f, 11f, 0.8f));
+                var snow = Beast("snow-mole", "y", 46f, Weight.Light, 3.4f, 9f, 8f, set.mole.bodySize, Blow("snow-burst", "warn_mole", 0.6f, 1.1f, 14f, 0.6f, false), e => { e.minDepth = 0.35f; e.attack2 = Cold(Blow("snow-ball", "warn_snowball", 0.8f, 0f, 9f, 0.4f), 2f); e.frequency = 0.8f; });
+                pantry.AddRange(new[] { rabbit, shrimp, moth, frost, snow });
+                crab = Beast("crab-foreman", "z", 1150f, Weight.Heavy, 2f, 15f, 5f, new Vector2(4.2f, 3.8f), Blow("crab-ram", "warn_ram", 0.9f, 1.8f, 18f, 1.6f, false), e => e.provision = 14);
+                Blow("crab-slam", "warn_slam", 0.8f, 1.3f, 20f, 1f, false); Blow("crab-roof", "warn_roof", 0.9f, 1.4f, 15f, 0.4f, false); Blow("crab-leap", "warn_leap", 0.8f, 1.3f, 18f, 0.9f, false);
+                mammoth = Beast("icicle-mammoth", "z", 1500f, Weight.Heavy, 2.2f, 15f, 6f, new Vector2(3.9f, 3.6f), Blow("mammoth-ram", "warn_slide_big", 0.9f, 1.6f, 19f, 1.6f, false), e => e.provision = 16);
+                Cold(Blow("mammoth-icicle", "warn_trunk", 0.8f, 1.1f, 13f, 0.5f), 1.5f); Cold(Blow("mammoth-roar", "warn_roar", 1f, 1.4f, 15f, 0.4f, false), 1.5f); Blow("mammoth-stomp", "warn_stomp", 0.8f, 1.3f, 14f, 0.7f, false); Cold(Blow("mammoth-sulk", "warn_sulk", 0.8f, 2f, 12f, 0.8f, false), 2f);
+                c.enemies = cellar.Concat(bakery).Append(basilisk).Concat(mine).Append(crab).Concat(pantry).Append(mammoth).ToList();
+            }
             foreach (var e in c.enemies) EditorUtility.SetDirty(e);
 
             // ---------------------------------------------------------------- places
             c.biomes.Clear();
             c.biomes.Add(new BiomeData
             {
-                id = "cellar", tier = 1, rooms = Text(Rooms + "/cellar.txt"), goods = new[] { "truffle", "mushroom_honey" }, next = new[] { "bakery" }, timedDoor = 150f, dark = new Color(0.13f, 0.075f, 0.15f),
+                id = "cellar", tier = 1, rooms = Text(Rooms + "/cellar.txt"), goods = new[] { "truffle", "mushroom_honey" }, next = Early ? new[] { "mine", "bakery" } : new[] { "bakery" }, timedDoor = 150f, dark = new Color(0.13f, 0.075f, 0.15f),
                 firstGraph = "start intro/toad combat campfire:*secret intro/climb combat/utensil combat:treasure climb campfire/lift combat:arena shop combat exit",
-                graphs = new[]
+                graphs = Fork(new[]
                 {
                     // the order board and the hot door stand early: there must be a biome left to carry out an order in, and time to reach the pie
                     "start combat event campfire:*secret combat:timed climb combat/utensil combat:treasure climb combat:arena campfire/lift combat exit",
                     "start combat:timed climb event combat campfire:*secret combat/utensil combat:arena shop climb combat:treasure campfire/lift combat exit",
                     "start climb combat campfire:*secret event combat:treasure combat/utensil climb combat:?cursed campfire/lift combat:arena combat exit",
                     "start combat event combat:timed campfire:*secret climb combat:cursed combat/utensil shop combat campfire/lift combat:treasure exit",
-                },
+                }),
                 beasts = cellar
             });
             c.biomes.Add(new BiomeData
             {
                 id = "bakery", tier = 2, rooms = Text(Rooms + "/bakery.txt"), goods = new[] { "fire_egg", "salamander_pepper" }, next = new[] { "basilisk" }, timedDoor = 160f, dark = new Color(0.16f, 0.085f, 0.06f), beasts = bakery,
                 // the mice, then the belts come first by themselves: each shows its own thing before they mix
-                graphs = new[]
+                graphs = Early ? new[]
+                {
+                    "start intro/mice combat:*secret campfire event combat:timed climb combat/utensil combat:key climb combat:arena campfire/lift combat exit",
+                    "start intro/belt combat campfire:*secret event combat climb combat:cursed shop combat:treasure climb combat:key campfire/lift combat:arena exit",
+                    "start intro/mice climb combat:key campfire:*secret combat:timed event combat/utensil climb combat:arena combat:?cursed campfire/lift combat:treasure exit",
+                    "start intro/belt combat:treasure campfire:*secret climb event combat combat:arena combat/utensil climb combat:key campfire/lift shop combat exit",
+                } : new[]
                 {
                     "start intro/mice combat:*secret campfire event combat:timed climb combat/utensil combat:treasure climb combat:arena campfire/lift combat exit",
                     "start intro/belt combat campfire:*secret event combat climb combat:cursed shop combat:treasure climb combat campfire/lift combat:arena exit",
@@ -162,7 +247,35 @@ namespace Kitchen.EditorTools
                     "start intro/belt combat:treasure campfire:*secret climb event combat combat:arena combat/utensil climb shop campfire/lift combat exit",
                 },
             });
-            c.biomes.Add(new BiomeData { id = "basilisk", tier = 2, boss = "basilisk", skin = "bakery", backdrop = new[] { "bakery" }, rooms = Text(Rooms + "/basilisk.txt"), graphs = new[] { "boss" }, goods = new[] { "fire_egg", "salamander_pepper" }, dark = new Color(0.16f, 0.085f, 0.06f), beasts = new List<EnemyData> { basilisk } });
+            c.biomes.Add(new BiomeData { id = "basilisk", tier = 2, boss = "basilisk", skin = "bakery", backdrop = new[] { "bakery" }, rooms = Text(Rooms + "/basilisk.txt"), graphs = new[] { "boss" }, goods = new[] { "fire_egg", "salamander_pepper" }, dark = new Color(0.16f, 0.085f, 0.06f), beasts = new List<EnemyData> { basilisk }, next = Early ? new[] { "pantry" } : new string[0] });
+            if (Early)
+            {
+                Color wet = new(0.07f, 0.12f, 0.15f), ice = new(0.11f, 0.11f, 0.19f);
+                c.biomes.Add(new BiomeData
+                {
+                    id = "mine", tier = 2, rooms = Text(Rooms + "/mine.txt"), goods = new[] { "lantern_caviar", "crayfish_necks" }, next = new[] { "crab" }, timedDoor = 165f, dark = wet, beasts = mine, breakable = "ore_barrel",
+                    graphs = new[]
+                    {
+                        "start intro/cray combat:*secret campfire event combat:timed climb combat/utensil combat:treasure climb combat:arena campfire/lift combat exit",
+                        "start intro/chute combat campfire:*secret event combat climb combat:cursed shop combat:treasure climb combat campfire/lift combat:arena exit",
+                        "start intro/cray climb combat campfire:*secret combat:timed event combat/utensil climb combat:arena combat:?cursed campfire/lift combat:treasure exit",
+                        "start intro/chute combat:treasure campfire:*secret climb event combat combat:arena combat/utensil climb shop campfire/lift combat exit",
+                    },
+                });
+                c.biomes.Add(new BiomeData { id = "crab", tier = 2, boss = "crab", skin = "mine", backdrop = new[] { "mine" }, rooms = Text(Rooms + "/crab.txt"), graphs = new[] { "boss" }, goods = new[] { "lantern_caviar", "crayfish_necks" }, next = new[] { "pantry" }, dark = wet, beasts = new List<EnemyData> { crab }, breakable = "ore_barrel" });
+                c.biomes.Add(new BiomeData
+                {
+                    id = "pantry", tier = 3, rooms = Text(Rooms + "/pantry.txt"), goods = new[] { "ice_shrimp", "eternal_salt" }, next = new[] { "mammoth" }, timedDoor = 170f, dark = ice, beasts = pantry, breakable = "snowdrift", cold = true,
+                    graphs = new[]
+                    {
+                        "start intro/rabbit combat:*secret campfire event combat:timed climb combat/utensil combat:treasure climb combat:arena campfire/lift combat exit",
+                        "start intro/freezer combat campfire:*secret event combat climb combat:cursed shop combat:treasure climb combat campfire/lift combat:arena exit",
+                        "start intro/rabbit climb combat campfire:*secret combat:timed event combat/utensil climb combat:arena combat:?cursed campfire/lift combat:treasure exit",
+                        "start intro/freezer combat:treasure campfire:*secret climb event combat combat:arena combat/utensil climb shop campfire/lift combat exit",
+                    },
+                });
+                c.biomes.Add(new BiomeData { id = "mammoth", tier = 3, boss = "mammoth", skin = "pantry", backdrop = new[] { "pantry" }, rooms = Text(Rooms + "/mammoth.txt"), graphs = new[] { "boss" }, goods = new[] { "ice_shrimp", "eternal_salt" }, dark = ice, beasts = new List<EnemyData> { mammoth }, breakable = "snowdrift", cold = true });
+            }
             c.biomes.Add(new BiomeData { id = "kitchen", skin = "cellar", backdrop = new[] { "kitchen", "cellar" }, rooms = Text(Rooms + "/kitchen.txt"), graphs = new[] { "fieldkitchen" }, dark = new Color(0.13f, 0.075f, 0.15f) });
             c.biomes.Add(new BiomeData { id = "tavern", rooms = Text(Rooms + "/tavern.txt"), graphs = new[] { "fieldkitchen" }, dark = new Color(0.12f, 0.07f, 0.1f) });
 
@@ -192,7 +305,24 @@ namespace Kitchen.EditorTools
             Up("whetstone", 25, 3, "portrait_skeleton", goods: G("salamander_pepper", 1), guest: "skeleton");
             Up("scale_pot", 40, 1, "trophy_basilisk", goods: G("trophy_basilisk", 1));
 
-            c.guests = new List<string> { "mimic", "skeleton", "goblin" };
+            if (Early)
+            {
+                // weapons and their styles hang on the sharpener's wall
+                Up("w_siphon", 45, kind: "weapon", gives: "siphon", goods: G("lantern_caviar", 1), guest: "skeleton");
+                Up("w_rolling_pin", 60, kind: "weapon", gives: "rolling_pin", goods: G("fire_egg", 1), guest: "skeleton");
+                foreach (var (w, style, price, what) in new[] { ("pan", "iron", 30, "crayfish_necks"), ("pan", "nonstick", 30, "fire_egg"), ("cleaver", "butcher", 35, "salamander_pepper"), ("cleaver", "fillet", 35, "crayfish_necks"), ("siphon", "cola", 40, "ice_shrimp"), ("siphon", "tonic", 40, "eternal_salt"), ("rolling_pin", "marble", 45, "eternal_salt"), ("rolling_pin", "dumpling", 45, "ice_shrimp") })
+                    Up($"a_{w}_{style}", price, kind: "aspect", gives: $"{w}/{style}", goods: G(what, 1), guest: "skeleton");
+                Up("r_seaweed", 25, kind: "recipe", gives: "seaweed", goods: G("crayfish_necks", 1), guest: "frog"); Up("r_fish_oil", 25, kind: "recipe", gives: "fish_oil", goods: G("lantern_caviar", 1), guest: "frog");
+                Up("r_crushed_ice", 30, kind: "recipe", gives: "crushed_ice", goods: G("ice_shrimp", 1), guest: "troll"); Up("r_aspic", 30, kind: "recipe", gives: "aspic", goods: G("eternal_salt", 1), guest: "troll");
+                Up("r_tikka", 30, kind: "recipe", gives: "tikka", goods: G("salamander_pepper", 1), guest: "goblin"); Up("r_wasabi", 30, kind: "recipe", gives: "wasabi", goods: G("crayfish_necks", 1), guest: "goblin");
+                Up("r_stinky_tofu", 30, kind: "recipe", gives: "stinky_tofu", goods: G("mushroom_honey", 2)); Up("r_honey_cake", 30, kind: "recipe", gives: "honey_cake", goods: G("mushroom_honey", 2), guest: "skeleton");
+                Up("frog_bag", 30, 1, "portrait_frog", goods: G("crayfish_necks", 1), guest: "frog");
+                Up("u_mustard_jar", 30, kind: "utensil", gives: "mustard_jar", goods: G("salamander_pepper", 1), guest: "frog"); Up("u_skewers", 30, kind: "utensil", gives: "skewers", goods: G("crayfish_necks", 1), guest: "frog"); Up("u_mixer", 35, kind: "utensil", gives: "mixer", goods: G("lantern_caviar", 1), guest: "frog");
+                Up("u_kitchen_timer", 35, kind: "utensil", gives: "kitchen_timer", goods: G("fire_egg", 1), guest: "frog"); Up("u_freezer_box", 40, kind: "utensil", gives: "freezer_box", goods: G("ice_shrimp", 1), guest: "frog"); Up("u_grater", 40, kind: "utensil", gives: "grater", goods: G("eternal_salt", 1), guest: "frog");
+                Up("till", 50, 1, "trophy_crab", goods: G("trophy_crab", 1)); Up("tusk", 60, 1, "trophy_mammoth", goods: G("trophy_mammoth", 1));
+            }
+
+            c.guests = Early ? new List<string> { "mimic", "skeleton", "goblin", "frog", "troll", "ghost" } : new List<string> { "mimic", "skeleton", "goblin" };
             c.strings = new[] { Text(Strings + "/ui.csv"), Text(Strings + "/content.csv") };
             c.lines = Text(Strings + "/lines.csv");
             EditorUtility.SetDirty(c);
