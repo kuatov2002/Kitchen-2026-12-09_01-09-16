@@ -52,7 +52,7 @@ namespace Kitchen
             // nobody lies in wait right behind the door Tim comes through, nor on the edge of a ladder that comes up
             if (n.parent != null && !arena)
             {
-                float near = n.doors.Any(d => d.to == n.parent && d.door.side is Side.Bottom or Side.Top) ? 8f : 7f;
+                float near = n.doors.Any(d => d.to == n.parent && d.door.side is Side.Bottom or Side.Top) ? 9f : 9f;
                 for (int i = marks.Count - 1; i >= 0 && marks.Count > 1; i--) if (Far(marks[i].at) < near) marks.RemoveAt(i);
             }
             var here = new List<(Vector2 at, EnemyData data)>(); int k = 0; float spent = 0f;

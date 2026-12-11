@@ -102,7 +102,7 @@ def seeds(s):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('cmd', choices=['maps', 'check', 'film']); ap.add_argument('--biome', required=True)
-    ap.add_argument('--seeds', required=True); ap.add_argument('--out', default=''); ap.add_argument('--first', action='store_true'); ap.add_argument('--copies', type=int, default=3); ap.add_argument('--port', type=int, default=9300)
+    ap.add_argument('--seeds', required=True); ap.add_argument('--out', default=''); ap.add_argument('--first', action='store_true'); ap.add_argument('--copies', type=int, default=2); ap.add_argument('--port', type=int, default=9300)
     a = ap.parse_args(); ss = seeds(a.seeds)
     if a.cmd == 'film':
         n = min(a.copies, len(ss))

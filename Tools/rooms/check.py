@@ -50,6 +50,7 @@ class Cells:
         """Every (place to stand, the highest row on the way) one step, drop or jump away."""
         solid, shelf, free, stand = self.solid, self.shelf, self.free, self.stand
         if shelf(x, y - 1) and not solid(x, y - 2): yield self.land(x, y - 1), y
+        if self.water(x, y) and y > 0 and not solid(x, y - 1): yield self.land(x, y - 1), y      # low water: he stands on the bottom
         if any(self.at(x + k, y) in '(|' for k in (-1, 0, 1)):      # a bud throws one up six, a tray rides up four and a jump goes on
             for up in range(1, 6):
                 if not free(x, y + up): break
@@ -95,26 +96,40 @@ def check(name, rows):
         for side, y in (('T', h - 1), ('B', 0)):
             if at(x, y) in 'D[]' and all(at(x + k, y) == at(x, y) for k in range(3)) and at(x - 1, y) != at(x, y): doors.append((side, x))
     bad = []
-    g = [list(r) for r in rows]                       # ladders of the top doors hang there when the door is used
-    for s, p in doors:
-        if s != 'T': continue
-        for y in ladder(p):
-            for k in range(3):
-                if g[h - 1 - y][p + k] == '.': g[h - 1 - y][p + k] = '-'
-        y = h - 1
-        while y > 1 and g[h - 1 - y][p] in '#D[]':      # the hole through a thick ceiling
-            for k in range(3): g[h - 1 - y][p + k] = '.'
-            y -= 1
-    c.rows = [''.join(r) for r in g]; reach = c.reach
+
+    def grid(tops):
+        """the room with the ladders of these top doors hung: only a door in use has one"""
+        g = [list(r) for r in rows]
+        for s, p in doors:
+            if s != 'T' or p not in tops: continue
+            for y in ladder(p):
+                for k in range(3):
+                    if g[h - 1 - y][p + k] == '.': g[h - 1 - y][p + k] = '-'
+            y = h - 1
+            while y > 1 and g[h - 1 - y][p] in '#D[]':      # the hole through a thick ceiling
+                for k in range(3): g[h - 1 - y][p + k] = '.'
+                y -= 1
+        return Cells([''.join(r) for r in g])
     if not doors: bad.append('no doors')
-    starts = [(f'{s}{p}', (1 if s == 'L' else w - 2, p) if s in 'LR' else (p + 1, h - 2), s, p) for s, p in doors if s != 'B']
+    for side, p in doors:                     # a door through a floor or a ceiling is cut at most 9 cells deep (Level.Deep)
+        if side in 'TB':
+            ys = range(h - 1, -1, -1) if side == 'T' else range(h)
+            thick = next((i for i, y in enumerate(ys) if not all(solid(p + k, y) for k in range(3))), h)
+            if thick > 9: bad.append(f'{side}{p}: {thick} cells of stone to cut')
+    def floor(p):                             # above a door in the floor Tim stands on its hatch, on top of the stone it is cut through
+        y = 0
+        while y < h - 1 and all(solid(p + k, y) for k in range(3)): y += 1
+        return y
+    starts = [(f'{s}{p}', (1 if s == 'L' else w - 2, p) if s in 'LR' else (p + 1, h - 2) if s == 'T' else (p + 1, floor(p)), s, p) for s, p in doors]
     things = [(at(x, y), x, y) for x in range(w) for y in range(h) if at(x, y).isalpha() and at(x, y) not in 'DSlafvgw']
-    for n, st, _, _ in starts:
-        r = reach(*st)
+    for n, st, s0, p0 in starts:
+        own = {p0} if s0 == 'T' else set()
         for m, to, s, p in starts:
             if m == n: continue
-            ok = to in r if s in 'LR' else any(p <= cx <= p + 2 and cy >= h - 3 for cx, cy in r)
+            r = grid(own | ({p} if s == 'T' else set())).reach(*st)
+            ok = to in r if s in 'LR' else any(p <= cx <= p + 2 and cy >= h - 3 for cx, cy in r) if s == 'T' else any(p <= cx <= p + 2 and cy == to[1] for cx, cy in r)
             if not ok: bad.append(f'{n} -> {m}')
+        r = grid(own).reach(*st)
         for c, x, y in things:
             if not any(abs(cx - x) <= 1 and abs(cy - y) <= 1 for cx, cy in r): bad.append(f"{n} -> '{c}' at {x},{y}")
     return doors, bad

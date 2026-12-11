@@ -77,8 +77,8 @@ namespace Kitchen
 
         // the way on and the ways aside never swap doors: a room says which is which
         class Socket : IDoorSocket { public bool IsCompatibleWith(IDoorSocket o) => ReferenceEquals(this, o); }
-        static readonly Socket On = new(), Aside = new();
-        static bool CanEnter(RoomDoor d, RoomNode n) => !n.main || d.side != Side.Right && d.role != Role.Out;
+        static readonly Socket On = new(), Aside = new(), Hidden = new();
+        static bool CanEnter(RoomDoor d, RoomNode n, RoomTemplate t) => n.main ? d.side != Side.Right && (d.role == Role.In || d.role == Role.Any && !t.doors.Any(o => o.role == Role.In)) : !n.hidden || d.side != Side.Bottom;      // a hidden room is never under a ladder in plain sight
         static bool CanGoOn(RoomDoor d, RoomTemplate t) => d.side != Side.Left && (d.role == Role.Out || d.role == Role.Any && !t.doors.Any(o => o.role == Role.Out));
         static bool CanTurn(RoomDoor d, RoomNode n, RoomTemplate t) => !n.main || d.role == Role.Any && d.side != Side.Left;
 
@@ -163,15 +163,15 @@ namespace Kitchen
 
         static bool HasDoors(RoomTemplate t, RoomNode n, List<RoomNode> nodes)
         {
-            int kids = nodes.Count(k => k.parent == n), aside = nodes.Count(k => k.parent == n && !k.main), on = kids - aside;
-            int enter = t.doors.Count(d => CanEnter(d, n)), go = t.doors.Count(d => CanGoOn(d, t)), turn = t.doors.Count(d => CanTurn(d, n, t));
+            int kids = nodes.Count(k => k.parent == n), aside = nodes.Count(k => k.parent == n && !k.main), hidden = nodes.Count(k => k.parent == n && k.hidden), on = kids - aside;
+            int enter = t.doors.Count(d => CanEnter(d, n, t)), go = t.doors.Count(d => CanGoOn(d, t)), turn = t.doors.Count(d => CanTurn(d, n, t)), low = t.doors.Count(d => CanTurn(d, n, t) && d.side != Side.Top);
             // a door without a role may serve as any of the three, but only once
-            return (n.parent == null || enter > 0) && go >= on && turn >= aside && t.doors.Count(d => CanEnter(d, n) || CanGoOn(d, t) || CanTurn(d, n, t)) >= kids + (n.parent == null ? 0 : 1);
+            return (n.parent == null || enter > 0) && go >= on && turn >= aside && low >= hidden && t.doors.Count(d => CanEnter(d, n, t) || CanGoOn(d, t) || CanTurn(d, n, t)) >= kids + (n.parent == null ? 0 : 1);
         }
 
         static List<DoorGrid2D> Doors(RoomTemplate t, RoomNode n, List<RoomNode> nodes)
         {
-            var list = new List<DoorGrid2D>(); bool on = nodes.Any(k => k.parent == n && k.main), aside = nodes.Any(k => k.parent == n && !k.main);
+            var list = new List<DoorGrid2D>(); bool on = nodes.Any(k => k.parent == n && k.main), aside = nodes.Any(k => k.parent == n && !k.main && !k.hidden), hidden = nodes.Any(k => k.parent == n && k.hidden);
             foreach (var d in t.doors)
             {
                 var (a, b) = d.side switch
@@ -182,9 +182,10 @@ namespace Kitchen
                     _ => (new EdgarVector2Int(d.at, t.h), new EdgarVector2Int(d.at + 3, t.h)),
                 };
                 // a door open both ways is two doors: Edgar never pairs undirected with directed
-                if (n.parent != null && CanEnter(d, n)) list.Add(new DoorGrid2D(a, b, n.main ? On : Aside, DoorType.Entrance));
+                if (n.parent != null && CanEnter(d, n, t)) list.Add(new DoorGrid2D(a, b, n.main ? On : n.hidden ? Hidden : Aside, DoorType.Entrance));
                 if (on && CanGoOn(d, t)) list.Add(new DoorGrid2D(a, b, On, DoorType.Exit));
                 if (aside && CanTurn(d, n, t)) list.Add(new DoorGrid2D(a, b, Aside, DoorType.Exit));
+                if (hidden && CanTurn(d, n, t) && d.side != Side.Top) list.Add(new DoorGrid2D(a, b, Hidden, DoorType.Exit));
             }
             return list;
         }

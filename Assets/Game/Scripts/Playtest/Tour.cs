@@ -48,7 +48,7 @@ namespace Kitchen
                     + "\"doors\":[" + string.Join(",", n.doors.Select(d => { var q = Level.DoorWorld(n, d.door); return $"{{\"side\":\"{d.door.side}\",\"to\":{d.to.id},\"rect\":[{N(q.x)},{N(q.y)},{N(q.width)},{N(q.height)}]}}"; })) + "],"
                     + "\"spawns\":[" + string.Join(",", r.spawns.Select(s => $"{{\"id\":\"{s.data.id}\",\"x\":{N(s.pos.x)},\"y\":{N(s.pos.y)},\"elite\":{(s.elite ? "true" : "false")},\"wave\":{s.wave},\"flies\":{(s.data.flies ? "true" : "false")},\"heavy\":{(s.data.weight == Weight.Heavy ? "true" : "false")}}}")) + "]}";
             })));
-            sb.Append("],\"things\":[").Append(string.Join(",", l.things.Where(t => !t.gone).Select(t => $"{{\"kind\":\"{t.GetType().Name}\",\"room\":{t.room?.node.id ?? -1},\"x\":{N(t.pos.x)},\"y\":{N(t.pos.y)}}}"))).Append("]}");
+            sb.Append("],\"things\":[").Append(string.Join(",", l.things.Where(t => !t.gone).Select(t => $"{{\"kind\":\"{t.GetType().Name}\",\"room\":{t.room?.node.id ?? -1},\"x\":{N(t.pos.x)},\"y\":{N(t.pos.y)}" + (t is ShortCut c ? $",\"to\":[{N(c.to.x)},{N(c.to.y)}]" : "") + "}"))).Append("]}");
             return sb.ToString();
         }
     }

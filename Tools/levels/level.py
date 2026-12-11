@@ -65,10 +65,10 @@ class Level:
 
     def kids(self, r): return [k for k in self.branches if k['parent'] == r['id']]
 
-    def route(self):
-        """The whole walk: legs (room ids they belong to, kind main|branch|back, [(cell, top)]). Branches are looked into on the way."""
-        legs, at = [], self.cell(*self.main[0]['entry'])
-        at = self.c.land(*at)
+    def route(self, branches=True):
+        """The whole walk: legs (room id, kind main|branch|back|lift, [(cell, top)]). Branches are looked into on the way;
+        the dumbwaiter at the end of a long branch takes Tim back onto the way, a room ahead."""
+        legs, at = [], self.c.land(*self.cell(*self.main[0]['entry']))
 
         def go(goals, kind, room):
             nonlocal at
@@ -77,21 +77,28 @@ class Level:
             legs.append((room['id'], kind, w)); at = w[-1][0]; return True
 
         def look(r):
+            """True if a lift took Tim away from this branch"""
+            nonlocal at
             for k in self.kids(r):
                 home = at
-                p = self.prize(k)
                 if 'tile' in k['name']: continue                       # the way of the plunger is not walked
+                p = self.prize(k)
                 goal = self.near(p[0]['x'], p[0]['y']) if p else self.near(*k['entry'])
-                if go(goal, 'branch', k): look(k); go([home], 'back', k)
+                if not go(goal, 'branch', k): continue
+                if look(k): return True
+                lift = [t for t in self.things if t['room'] == k['id'] and t['kind'] == 'ShortCut']
+                if lift and go(self.near(lift[0]['x'], lift[0]['y']), 'branch', k):
+                    to = self.c.land(*self.cell(*lift[0]['to'])); legs.append((k['id'], 'lift', [(at, at[1]), (to, to[1])])); at = to; return True
+                go([home], 'back', k)
+            return False
         for i, r in enumerate(self.main):
             if i:
                 if not go(self.near(*r['entry'], 2, 3), 'main', r): break
-            # branches are visited from the middle of the way through the room, as a player would
             nxt = self.main[i + 1] if i + 1 < len(self.main) else None
             own = [t for t in self.things if t['room'] == r['id'] and t['kind'] in ('Chest', 'GadgetStand', 'Campfire', 'WayOut')]
             for t in sorted(own, key=lambda t: t['x'])[:1]: go(self.near(t['x'], t['y']), 'main', r)
             kids = self.kids(r)
-            if kids:
+            if kids and branches:
                 way = self.way(at, self.near(*nxt['entry'], 2, 3)) if nxt else None
                 door = [d for d in r['doors'] if d['to'] == kids[0]['id']][0]['rect']
                 if way:                                                   # walk on until the side door is nearest, then look in
@@ -111,6 +118,7 @@ class Level:
                 if i == 0:
                     if not out: out.append((t, x, y, room, kind))
                     continue
+                if kind == 'lift': t += 0.8; out.append((t, *out[-1][1:3], room, kind)); out.append((t, x, y, room, kind)); t += 0.4; out.append((t, x, y, room, kind)); continue
                 q = w[i - 1][0]; qx, qy = q[0] + self.x + 0.5, q[1] + self.y
                 if top + self.y > qy: t += (top + self.y - qy) / 8.0 / k; out.append((t, qx + (x - qx) * 0.35, top + self.y, room, kind))
                 if x != qx: t += abs(x - qx) * (0.65 if top + self.y > qy else 1.0) / RUN / k; out.append((t, x, max(top + self.y, y), room, kind))
@@ -121,7 +129,7 @@ class Level:
     # ------------------------------------------------------------------ what must hold
     def screens(self, legs=None):
         """The main way cut into screens of walking; for each: rooms it crosses and the beasts in its frame."""
-        pts = [p for p in self.timed([l for l in (legs or self.route()) if l[1] == 'main'])]
+        pts = [p for p in self.timed([l for l in (legs or self.route(False)) if l[1] == 'main'])]
         out, walked, cur = [], 0.0, []
         for a, b in zip(pts, pts[1:]):
             walked += math.hypot(b[1] - a[1], b[2] - a[2]); cur.append(b)
@@ -165,7 +173,7 @@ class Level:
         if not 2 <= len(tops) <= 4: bad.append(f'{len(tops)} branches')
         names = [r['name'].rstrip('~') for r in self.rooms]
         for n in {n for n in names if names.count(n) > 1}: bad.append(f'{n} twice')
-        sc = self.screens(legs); full = sum(1 for _, b in sc if b)
+        sc = self.screens(); full = sum(1 for _, b in sc if b)
         if sc and full / len(sc) < 0.75: bad.append(f'beasts on {full} of {len(sc)} screens')
         run = worst = 0
         for rooms, b in sc:
@@ -174,7 +182,7 @@ class Level:
         return bad
 
     def stats(self):
-        legs = self.route(); sc = self.screens(legs); walk = sum(math.hypot(b[1] - a[1], b[2] - a[2]) for a, b in pairs(self.timed([l for l in legs if l[1] == 'main'])))
+        legs = self.route(False); sc = self.screens(legs); walk = sum(math.hypot(b[1] - a[1], b[2] - a[2]) for a, b in pairs(self.timed(legs)))
         n = sum(1 for r in self.rooms for s in r['spawns'])
         return dict(rooms=len(self.rooms), main=len(self.main), branches=len(self.branches), walk=round(walk), beasts=n, per=round(walk / max(1, n), 1),
                     kinds=len({s['id'] for r in self.rooms for s in r['spawns']}), screens=f"{sum(1 for _, b in sc if b)}/{len(sc)}", size=f"{self.c.w - 24}x{self.c.h - 24}")

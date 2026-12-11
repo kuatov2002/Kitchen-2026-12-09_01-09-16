@@ -291,18 +291,34 @@ namespace Kitchen
             things.RemoveAll(x => x == null);
             if (Game.Meta?.Guest("frog") != null && Biome.tier > 0 && Biome.boss == "" && n.type is RoomType.Start or RoomType.Campfire or RoomType.Exit && Biome.beasts.Count > 0) Stop(r, n, t);
             if (n.type == RoomType.Timed) foreach (var (d, to) in n.doors) if (to == n.parent) things.Add(new TimedGate(this, r, 91000 + n.id, DoorWorld(n, d)));
+            // the far end of a long branch, or an arena aside, has a dumbwaiter back onto the way, a room ahead of where the branch began
+            if (!n.main && !Layout.rooms.Any(k => k.parent == n) && (!n.parent.main || n.type == RoomType.Arena))
+            {
+                var root = n; while (!root.main) root = root.parent;
+                var next = Layout.rooms.FirstOrDefault(k => k.parent == root && k.main) ?? root;
+                if (FreeFloor(r, n, t) is { } at) things.Add(new ShortCut(this, r, n.id * 100 + 97, at, Entry(next)));
+            }
         }
 
-        void Stop(Room r, RoomNode n, RoomTemplate t)
+        void Stop(Room r, RoomNode n, RoomTemplate t) { if (FreeFloor(r, n, t) is { } at) things.Add(new LiftStop(this, r, n.id * 100 + 98, at)); }
+
+        /// <summary>A free stretch of floor, the lowest first, away from doors and from whatever else stands there.</summary>
+        Vector2? FreeFloor(Room r, RoomNode n, RoomTemplate t)
         {
-            // a free stretch of the lowest floor, away from doors and from whatever else stands there
+            for (int y = 2; y < t.h - 3; y++)
             for (int x = 3; x < t.w - 3; x++)
             {
-                bool free = true; for (int k = -1; k <= 1 && free; k++) free = RoomTemplate.IsSolid(t[x + k, 1]) && !RoomTemplate.IsSolid(Cell(n.pos.x + x + k, n.pos.y + 1) == '#' ? '.' : '#') && t[x + k, 2] == '.' && t[x + k, 3] == '.';
-                var at = new Vector2(n.pos.x + x + 0.5f, n.pos.y + 2);
-                if (!free || things.Exists(o => o.room == r && Mathf.Abs(o.pos.x - at.x) < 2.2f)) continue;
-                things.Add(new LiftStop(this, r, n.id * 100 + 98, at)); return;
+                bool free = true;
+                for (int k = -1; k <= 1 && free; k++)
+                {
+                    int cx = n.pos.x + x + k, cy = n.pos.y + y;
+                    free = (Solid(cx, cy - 1) || ShelfAt(cx, cy - 1)) && Cell(cx, cy) == '.' && Cell(cx, cy + 1) == '.' && t[x + k, y] == '.';
+                }
+                var at = new Vector2(n.pos.x + x + 0.5f, n.pos.y + y);
+                if (!free || things.Exists(o => o.room == r && (o.pos - at).sqrMagnitude < 5f) || n.doors.Any(d => d.door.side is Side.Left or Side.Right && Mathf.Abs(d.door.at - y) < 2 && Mathf.Abs((d.door.side == Side.Left ? 0 : t.w - 1) - x) < 4)) continue;
+                return at;
             }
+            return null;
         }
 
         /// <summary>Water cells join into pits: one rectangle per run of equal columns.</summary>

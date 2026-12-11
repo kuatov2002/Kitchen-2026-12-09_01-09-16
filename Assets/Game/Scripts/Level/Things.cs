@@ -387,6 +387,16 @@ namespace Kitchen
         public void fxPop() { fx.Squash(1.2f, 0.85f); Fx.I?.Spawn("vfx_pop-cloud", pos + new Vector2(0f, 1f), 0f, 1f, 1, 25); }
     }
 
+    /// <summary>A dumbwaiter at the far end of a branch: in it goes, and out it comes back on the way, a room ahead of where the branch began.</summary>
+    public class ShortCut : Thing
+    {
+        public readonly Vector2 to;
+        public ShortCut(Level l, Level.Room r, int id, Vector2 at, Vector2 to) : base(l, r, id, at) { this.to = to; Look("lift_stop", 3); }
+        public override void Tick(float dt) { base.Tick(dt); Beckon(Mathf.Abs(Tim.body.pos.x - pos.x) < 3f && Mathf.Abs(Tim.body.pos.y - pos.y) < 2f, Content.Spr("icon_exit"), 2.5f, dt); }
+        public override bool Usable => !Combat.Threat;
+        public override void Use(Player p) => Game.I.RideTo(to);
+    }
+
     /// <summary>A wall of fire across a doorway (wiki design/level-generation, keys): the goblin's mitts part it, without them it bites.</summary>
     public class FireWall : Thing
     {
