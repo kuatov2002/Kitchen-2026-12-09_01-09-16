@@ -195,12 +195,13 @@ namespace Kitchen
     /// <summary>"While it is hot": the door stands open while the pie on it still steams.</summary>
     public class TimedGate : Thing
     {
+        int Plate => -1000 - id;      // the pie is eaten once, the gate shuts on its own
         readonly Rect _hole; Solid _solid; GameObject _gate; float _steam; readonly float _limit; bool _eaten;
         public TimedGate(Level l, Level.Room r, int id, Rect hole) : base(l, r, id, new Vector2(hole.center.x, hole.yMin))
         {
             _hole = hole; _limit = l.Biome.timedDoor;
             pos = new Vector2(hole.center.x + (room.rect.center.x > hole.center.x ? -1.6f : 1.6f), hole.yMax - 0.2f);
-            Look("pie_hot", 3);
+            Look("pie_hot", 3); _eaten = Run.done.Contains(Plate); if (_eaten) sr.sprite = Content.Spr("pie_plate") ?? sr.sprite;
             if (Done) Shut(true);
         }
         void Shut(bool quiet)
@@ -217,7 +218,7 @@ namespace Kitchen
             if (_solid != null) return;
             if (!_eaten && Tim.state != Player.State.Dead && (Tim.Center - pos - new Vector2(0f, 0.3f)).sqrMagnitude < 1.4f)
             {
-                _eaten = true; sr.sprite = Content.Spr("pie_plate") ?? sr.sprite; if (!Content.Spr("pie_plate")) sr.enabled = false;
+                _eaten = true; level.MarkUsed(Plate); sr.sprite = Content.Spr("pie_plate") ?? sr.sprite; if (!Content.Spr("pie_plate")) sr.enabled = false;
                 Tim.hp = Mathf.Min(Tim.MaxHp, Tim.hp + 12f); Tim.Bite(); Sfx.I?.Play("snack_done", 0.8f, 1.2f); Floaters.Show(Content.Spr("pie_hot"), Tim.Center + new Vector2(0f, 1.1f));
             }
             float left = 1f - level.Time / _limit;

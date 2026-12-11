@@ -61,7 +61,7 @@ namespace Kitchen
             _lookT = Mathf.Abs(stick) > 0.7f ? _lookT + dt : 0f;
             _look = Mathf.Lerp(_look, _lookT > 0.3f ? Mathf.Sign(stick) * 3.6f : 0f, 1f - Mathf.Exp(-6f * dt));
             float y = tim.body.pos.y;
-            if (tim.Grounded || y < _groundY) _groundY = Mathf.Lerp(_groundY, y, 1f - Mathf.Exp((y < _groundY ? -9f : -6f) * dt));
+            if (tim.Grounded || tim.Climbing || y < _groundY) _groundY = Mathf.Lerp(_groundY, y, 1f - Mathf.Exp((y < _groundY ? -9f : -6f) * dt));
             float want = closeUp ? wantSize * 0.72f : still ? Mathf.Max(frame.height * 0.5f, frame.width * 0.5f / Aspect) : wantSize;
             _size = Mathf.Lerp(_size, want, 1f - Mathf.Exp(-4f * dt));
             if (_glide < 1f)

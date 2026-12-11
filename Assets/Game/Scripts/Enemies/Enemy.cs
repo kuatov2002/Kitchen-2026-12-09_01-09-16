@@ -62,7 +62,7 @@ namespace Kitchen
             Spiked = true; body.vel = new Vector2(0f, -speed); _knockT = _knockTime; _bowls = false;
             hitstunLeft = Mathf.Max(hitstunLeft, 0.3f);
         }
-        float _nextHuff;
+        float _nextHuff, _nextSweat, _full;
         /// <summary>The last hit did not stop the attack that is coming.</summary>
         public bool Bounced { get; protected set; }
         public bool Armoured => elite || data.weight == Weight.Heavy;
@@ -94,7 +94,7 @@ namespace Kitchen
             body.size = data.bodySize * (elite ? EliteSize : 1f);
             body.pos = pos; body.vel = Vector2.zero; body.homebody = true;
             status.Reset(); Swell = 1f; asleep = false;
-            hp = data.hp * (elite ? EliteHp : 1f) * HpMult; dead = false; FedUp = Spiked = false; _bowls = false; _airHits = 0; _popped = false; dummy = false;
+            hp = data.hp * (elite ? EliteHp : 1f) * HpMult; _full = hp; dead = false; FedUp = Spiked = false; _bowls = false; _airHits = 0; _popped = false; dummy = false;
             stateT = 0f; hitstunLeft = stunLeft = 0f; _knockT = _knockTime = 0f;
             fx.baseScale = data.scale * (elite ? EliteSize : 1f); fx.alpha = 1f; fx.outline = 0f; fx.outlineWidth = 34f; fx.tint = Color.white; fx.offset = Vector2.zero; _jitterUntil = -1f; _jittering = false; fx.squash = fx.hold = Vector2.one;
             spriteRenderer.enabled = true;
@@ -170,6 +170,12 @@ namespace Kitchen
                 // boiling: steam above the head for as long as nothing but the answer and the plop can stop it
                 _nextHuff = GameTime.Now + 0.12f;
                 Fx.I?.Spawn("vfx_dust", body.pos + new Vector2(Random.Range(-0.35f, 0.35f) * body.size.x, StarsHeight * fx.squash.y), 0, 0.75f, Random.value < 0.5f ? 1 : -1, 43);
+            }
+            // nearly done for: drops of sweat fly off it, the only health bar a beast has
+            if (!dead && !IsBoss && hp < _full * 0.35f && GameTime.Now >= _nextSweat)
+            {
+                _nextSweat = GameTime.Now + 0.5f;
+                Fx.I?.Spawn("vfx_drops", body.pos + new Vector2(Random.Range(-0.3f, 0.3f) * body.size.x, body.size.y * 0.95f), 0f, 0.55f, Random.value < 0.5f ? 1 : -1, 43);
             }
             fx.outlineWidth = InWindup && !FedUp && !Committed ? 20f : 34f + (InWindup ? 8f * Mathf.Sin(GameTime.Now * 40f) : 0f);
             fx.facing = facing;

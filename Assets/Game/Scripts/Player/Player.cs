@@ -404,13 +404,14 @@ namespace Kitchen
             Log("jump");
         }
 
-        float _rung, _outT = -99f; int _outDir; public bool Climbing { get; private set; }
+        float _rung, _upT, _outT = -99f; int _outDir; public bool Climbing { get; private set; }
         /// <summary>The stick up or down at a ladder of boards: he climbs it himself. A jump, a blow or a roll lets go.</summary>
         bool TryClimb(float dt)
         {
-            float y = input.Move.y; Climbing = false;
+            float y = input.Move.y; bool was = Climbing; Climbing = false; if (was || y < 0.6f) _upT = was ? 1f : 0f;
             if (Mathf.Abs(y) < 0.6f || Mathf.Abs(input.Move.x) > 0.5f || Stage.I == null || Buffered(_jumpT, F.jumpBuffer)) return false;
             var l = Stage.I.Ladder(body.pos); if (l.width <= 0f) return false;
+            if (y > 0f && Combat.Threat && (_upT += dt) < 0.12f) return false;      // in a fight a flick up belongs to the blow that tosses
             bool up = y > 0f;
             // the stick down at the edge of a hole with a ladder: a step aside and onto it
             if (!up && body.grounded && body.pos.y > l.yMax - 0.2f && (body.pos.x < l.xMin || body.pos.x > l.xMax || body.ground != null && !body.ground.oneWay && Mathf.Abs(body.pos.x - l.center.x) > 0.6f)) { facing = l.center.x > body.pos.x ? 1 : -1; body.vel = Vector2.zero; Arena.I.Move(body, new Vector2(facing * F.runSpeed * dt, 0f)); PlayAnim("tim_run", false); return true; }

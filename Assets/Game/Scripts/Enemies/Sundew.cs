@@ -19,13 +19,14 @@ namespace Kitchen
         float FloorY => body.pos.y;
         Solid FloorSolid => Arena.I.SurfaceBelow(body.pos.x, FloorY + 0.1f, true);
         /// <summary>Her head sways over half the arena; the stalk and the head are all her.</summary>
-        public override Rect Hurtbox { get { if (stateName is "bitten" || InPunish && _last == 3) return new Rect(Mathf.Min(body.pos.x, _to) - 0.8f, FloorY, Mathf.Abs(_to - body.pos.x) + 1.6f, 3f); var r = body.Rect; if (facing > 0) r.xMax += 1.2f; else r.xMin -= 1.2f; return r; } }
+        public override Rect Hurtbox { get { if (stateName is "bitten" || InPunish && _last == 3) return new Rect(Mathf.Min(body.pos.x, _to) - 0.8f, FloorY, Mathf.Abs(_to - body.pos.x) + 1.6f, 3f); var r = body.Rect; if (facing > 0) r.xMax += 2.4f; else r.xMin -= 2.4f; return r; } }
 
         protected override void Choose(float dt)
         {
             FaceTim(); body.vel.x = 0f; Play(IdleAnim, false); if (_cooldown > 0f) return; _turn++;
             if (Phase == 2 && GameTime.Now - _callAt > 16f && Crew() < 2) { _callAt = GameTime.Now; Call(); return; }
             int pick = Phase switch { 1 => _last == 0 ? 1 : 0, 2 => _turn % 2 == 0 ? 2 : _last == 0 ? 1 : 0, _ => _turn % 2 == 1 ? 3 : _last == 1 ? 2 : 1 };
+            if (pick == 3 && Mathf.Abs(TimDx) < 2.4f) pick = 1;      // under her own leaves the head does not reach him: the feeler does
             _last = pick; _hit = false;
             switch (pick) { case 0: StartDrip(); break; case 1: StartWhip(facing); break; case 2: StartVines(); break; default: StartLunge(); break; }
         }
@@ -37,7 +38,7 @@ namespace Kitchen
             for (int i = 0; i < 2 && Crew() < 2; i++)
             {
                 int slot = _crew[0] && !_crew[0].dead && _crew[0].gameObject.activeSelf ? 1 : 0; var e = EnemyPool.I.Take(helper); if (!e) return;
-                e.zone = Field; e.beyond = 2.5f; e.elite = false; e.spawnId = -1; e.facing = 1; e.Init(new Vector2(slot == 0 ? Field.xMin + 3f : Field.xMax - 3f, FloorY + 0.1f)); _crew[slot] = e;
+                e.zone = Field; e.beyond = 2.5f; e.elite = false; e.spawnId = -2; e.facing = 1; e.Init(new Vector2(slot == 0 ? Field.xMin + 3f : Field.xMax - 3f, FloorY + 0.1f)); e.Alert(); _crew[slot] = e; Fx.I?.Spawn("vfx_pop-cloud", e.Center, 0f, 0.8f, 1, 42);      // on their feet at once: under the roof at the edges they would wait for ever
             }
         }
 
@@ -75,7 +76,9 @@ namespace Kitchen
                 var s = FloorSolid; float top = s != null ? s.Top : FloorY, up = 6f, fly = up / g + Mathf.Sqrt(2f * Mathf.Max(0.1f, from.y + up * up / (2f * g) - top) / g);
                 var p = Projectile.Lob(from, new Vector2((x - from.x) / fly, up), g, data.attack, this); p.Dress(Content.Spr("amber_drop"), 1.1f, at => { Patch.Put(Patch.Kind.Honey, new Vector2(at.x, top), 2f, 7f); Sfx.I?.Play("slime_land", 0.5f, 1.4f, x: at.x); }); p.Mark(new Vector2(x, top));
             }
-            Sfx.I?.Play("web_spit", 1f, 0.7f, x: body.pos.x); ClearMarks(); Open(data.id + "_spent", 1f);
+            Sfx.I?.Play("web_spit", 1f, 0.7f, x: body.pos.x); ClearMarks();
+            if (Phase == 2) { _last = 1; _hit = false; FaceTim(); StartWhip(facing); return; }      // in the second phase the feeler goes while the drops are still in the air
+            Open(data.id + "_spent", 0.8f);
         }
 
         // ------------------------------------------------------------------ the feeler along the floor
@@ -111,12 +114,12 @@ namespace Kitchen
 
         // ------------------------------------------------------------------ the lunge: miss and she is stuck, hit and he is lunch
         void StartLunge() { Wind("lunge-windup", data.id + "_lunge-windup", Windup(lunge)); Aim(); }
-        void Aim() { FaceTim(); _to = Mathf.Clamp(Tim.body.pos.x, Mathf.Max(Field.xMin + 1.5f, body.pos.x - 10f), Mathf.Min(Field.xMax - 1.5f, body.pos.x + 10f)); Mark(_to - 1.5f, _to + 1.5f, FloorY, FloorSolid); if (column == null) column = Telegraphs.I?.Column(_to, 2.6f, FloorY, FloorY + 4f); else Telegraphs.I.Place(column, new Rect(_to - 1.3f, FloorY, 2.6f, 4f), 6); }
+        void Aim() { FaceTim(); _to = Mathf.Clamp(body.pos.x + facing * Mathf.Clamp(Mathf.Abs(TimDx), 3.4f, 10f), Field.xMin + 1.5f, Field.xMax - 1.5f); Mark(_to - 1.5f, _to + 1.5f, FloorY, FloorSolid); if (column == null) column = Telegraphs.I?.Column(_to, 2.6f, FloorY, FloorY + 4f); else Telegraphs.I.Place(column, new Rect(_to - 1.3f, FloorY, 2.6f, 4f), 6); }
         void Lunge()
         {
             EndWindup(); fx.outline = 0f; ClearMarks(); Sfx.I?.Play("trap_snap", 1f, 0.6f, x: _to); Fx.I?.Shake(0.8f, Vector2.down); Fx.I?.Spawn("vfx_dust", new Vector2(_to, FloorY), 0f, 1.8f, facing, 18);
             if (HitTim(new Rect(_to - 1.3f, FloorY, 2.6f, 2.6f), lunge) == HitResult.Hit && Tim.state != Player.State.Dead) { SetState("bitten"); Play(data.id + "_eat"); _eat = 4f; _kicks = 6; _bite = 1f; Tim.ForceState(Player.State.Move); Sfx.I?.Play("gulp", 1f, 0.8f, x: _to); return; }
-            Open(data.id + "_stuck", 2f);
+            Open(data.id + "_stuck", 2f); fx.hold = new Vector2(Mathf.Clamp(Mathf.Abs(_to - body.pos.x) / 4.5f, 0.8f, 2.2f), 1f);      // the neck stretches to where the mark was
         }
         void Digest(float dt)
         {

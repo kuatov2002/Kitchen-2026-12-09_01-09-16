@@ -55,7 +55,7 @@ namespace Kitchen
             var s = Content.Spr(sprite);
             if (!s || y1 - y0 < 0.1f) return;
             var sr = Put(root, sprite, new Vector2(x, (y0 + y1) * 0.5f), order);
-            sr.color = new Color(0.5f, 0.44f, 0.5f);      // supports belong to the back wall: only the board itself is a foothold
+            sr.color = new Color(0.34f, 0.32f, 0.36f);      // supports belong to the back wall: only the board itself is a foothold
             sr.drawMode = SpriteDrawMode.Tiled; sr.size = new Vector2(s.bounds.size.x, y1 - y0);
         }
 
