@@ -61,6 +61,7 @@ namespace Kitchen
                 if (o == a || a == interact && o == roll || a == roll && o == interact) continue;
                 int k = Of(o);
                 if (o.bindings[k].effectivePath == now) { o.ApplyBindingOverride(k, was); Last[Tag(o)] = was; }
+                for (int n = 0; n < o.bindings.Count; n++) if (n != k && o.bindings[n].effectivePath == now) o.ApplyBindingOverride(n, "");      // a spare button of another action gives way
             }
             Last[Tag(a)] = now;
         }

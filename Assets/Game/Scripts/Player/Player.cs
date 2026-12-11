@@ -315,6 +315,7 @@ namespace Kitchen
         void TickMove(float dt)
         {
             int x = InputX();
+            if (x == 0 && GameTime.Now < _outT) x = _outDir;      // out of the hatch: a step aside onto the floor, or he would drop back in
             if (x != 0) facing = x;
             _stride = x != 0 && x == _strideDir && !Combat.Threat && body.wallDir != x ? _stride + dt : 0f; _strideDir = x;
             Hurry = 1f + F.hurry * Mathf.Clamp01((_stride - 0.4f) / 0.5f);
@@ -403,7 +404,7 @@ namespace Kitchen
             Log("jump");
         }
 
-        float _rung; public bool Climbing { get; private set; }
+        float _rung, _outT = -99f; int _outDir; public bool Climbing { get; private set; }
         /// <summary>The stick up or down at a ladder of boards: he climbs it himself. A jump, a blow or a roll lets go.</summary>
         bool TryClimb(float dt)
         {
@@ -412,14 +413,14 @@ namespace Kitchen
             var l = Stage.I.Ladder(body.pos); if (l.width <= 0f) return false;
             bool up = y > 0f;
             // the stick down at the edge of a hole with a ladder: a step aside and onto it
-            if (!up && body.grounded && body.pos.y > l.yMax - 0.2f && (body.pos.x < l.xMin || body.pos.x > l.xMax)) { facing = l.center.x > body.pos.x ? 1 : -1; body.vel = Vector2.zero; Arena.I.Move(body, new Vector2(facing * F.runSpeed * dt, 0f)); PlayAnim("tim_run", false); return true; }
-            if (up ? body.pos.y > l.yMax - 0.03f : body.pos.y < l.yMin + 0.03f || body.grounded && body.ground != null && !body.ground.oneWay) return false;
+            if (!up && body.grounded && body.pos.y > l.yMax - 0.2f && (body.pos.x < l.xMin || body.pos.x > l.xMax || body.ground != null && !body.ground.oneWay && Mathf.Abs(body.pos.x - l.center.x) > 0.6f)) { facing = l.center.x > body.pos.x ? 1 : -1; body.vel = Vector2.zero; Arena.I.Move(body, new Vector2(facing * F.runSpeed * dt, 0f)); PlayAnim("tim_run", false); return true; }
+            if (up ? body.pos.y > l.yMax - 0.08f || GameTime.Now < _outT + 0.3f : body.pos.y < l.yMin + 0.03f || body.grounded && body.ground != null && !body.ground.oneWay) return false;
             if (TryActions()) return true;
             float to = Mathf.Clamp(body.pos.x, l.xMin + 0.6f, l.xMax - 0.6f), step = (up ? 6f : -7f) * dt;
             if (up && body.pos.y + step > l.yMax) step = l.yMax + 0.001f - body.pos.y;
             body.vel = Vector2.zero; body.passOneWay = true;
             Arena.I.Move(body, new Vector2(Mathf.Clamp(to - body.pos.x, -7f * dt, 7f * dt), step));
-            if (up && body.pos.y > l.yMax - 0.03f && Stage.I.OpenTop(l)) { body.vel.y = 9f; _jumpCut = true; body.grounded = false; Log("climbed_out"); }
+            if (up && body.pos.y > l.yMax - 0.08f && Stage.I.OpenTop(l)) { body.vel.y = 9f; _jumpCut = true; body.grounded = false; _outDir = Stage.I.FloorBeside(l, facing); _outT = GameTime.Now + (l.width * 0.5f + 0.8f) / F.runSpeed; Log("climbed_out"); }
             body.passOneWay = false; _lastGroundedT = GameTime.Now; _airRollUsed = false; _wasGrounded = true; _airT = 0f;
             Climbing = true; PlayAnim("tim_jump-rise", false);
             if ((_rung += Mathf.Abs(step)) > 1f) { _rung = 0f; Sfx.I?.Play("step", 0.45f, 1.2f); fx.Squash(0.95f, 1.05f); }
@@ -1191,7 +1192,7 @@ namespace Kitchen
                 if (dmg <= 0.01f) { _invulnUntil = _noBlinkUntil = GameTime.Now + 0.45f; TimeManager.I?.HitStop(4); Log("glaze_held"); return HitResult.Hit; }
             }
             if (hit.attack && hit.attack.chill > 0f) Chill(hit.attack.chill);
-            hp -= dmg; HurtCount++; LastHurtBy = hit.source; _counterUntil = -99f;
+            hp -= dmg; HurtCount++; if (Level.I) Vip.Spoiled(Level.I); LastHurtBy = hit.source; _counterUntil = -99f;
             bool interruptedSnack = state == State.Snack;
             _attackT = _jumpT = _rollT = _snackT = -99f; _nextSwingQueued = false;
             TimeManager.I?.HitStop(F.hurtHitstopFrames);

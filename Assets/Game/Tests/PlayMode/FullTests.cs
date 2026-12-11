@@ -39,6 +39,7 @@ public class FullTests : StageFixture
         yield return GoTo(Find<KingsPlate>()); yield return Tap(_pad.buttonEast); yield return Frames(5);
         if (soup) { Assert.IsInstanceOf<AskScreen>(Modal.Top); yield return Tap(_pad.buttonSouth); }
         yield return Seconds(2.5f); Assert.IsTrue(king.dead, "asleep");
+        if (!soup) { Assert.IsInstanceOf<TalkScreen>(Modal.Top, "he says two words"); for (int i = 0; i < 12 && Modal.Any; i++) { yield return Tap(_pad.buttonSouth); yield return Seconds(0.2f); } Assert.IsFalse(Modal.Any); }
     }
 
     [UnityTest] public IEnumerator TrueEnding_TenSuppersAndEveryGuestsLastScene_MothersSoupCures()

@@ -39,3 +39,10 @@ MonoBehaviour:
     stun: 1
     reach: 0.7
     rule: 
+  - id: cut_glass
+    tempo: 1
+    damage: 1
+    knock: 1
+    stun: 1
+    reach: 1
+    rule: wave

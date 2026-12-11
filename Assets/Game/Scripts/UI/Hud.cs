@@ -46,7 +46,7 @@ namespace Kitchen
         void BossBar()
         {
             if (!bossBar) return;
-            bool on = boss && boss.gameObject.activeSelf && boss.Awake0 && !boss.dead && !(Modal.Top && Modal.Top is not CampfireScreen);
+            bool on = boss && boss.gameObject.activeSelf && boss.Awake0 && !boss.dead && boss is not King { Waiting: true } && !(Modal.Top && Modal.Top is not CampfireScreen);
             _bossIn = Mathf.MoveTowards(_bossIn, on ? 1f : 0f, GameTime.RealDelta * 3f);
             bossBar.gameObject.SetActive(_bossIn > 0f);
             if (_bossIn <= 0f) { _bossShown = 1f; return; }

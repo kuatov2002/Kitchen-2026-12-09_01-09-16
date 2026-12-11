@@ -95,7 +95,7 @@ namespace Kitchen
                 }
             // a way down stays open, but a one-cell step on its left edge lets whoever wants to climb back out
             foreach (var (d, to) in n.doors)
-                if (d.side == Side.Bottom && n.main && to.main && to.parent == n) { int top = 0; while (top < Deep - 1 && RoomTemplate.IsSolid(t[d.at, top + 1])) top++; Set(n.pos.x + d.at, n.pos.y + Mathf.Max(0, top - 1), '-'); }
+                if (d.side == Side.Bottom && n.main && to.main && to.parent == n) { int top = Thick(t, d.at); Set(n.pos.x + d.at, n.pos.y + Mathf.Max(0, top - 1), '-'); }
             // under a hole in the ceiling hang shelves: the steps up into the room above
             foreach (var (d, to) in n.doors)
             {
@@ -103,7 +103,7 @@ namespace Kitchen
                 // a hole that only leads aside is boarded over: walking on does not drop Tim into it, down + jump does
                 if (d.side == Side.Bottom && !(n.main && to.main && to.parent == n) && !(to.hidden && to.parent == n))      // a way that comes up from below has boards too: the last step out of the shaft
                 {
-                    int top = 0; while (top < Deep - 1 && RoomTemplate.IsSolid(t[d.at, top + 1])) top++;
+                    int top = Thick(t, d.at);
                     for (int i = 0; i < RoomDoor.Size; i++) { Set(n.pos.x + d.at + i, n.pos.y + top, '-'); if (top > 0) Set(n.pos.x + d.at + i, n.pos.y + top - 1, '-'); }
                 }
             }
@@ -175,6 +175,11 @@ namespace Kitchen
         List<Rect> _ladders; readonly List<Rect> _shafts = new();
         /// <summary>The top of this ladder is an open hole in a floor: he hops out of it.</summary>
         public override bool OpenTop(Rect ladder) => _shafts.Contains(ladder);
+        public override int FloorBeside(Rect ladder, int want)
+        {
+            bool Free(int s) { int x = Mathf.FloorToInt(s > 0 ? ladder.xMax + 0.5f : ladder.xMin - 0.5f), y = Mathf.RoundToInt(ladder.yMax); return Solid(x, y - 1) && !Solid(x, y) && !Solid(x, y + 1); }
+            return Free(want) || !Free(-want) ? want : -want;
+        }
         /// <summary>Three boards or more, one over another, each a step from the next: it looks like a ladder, so it is one.</summary>
         public override Rect Ladder(Vector2 feet)
         {
@@ -359,10 +364,18 @@ namespace Kitchen
         }
 
         /// <summary>The whole plug of a hidden door: for a hole in the floor it reaches up to the surface.</summary>
+        /// <summary>How much stone lies over a doorway in the floor, where it is thinnest: steps beside it may be higher.</summary>
+        static int Thick(RoomTemplate t, int at)
+        {
+            int least = Deep - 1;
+            for (int i = 0; i < RoomDoor.Size; i++) { int top = 0; while (top < least && RoomTemplate.IsSolid(t[at + i, top + 1])) top++; least = Mathf.Min(least, top); }
+            return least;
+        }
+
         static Rect Through(RoomNode n, RoomDoor d)
         {
             var r = DoorWorld(n, d);
-            if (d.side == Side.Bottom) { int top = 0; while (top < Deep - 1 && RoomTemplate.IsSolid(n.template[d.at, top + 1])) top++; r.yMax += top; }
+            if (d.side == Side.Bottom) { int top = Thick(n.template, d.at); r.yMax += top; }
             return r;
         }
 

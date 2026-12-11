@@ -40,7 +40,7 @@ namespace Kitchen
                 {
                     var to = (tim.Center - b._pos).normalized * 2.2f;
                     b._vel = Vector2.MoveTowards(b._vel, to, 5f * dt); b._pos += b._vel * dt;
-                    if (Arena.I.Blocked(b._pos)) b.Pop();
+                    if (Arena.I.Blocked(b._pos) || b._who && !b._who.zone.Contains(b._pos)) b.Pop();      // it stays in its own room
                     else if (new Rect(b._pos.x - 0.35f, b._pos.y - 0.35f, 0.7f, 0.7f).Overlaps(tim.Hurtbox))
                     {
                         var r = tim.TakeHit(new HitInfo { team = Team.Enemy, damage = b._atk.damage, point = b._pos, dir = Mathf.Sign(b._vel.x), knockDistance = 0.05f, knockTime = 0.05f, hitstopFrames = 3, blockable = true, source = b._who, attack = b._atk });

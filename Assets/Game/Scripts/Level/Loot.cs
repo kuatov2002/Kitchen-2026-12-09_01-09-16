@@ -65,6 +65,12 @@ namespace Kitchen
         public static void Accept(string kind, string from) { var r = Game.Run; r.vip = kind; r.vipFrom = from; r.vipLeft = kind == "goods" ? Mathf.Max(1, Need(kind) - SaveSystem.Total(r.goods)) : Need(kind); if (kind == "elites") Level.I.Garnish(); Telemetry.Log("vip", "taken", kind); }
         public static void Killed(Level l, Enemy e) { if (Game.Run.vip == "elites" && e.elite) Step(); }
         public static void Found() { if (Game.Run.vip == "goods") Step(); }
+        /// <summary>A blow in a room that had been clean so far: one seal drops, and it is seen at once that this room will not count.</summary>
+        public static void Spoiled(Level l)
+        {
+            if (Game.Run == null || Game.Run.vip != "clean" || l.Current == null || l.Current.cleared || l.Current.hurtMark != Combat.Player.HurtCount - 1) return;
+            Floaters.Show(Content.Spr("vip_mark"), Combat.Player.Center + new Vector2(0f, 1.2f), 0.3f); Sfx.I?.Play("ui_refuse", 0.6f, 0.9f, 0f);
+        }
         public static void CleanRoom(Level l) { if (Game.Run.vip == "clean") Step(); }
 
         static void Step()

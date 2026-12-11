@@ -7,7 +7,7 @@ Claude Code session with the player's task and the session id.
 
 The plan: {"novice": {"turns": 900, "save": ""}, "career": {"turns": 1200, "save": "Recordings/game/saves/after-3-runs"}, …}.
 `save` is a folder with an ordinary save of the game (a slice); empty means a new game. The session id is
-"<round with a dash>-<persona>". `start` copies the build into the round's folder first, so sessions stay replayable."""
+"<round with a dash>-<persona>". `start` copies the build into the round's folder first, `close` of the whole round removes that copy."""
 import argparse
 import json
 import os
@@ -84,6 +84,8 @@ def main():
                 continue
             st = close_session(sid_of(a.round, p))
             print(f"{sid_of(a.round, p)}: turns {st.get('turns')}, {st.get('over') or 'not over'}", flush=True)
+        if not only:      # four gigabytes a round filled the disk; the commit says what was built
+            shutil.rmtree(os.path.join(rd, "build"), ignore_errors=True)
         return
     free = shutil.disk_usage(stand.ROOT).free / 2**30
     if free < 8:

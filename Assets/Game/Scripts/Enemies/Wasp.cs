@@ -41,7 +41,8 @@ namespace Kitchen
             Pulse(1f); float k = Mathf.Clamp01(stateT / _dur); body.vel = Vector2.zero; body.pos = Vector2.Lerp(_from, _to, k);
             if (!_hit) { var r = HitTim(new Rect(body.pos.x - 0.45f, body.pos.y - 0.1f, 0.9f, 0.9f), data.attack); if (r == HitResult.Blocked) { _hit = true; _runs = 0; body.collide = true; Stun(1.3f); return; } if (r != HitResult.Ignored) _hit = true; }
             if (k < 1f) return;
-            Blaze.Put(_to.x - 0.8f, _to.x + 0.8f, _to.y, 2f, 5f, _surf); Fx.I?.Spawn("vfx_dust", _to, 0f, 0.8f, facing, 18); Sfx.I?.Play("body_thud", 0.7f, 1.4f, x: _to.x); fx.Squash(1.25f, 0.8f);
+            if (Level.I && Level.I.things.Exists(t => t is Bog b && b.pit.Contains(_to + new Vector2(0f, 0.1f)))) Fx.I?.Spawn("vfx_steam", _to, 0f, 1f, 1, 24);      // a bog puts the fire out: under its surface it would burn unseen
+            else Blaze.Put(_to.x - 0.8f, _to.x + 0.8f, _to.y, 2f, 5f, _surf); Fx.I?.Spawn("vfx_dust", _to, 0f, 0.8f, facing, 18); Sfx.I?.Play("body_thud", 0.7f, 1.4f, x: _to.x); fx.Squash(1.25f, 0.8f);
             if (elite && !_hit && ++_runs < 2 && TimAlive) { ClearMarks(); body.pos += new Vector2(-facing * 1.5f, 2.6f); Aim(); return; }
             _runs = 0; Punish(data.id + "_stuck");
         }

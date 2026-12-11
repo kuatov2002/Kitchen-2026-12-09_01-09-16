@@ -159,7 +159,8 @@ namespace Kitchen
 
         /// <summary>The Glutton King has a voice of his own only here, before and after the plate.</summary>
         void KingSays(string id, Action then = null) => Modal.Open<TalkScreen>(s => { s.who = "glutton"; s.line = new Talk.Line { id = "glutton." + id, who = "glutton", text = Loc.T("glutton." + id) }; s.done = then; });
-        public void KingWaits() => StartCoroutine(Later(1.3f, () => { if (Run != null && !_dying) KingSays(Meta.kingFed == 0 ? "wait" : "wait2"); }));
+        bool _served;
+        public void KingWaits() { _served = false; StartCoroutine(Later(1.3f, () => { if (Run != null && !_dying && !_served && !Modal.Any) KingSays(Meta.kingFed == 0 ? "wait" : "wait2"); })); }
 
         public void ServeKing(King king, KingsPlate plate)
         {
@@ -172,10 +173,10 @@ namespace Kitchen
             });
             void Serve(string what, bool cure)
             {
-                plate.Serve(what); Meta.kingFed++; Sfx.I?.Play("king_eats", 1f, x: king.body.pos.x); Telemetry.Log("king_fed", what);
+                _served = true; plate.Serve(what); Meta.kingFed++; Sfx.I?.Play("king_eats", 1f, x: king.body.pos.x); Telemetry.Log("king_fed", what);
                 StartCoroutine(Later(1.6f, () =>
                 {
-                    king.Sleep(); if (!cure) { SaveSystem.Save(Meta); StartCoroutine(Later(0.9f, () => KingSays(Meta.kingFed == 1 ? "fed" : "fed2"))); return; }
+                    king.Sleep(); if (!cure) { SaveSystem.Save(Meta); StartCoroutine(Later(0.9f, () => { if (Run != null) KingSays(Meta.kingFed == 1 ? "fed" : "fed2"); })); return; }
                     Meta.SetFlag("cured"); SaveSystem.Save(Meta);
                     StartCoroutine(Later(1.2f, () => { PrologueScreen p = null; p = Modal.Open<PrologueScreen>(s => { s.set = "cure_"; s.done = () => { p.Close(false); EndRun("win"); }; }); }));
                 }));

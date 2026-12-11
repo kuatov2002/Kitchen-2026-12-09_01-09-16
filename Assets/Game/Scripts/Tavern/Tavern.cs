@@ -257,7 +257,7 @@ namespace Kitchen
             foreach (var d in Content.I.dishes.OrderBy(d => d.cuisine).ThenBy(d => !M.recipes.Contains(d.id)))
             {
                 var dish = d; bool known = M.recipes.Contains(d.id), cooked = M.cooked.Contains(d.id);
-                s.Add(() => known ? dish.Name : Loc.T("book.unknown"), null, _ => { }, note: () => known ? Loc.T("slot." + dish.slot) + ". " + Cookbook.Describe(dish) + (cooked ? "" : ". " + Loc.T("book.new")) : Loc.T("book.how"),
+                s.Add(() => known ? dish.Name : Loc.T("book.unknown"), null, _ => { }, note: () => known ? Loc.T("slot." + dish.slot) + ". " + Cookbook.Describe(dish) + (cooked ? "" : ". " + Loc.T("book.new")) : Loc.T("slot." + dish.slot) + ". " + Loc.T("book.how"),
                     icon: () => known ? "dish_" + dish.id : "icon_lock", price: () => new List<(string, int, bool)>(), dim: () => !cooked);
             }
         });

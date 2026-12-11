@@ -41,3 +41,10 @@ MonoBehaviour:
     stun: 1
     reach: 1
     rule: long
+  - id: cheese
+    tempo: 1
+    damage: 0.95
+    knock: 1
+    stun: 1
+    reach: 1
+    rule: notches
