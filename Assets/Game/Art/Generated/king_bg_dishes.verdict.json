@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Flat, lineless side-view dish rack with well-grouped plate and bowl stacks in two-three muted blue-grey tones and zero distracting highlights.",
+ "frame": "All three background props sit cleanly behind the play plane with appropriate royal scale relative to Tim, keeping foreground characters and hazard markers fully readable.",
+ "attempt": 1,
+ "sheet": "king_bg1_1.png"
+}

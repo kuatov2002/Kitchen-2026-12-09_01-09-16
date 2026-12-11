@@ -29,6 +29,8 @@ namespace Kitchen
         bool Struck(Rect hitbox, AttackData a, int dir) => false;
         /// <summary>The ladder of boards these feet are on or beside, or an empty rect.</summary>
         Rect Ladder(Vector2 feet) => default;
+        /// <summary>The top of this ladder is an open hole in a floor: he hops out of it.</summary>
+        bool OpenTop(Rect ladder) => false;
         /// <summary>Is the ground under these feet ice?</summary>
         bool Slippery(Vector2 feet) => false;
         /// <summary>B beside a campfire, a chest, a guest. True when the press was used, so it does not roll.</summary>
@@ -119,13 +121,13 @@ namespace Kitchen
                 var spark = bounced ? null : Fx.I.Spawn("vfx_impact", point, rot, sc, Random.value < 0.5f ? 1 : -1, 45);
                 if (spark != null) spark.unscaled = true;   // the burst plays through the hit-stop freeze
                 bool heavyTarget = target && target.data.weight == Weight.Heavy;
-                Fx.I.Shake(atk.shake * (r == HitResult.Killed ? 1.3f : 1f) * (heavyTarget ? 1.15f : 1f), new Vector2(dir * 0.8f, -0.2f));
-                Fx.I.Rumble(atk.rumbleLow, atk.rumbleHigh, atk.rumbleTime);
+                Fx.I.Shake(atk.shake * (r == HitResult.Killed ? 1.3f : 1f) * (heavyTarget ? 1.15f : 1f), new Vector2(dir * 0.8f, -0.2f) * (bounced ? 0.3f : 1f));
+                if (!bounced) Fx.I.Rumble(atk.rumbleLow, atk.rumbleHigh, atk.rumbleTime);
             }
             if (Sfx.I)
             {
                 Sfx.I.Play(atk.hitSfx, (target && target.Bounced && r == HitResult.Hit ? 0.4f : 0.95f) * Sfx.I.DuckMult, 1f, -1f, 1.35f);
-                if (atk.stunsHeavy || r == HitResult.Killed) Sfx.I.Play("sub_thud", 0.9f);
+                if (atk.stunsHeavy && !(target && target.Bounced) || r == HitResult.Killed) Sfx.I.Play("sub_thud", 0.9f);
                 Sfx.I.Play(target && target.data.weight == Weight.Heavy ? "body_thud_heavy" : atk.bodySfx, 0.85f);
             }
             if (CombatLog.Enabled) CombatLog.Add("hit", $"{atk.name}->{(target ? target.data.id : "?")} hitstop={frames} result={r}");

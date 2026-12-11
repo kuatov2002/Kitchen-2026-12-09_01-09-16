@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: thorn-mole_dig
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: thorn-mole_dig
+  frames:
+  - {fileID: -1729088702, guid: 146ef9a8121339e46bc23f9fe51d7080, type: 3}
+  - {fileID: 1327866675, guid: 146ef9a8121339e46bc23f9fe51d7080, type: 3}
+  - {fileID: 1682649888, guid: 146ef9a8121339e46bc23f9fe51d7080, type: 3}
+  - {fileID: 918272040, guid: 146ef9a8121339e46bc23f9fe51d7080, type: 3}
+  frameMs: 64000000640000006400000064000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.48828125, y: 0.082}
+  worldScale: 1
+  tops:
+  - {x: 0.022499999, y: 0.8300799}
+  - {x: 0.022499999, y: 0.8200799}
+  - {x: 0.0525, y: 0.8350799}
+  - {x: 0.0525, y: 0.8250799}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/thorn-mole/thorn-mole_dig__placeholder.json

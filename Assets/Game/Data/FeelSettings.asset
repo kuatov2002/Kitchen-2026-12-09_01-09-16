@@ -30,11 +30,11 @@ MonoBehaviour:
   shelfAssistHeight: 0.55
   dropThroughTime: 0.25
   attackBuffer: 0.25
-  rollBuffer: 0.45
+  rollBuffer: 0.25
   rollInvuln: 0.35
   rollDuration: 0.36
   rollDistance: 2.7
-  rollCooldown: 0.4
+  rollCooldown: 0.22
   rollAttackCancelFrom: 0.24
   rollFrontLoad: 0.45
   airControlInAttack: 5

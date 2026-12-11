@@ -59,6 +59,7 @@ namespace Kitchen
             BuildSolids();
             LevelMesh.Build(_root, _grid, _w, _h, _origin, biome, Shader.Find("Kitchen/Level"));
             foreach (var r in rooms) { Populate(r); LevelDecor.Dress(_root, r, biome, this); }
+            Ladder(default);
             foreach (var d in run.drops) if (d.room < rooms.Count) things.Add(new GadgetStand(this, rooms[d.room], d));
             LevelDecor.Far(_root, biome, Layout.bounds);
             Camera.main.backgroundColor = biome.dark * 0.55f + new Color(0, 0, 0, 1f);
@@ -98,7 +99,7 @@ namespace Kitchen
             // under a hole in the ceiling hang shelves: the steps up into the room above
             foreach (var (d, to) in n.doors)
             {
-                if (d.side == Side.Top) foreach (int y in t.Ladder(d.at)) for (int i = 0; i < RoomDoor.Size; i++) if (t[d.at + i, y] == '.') Set(n.pos.x + d.at + i, n.pos.y + y, '-');
+                if (d.side == Side.Top) foreach (int y in t.Ladder(d.at)) for (int i = 0; i < RoomDoor.Size; i++) if (t[d.at + i, y] == '.') { Set(n.pos.x + d.at + i, n.pos.y + y, '-'); _rungs.Add((n.pos.x + d.at + i, n.pos.y + y)); }
                 // a hole that only leads aside is boarded over: walking on does not drop Tim into it, down + jump does
                 if (d.side == Side.Bottom && !(n.main && to.main && to.parent == n) && !(to.hidden && to.parent == n))      // a way that comes up from below has boards too: the last step out of the shaft
                 {
@@ -157,21 +158,40 @@ namespace Kitchen
                 int x0 = x;
                 while (x < _w && _grid[y * _w + x] == c) x++;
                 var rect = new Rect(_origin.x + x0, _origin.y + y + 0.8f, x - x0, 0.2f);
+                if (c == '"') { things.Add(new Vine(this, rect)); continue; }
+                if (c == '+') { things.Add(new Roast(this, rect)); continue; }
                 if (c == '%') { for (int k = x0; k < x; k += 3) things.Add(new RottenBoard(this, null, -1, new Rect(_origin.x + k, rect.y, Mathf.Min(3, x - k), 0.2f))); continue; }
                 a.Add(rect, true, false, c == '-' ? "shelf" : "plank").hatch = InFloor(_origin.x + x0, _origin.y + y);
-                if (c is '>' or '<') { Arena.I.solids[^1].belt = c == '>' ? 1.6f : -1.6f; things.Add(new Belt(this, rect, c == '>' ? 1.6f : -1.6f)); }
-                else { LevelDecor.Shelf(_root, rect, c == '=', Biome, this); if (c == '_') LevelDecor.Ice(_root, rect); }
+                if (c is '>' or '<') { Arena.I.solids[^1].belt = c == '>' ? 1.6f : -1.6f; things.Add(Biome.Skin == "king" ? new PlateBelt(this, rect, c == '>' ? 1.6f : -1.6f) : new Belt(this, rect, c == '>' ? 1.6f : -1.6f)); }
+                else if (!Enumerable.Range(_origin.x + x0, x - x0).All(i => _rungs.Contains((i, _origin.y + y)))) { LevelDecor.Shelf(_root, rect, c == '=', Biome, this); if (c == '_') LevelDecor.Ice(_root, rect); }
             }
         }
 
         /// <summary>Boards that close a hole in a floor (stone on both sides of them).</summary>
-        List<Rect> _ladders;
+        readonly HashSet<(int, int)> _rungs = new();      // boards that are only steps of a ladder: they are drawn as one
+        List<Rect> _ladders; readonly List<Rect> _shafts = new();
+        /// <summary>The top of this ladder is an open hole in a floor: he hops out of it.</summary>
+        public override bool OpenTop(Rect ladder) => _shafts.Contains(ladder);
         /// <summary>Three boards or more, one over another, each a step from the next: it looks like a ladder, so it is one.</summary>
         public override Rect Ladder(Vector2 feet)
         {
             if (_ladders == null)
             {
                 _ladders = new List<Rect>();
+                // a hole in the ceiling is one ladder from what stands under it up to the floor of the room above, whatever boards it crosses
+                foreach (var r in rooms)
+                    foreach (var (d, to) in r.node.doors)
+                    {
+                        if (d.side != Side.Top) continue;
+                        var rows = r.node.template.Ladder(d.at); var back = to.doors.Find(x => x.to == r.node); if (rows.Count == 0 || back.to == null) continue;
+                        float x = r.node.pos.x + d.at, low = r.node.pos.y + rows[^1] + 0.95f, top = Through(to, back.door).yMax;
+                        var foot = Arena.I.SurfaceBelow(x + 1.5f, low - 0.1f); float y = foot != null ? foot.Top : low;
+                        _shafts.Add(new Rect(x, y, 3f, top - y));
+                        // one piece of ladder from each foothold to the next, so its rungs always meet the boards
+                        var steps = Arena.I.solids.Where(s => s.oneWay && !s.homeOnly && s.rect.xMin < x + 1.5f && s.rect.xMax > x + 1.5f && s.Top > y + 0.1f && s.Top < top - 0.1f).Select(s => s.Top).Append(top).OrderBy(v => v).ToList();
+                        float from = y; foreach (float v in steps) { if (v - from > 0.3f) { var l = LevelDecor.Stretch(_root, "ladder", new Rect(x, from, 3f, v - from), 1); if (l) l.color = new Color(0.84f, 0.76f, 0.74f); } from = v; }
+                    }
+                _ladders.AddRange(_shafts);
                 foreach (var g in Arena.I.solids.Where(s => s.oneWay && !s.homeOnly && s.name is "shelf" or "plank" && s.rect.width < 3.6f).GroupBy(s => (Mathf.RoundToInt(s.rect.xMin), Mathf.RoundToInt(s.rect.width))))
                 {
                     var run = new List<Solid>();
@@ -203,13 +223,17 @@ namespace Kitchen
             for (int x = 0; x < t.w; x++)
             {
                 char c = t[x, y];
-                if (c == '.' || RoomTemplate.IsSolid(c) || RoomTemplate.IsShelf(c) || RoomTemplate.IsWater(c) || c == 'l') continue;
+                if (c == '.' || RoomTemplate.IsSolid(c) || RoomTemplate.IsShelf(c) || RoomTemplate.IsWater(c) || c is 'l' or ';') continue;
                 int id = n.id * 100 + serial++;
                 var at = new Vector2(n.pos.x + x + 0.5f, n.pos.y + y);
                 if (char.IsLetter(c) && (char.IsLower(c) && c is not ('p' or 'j' or 'h' or 'a' or 'b' or 'v' or 'c') || c == 'E')) { marks.Add((c, at, id)); continue; }
                 if (c == '^') { if (x > 0 && t[x - 1, y] == '^') continue; int x1 = x; while (t[x1, y] == '^') x1++; things.Add(new Spikes(this, r, id, at, x1 - x)); continue; }
                 // a jar or a sack whose floor was cut away for a door stands beside the hole
                 if (c is 'j' or 'b') { if (Arena.I.SurfaceBelow(at.x, at.y + 0.1f) is not { } fl || fl.Top < at.y - 0.3f) { if (Arena.I.SurfaceBelow(at.x - 3f, at.y + 0.1f) is { } le && le.Top > at.y - 0.3f) at.x -= 3f; else if (Arena.I.SurfaceBelow(at.x + 3f, at.y + 0.1f) is { } ri && ri.Top > at.y - 0.3f) at.x += 3f; else continue; } }
+                // a chest or a pot at the foot of a ladder that is really used moves aside
+                if (c is 'T' or 'C' or 'K' or 'U' or 'N' or 'V') foreach (var (d, _) in n.doors)
+                    if (d.side == Side.Top && Mathf.Abs(x - d.at - 1) < 3)
+                        foreach (int dx in new[] { 3, -3, 4, -4, 5, -5 }) { int to = d.at + 1 + dx; if (to > 1 && to < t.w - 2 && t[to, y] == '.' && (RoomTemplate.IsSolid(Cell(n.pos.x + to, n.pos.y + y - 1)) || RoomTemplate.IsShelf(Cell(n.pos.x + to, n.pos.y + y - 1)))) { at.x = n.pos.x + to + 0.5f; break; } }
                 var thing = Thing.Make(c, this, r, id, at, rng);
                 if (thing != null) things.Add(thing);
             }
@@ -236,7 +260,7 @@ namespace Kitchen
                 {
                     float x = m.at.x + (i == 0 ? 0f : i == 1 ? 1.1f : -1.1f);
                     if (i > 0 && RoomTemplate.IsSolid(Cell(Mathf.FloorToInt(x), Mathf.FloorToInt(m.at.y)))) x = m.at.x;
-                    r.spawns.Add(new Spawn { id = m.id + i * PackId, pos = new Vector2(x, m.at.y), data = data, elite = m.c == 'E' && i == 0, wave = wave });
+                    r.spawns.Add(new Spawn { id = m.id + i * PackId, pos = new Vector2(x, m.at.y), data = data, elite = (m.c == 'E' || Biome.garnished.Contains(data)) && i == 0, wave = wave });
                 }
             }
             if (arena && r.spawns.Count > 0)
@@ -271,11 +295,12 @@ namespace Kitchen
             int serial = 60;
             for (int x = 0; x < t.w;)
             {
-                (int y0, int y1, char c) Col(int cx) { int a = -1, b = -1; char k = '.'; for (int y = 0; y < t.h; y++) if (RoomTemplate.IsWater(t[cx, y])) { if (a < 0) a = y; b = y; k = t[cx, y]; } return (a, b, k); }
+                (int y0, int y1, char c) Col(int cx) { int a = -1, b = -1; char k = '.'; for (int y = 0; y < t.h; y++) if (RoomTemplate.IsWater(t[cx, y]) || t[cx, y] == ';') { if (a < 0) a = y; b = y; k = t[cx, y]; } return (a, b, k); }
                 var first = Col(x);
                 if (first.y0 < 0) { x++; continue; }
                 int x0 = x; while (x < t.w && Col(x) == first) x++;
-                things.Add(new Water(this, r, n.id * 100 + serial++, new Rect(n.pos.x + x0, n.pos.y + first.y0, x - x0, first.y1 - first.y0 + 1), first.c == '}' ? 2f : first.c == '{' ? -2f : 0f));
+                var pit = new Rect(n.pos.x + x0, n.pos.y + first.y0, x - x0, first.y1 - first.y0 + 1);
+                things.Add(first.c == ';' ? new Bog(this, r, n.id * 100 + serial++, pit) : new Water(this, r, n.id * 100 + serial++, pit, first.c == '}' ? 2f : first.c == '{' ? -2f : 0f));
             }
         }
 
@@ -292,6 +317,8 @@ namespace Kitchen
         EnemyData Pick(char mark, float progress, System.Random rng)
         {
             bool Knows(EnemyData b) => b && (b.needs == "" || Game.Meta != null && Game.Meta.flags.Any(f => f.StartsWith(b.needs)));
+            // the King's own guests: whatever he keeps from the other floors comes only with parsley
+            if (mark is 'e' or 'E' && Biome.garnished.Count > 0 && rng.NextDouble() < 0.75) return Biome.garnished[rng.Next(Biome.garnished.Count)];
             var can = Biome.beasts.Where(b => Knows(b) && b.minDepth <= progress + 0.001f).ToList();
             var own = Biome.beasts.Where(b => Knows(b) && b.likes.Contains(mark)).ToList();
             if (mark is not ('e' or 'E') && own.Count > 0) return own[rng.Next(own.Count)];

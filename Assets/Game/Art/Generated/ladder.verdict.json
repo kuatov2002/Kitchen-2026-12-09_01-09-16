@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean front-view ladder segment with dark brown outlines, warm cel-shaded wood tones, crisp highlights, and properly transparent gaps that tile vertically without capped rail ends.",
+ "frame": "The ladder segment reads clearly against the darker cellar background in both colour and greyscale at the right scale relative to Tim without competing with the characters or the magenta danger bar.",
+ "attempt": 2,
+ "sheet": "ladder_2.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean blue-grey steel palette with proper dark blue-grey outlines, half-weight inner seam lines, and flat cel shading. Tiles vertically with no visible joints and reads clearly at game scale.",
+ "frame": "The vertical steel post holds a clean structural silhouette and appropriate cold value range that keeps characters and danger markers readable.",
+ "attempt": 2,
+ "sheet": "king_uprights_2.png"
+}

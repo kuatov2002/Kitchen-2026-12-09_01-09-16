@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the style, palette, and strict side view with clean seamless tiling.",
+ "frame": "No mock frame was provided, though the tile proportions and muted values align well with the character scale and readability requirements.",
+ "attempt": 3,
+ "sheet": "king_strips_3.png"
+}

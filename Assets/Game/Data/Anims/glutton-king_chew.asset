@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: glutton-king_chew
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: glutton-king_chew
+  frames:
+  - {fileID: 1200476345, guid: c2f67ca3fa0d5404daf45c48778bb16e, type: 3}
+  - {fileID: 1161220717, guid: c2f67ca3fa0d5404daf45c48778bb16e, type: 3}
+  frameMs: 9600000096000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0767}
+  worldScale: 2
+  tops:
+  - {x: 0.01, y: 5.940064}
+  - {x: 0.01, y: 5.600064}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/bosses/glutton-king/glutton-king_chew__placeholder.json

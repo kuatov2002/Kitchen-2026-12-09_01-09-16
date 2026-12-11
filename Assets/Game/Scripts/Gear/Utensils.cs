@@ -61,6 +61,17 @@ namespace Kitchen
             return true;
         }
 
+        /// <summary>The King draws breath: whatever lies in this area goes into his mouth. Says what he has swallowed.</summary>
+        public static string Swallow(Rect area, Vector2 mouth, float step)
+        {
+            foreach (var g in Active)
+            {
+                if (g.done || !area.Contains(g.At)) continue;
+                g.At = Vector2.MoveTowards(g.At, mouth, step); if ((g.At - mouth).sqrMagnitude < 0.8f) { g.done = true; return g.Id; }
+            }
+            return null;
+        }
+
         public static void TickAll(float dt)
         {
             if (dt <= 0f) return;
@@ -93,6 +104,8 @@ namespace Kitchen
             UtensilData _u; GameObject _go; SpriteRenderer _sr; SpriteFx _fx;
             Vector2 _pos, _vel; int _dir; float _t, _next; bool _armed; int _stage;
             public bool done;
+            public Vector2 At { get => _pos; set { _pos = value; _armed = true; } }
+            public string Id => _u.id;
 
             public void Start(UtensilData u, Player p)
             {

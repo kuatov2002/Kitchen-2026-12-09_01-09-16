@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean braided vine platform with a level upper edge, strict side view, crisp cel shading, and dark bottle-green outlines matching the winter garden palette.",
+ "frame": "No full scene mock frame was provided, while the side-by-side repeat strip clearly exposes the broken seam on boss_vine and confirms strong play-layer contrast and readability for both vines.",
+ "attempt": 1,
+ "sheet": "garden_things1_1.png"
+}

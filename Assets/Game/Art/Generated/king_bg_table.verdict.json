@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Strict front-on view of the butcher table with crowned scales and a tiered cake stand, properly lineless and restricted to dark desaturated blue-grey tones.",
+ "frame": "All three background props sit cleanly behind the play plane with appropriate royal scale relative to Tim, keeping foreground characters and hazard markers fully readable.",
+ "attempt": 1,
+ "sheet": "king_bg1_1.png"
+}

@@ -73,8 +73,8 @@ namespace Kitchen
                 else { _chip = _shown; _chipT = 0f; }
                 chip.fillAmount = _chip <= 0.002f ? 0f : Mathf.Lerp(fillMin, fillMax, _chip);
             }
-            // the soup flashes pale when Tim is hit, so the loss reads even in the corner of the eye
-            if (_flashT > 0f && GameSettings.ShakeAndFlash) { _flashT -= GameTime.RealDelta; soupFill.color = new Color(soup.r, soup.g, soup.b, Mathf.Repeat(_flashT * 15f, 1f) < 0.5f ? 0.6f : 1f); }
+            // the soup that is left flashes when Tim is hit, never as pale as what was spilled: a full ladle must not look empty
+            if (_flashT > 0f && GameSettings.ShakeAndFlash) { _flashT -= GameTime.RealDelta; soupFill.color = Mathf.Repeat(_flashT * 15f, 1f) < 0.5f ? Color.Lerp(soup, Color.white, 0.3f) : soup; }
             else soupFill.color = soup;
 
             if (_shakeT > 0f)

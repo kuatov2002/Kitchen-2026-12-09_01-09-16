@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Reads clearly as a comical round king portrait in flat, dark desaturated blue-grey tones with no outer outline or lighting. Contrast is low enough to stay cleanly behind gameplay.",
+ "frame": "No mock frame image was provided, though at the specified dark desaturated blue-grey values the portrait will recede properly behind Tim and play elements once the pans' hole artifacts and the lamps' lit undersides are fixed.",
+ "attempt": 1,
+ "sheet": "king_bg2_1.png"
+}

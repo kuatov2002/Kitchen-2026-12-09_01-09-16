@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matching 3:2 breakable masonry block in strict side view with proper cold steel-grey tones, non-black outlines, and clear silhouette readability.",
+ "frame": "No mock frame was attached, but both blocks match the 2:3 and 3:2 unit ratios for Tim's scale and use restrained blue-grey values that keep characters and floor hazards readable.",
+ "attempt": 1,
+ "sheet": "king_cracks_1.png"
+}

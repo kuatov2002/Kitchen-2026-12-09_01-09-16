@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clear, readable silhouette of thick hanging roots and leaves along a flat ceiling line, rendered in three dark desaturated grey-green tones with no outlines or lighting.",
+ "frame": "All three props sit well back in value and saturation as dark, low-contrast background silhouettes, keeping foreground characters and floor danger markers clearly readable.",
+ "attempt": 1,
+ "sheet": "garden_bg2_1.png"
+}

@@ -1,7 +1,7 @@
 {
  "stage": {
-  "name": "ea",
-  "from": "mine_fill"
+  "name": "full",
+  "from": "garden_fill"
  },
  "rules": {
   "all": "Strict orthographic side view, as in a 2D platformer: things are seen straight from the side, the top plane of floors, shelves and tables is never visible, no perspective, no three-quarter view. No magenta, no hot pink, no fuchsia anywhere, not even as small accents: that colour is reserved. Purple may only be a dull dark plum. No text, letters, numbers, watermarks. No lens flares, vignette, light rays, depth of field or drop shadows.",
@@ -22,7 +22,13 @@
   "mine_tex": "These are parts of the walls and floor of an old flooded mine: flat cartoon shading, calm, they must not compete with the characters. Wet slate blue and teal-grey stone, never green moss everywhere, never bright.",
   "pantry": "These are objects of the play layer of a frozen pantry: clean cold colours, a thick dark outline in a deep shade of the object's own colour (dark blue-violet for ice and stone, dark brown-violet for wood, never pure black), flat fill with one or two cel-shadow tones and crisp glossy highlights. Bold readable shapes that still read at 40 pixels. Only the object itself: no sparkles, snowflakes or loose bits around it. Palette: pale ice blue (#bfe3f2, #8fc3dd), grey-lilac stone (#8b87a6, #6d6a8a), frosted dull wood (#8a7688), white frost. No pink, no magenta.",
   "pantry_wall": "These are background objects against the far wall of a dark frozen pantry behind the play: flat shapes with NO outline, two or three tones only, dark desaturated grey-lilac and blue, clearly darker and duller than play objects, low contrast. No highlights, no glow, no light. Approximate colours: #23233a, #2c2d47, #383a57, rare dull #4b5070. No pink, no magenta.",
-  "pantry_tex": "These are parts of the walls and floor of a frozen royal pantry: flat cartoon shading, calm, they must not compete with the characters. Grey-lilac stone with pale blue frost, never white all over."
+  "pantry_tex": "These are parts of the walls and floor of a frozen royal pantry: flat cartoon shading, calm, they must not compete with the characters. Grey-lilac stone with pale blue frost, never white all over.",
+  "garden": "These are objects of the play layer of an overgrown royal winter garden: clean fresh colours, a thick dark outline in a deep shade of the object's own colour (dark bottle green for plants, dark brown for wood and clay, never pure black), flat fill with one or two cel-shadow tones and crisp glossy highlights. Bold readable shapes that still read at 40 pixels. Only the object itself: no sparkles, pollen or loose bits around it. Palette: leaf greens (#5d8a44, #92a566, #bec166), yellow (#e8c547), white petals (#f2eee2), amber dew (#e0a030), clay pots (#b5764a), dull brown wood. No pink, no magenta, no red flowers.",
+  "garden_wall": "These are background objects against the far wall of a dark overgrown winter garden behind the play: flat shapes with NO outline, two or three tones only, dark desaturated grey-green, clearly darker and duller than play objects, low contrast. No highlights, no glow, no light. Approximate colours: #1f2a24, #29362d, #344238, rare dull #46564a. No pink, no magenta.",
+  "garden_tex": "These are parts of the walls and floor of an overgrown royal winter garden: flat cartoon shading, calm, they must not compete with the characters. Grey-green mossy stone with short fresh grass, never bright all over.",
+  "king": "These are objects of the play layer of a huge royal kitchen of steel, tiles and white enamel: clean cold colours, a thick dark outline in a deep shade of the object's own colour (dark blue-grey for steel and enamel, dark brown for copper, never pure black), flat fill with one or two cel-shadow tones and crisp glossy highlights. Bold readable shapes that still read at 40 pixels. Only the object itself: no sparkles, steam or loose bits around it. Palette: steel (#8c99a4, #6b7883, #46525c), white enamel (#e6ebee, #c9cfd3), copper only on pots (#b5653a, #d98a52). No pink, no magenta, no gold.",
+  "king_wall": "These are background objects against the far wall of a huge dark royal kitchen behind the play: flat shapes with NO outline, two or three tones only, dark desaturated blue-grey, clearly darker and duller than play objects, low contrast. No highlights, no glow, no light. Approximate colours: #1d2328, #262d33, #313a42, rare dull #424d57. No pink, no magenta.",
+  "king_tex": "These are parts of the walls and floor of a huge royal kitchen: flat cartoon shading, calm, they must not compete with the characters. Blue-grey tiles with a thin white enamel edge, never white all over."
  },
  "judge_refs": {
   "game": [
@@ -86,6 +92,26 @@
    "biomes_strip__approved.png"
   ],
   "pantry_tex": [
+   "biomes_strip__approved.png"
+  ],
+  "garden": [
+   "biomes_strip__approved.png",
+   "food_sheet__approved.png"
+  ],
+  "garden_wall": [
+   "biomes_strip__approved.png"
+  ],
+  "garden_tex": [
+   "biomes_strip__approved.png"
+  ],
+  "king": [
+   "biomes_strip__approved.png",
+   "food_sheet__approved.png"
+  ],
+  "king_wall": [
+   "biomes_strip__approved.png"
+  ],
+  "king_tex": [
    "biomes_strip__approved.png"
   ]
  },
@@ -181,6 +207,24 @@
   },
   "pantry_bg": {
    "layer": "pantry_wall"
+  },
+  "garden": {
+   "layer": "garden",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  "garden_bg": {
+   "layer": "garden_wall"
+  },
+  "king": {
+   "layer": "king",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  "king_bg": {
+   "layer": "king_wall"
   }
  },
  "pairs": [
@@ -1271,6 +1315,280 @@
    "id": "spikes",
    "names": [
     "spikes"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "ladder",
+   "names": [
+    "ladder"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "garden_fill",
+   "names": [
+    "garden_fill"
+   ],
+   "layer": "garden_tex"
+  },
+  {
+   "id": "garden_strips",
+   "names": [
+    "garden_top",
+    "garden_side",
+    "garden_under"
+   ],
+   "layer": "garden_tex"
+  },
+  {
+   "id": "garden_far",
+   "names": [
+    "garden_far"
+   ],
+   "layer": "garden_wall"
+  },
+  {
+   "id": "garden_uprights",
+   "names": [
+    "garden_rope",
+    "garden_post"
+   ],
+   "layer": "garden"
+  },
+  {
+   "id": "garden_planks",
+   "names": [
+    "garden_shelf",
+    "garden_plank"
+   ],
+   "layer": "garden"
+  },
+  {
+   "id": "garden_cracks",
+   "names": [
+    "garden_cracked_wall",
+    "garden_cracked_floor"
+   ],
+   "layer": "garden"
+  },
+  {
+   "id": "king_fill",
+   "names": [
+    "king_fill"
+   ],
+   "layer": "king_tex"
+  },
+  {
+   "id": "king_strips",
+   "names": [
+    "king_top",
+    "king_side",
+    "king_under"
+   ],
+   "layer": "king_tex"
+  },
+  {
+   "id": "king_far",
+   "names": [
+    "king_far"
+   ],
+   "layer": "king_wall"
+  },
+  {
+   "id": "king_uprights",
+   "names": [
+    "king_rope",
+    "king_post"
+   ],
+   "layer": "king"
+  },
+  {
+   "id": "king_planks",
+   "names": [
+    "king_shelf",
+    "king_plank"
+   ],
+   "layer": "king"
+  },
+  {
+   "id": "king_cracks",
+   "names": [
+    "king_cracked_wall",
+    "king_cracked_floor"
+   ],
+   "layer": "king"
+  },
+  {
+   "id": "garden_bg1",
+   "names": [
+    "garden_bg_palms",
+    "garden_bg_beds",
+    "garden_bg_fountain",
+    "garden_bg_pots"
+   ],
+   "layer": "garden_wall"
+  },
+  {
+   "id": "garden_bg2",
+   "names": [
+    "garden_bg_frames",
+    "garden_hang_baskets",
+    "garden_hang_roots"
+   ],
+   "layer": "garden_wall"
+  },
+  {
+   "id": "king_bg1",
+   "names": [
+    "king_bg_stove",
+    "king_bg_cauldrons",
+    "king_bg_dishes",
+    "king_bg_table"
+   ],
+   "layer": "king_wall"
+  },
+  {
+   "id": "king_bg2",
+   "names": [
+    "king_bg_portrait",
+    "king_hang_pans",
+    "king_hang_lamps"
+   ],
+   "layer": "king_wall"
+  },
+  {
+   "id": "garden_things1",
+   "names": [
+    "garden_vine",
+    "boss_vine"
+   ],
+   "layer": "garden",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "garden_things2",
+   "names": [
+    "garden_bud",
+    "seed_pot",
+    "dew_drop",
+    "web_ball",
+    "amber_drop"
+   ],
+   "layer": "garden",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "garden_bogtop",
+   "names": [
+    "bog_top"
+   ],
+   "layer": "garden_tex"
+  },
+  {
+   "id": "garden_bog",
+   "names": [
+    "bog_body"
+   ],
+   "layer": "garden_tex"
+  },
+  {
+   "id": "garden_up",
+   "names": [
+    "boss_vine_up"
+   ],
+   "layer": "garden",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "garden_web",
+   "names": [
+    "puddle_web"
+   ],
+   "layer": "garden",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "garden_goods",
+   "names": [
+    "goods_pepper_honey",
+    "goods_sundew_nectar",
+    "trophy_sundew"
+   ],
+   "layer": "garden",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "king_things1",
+   "names": [
+    "king_belt",
+    "roast_spit"
+   ],
+   "layer": "king",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "king_things2",
+   "names": [
+    "plate",
+    "plate_stack",
+    "tray_flying",
+    "king_plate",
+    "king_tray"
+   ],
+   "layer": "king",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "king_things3",
+   "names": [
+    "boiler",
+    "mouse_pot"
+   ],
+   "layer": "king",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "king_goods",
+   "names": [
+    "goods_royal_spice",
+    "trophy_king",
+    "mothers_soup"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "full_signs",
+   "names": [
+    "sign_garden",
+    "sign_king",
+    "sign_sundew",
+    "sign_throne"
    ],
    "layer": "game",
    "refs": [
@@ -2414,6 +2732,360 @@
   },
   "portrait_tim": {
    "text": "a bust portrait of Tim the cook, large, turned to the left, tired half-closed eyes with dark circles, utterly deadpan face, messy dark brown hair under a mustard-yellow bandana, cream shirt with rolled sleeves, stained burgundy apron, cut off straight at the chest along the lower edge, nothing behind him, no marks around him. The bust is exactly as wide as it is high: broad shoulders with both arms crossed on the chest, elbows sticking out to both sides and touching the left and right margins, the head takes the upper half"
+  },
+  "ladder": {
+   "tolerance": 2,
+   "text": "one repeating segment of a wide wall ladder of a kitchen cellar, seen strictly from the front: two thick vertical side rails of warm light wood along the left and the right edge and round horizontal rungs of the same wood between them at equal distances. The rails have no ends and no caps: they run straight through the upper and the lower edge of the canvas, the segment repeats vertically without a seam. Every gap between the rungs is empty and transparent. It must read at once as a ladder to climb, not as a shelf or a fence",
+   "tile": "y",
+   "trim": 0.04
+  },
+  "garden_fill": {
+   "tile": "xy",
+   "opaque": true,
+   "grade": {
+    "mean": "#54624c"
+   },
+   "as_drawn": true,
+   "text": "a flat wall of big square cut garden wall stones seen exactly from the front, filling the canvas edge to edge: large nearly square blocks in regular rows, exactly four across and four rows high, every row shifted by half a block, grey-green (#5a6950, #52614a, #627257), joints a little darker (#3e4741), thin and soft. Every block is one flat tone with at most one soft shadow tone. Very low contrast, even lighting, no moss patches, no outstanding block. It is a seamless repeating texture: the pattern continues over the left and right edges and over the top and bottom edges"
+  },
+  "garden_top": {
+   "tile": "x",
+   "band": "top",
+   "tolerance": 2,
+   "as_drawn": true,
+   "bricks": true,
+   "text": "the top edge of an overgrown garden floor: one row of flat grey-green stone slabs of different widths (#8a9a70, #7d8d65), each with a thin rim of short fresh grass (#92a566) on its upper side and a dark green-brown outline, the upper side forms one straight level line; the lower side is the uneven lower contour of the slabs, nothing under it. Seen strictly from the side, no top plane of the floor, seamless from left to right"
+  },
+  "garden_side": {
+   "tile": "x",
+   "band": "top",
+   "tolerance": 2,
+   "as_drawn": true,
+   "bricks": true,
+   "text": "one row of rough grey-green stones of different widths, the edge of a wall (#6f7f5c, #647453), a thin rim of short fresh grass (#92a566) along the upper side, a dark green-brown outline, the lower side is the uneven contour of the stones. Seen strictly from the side, seamless from left to right"
+  },
+  "garden_under": {
+   "tile": "x",
+   "band": "under",
+   "tolerance": 2.2,
+   "as_drawn": true,
+   "bricks": true,
+   "text": "the underside of a stone ceiling: one row of dark grey-green stones (#48563f, #3e4741) of different widths with no light rim on their upper side, whose lower side forms one nearly straight level line, and under it very short thin green roots and leaves hang here and there, no longer than a quarter of the height of the stones. Seen strictly from the side, seamless from left to right"
+  },
+  "garden_far": {
+   "tile": "xy",
+   "as_drawn": true,
+   "flat": [
+    "#1a231d",
+    "#233029",
+    "#2d3c32"
+   ],
+   "opaque": true,
+   "text": "a seamless repeating backdrop of a huge dark overgrown winter garden hall seen flat from the front. Exactly three identical tall round-arched niches stand side by side at strictly equal distances, their centres at 427, 1280 and 2133 px from the left edge of this 2560x1920 canvas, each niche is 440 px wide and 900 px high and stands in the middle of the height of the canvas. Between the niches run four identical thick straight vertical pillars, 110 px wide, with their centres at 0, 853, 1707 and 2560 px: the first and the last are cut in half by the edges of the canvas and make one whole pillar when the picture repeats. Every pillar runs straight from the upper edge to the lower edge, so that when the picture repeats upward the pillars join into endless lines. Nothing else: no shelves, no jars, no plants. The pillars are exactly one tone #2d3c32, the wall is #233029, the niches are #1a231d. Flat silhouettes in only these three very close, very dark grey-green tones. No lights, no texture, no noise, no outlines, no gradients"
+  },
+  "garden_shelf": {
+   "tolerance": 2,
+   "shorten": true,
+   "text": "a long horizontal thick pantry shelf plank of weathered dull olive-brown wood, one iron corner plate with a bolt at each end, two short straight grain lines next to each plate, the whole middle half is one flat plain tone, because the game stretches it, seen strictly from the side as a plain long bar with no top surface visible"
+  },
+  "garden_plank": {
+   "tolerance": 2,
+   "shorten": true,
+   "text": "a long horizontal hanging wooden garden board with a rope loop at each end, weathered olive-brown wood, the middle half one flat plain tone, seen strictly from the side as a plain long bar with no top surface visible"
+  },
+  "garden_rope": {
+   "tile": "y",
+   "trim": 0.06,
+   "tolerance": 2.5,
+   "as_drawn": false,
+   "text": "a straight vertical thin twisted green vine with small leaves at even distances, tileable vertically"
+  },
+  "garden_post": {
+   "tile": "y",
+   "trim": 0.04,
+   "tolerance": 2,
+   "text": "a straight vertical weathered dull olive-brown wooden post with two thin grain lines, tileable vertically"
+  },
+  "garden_cracked_wall": {
+   "opaque": false,
+   "exact": true,
+   "tolerance": 1.4,
+   "text": "a tall rectangular patch of grey-green mossy masonry (#6f7f5c, #627257, #5a6950), the stones filling the rectangle up to its four straight edges, a net of big dark cracks runs from the middle, a few stones sit loose and crooked with dark gaps around them; it must be obvious that one good hit breaks it"
+  },
+  "garden_cracked_floor": {
+   "opaque": false,
+   "exact": true,
+   "tolerance": 1.4,
+   "text": "a wide rectangular patch of grey-green mossy masonry (#6f7f5c, #627257, #5a6950), the stones filling the rectangle up to its four straight edges, a net of big dark cracks runs from the middle, a few stones sit loose and crooked with dark gaps around them; it must be obvious that one good hit breaks it"
+  },
+  "king_fill": {
+   "tile": "xy",
+   "opaque": true,
+   "grade": {
+    "mean": "#515d68"
+   },
+   "as_drawn": true,
+   "text": "a flat wall of big square flat kitchen tiles seen exactly from the front, filling the canvas edge to edge: large nearly square blocks in regular rows, exactly four across and four rows high, every row shifted by half a block, blue-grey (#56636e, #4e5a65, #5f6c78), joints a little darker (#3a444d), thin and soft. Every block is one flat tone with at most one soft shadow tone. Very low contrast, even lighting, no stains, no outstanding block. It is a seamless repeating texture: the pattern continues over the left and right edges and over the top and bottom edges"
+  },
+  "king_top": {
+   "tile": "x",
+   "band": "top",
+   "tolerance": 2,
+   "as_drawn": true,
+   "bricks": true,
+   "text": "the top edge of a royal kitchen floor: one row of flat blue-grey stone slabs of different widths (#93a0ab, #86939e), each with a thin white enamel rim (#e6ebee) on its upper side and a dark blue-grey outline, the upper side forms one straight level line; the lower side is the uneven lower contour of the slabs, nothing under it. Seen strictly from the side, no top plane of the floor, seamless from left to right"
+  },
+  "king_side": {
+   "tile": "x",
+   "band": "top",
+   "tolerance": 2,
+   "as_drawn": true,
+   "bricks": true,
+   "text": "one row of rough blue-grey stones of different widths, the edge of a wall (#76838e, #6b7883), a thin white enamel rim (#e6ebee) along the upper side, a dark blue-grey outline, the lower side is the uneven contour of the stones. Seen strictly from the side, seamless from left to right"
+  },
+  "king_under": {
+   "tile": "x",
+   "band": "under",
+   "tolerance": 2.2,
+   "as_drawn": true,
+   "bricks": true,
+   "text": "the underside of a stone ceiling: one row of dark blue-grey stones (#424d57, #3a444d) of different widths with no light rim on their upper side, whose lower side forms one nearly straight level line, and under it very short thin steel hooks hang here and there, no longer than a quarter of the height of the stones. Seen strictly from the side, seamless from left to right"
+  },
+  "king_far": {
+   "tile": "xy",
+   "as_drawn": true,
+   "flat": [
+    "#181d22",
+    "#21272d",
+    "#2b333a"
+   ],
+   "opaque": true,
+   "text": "a seamless repeating backdrop of a huge dark royal kitchen hall seen flat from the front. Exactly three identical tall round-arched niches stand side by side at strictly equal distances, their centres at 427, 1280 and 2133 px from the left edge of this 2560x1920 canvas, each niche is 440 px wide and 900 px high and stands in the middle of the height of the canvas. Between the niches run four identical thick straight vertical pillars, 110 px wide, with their centres at 0, 853, 1707 and 2560 px: the first and the last are cut in half by the edges of the canvas and make one whole pillar when the picture repeats. Every pillar runs straight from the upper edge to the lower edge, so that when the picture repeats upward the pillars join into endless lines. Nothing else: no shelves, no jars, no pots. The pillars are exactly one tone #2b333a, the wall is #21272d, the niches are #181d22. Flat silhouettes in only these three very close, very dark blue-grey tones. No lights, no texture, no noise, no outlines, no gradients"
+  },
+  "king_shelf": {
+   "tolerance": 2,
+   "shorten": true,
+   "text": "a long horizontal thick kitchen steel shelf of brushed blue-grey steel, one iron corner plate with a bolt at each end, two short straight seams next to each plate, the whole middle half is one flat plain tone, because the game stretches it, seen strictly from the side as a plain long bar with no top surface visible"
+  },
+  "king_plank": {
+   "tolerance": 2,
+   "shorten": true,
+   "text": "a long horizontal hanging steel tray with a meat hook at each end, brushed blue-grey steel, the middle half one flat plain tone, seen strictly from the side as a plain long bar with no top surface visible"
+  },
+  "king_rope": {
+   "tile": "y",
+   "trim": 0.06,
+   "tolerance": 2.5,
+   "as_drawn": false,
+   "text": "a straight vertical thin dull iron chain with even links, dull grey, tileable vertically"
+  },
+  "king_post": {
+   "tile": "y",
+   "trim": 0.04,
+   "tolerance": 2,
+   "text": "a straight vertical brushed blue-grey steelen post with two thin seams, tileable vertically"
+  },
+  "king_cracked_wall": {
+   "opaque": false,
+   "exact": true,
+   "tolerance": 1.4,
+   "text": "a tall rectangular patch of blue-grey tiled masonry (#76838e, #66737e, #56636e), the stones filling the rectangle up to its four straight edges, a net of big dark cracks runs from the middle, a few stones sit loose and crooked with dark gaps around them; it must be obvious that one good hit breaks it"
+  },
+  "king_cracked_floor": {
+   "opaque": false,
+   "exact": true,
+   "tolerance": 1.4,
+   "text": "a wide rectangular patch of blue-grey tiled masonry (#76838e, #66737e, #56636e), the stones filling the rectangle up to its four straight edges, a net of big dark cracks runs from the middle, a few stones sit loose and crooked with dark gaps around them; it must be obvious that one good hit breaks it"
+  },
+  "garden_bg_palms": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "two big potted palms with wide leaves and a watering can, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "garden_bg_beds": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "raised wooden garden beds with tall leafy stalks and tomato sticks, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "garden_bg_fountain": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "an old dry stone fountain overgrown with ivy, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "garden_bg_frames": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "a broken glasshouse wall of tall arched window frames with ivy, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "garden_bg_pots": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "a heap of big empty flower pots and a wheelbarrow, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "garden_hang_baskets": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "hanging flower baskets with long trailing leaves on chains, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "garden_hang_roots": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "thick roots and leaves hanging from a ceiling, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "king_bg_stove": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "a gigantic royal kitchen range with six oven doors and a wide hood, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "king_bg_cauldrons": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "three huge cauldrons on a low steel frame, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "king_bg_dishes": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "a tall steel rack with hundreds of stacked plates and bowls, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "king_bg_table": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "a long butcher table with scales and an enormous cake stand, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "king_bg_portrait": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "a big framed portrait of a round king with an open mouth and a small crown, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "king_hang_pans": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "a steel rail with big pans, ladles and skimmers on hooks, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "king_hang_lamps": {
+   "loose": true,
+   "tolerance": 1.4,
+   "text": "two plain enamel kitchen lamps on long cords, switched off, seen flat from the front, flat dark desaturated tones, no outline, no light"
+  },
+  "garden_vine": {
+   "tolerance": 2,
+   "shorten": true,
+   "text": "a long horizontal platform of three thick braided green vines tied together, small leaves along the lower edge, the upper edge is flat and level, the whole middle half is even because the game stretches it, seen strictly from the side, no top surface visible"
+  },
+  "garden_bud": {
+   "tolerance": 1.4,
+   "text": "a fat round closed white flower bud sitting on a short thick green stem with two broad leaves, springy and soft like a cushion, its top is a smooth wide dome, seen strictly from the side, no top surface visible"
+  },
+  "seed_pot": {
+   "tolerance": 1.4,
+   "text": "a clay flower pot with a small green sprout with two leaves, seen strictly from the side, no top surface visible"
+  },
+  "dew_drop": {
+   "tolerance": 1.5,
+   "text": "a thin green stalk hanging straight down from the upper edge, at its end one big glossy drop of amber sticky dew"
+  },
+  "bog_top": {
+   "tile": "x",
+   "tolerance": 2.5,
+   "as_drawn": true,
+   "text": "the upper edge of a thick dark green bog: one nearly level line with flat duckweed leaves and two small bubbles, under it dark green mire, seamless from left to right, seen strictly from the side, no top surface visible"
+  },
+  "bog_body": {
+   "tile": "xy",
+   "opaque": true,
+   "as_drawn": true,
+   "text": "a flat even patch of dark green mire (#2f3d22) with a few slightly lighter lazy swirls, seamless in all directions, no objects"
+  },
+  "puddle_web": {
+   "tolerance": 2,
+   "text": "a flat low net of white sticky spider web lying on the floor, seen strictly from the side, very low"
+  },
+  "web_ball": {
+   "text": "a round ball of white spider thread, a few loose ends"
+  },
+  "amber_drop": {
+   "text": "one glossy round drop of sticky amber dew, thick dark brown outline"
+  },
+  "boss_vine": {
+   "tile": "x",
+   "tolerance": 2.2,
+   "as_drawn": true,
+   "text": "a thick horizontal green vine with short blunt thorns and amber drops on it, seamless from left to right, seen strictly from the side, no top surface visible"
+  },
+  "boss_vine_up": {
+   "tile": "y",
+   "tolerance": 2.2,
+   "as_drawn": true,
+   "text": "a thick straight vertical green vine with short blunt thorns and amber drops on it, seamless from top to bottom"
+  },
+  "goods_pepper_honey": {
+   "text": "a small glass jar of golden honey with one small green chilli pepper inside"
+  },
+  "goods_sundew_nectar": {
+   "text": "a small round flask of amber nectar closed with a green leaf"
+  },
+  "trophy_sundew": {
+   "text": "a big curled green sundew feeler with one amber drop at its end, a trophy"
+  },
+  "king_belt": {
+   "tolerance": 1.6,
+   "shorten": true,
+   "text": "a horizontal conveyor belt seen strictly from the side: white rubber belt over round steel rollers in a polished steel frame, rounded ends, nothing on it"
+  },
+  "plate": {
+   "tolerance": 1.8,
+   "text": "a white enamel plate with a blue rim and one small roast meatball on it, seen strictly from the side"
+  },
+  "boiler": {
+   "tolerance": 1.4,
+   "text": "a wide copper cauldron with a steel lid standing on three short legs over a small fire, two ring handles, seen strictly from the side, no top surface visible"
+  },
+  "roast_spit": {
+   "tolerance": 1.8,
+   "shorten": true,
+   "text": "a long roast, a thick golden-brown roll of meat tied with strings, turning on a steel spit that sticks out at both ends, lying horizontally, the middle half is even because the game stretches it, seen strictly from the side, no top surface visible"
+  },
+  "king_tray": {
+   "tolerance": 2.2,
+   "text": "a wide polished steel serving tray with a low rim hanging by two short chains from its ends, seen strictly from the side"
+  },
+  "plate_stack": {
+   "tolerance": 1.4,
+   "text": "a wobbly high stack of seven white enamel plates with blue rims, seen strictly from the side, no top surface visible"
+  },
+  "tray_flying": {
+   "tolerance": 2,
+   "text": "a round polished steel tray with a sharp rim flying edge-on, seen strictly from the side"
+  },
+  "king_plate": {
+   "tolerance": 2,
+   "text": "one big empty white enamel plate with a blue rim standing on a folded white napkin, seen strictly from the side"
+  },
+  "mouse_pot": {
+   "tolerance": 1.6,
+   "text": "a small dented saucepan turned upside down, with a short handle, seen strictly from the side, no top surface visible"
+  },
+  "goods_royal_spice": {
+   "text": "a small open silver box with three little heaps of spices: yellow, green and brown"
+  },
+  "trophy_king": {
+   "text": "a tiny golden crown with three points, a little bent, a trophy"
+  },
+  "mothers_soup": {
+   "tolerance": 1.4,
+   "text": "a plain deep clay bowl with one chipped edge, full of clear golden soup with three potato pieces, one crooked carrot slice and dill, a soft wisp of steam"
+  },
+  "sign_garden": {
+   "text": "a hanging wooden sign with a painted a green leaf, a yellow flower and a round wasp, no text"
+  },
+  "sign_king": {
+   "text": "a hanging wooden sign with a painted a big copper cauldron under a tiny crown, no text"
+  },
+  "sign_sundew": {
+   "text": "a hanging wooden sign with a painted a green sundew with one amber drop, no text"
+  },
+  "sign_throne": {
+   "text": "a hanging wooden sign with a painted a tiny golden crown over a wide open mouth, no text"
   }
  }
 }

@@ -34,13 +34,13 @@ namespace Kitchen
 
         [Header("Buffers")]
         public float attackBuffer = 0.25f;
-        public float rollBuffer = 0.45f;   // a little longer than the cooldown: a press after the roll is never lost
+        public float rollBuffer = 0.25f;   // a little longer than the cooldown: a press after the roll is never lost
 
         [Header("Roll")]
         public float rollInvuln = 0.35f;
         public float rollDuration = 0.36f;
         public float rollDistance = 2.7f;
-        public float rollCooldown = 0.40f;
+        public float rollCooldown = 0.22f;
         public float rollAttackCancelFrom = 0.24f;
         public float rollFrontLoad = 0.45f;
         public float airControlInAttack = 5f;       // air drift while swinging (~half of free air control)

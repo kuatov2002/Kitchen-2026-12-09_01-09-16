@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches Tim's character design, warm palette, dark brown outlines, and cel-shaded style while fulfilling all pose and proportion requirements.",
+ "frame": "The portrait is omitted from the play-layer mock frame as expected for a large bust asset, while Tim and the environment remain clear in colour and greyscale.",
+ "attempt": 9,
+ "sheet": "tim_9.png"
+}

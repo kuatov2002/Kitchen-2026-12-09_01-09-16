@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean hand-drawn iron chain with dark grey non-black outlines, flat cel shading, crisp highlights, and smooth vertical tiling that reads well at game scale.",
+ "frame": "No mock frame was provided in this batch, though both vertical silhouettes match their narrow target proportions relative to Tim.",
+ "attempt": 1,
+ "sheet": "king_uprights_1.png"
+}

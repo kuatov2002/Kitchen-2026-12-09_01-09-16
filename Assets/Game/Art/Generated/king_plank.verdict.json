@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean strict side-view steel bar with readable meat hooks at both ends, a uniform 9-slice-friendly middle span, and proper dark blue-grey outlines and cel shading matching the royal kitchen palette.",
+ "frame": "No mock frame was attached, though the 10:1 proportions and bold cold-steel silhouette match the 4.0 x 0.4 unit scale relative to Tim and will keep characters and floor markers clearly readable.",
+ "attempt": 4,
+ "sheet": "king_planks_4.png"
+}

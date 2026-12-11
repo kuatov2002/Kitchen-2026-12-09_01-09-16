@@ -14,6 +14,7 @@ namespace Kitchen
         [TextArea] public string[] graphs;             // concept graphs (LevelGenerator.Graph)
         [TextArea] public string firstGraph;           // the very first run teaches: a fixed order of rooms
         public List<EnemyData> beasts = new();
+        public List<EnemyData> garnished = new();      // beasts of other floors that live here only as elites
         public string[] goods = Array.Empty<string>(); // its delicacies
         public string[] next = Array.Empty<string>();  // biomes behind its ways out
         public string boss = "";

@@ -185,7 +185,7 @@ namespace Kitchen.EditorTools
             var dough = Beast("dough-toad", "o", 110f, Weight.Heavy, 3f, 7f, 5f, new Vector2(1.5f, 1.25f), Blow("dough-slap", "warn_dough", 0.8f, 1.2f, 18f, 0.9f), e => { e.minDepth = 0.45f; e.frequency = 0.6f; });
             var bakery = new List<EnemyData> { mouse, sal, hen, dough };
             var basilisk = Beast("oven-basilisk", "z", 1200f, Weight.Heavy, 2.2f, 15f, 6f, new Vector2(3.4f, 3f), Blow("basilisk-spit", "warn_spit", 0.8f, 1f, 14f, 0.7f), e => e.provision = 12);
-            Blow("basilisk-tail", "warn_tail", 0.8f, 1.4f, 18f, 1.4f, false); Blow("basilisk-heat", "warn_heat", 1.2f, 3f, 16f, 0.4f, false); Blow("basilisk-gaze", "warn_gaze", 1f, 1.6f, 20f, 0.8f, false);
+            Blow("basilisk-tail", "warn_tail", 0.8f, 1.4f, 18f, 1.4f); Blow("basilisk-heat", "warn_heat", 1.2f, 3f, 16f, 0.4f, false); Blow("basilisk-gaze", "warn_gaze", 1f, 1.6f, 20f, 0.8f, false);
             c.enemies = cellar.Concat(bakery).Append(basilisk).ToList();
             var mine = new List<EnemyData>(); var pantry = new List<EnemyData>(); EnemyData crab = null, mammoth = null;
             if (Early)

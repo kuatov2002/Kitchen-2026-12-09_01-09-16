@@ -162,7 +162,7 @@ namespace Kitchen
             }
             _v += 60f * dt; pos.y -= _v * dt;
             var tip = new Rect(pos.x - 0.35f, pos.y - 1.2f, 0.7f, 1.2f);
-            if (tip.Overlaps(Tim.Hurtbox)) Tim.TakeHit(new HitInfo { team = Team.Enemy, damage = 10f, point = tip.center, dir = Tim.body.pos.x >= pos.x ? 1 : -1, knockDistance = 0.5f, knockTime = 0.15f, hitstopFrames = 5, blockable = true, source = "icicle" });
+            if (tip.Overlaps(Tim.Hurtbox)) Tim.TakeHit(new HitInfo { team = Team.Enemy, damage = 10f * Stars.Trap, point = tip.center, dir = Tim.body.pos.x >= pos.x ? 1 : -1, knockDistance = 0.5f, knockTime = 0.15f, hitstopFrames = 5, blockable = true, source = "icicle" });
             for (int i = Combat.Enemies.Count - 1; i >= 0; i--) if (i < Combat.Enemies.Count && Combat.Enemies[i] is { dead: false } e && e.Targetable && tip.Overlaps(e.Hurtbox)) { e.TakeHit(new HitInfo { team = Team.Player, damage = 20f, point = tip.center, dir = 1f, knockDistance = 0.3f, knockTime = 0.1f, stun = 0.8f, stunsHeavy = true, power = 2, hitstopFrames = 4, source = "icicle" }); pos.y = _floor; }
             if (pos.y - 1.2f > _floor) return;
             Clear(); Done = true;

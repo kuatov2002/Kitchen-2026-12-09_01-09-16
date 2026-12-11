@@ -1,0 +1,341 @@
+fileFormatVersion: 2
+guid: bf8313d9f1909fc4ab6d14c84da7c321
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8507134803891368037
+    second: fat-slime_death_sheet__placeholder_0
+  - first:
+      213: 4173560121728358933
+    second: fat-slime_death_sheet__placeholder_1
+  - first:
+      213: 2732354952657986942
+    second: fat-slime_death_sheet__placeholder_2
+  - first:
+      213: -642709781729363212
+    second: fat-slime_death_sheet__placeholder_3
+  - first:
+      213: 6906655869280368539
+    second: fat-slime_death_sheet__placeholder_4
+  - first:
+      213: 1233228840352585806
+    second: fat-slime_death_sheet__placeholder_5
+  - first:
+      213: 7803078205211032203
+    second: fat-slime_death_sheet__placeholder_6
+  - first:
+      213: 1179301399050937700
+    second: fat-slime_death_sheet__placeholder_7
+  - first:
+      213: 1711703334647554561
+    second: fat-slime_death_sheet__placeholder_8
+  - first:
+      213: 3048463903083577573
+    second: fat-slime_death_sheet__placeholder_9
+  - first:
+      213: 2874223068042653140
+    second: fat-slime_death_sheet__placeholder_10
+  - first:
+      213: 5437126747098285553
+    second: fat-slime_death_sheet__placeholder_11
+  - first:
+      213: -5031985326930765773
+    second: fat-slime_death_sheet__placeholder_12
+  - first:
+      213: 6311114899341909527
+    second: fat-slime_death_sheet__placeholder_13
+  - first:
+      213: -8059533946934724370
+    second: fat-slime_death_sheet__placeholder_14
+  - first:
+      213: -7692171295613695402
+    second: fat-slime_death_sheet__placeholder_15
+  - first:
+      213: -6181278965330431997
+    second: fat-slime_death_sheet__placeholder_16
+  - first:
+      213: -2023916733840466825
+    second: fat-slime_death_sheet__placeholder_17
+  - first:
+      213: -8118020065831923508
+    second: fat-slime_death_sheet__placeholder_18
+  - first:
+      213: -4861796122541533141
+    second: fat-slime_death_sheet__placeholder_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 16384
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: fat-slime_death_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 804
+        height: 804
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1418}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25097a5c2eca8e34f80a8e52cea9ccbe
+      internalID: 1933926679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fat-slime_death_1
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 0
+        width: 804
+        height: 804
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1418}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc588277873137c4ea16cc9430162fc6
+      internalID: 341486942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fat-slime_death_2
+      rect:
+        serializedVersion: 2
+        x: 1608
+        y: 0
+        width: 804
+        height: 804
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1418}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20dba4aec977539408b8c1032aca3c25
+      internalID: 1122829652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fat-slime_death_3
+      rect:
+        serializedVersion: 2
+        x: 2412
+        y: 0
+        width: 804
+        height: 804
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1418}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e4034b511cf39b46ad12606a57b51e9
+      internalID: -1375934353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fat-slime_death_4
+      rect:
+        serializedVersion: 2
+        x: 3216
+        y: 0
+        width: 804
+        height: 804
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1418}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf74ef10a5662184db5cf8931061919b
+      internalID: -740272019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fat-slime_death_5
+      rect:
+        serializedVersion: 2
+        x: 4020
+        y: 0
+        width: 804
+        height: 804
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1418}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ce676ead3be6984a8185cc37ae65a9c
+      internalID: 1519293204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e0a65266ab50d9045a5255a5d513f0dd
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      fat-slime_death_0: 1933926679
+      fat-slime_death_1: 341486942
+      fat-slime_death_2: 1122829652
+      fat-slime_death_3: -1375934353
+      fat-slime_death_4: -740272019
+      fat-slime_death_5: 1519293204
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

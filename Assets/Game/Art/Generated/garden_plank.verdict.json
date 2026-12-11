@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean strict side-view plank with dark brown outlines, weathered olive-brown cel-shaded wood, crisp highlights, and a plain middle section ready for gameplay.",
+ "frame": "No mock frame was provided, though the plank's proportions, value range, and dark brown outlines fit cleanly into the play layer behind characters.",
+ "attempt": 3,
+ "sheet": "garden_planks_3.png"
+}

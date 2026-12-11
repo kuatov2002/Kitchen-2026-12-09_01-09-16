@@ -152,6 +152,29 @@ namespace Kitchen
             StartCoroutine(Go(() => EnterPlace(true)));
         }
 
+        /// <summary>The King waits with his mouth open. An ordinary dish puts him to sleep for a night; his mother's soup, once the guests have told the
+        /// whole recipe, makes him a man again.</summary>
+        public void ServeKing(King king, KingsPlate plate)
+        {
+            string best = Run.dishes.OrderByDescending(d => d.rarity * 3 + d.level).Select(d => "dish_" + d.id).FirstOrDefault() ?? "provision";
+            if (!Guests.SoupKnown(Meta)) { Serve(best, false); return; }
+            Modal.Open<AskScreen>(s =>
+            {
+                s.icon = "mothers_soup"; s.text = Loc.T("king.choice");
+                s.answers.Add((Loc.T("king.soup"), () => Serve("mothers_soup", true))); s.answers.Add((Loc.T("king.dish"), () => Serve(best, false))); s.safe = 1;
+            });
+            void Serve(string what, bool cure)
+            {
+                plate.Serve(what); Meta.kingFed++; Sfx.I?.Play("king_eats", 1f, x: king.body.pos.x); Telemetry.Log("king_fed", what);
+                StartCoroutine(Later(1.6f, () =>
+                {
+                    king.Sleep(); if (!cure) { SaveSystem.Save(Meta); return; }
+                    Meta.SetFlag("cured"); SaveSystem.Save(Meta);
+                    StartCoroutine(Later(1.2f, () => { PrologueScreen p = null; p = Modal.Open<PrologueScreen>(s => { s.set = "cure_"; s.done = () => { p.Close(false); EndRun("win"); }; }); }));
+                }));
+            }
+        }
+
         /// <summary>The last blow: written down at once, so neither the menu nor closing the game takes it back.</summary>
         public void Fallen() { if (Run == null) return; Run.hp = 0f; SaveSystem.Save(Run); }
 

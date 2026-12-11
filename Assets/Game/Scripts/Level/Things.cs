@@ -74,7 +74,10 @@ namespace Kitchen
                 case 'V': return new VipNote(l, r, id, at);
                 case 'X': return new WayOut(l, r, id, at, 0);
                 case 'Y': return l.Biome.next.Length > 1 ? new WayOut(l, r, id, at, 1) : null;
-                case 'h': return new Oven(l, r, id, at);
+                case 'h': return l.Biome.Skin == "king" ? new Boiler(l, r, id, at) : new Oven(l, r, id, at);
+                case '(': return new Bud(l, r, id, at);
+                case '\'': return new Dew(l, r, id, at + new Vector2(0f, 1f));
+                case '|': return new Tray(l, r, id, at);
                 case 'v': return used ? null : new Icicle(l, r, id, at + new Vector2(0f, 1f));
                 case 'c': return new MineCart(l, r, id, at);
                 case 'a': return new AlarmBell(l, r, id, at);
@@ -224,7 +227,7 @@ namespace Kitchen
             var box = new Rect(area.x + 0.15f, area.y, area.width - 0.3f, area.height);
             if (!box.Overlaps(Tim.Hurtbox)) return;
             _cool = 0.5f;
-            Tim.Pricked(8f * (Stars.On("inspection") ? 2f : 1f));
+            Tim.Pricked(8f * Stars.Trap);
             if (Tim.state != Player.State.Dead) level.BackToSafety();
         }
     }

@@ -93,7 +93,7 @@ namespace Kitchen
             hp = MaxHp; snacks = Game.Run != null ? Game.Run.snacks : F.snackCharges; portions = 0; Footing = 1f; _counterUntil = -99f;
             state = State.Move; stateT = 0f; facing = 1;
             _jumpT = _attackT = _rollT = _snackT = _specialT = -99f;
-            GraterUntil = -99f; Held = false; _coldT = -99f; _water = null; fx.tint = Color.white; Glaze = 0f; _crust = null; _empty = false; _thrownT = -99f;
+            GraterUntil = -99f; Held = Hidden = false; _gluedT = -99f; _pull = 0f; Mired = 1f; fx.offset = Vector2.zero; _coldT = -99f; _water = null; fx.tint = Color.white; Glaze = 0f; _crust = null; _empty = false; _thrownT = -99f;
             _spat = false; _invulnUntil = _trailSafe = _useT = -99f; _rollCdUntil = -99f; _rollStartT = -99f; _lastGroundedT = -99f; _wasGrounded = true; _airRollUsed = false;
             _knockT = _knockTime = 0f; _bongToggleOn = false; comboIndex = 0;
             fx.alpha = 1f; fx.squash = fx.hold = Vector2.one; fx.facing = 1;
@@ -178,7 +178,7 @@ namespace Kitchen
             if (g1 && Utensils.In(0) != null) { _gadgetT = now; _gadget = 0; } else if (g1) { if (food) _snackT = now; else Sfx.I?.Play("ui_refuse", 0.5f, 1.2f, 0f); }
             if (g2 && Utensils.In(1) != null) { _gadgetT = now; _gadget = 1; } else if (g2) { if (food) _snackT = now; else Sfx.I?.Play("ui_refuse", 0.5f, 1.2f, 0f); }
             if (input.snack.WasPressedThisFrame()) _snackT = now;
-            if (input.special.WasPressedThisFrame()) { _specialT = now; if (GameSettings.BongToggle) _bongToggleOn = !_bongToggleOn; }
+            if (input.special.WasPressedThisFrame()) { _specialT = now; if (GameSettings.BongToggle) _bongToggleOn = !_bongToggleOn; _attackT = -99f; _nextSwingQueued = false; }      // the last press is the one he means
         }
 
         float _gadgetT = -99f; int _gadget;
@@ -292,11 +292,13 @@ namespace Kitchen
                     case State.Throw: TickThrow(dt); break;
                 }
                 anim.Tick(dt);
+                if (_pull != 0f) { Arena.I.Move(body, new Vector2(_pull * dt, 0f)); _pull = 0f; }
             }
             // invulnerability blink after a hit (not during the roll's own i-frames)
             // no blink when the pan took the mole's blow: blinking means "hurt"
             bool blink = GameTime.Now < _invulnUntil && GameTime.Now >= _noBlinkUntil && state != State.Dead;
             fx.alpha = blink ? (Mathf.Repeat(GameTime.Now * F.blinkHz, 1f) < 0.5f ? 0.55f : 1f) : 1f;
+            if (Hidden) fx.alpha = 0f;
             fx.facing = facing;
             transform.position = body.pos;
             fx.Tick();
@@ -309,7 +311,8 @@ namespace Kitchen
             if (x != 0) facing = x;
             _stride = x != 0 && x == _strideDir && !Combat.Threat && body.wallDir != x ? _stride + dt : 0f; _strideDir = x;
             Hurry = 1f + F.hurry * Mathf.Clamp01((_stride - 0.4f) / 0.5f);
-            float want = x * F.runSpeed * Footing * Cold * Hurry;
+            float want = x * F.runSpeed * Footing * Cold * Hurry * Mired; Mired = 1f;
+            if (GameTime.Now < _gluedT) { want = 0f; _jumpT = -99f; }
             _water = Water.At(body.pos + new Vector2(0f, 0.5f));
             if (_water != null) want = want * 0.7f + _water.current;
             // ice is the only floor with inertia: half a second to get going, to stop and to turn round
@@ -362,6 +365,15 @@ namespace Kitchen
         }
 
         public bool Held;             // inside a bubble: hangs, but a swing or a roll gets him out
+        [System.NonSerialized] public bool Hidden;           // swallowed whole
+        [System.NonSerialized] public float Mired = 1f;      // a bog: how much of a step is left, renewed every frame by the bog itself
+        float _gluedT = -99f, _pull;
+        /// <summary>Stuck to something for a moment: the feet do not move, the pan does; a roll tears him off.</summary>
+        public void Glue(float time) { _gluedT = GameTime.Now + time; body.vel = new Vector2(0f, Mathf.Min(0f, body.vel.y)); fx.Squash(0.9f, 1.12f); Sfx.I?.Play("slime_land", 0.7f, 1.4f); Log("glued"); }
+        /// <summary>Dragged along by something, units per second, for this frame.</summary>
+        public void Pull(float v) => _pull += v;
+        /// <summary>Thrown up by a bud or a pillar of steam; the air roll comes back.</summary>
+        public void Bounce(float up) { if (state is State.PlopDive or State.Snack or State.Bong) { state = State.Move; stateT = 0f; fx.hold = Vector2.one; } body.vel.y = up; body.grounded = false; _jumpCut = true; _airRollUsed = false; _lastGroundedT = -99f; fx.Squash(0.75f, 1.3f); Log("bounce"); }
         Water _water; float _strokeT = -99f, _coldT = -99f;
         float Cold => GameTime.Now < _coldT ? 0.65f : 1f;
         /// <summary>Frost in the boots: a third slower for a while, pale to look at.</summary>
@@ -394,6 +406,7 @@ namespace Kitchen
             if (up && body.pos.y + step > l.yMax) step = l.yMax + 0.001f - body.pos.y;
             body.vel = Vector2.zero; body.passOneWay = true;
             Arena.I.Move(body, new Vector2(Mathf.Clamp(to - body.pos.x, -7f * dt, 7f * dt), step));
+            if (up && body.pos.y > l.yMax - 0.03f && Stage.I.OpenTop(l)) { body.vel.y = 9f; _jumpCut = true; body.grounded = false; Log("climbed_out"); }
             body.passOneWay = false; _lastGroundedT = GameTime.Now; _airRollUsed = false; _wasGrounded = true; _airT = 0f;
             Climbing = true; PlayAnim("tim_jump-rise", false);
             if ((_rung += Mathf.Abs(step)) > 1f) { _rung = 0f; Sfx.I?.Play("step", 0.45f, 1.2f); fx.Squash(0.95f, 1.05f); }

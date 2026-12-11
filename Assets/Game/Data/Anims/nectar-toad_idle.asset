@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: nectar-toad_idle
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: nectar-toad_idle
+  frames:
+  - {fileID: -951787411, guid: 9b753107ca5ca7c4bbccf37f262d02f5, type: 3}
+  - {fileID: -2018490681, guid: 9b753107ca5ca7c4bbccf37f262d02f5, type: 3}
+  - {fileID: 484670377, guid: 9b753107ca5ca7c4bbccf37f262d02f5, type: 3}
+  - {fileID: 1628634132, guid: 9b753107ca5ca7c4bbccf37f262d02f5, type: 3}
+  - {fileID: -392033344, guid: 9b753107ca5ca7c4bbccf37f262d02f5, type: 3}
+  - {fileID: 1996221040, guid: 9b753107ca5ca7c4bbccf37f262d02f5, type: 3}
+  frameMs: 7d0000007d0000007d0000007d0000007d0000007d000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0493}
+  worldScale: 1
+  tops:
+  - {x: -0.14, y: 1.495128}
+  - {x: -0.125, y: 1.515128}
+  - {x: -0.341875, y: 1.6051279}
+  - {x: -0.1525, y: 1.510128}
+  - {x: -0.2225, y: 1.485128}
+  - {x: -0.205, y: 1.4801279}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/nectar-toad/nectar-toad_idle__placeholder.json

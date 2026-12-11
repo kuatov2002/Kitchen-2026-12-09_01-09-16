@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: sundew-matriarch_whip
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: sundew-matriarch_whip
+  frames:
+  - {fileID: -1099890540, guid: 2141adf11ea40494bbe18a9961009fd8, type: 3}
+  - {fileID: 59382141, guid: 2141adf11ea40494bbe18a9961009fd8, type: 3}
+  - {fileID: -1480916426, guid: 2141adf11ea40494bbe18a9961009fd8, type: 3}
+  frameMs: 3c0000005000000004010000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0767}
+  worldScale: 2
+  tops:
+  - {x: 2.055, y: 5.810064}
+  - {x: 2.315, y: 5.700064}
+  - {x: 2.155, y: 5.810064}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/bosses/sundew-matriarch/sundew-matriarch_whip__placeholder.json

@@ -29,6 +29,14 @@ public class LevelTests
         {
             var p = q.Dequeue();
             if (Shelf(p.x, p.y - 1) && !Solid(p.x, p.y - 2)) Land(p.x, p.y - 1);         // down through the shelf
+            // a bud throws one up six, a tray rides up four and a jump goes on
+            bool lift = false; for (int k = -1; k <= 1; k++) lift |= p.x + k >= 0 && p.x + k < w && at(p.x + k, p.y) is '(' or '|';
+            for (int up = 1; lift && up <= 5 && Free(p.x, p.y + up); up++)
+                for (int far = -3; far <= 3; far++)
+                {
+                    bool way = true; for (int k = 1; k <= Mathf.Abs(far); k++) way &= Free(p.x + (far < 0 ? -k : k), p.y + up);
+                    if (way && Stand(p.x + far, p.y + up)) Land(p.x + far, p.y + up);
+                }
             for (int d = -1; d <= 1; d += 2)
             {
                 if (Free(p.x + d, p.y)) Land(p.x + d, p.y);

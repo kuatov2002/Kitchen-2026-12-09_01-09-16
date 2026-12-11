@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Reads clearly as an overgrown dry stone fountain in a strict flat front elevation with properly muted, lineless grey-green tones. There is very slight mottled brush texture on the lower stones, though at this low contrast and game scale it still ships cleanly.",
+ "frame": "All three props share cohesive low-contrast, dark grey-green values and clean silhouettes that recede far behind Tim, active characters, and foreground hazard markers in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "garden_bg1_1.png"
+}

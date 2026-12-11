@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean lineless silhouette of broken arched glasshouse frames with ivy in the exact low-contrast, dark desaturated grey-green palette. Strict flat front view with no highlights, glow, or stray pixels.",
+ "frame": "All three props sit well back in value and saturation as dark, low-contrast background silhouettes, keeping foreground characters and floor danger markers clearly readable.",
+ "attempt": 1,
+ "sheet": "garden_bg2_1.png"
+}

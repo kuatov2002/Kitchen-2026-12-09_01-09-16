@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: fat-toad_inflate
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: fat-toad_inflate
+  frames:
+  - {fileID: 2045350243, guid: 9bd17ae660ad8da4091722a72685a0a2, type: 3}
+  - {fileID: 752904752, guid: 9bd17ae660ad8da4091722a72685a0a2, type: 3}
+  - {fileID: -1209849338, guid: 9bd17ae660ad8da4091722a72685a0a2, type: 3}
+  - {fileID: -1709547961, guid: 9bd17ae660ad8da4091722a72685a0a2, type: 3}
+  - {fileID: -1584872994, guid: 9bd17ae660ad8da4091722a72685a0a2, type: 3}
+  - {fileID: 363832332, guid: 9bd17ae660ad8da4091722a72685a0a2, type: 3}
+  frameMs: 6400000064000000640000006400000064000000c8000000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.1523}
+  worldScale: 1
+  tops:
+  - {x: 0.024999999, y: 0.98993796}
+  - {x: -0.16749999, y: 1.289938}
+  - {x: -0.1475, y: 1.5649381}
+  - {x: -0.082499996, y: 1.914938}
+  - {x: -0.07, y: 2.189938}
+  - {x: -0.175, y: 2.379938}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/fat-toad/fat-toad_inflate__placeholder.json

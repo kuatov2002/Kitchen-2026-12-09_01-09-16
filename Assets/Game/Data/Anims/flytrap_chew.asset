@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: flytrap_chew
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: flytrap_chew
+  frames:
+  - {fileID: 878928637, guid: d1d11c1c6334a1245a2883045df9dd1d, type: 3}
+  - {fileID: -1793503080, guid: d1d11c1c6334a1245a2883045df9dd1d, type: 3}
+  frameMs: 9600000096000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.42613637, y: 0.0909}
+  worldScale: 1
+  tops:
+  - {x: 0.3904545, y: 1.225032}
+  - {x: 0.40099993, y: 1.295032}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/flytrap/flytrap_chew__placeholder.json

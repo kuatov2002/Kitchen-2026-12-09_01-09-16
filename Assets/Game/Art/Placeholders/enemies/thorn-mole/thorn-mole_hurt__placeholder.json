@@ -1,0 +1,23 @@
+{
+ "name": "thorn-mole_hurt",
+ "frame_ms": [
+  100
+ ],
+ "fps": 10,
+ "loop": false,
+ "hit_frame": null,
+ "cell_size": [
+  512,
+  512
+ ],
+ "sheet": "thorn-mole_hurt_sheet__placeholder.png",
+ "sheet_layout": "1 row, Grid by Cell Size",
+ "pivot": {
+  "x_px": 250,
+  "y_px_from_top": 470,
+  "x_norm": 0.48828125,
+  "y_norm_from_bottom": 0.082
+ },
+ "world_scale": 1.0,
+ "placeholder": true
+}

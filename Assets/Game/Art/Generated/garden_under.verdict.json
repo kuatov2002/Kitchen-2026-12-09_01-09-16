@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean side-view dark mossy ceiling stones with subtle cel-shading, sparse short hanging roots and leaves, and a natural mortar joint that tiles seamlessly without an obvious repeat.",
+ "frame": "No mock frame was included in this sheet, but the calm, desaturated grey-green palette and flat cel-shading match the approved reference and will stay comfortably behind the characters.",
+ "attempt": 4,
+ "sheet": "garden_strips_4.png"
+}

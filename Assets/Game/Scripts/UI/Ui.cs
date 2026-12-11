@@ -253,7 +253,7 @@ namespace Kitchen
             var s = Step();
             if (s.y != 0 && rows.Count > 0)
             {
-                int to = Mathf.Clamp(_sel - s.y, 0, rows.Count - 1);
+                int to = (_sel - s.y + rows.Count) % rows.Count;
                 if (to != _sel) { _sel = to; Tick(); if (_sel < _first || _sel >= _first + Visible) Rebuild(); else Refresh(); }
             }
             else if (s.x != 0 && rows.Count > 0 && rows[_sel].change != null) Change(s.x);

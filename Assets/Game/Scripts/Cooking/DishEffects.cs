@@ -46,7 +46,7 @@ namespace Kitchen
         // ------------------------------------------------------------------ Strike
         public static void SwingHit(Player p, AttackData a, Enemy e, HitResult r)
         {
-            if (Run == null || e == null || r == HitResult.Killed) return;
+            if (Run == null || e == null || r == HitResult.Killed || e.IsBoss && e.Bounced) return;      // a shut door does not burn
             if (a.power >= 1 && Has("pepper_steak")) { e.status.Burn(A("pepper_steak"), 3f); Proc("pepper_steak"); }
             if (Has("sauerkraut")) { e.status.AddFerment(a.power >= 1 ? 2 : 1, A("sauerkraut") / 10f); Proc("sauerkraut"); }
             if (Has("fish_slap")) { e.status.Wetten(A("fish_slap")); Proc("fish_slap"); }

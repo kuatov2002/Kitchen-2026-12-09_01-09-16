@@ -88,6 +88,8 @@ namespace Kitchen
         public static readonly string[] All = { "oversalted", "hungry", "garnish", "fussy", "less_snack", "small_portions" };
         /// <summary>What the stars do to every beast, set once a run begins.</summary>
         public static void Apply() { Enemy.HpMult = On("oversalted") ? 1.3f : 1f; Enemy.PaceMult = On("hungry") ? 1.15f : 1f; }
+        /// <summary>Spikes, ovens, icicles and steam under the sanitary inspection.</summary>
+        public static float Trap => On("inspection") ? 2f : 1f;
         public static bool On(string id) => Game.Meta != null && Game.Run != null && Game.Meta.stars.Contains(id);
     }
 

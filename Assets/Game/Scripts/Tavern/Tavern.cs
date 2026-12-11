@@ -16,7 +16,14 @@ namespace Kitchen
             ("frog", m => m.runs >= 3),
             ("troll", m => m.runs >= 4),
             ("ghost", m => m.runs >= 6 && m.cooked.Count >= 5),
+            ("fisherman", m => m.runs >= 5 && m.Flag("boss:crab")),
+            ("vampire", m => m.runs >= 7 && m.Flag("been:garden")),
+            ("yeti", m => m.runs >= 7 && m.Flag("boss:mammoth")),
+            ("king", m => m.Flag("cured")),
         };
+
+        /// <summary>The recipe of Mother's soup is whole: ten victories over the King and the last scene of every guest behind.</summary>
+        public static bool SoupKnown(MetaSave m) => m.kingFed >= 10 && Content.I.guests.Where(g => g != "king").All(g => m.Guest(g) != null && Talk.Lines.Where(l => l.who == g && l.id.Contains(".scene.")).All(l => m.said.Contains(l.id)));
 
         public static IEnumerable<string> Present(MetaSave m) => m.guests.Select(g => g.id);
 
@@ -443,7 +450,7 @@ namespace Kitchen
         protected override void OnInput()
         {
             var s = Step();
-            if (s.y != 0) { int to = Mathf.Clamp(_sel - s.y, 0, _rows.Count - 1); if (to != _sel) { _sel = to; Tick(); Paint(); } }
+            if (s.y != 0) { int to = (_sel - s.y + _rows.Count) % _rows.Count; if (to != _sel) { _sel = to; Tick(); Paint(); } }
             if (Yes || Inp.pause.WasPressedThisFrame()) { Click(); _rows[_sel].act(); }
         }
     }
@@ -451,14 +458,14 @@ namespace Kitchen
     /// <summary>The story without a word: still pictures, each turned with any button. The cake burns, the King opens his mouth, the hatch opens.</summary>
     public class PrologueScreen : Modal
     {
-        public Action done; int _i; UnityEngine.UI.Image _pic; float _t;
+        public string set = "prologue_"; public Action done; int _i; UnityEngine.UI.Image _pic; float _t;
         static readonly string[] Cue = { "fire_breath", "curse", "lift_spit", "toad_lick" };
         protected override void Build()
         {
             var b = Ui.Fill(root, "bg").gameObject.AddComponent<UnityEngine.UI.Image>(); b.color = new Color(0.06f, 0.03f, 0.07f);
             _pic = Ui.Img(root, null, Vector2.zero, new Vector2(1920f, 1080f)); Show();
         }
-        void Show() { var s = Content.Spr("prologue_" + (_i + 1)); if (!s) { End(); return; } _pic.sprite = s; _t = 0f; Sfx.I?.Play(Cue[_i % Cue.Length], 0.7f, 1f, 0f); }
+        void Show() { var s = Content.Spr(set + (_i + 1)); if (!s) { End(); return; } _pic.sprite = s; _t = 0f; Sfx.I?.Play(Cue[_i % Cue.Length], 0.7f, 1f, 0f); }
         protected override void OnFrame() { _t += GameTime.RealDelta; _pic.color = new Color(1f, 1f, 1f, Mathf.Clamp01(_t / 0.35f)); _pic.rectTransform.localScale = Vector3.one * (1f + 0.02f * Mathf.Clamp01(_t / 5f)); if (_t > 6f) Turn(); }
         void Turn() { _i++; Show(); }
         bool _over;

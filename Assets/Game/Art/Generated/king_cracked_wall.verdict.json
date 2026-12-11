@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean 2:3 blue-grey masonry block with a dark slate outline, crisp cel shading, and bold central cracks that clearly read as breakable at game size.",
+ "frame": "No mock frame was attached, but both blocks match the 2:3 and 3:2 unit ratios for Tim's scale and use restrained blue-grey values that keep characters and floor hazards readable.",
+ "attempt": 1,
+ "sheet": "king_cracks_1.png"
+}

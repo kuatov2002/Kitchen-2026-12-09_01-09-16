@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: pumpkin-spider_idle
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: pumpkin-spider_idle
+  frames:
+  - {fileID: -2108829841, guid: f497a5083b727e949a88c27eb321bfc7, type: 3}
+  - {fileID: 140463696, guid: f497a5083b727e949a88c27eb321bfc7, type: 3}
+  - {fileID: 1328871290, guid: f497a5083b727e949a88c27eb321bfc7, type: 3}
+  - {fileID: -250056615, guid: f497a5083b727e949a88c27eb321bfc7, type: 3}
+  frameMs: aa000000aa000000aa000000aa000000
+  loop: 1
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.2045}
+  worldScale: 1
+  tops:
+  - {x: -0.14999999, y: 0.76015997}
+  - {x: -0.1525, y: 0.76515996}
+  - {x: -0.14999999, y: 0.76015997}
+  - {x: -0.14999999, y: 0.75016}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/enemies/pumpkin-spider/pumpkin-spider_idle__placeholder.json

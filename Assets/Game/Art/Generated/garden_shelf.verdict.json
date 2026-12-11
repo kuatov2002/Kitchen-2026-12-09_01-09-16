@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean strict side-view plank in dull olive-brown wood with dark brown outlines, crisp iron end plates, and an empty uniform middle section that will 9-slice or stretch cleanly without artifacts.",
+ "frame": "No mock frame was provided in this batch, but the shelf's ~8.9:1 aspect ratio matches the 4.0 x 0.45 unit spec and its muted tones will keep characters clearly readable.",
+ "attempt": 1,
+ "sheet": "garden_planks_1.png"
+}

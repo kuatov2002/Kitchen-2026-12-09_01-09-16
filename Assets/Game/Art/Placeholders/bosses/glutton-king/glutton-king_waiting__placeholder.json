@@ -1,0 +1,26 @@
+{
+ "name": "glutton-king_waiting",
+ "frame_ms": [
+  320,
+  320,
+  320,
+  320
+ ],
+ "fps": 3,
+ "loop": true,
+ "hit_frame": null,
+ "cell_size": [
+  1408,
+  1408
+ ],
+ "sheet": "glutton-king_waiting_sheet__placeholder.png",
+ "sheet_layout": "1 row, Grid by Cell Size",
+ "pivot": {
+  "x_px": 704,
+  "y_px_from_top": 1300,
+  "x_norm": 0.5,
+  "y_norm_from_bottom": 0.0767
+ },
+ "world_scale": 2.0,
+ "placeholder": true
+}

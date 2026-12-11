@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean hand-drawn twisted vine with dark bottle-green outlines, crisp cel-shading and glossy highlights that match the play-layer rules and tile seamlessly vertically.",
+ "frame": "Both vertical tiling props match the play-layer palette, line weight and scale relative to Tim while keeping clear contrast for characters and hazards.",
+ "attempt": 1,
+ "sheet": "garden_uprights_1.png"
+}

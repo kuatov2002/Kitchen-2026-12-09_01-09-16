@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean lineless silhouette in dark desaturated blue-grey with six oven doors and a royal hood; reads clearly at thumbnail size and respects the layer's low-contrast palette.",
+ "frame": "All three background props sit cleanly behind the play plane with appropriate royal scale relative to Tim, keeping foreground characters and hazard markers fully readable.",
+ "attempt": 1,
+ "sheet": "king_bg1_1.png"
+}

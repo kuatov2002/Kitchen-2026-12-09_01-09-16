@@ -54,7 +54,7 @@ namespace Kitchen
             Wound(dealt);
             fx.Flash(F.impactFlashFrames); fx.Squash(1.03f, 0.97f);
             if (hp <= 0f) { Die(h); return HitResult.Killed; }
-            if (InPunish && h.power >= 2) { openFor = Mathf.Max(openFor, stateT + 0.6f); fx.Squash(1.1f, 0.88f); }
+            if (InPunish && h.power >= 2) { openFor = Mathf.Max(openFor, stateT + Mathf.Max(0.6f, h.source is "utensil" ? h.stun : 0f)); fx.Squash(1.1f, 0.88f); }
             NextPhase();
             return HitResult.Hit;
         }
@@ -73,7 +73,6 @@ namespace Kitchen
             Interrupt(); OnInterrupted(); EndPunish();
             SetState("react"); Play(data.id + "_react"); fx.Squash(1.15f, 0.85f);
             Sfx.I?.Play("boss_roar", 1f, 1f + 0.1f * Phase, x: body.pos.x); Fx.I?.Shake(0.5f, Vector2.up); TimeManager.I?.HitStop(8);
-            Telegraphs.I?.ClearAll();
             if (CombatLog.Enabled) CombatLog.Add(data.id, "phase " + Phase);
         }
 

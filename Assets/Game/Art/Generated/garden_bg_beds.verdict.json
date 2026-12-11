@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean lineless silhouette with readable leafy stalks and staked tomato plants in the exact dark desaturated grey-green palette. Strict flat front view with low contrast that will sit nicely in the far background.",
+ "frame": "All three props share cohesive low-contrast, dark grey-green values and clean silhouettes that recede far behind Tim, active characters, and foreground hazard markers in both colour and greyscale.",
+ "attempt": 1,
+ "sheet": "garden_bg1_1.png"
+}

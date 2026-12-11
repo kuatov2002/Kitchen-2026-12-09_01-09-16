@@ -163,10 +163,14 @@ namespace Kitchen
             }
         }
 
+        /// <summary>The side shelves are a refuge for one breath: from the second on they are as hot as the floor.</summary>
+        IEnumerable<Solid> Grates() { if (_breaths > 0) foreach (var s in Arena.I.solids) if (s.oneWay && !s.homeOnly && s.name is "shelf" or "plank" && Field.Contains(s.rect.center)) yield return s; }
+
         void Heat()
         {
             Wind("heat", data.id + "_closed", Windup(breath)); fx.outlineRect = new Vector4(-100, -100, 100, 100);
             foreach (var (a, b) in Hot()) _marks.Add(Telegraphs.I.Stripe(a, b, FloorY, null));
+            foreach (var s in Grates()) _marks.Add(Telegraphs.I.Stripe(s.rect.xMin, s.rect.xMax, s.Top, s));
         }
 
         void Heating()
@@ -180,6 +184,7 @@ namespace Kitchen
             var hot = new List<(float a, float b)>(Hot());
             ClearMarks();
             foreach (var (a, b) in hot) Blaze.Put(a, b, FloorY, 0.6f, breath.damage, null, 1.1f, true);
+            foreach (var s in Grates()) Blaze.Put(s.rect.xMin, s.rect.xMax, s.Top, 0.6f, breath.damage, s, 1.1f, true);
             foreach (var c in _carts) if (c != null && c.Stands) c.Scorch();
             SetState("breath"); Play(data.id + "_breath"); fx.Squash(1.12f, 0.92f);
             Sfx.I?.Play("basilisk_breath", 1f, x: body.pos.x); Fx.I?.Shake(0.5f, Vector2.right); Fx.I?.Rumble(0.4f, 0.6f, 0.4f);
@@ -188,7 +193,7 @@ namespace Kitchen
         void Breathing()
         {
             if (stateT < 1.1f) return;
-            if (++_breaths < 3) { Heat(); return; }
+            if (++_breaths < 2) { Heat(); return; }
             // out of breath: the longest opening of the fight
             Open(data.id + "_peek", 3f); Sfx.I?.Play("basilisk_pant", 0.8f, x: body.pos.x);
         }
@@ -215,7 +220,7 @@ namespace Kitchen
         {
             facing = _sweepDir; _sweeps = hp < MaxHp * 0.16f ? 2 : 1;
             Wind("gaze-windup", data.id + "_gaze-windup", Windup(gaze));
-            PlaceBeam(body.pos.x + facing * 3.4f);
+            PlaceBeam(body.pos.x + facing * 0.4f);      // from under his own belly: nobody sits the look out there
         }
 
         void PlaceBeam(float x)

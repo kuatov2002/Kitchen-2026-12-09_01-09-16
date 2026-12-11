@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean lineless silhouette with two potted palms and a watering can in low-contrast, desaturated dark grey-greens matching the far background palette. Edges, flat side-view proportions, and tone separation are all ready to ship.",
+ "frame": "The dark, low-contrast lineless shapes sit cleanly in the far background behind Tim and keep foreground characters and floor danger marks clearly readable.",
+ "attempt": 2,
+ "sheet": "garden_bg1_2.png"
+}

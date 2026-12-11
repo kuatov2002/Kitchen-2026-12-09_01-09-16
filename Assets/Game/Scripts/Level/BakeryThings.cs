@@ -79,7 +79,7 @@ namespace Kitchen
             }
             if (_blaze != null || !_warned) return;
             if (_stripe != null) { Telegraphs.I.Release(_stripe); _stripe = null; }
-            _blaze = Blaze.Put(Mathf.Min(X0, X1), Mathf.Max(X0, X1), _on != null ? _on.Top : pos.y, Fire, _cold ? 6f : Damage, _on, 1.15f, true, _cold);
+            _blaze = Blaze.Put(Mathf.Min(X0, X1), Mathf.Max(X0, X1), _on != null ? _on.Top : pos.y, Fire, (_cold ? 6f : Damage) * Stars.Trap, _on, 1.15f, true, _cold);
             fx.Squash(1.15f, 0.9f); fx.outline = 0f;
             Sfx.I?.Play(_cold ? "frost_breath" : "fire_breath", 0.7f, 0.8f, x: pos.x);
             for (int i = 0; i < 3; i++) { var f = Fx.I?.Spawn(_cold ? "vfx_ice" : "vfx_flame", pos + new Vector2(_dir * (1f + i * 0.7f), 0.6f), 0f, 1.1f, _dir, 23); if (f != null) { f.life = 0.4f; f.fadeFrom = 0.2f; f.velocity = new Vector2(_dir * 5f, 0f); } }
@@ -131,7 +131,7 @@ namespace Kitchen
         {
             base.Tick(dt);
             _cool -= dt;
-            if (_ring <= 0f) { fx.offset = Vector2.zero; return; }
+            if (_ring <= 0f) { float c = Mathf.Repeat(t, 4f); fx.offset = new Vector2(c < 0.5f && _cool <= 0f ? Mathf.Sin(c * 25f) * 0.05f : 0f, 0f); if (c < dt && _cool <= 0f) fx.Glint(0.12f); return; }      // now and then it stirs by itself: hit me
             _ring -= dt; fx.offset = new Vector2(Mathf.Sin(_ring * 70f) * 0.08f, 0f);
         }
     }

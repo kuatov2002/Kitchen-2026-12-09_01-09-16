@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the wall counterpart in style, 3:2 proportion, strict side view, and grey-green palette, clearly telegraphing a breakable floor section.",
+ "frame": "Both breakable blocks match the scale of Tim and keep restrained grey-green values so characters and foreground hazards remain clearly readable against them.",
+ "attempt": 1,
+ "sheet": "garden_cracks_1.png"
+}

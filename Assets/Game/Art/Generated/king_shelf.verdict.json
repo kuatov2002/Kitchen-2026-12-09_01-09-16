@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean strict side-view steel shelf with the right blue-grey palette, dark colored outline, bolted end plates, double seams, and a plain stretchable middle section that reads clearly at game scale. There is very slight soft tonal drift in the middle fill instead of a purely uniform hex value, though it is negligible at 0.45 units tall and ready to ship.",
+ "frame": "No mock frame was provided, though the shelf's muted blue-grey steel values and bold silhouette will keep characters and the magenta danger bar clearly readable.",
+ "attempt": 3,
+ "sheet": "king_planks_3.png"
+}

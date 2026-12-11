@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean 2:3 side-view masonry block with obvious breakable cracks, crooked loose stones, dark olive-green outlines, and approved garden colors.",
+ "frame": "Both breakable blocks match the scale of Tim and keep restrained grey-green values so characters and foreground hazards remain clearly readable against them.",
+ "attempt": 1,
+ "sheet": "garden_cracks_1.png"
+}

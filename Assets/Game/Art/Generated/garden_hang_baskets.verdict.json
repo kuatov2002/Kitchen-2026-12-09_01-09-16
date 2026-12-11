@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Reads clearly as hanging flower baskets on chains using flat lineless grey-green tones with no pink on the blossoms and no visible top planes. The chains terminate cleanly along a flat top line ready to tuck under ceiling geometry.",
+ "frame": "All three props sit well back in value and saturation as dark, low-contrast background silhouettes, keeping foreground characters and floor danger markers clearly readable.",
+ "attempt": 1,
+ "sheet": "garden_bg2_1.png"
+}

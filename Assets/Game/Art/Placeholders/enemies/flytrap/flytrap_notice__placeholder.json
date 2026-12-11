@@ -1,0 +1,24 @@
+{
+ "name": "flytrap_notice",
+ "frame_ms": [
+  100,
+  140
+ ],
+ "fps": 10,
+ "loop": false,
+ "hit_frame": null,
+ "cell_size": [
+  704,
+  704
+ ],
+ "sheet": "flytrap_notice_sheet__placeholder.png",
+ "sheet_layout": "1 row, Grid by Cell Size",
+ "pivot": {
+  "x_px": 300,
+  "y_px_from_top": 640,
+  "x_norm": 0.42613636363636365,
+  "y_norm_from_bottom": 0.0909
+ },
+ "world_scale": 1.0,
+ "placeholder": true
+}

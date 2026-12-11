@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50e38a5ddc67cd1449f43d10cc9e3426, type: 3}
+  m_Name: glutton-king_ladle-windup
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.FrameAnim
+  animName: glutton-king_ladle-windup
+  frames:
+  - {fileID: 1558214670, guid: de500c05d6ae31440b36761721fd425d, type: 3}
+  - {fileID: 1886165688, guid: de500c05d6ae31440b36761721fd425d, type: 3}
+  frameMs: b4000000d0020000
+  loop: 0
+  hitFrame: -1
+  pivotNorm: {x: 0.5, y: 0.0767}
+  worldScale: 2
+  tops:
+  - {x: 3.1399999, y: 7.340064}
+  - {x: 0.545, y: 8.560064}
+  approved: 0
+  sourcePath: Assets/Game/Art/Placeholders/bosses/glutton-king/glutton-king_ladle-windup__placeholder.json

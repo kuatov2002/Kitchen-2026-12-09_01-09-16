@@ -1,0 +1,28 @@
+{
+ "name": "fat-slime_hop",
+ "frame_ms": [
+  100,
+  100,
+  100,
+  100,
+  100,
+  100
+ ],
+ "fps": 10,
+ "loop": true,
+ "hit_frame": null,
+ "cell_size": [
+  804,
+  804
+ ],
+ "sheet": "fat-slime_hop_sheet__placeholder.png",
+ "sheet_layout": "1 row, Grid by Cell Size",
+ "pivot": {
+  "x_px": 402.0,
+  "y_px_from_top": 690,
+  "x_norm": 0.5,
+  "y_norm_from_bottom": 0.1418
+ },
+ "world_scale": 1.0,
+ "placeholder": true
+}

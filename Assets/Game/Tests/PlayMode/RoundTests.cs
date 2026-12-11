@@ -284,4 +284,28 @@ public class RoundTests : GameFixture
         Down(_pad.buttonWest); for (int i = 0; i < 20; i++) { hen.body.pos = Tim.body.pos + new Vector2(0.3f, 2f); hen.body.vel = Vector2.zero; hen.body.grounded = false; yield return null; } Up(_pad.buttonWest);
         Assert.Less(hen.hp, hp, "the swing went up");
     }
+
+    [UnityTest] public IEnumerator D4_EveryHoleInACeilingIsClimbedToTheEnd()
+    {
+        yield return StartRun(); int holes = 0;
+        foreach (var r in L.rooms.ToList()) foreach (var (d, to) in r.node.doors)
+        {
+            if (d.side != Side.Top || to.hidden || r.node.hidden || holes >= 4) continue;
+            foreach (var e in Combat.Enemies.ToList()) e.ForceRemove(); foreach (var x in L.rooms) x.spawns.Clear();
+            holes++; float at = r.node.pos.x + d.at + 1.5f, floor = to.pos.y + 2f; var rows = r.node.template.Ladder(d.at);
+            var foot = Arena.I.SurfaceBelow(at, r.node.pos.y + rows[^1] + 0.8f); Tim.body.pos = new Vector2(at, foot.Top + 0.01f); Tim.body.vel = Vector2.zero; yield return Frames(3);
+            Set(_pad.leftStick, Vector2.up, queueEventOnly: true); float best = 0f;
+            for (int i = 0; i < 240 && best < floor; i++) { yield return null; best = Mathf.Max(best, Tim.body.pos.y); }
+            Set(_pad.leftStick, Vector2.zero, queueEventOnly: true); Assert.GreaterOrEqual(best, r.node.pos.y + r.node.template.h, $"{r.node.template.name} -> {to.template.name}"); yield return Frames(2);
+        }
+        Assert.Greater(holes, 1);
+    }
+
+    [UnityTest] public IEnumerator D4_TheLastPressWins_AndTheTailMeetsThePan()
+    {
+        yield return StartRun(); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
+        yield return Tap(_pad.buttonWest, 1); yield return Tap(_pad.buttonWest, 1); yield return Tap(_pad.buttonNorth, 1); yield return Seconds(0.5f);
+        Assert.AreNotEqual(Player.State.Attack, Tim.state, "the queued X went away with the Y"); yield return Seconds(0.4f);
+        Assert.IsTrue(UnityEditor.AssetDatabase.LoadAssetAtPath<AttackData>("Assets/Game/Data/Attacks/basilisk-tail.asset").blockable);
+    }
 }

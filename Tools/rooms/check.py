@@ -34,8 +34,8 @@ def check(name, rows):
     h, w = len(rows), len(rows[0])
     at = lambda x, y: '#' if x < 0 or y < 0 or x >= w or y >= h else rows[h - 1 - y][x]   # `rows` is replaced below
     solid = lambda x, y: at(x, y) in '#DS*'
-    shelf = lambda x, y: at(x, y) in '-=<>_%'
-    water = lambda x, y: at(x, y) in '~{}'
+    shelf = lambda x, y: at(x, y) in '-=<>_%"+'
+    water = lambda x, y: at(x, y) in '~{}'      # a bog (;) is waded along its stone floor
     free = lambda x, y: not solid(x, y) and not solid(x, y + 1)
     stand = lambda x, y: free(x, y) and (solid(x, y - 1) or shelf(x, y - 1) or water(x, y))
 
@@ -61,6 +61,13 @@ def check(name, rows):
         while q:
             x, y = q.popleft()
             if shelf(x, y - 1) and not solid(x, y - 2): land(x, y - 1)
+            if any(at(x + k, y) in '(|' for k in (-1, 0, 1)):      # a bud throws one up six, a tray rides up four and a jump goes on
+                for up in range(1, 6):
+                    if not free(x, y + up): break
+                    for d in (-1, 1):
+                        for far in (0, 1, 2, 3):
+                            if any(not free(x + d * k, y + up) for k in range(1, far + 1)): break
+                            if stand(x + d * far, y + up): land(x + d * far, y + up)
             for d in (-1, 1):
                 if free(x + d, y): land(x + d, y)
                 for up in (1, 2, 3):

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Readable weathered olive-brown wooden post with dark brown outlines, clean cel-shaded planes and completely seamless vertical tiling.",
+ "frame": "Both vertical tiling props match the play-layer palette, line weight and scale relative to Tim while keeping clear contrast for characters and hazards.",
+ "attempt": 1,
+ "sheet": "garden_uprights_1.png"
+}

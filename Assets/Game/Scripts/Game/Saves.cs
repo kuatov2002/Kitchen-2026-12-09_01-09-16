@@ -18,6 +18,7 @@ namespace Kitchen
     {
         public int version = 1;
         public int runs, wins, deaths;
+        public int kingFed;                            // victories over the Glutton King
         public int provision;                          // in the storeroom
         public List<Count> goods = new();              // delicacies, royal spices, boss trophies
         public List<Count> upgrades = new();           // id -> level

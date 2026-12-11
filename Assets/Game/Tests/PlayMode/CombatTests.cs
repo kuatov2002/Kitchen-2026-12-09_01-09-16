@@ -772,7 +772,7 @@ public class CombatTests : InputTestFixture
     }
 
     [UnityTest]
-    public IEnumerator Roll_Cooldown04s()
+    public IEnumerator Roll_CooldownIsShort()
     {
         yield return Boot();
         Down(_pad.rightTrigger); yield return Frames(2); Up(_pad.rightTrigger);
@@ -785,7 +785,7 @@ public class CombatTests : InputTestFixture
             Down(_pad.rightTrigger); yield return null; Up(_pad.rightTrigger); yield return null;
             if (Tim.RollCount > rolls) second = Tim.RollStartGameTime - rollEnd;
         }
-        Assert.AreEqual(0.4f, second, 2 * F, $"next roll after {second:0.000} s");
+        Assert.AreEqual(0.22f, second, 2 * F, $"next roll after {second:0.000} s");
     }
 
     [UnityTest]
