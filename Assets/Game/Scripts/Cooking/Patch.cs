@@ -74,7 +74,7 @@ namespace Kitchen
                 var e = Combat.Enemies[i];
                 if (e == source || e.dead || !e.Targetable || (e.Center - at).sqrMagnitude > 2.3f * 2.3f * wide * wide) continue;
                 e.TakeHit(new HitInfo { team = Team.Player, damage = 10f * power, point = e.Center, dir = e.Center.x >= at.x ? 1 : -1, knockDistance = 0.5f, knockTime = 0.15f, stun = 0.25f, power = 1, hitstopFrames = 2, source = "ferment" });
-                if (!e.dead) e.status.AddFerment(infect, power * (wide > 1f ? Cookbook.Power("starter") : 1f));
+                if (!e.dead) { _ = e.status.CloudReady; e.status.AddFerment(infect, power * (wide > 1f ? Cookbook.Power("starter") : 1f)); }      // the cloud itself waits its half a second
             }
             DishEffects.Popped(at);
             if (DishEffects.Has("miso") && Combat.Player && (Combat.Player.Center - at).sqrMagnitude < 100f) Combat.Player.hp = Mathf.Min(Combat.Player.MaxHp, Combat.Player.hp + 2f * Cookbook.Power("miso"));

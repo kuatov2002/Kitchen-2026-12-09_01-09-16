@@ -41,7 +41,9 @@ namespace Kitchen
             {
                 case "idle": Live(dt); if (stateName == "idle" && Notices()) Notice(); break;
                 case "notice": body.vel.x = 0f; if (stateT >= NoticeTime) GoOn(); break;
-                case "chase": _cooldown -= dt; if (!TimAlive) { body.vel.x = 0f; break; } Chase(dt); break;
+                case "chase": _cooldown -= dt; if (!TimAlive) { body.vel.x = 0f; break; }
+                    if (TimAway && !IsBoss && Falls && body.grounded) { bool home = Mathf.Abs(body.pos.x - zone.center.x) > 2f && WalkTo(zone.center.x, data.moveSpeed * 0.7f); if (!home) body.vel.x = 0f; Play(home ? RunAnim : IdleAnim, false); break; }      // he has gone next door: back to its own business
+                    Chase(dt); break;
                 case "hop": Hopping(dt); break;
                 case "punish":
                     body.vel.x = Mathf.MoveTowards(body.vel.x, 0f, 30f * dt);

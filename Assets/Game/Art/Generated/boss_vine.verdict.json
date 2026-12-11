@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, bold side-view vine with proper colored outlines, crisp cel shading, and an even horizontal middle section ready for stretching in-game.",
+ "frame": "No mock frame was provided, though the asset's proportions, saturation, and thick dark-green outlines will read clearly at 4.0 x 0.9 units next to Tim.",
+ "attempt": 18,
+ "sheet": "garden_things1_18.png"
+}

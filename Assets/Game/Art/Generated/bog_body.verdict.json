@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 10,
+ "notes": "Completely even flat fill of dark green mire (#2f3d22) with zero noise, gradients, or seams when tiled.",
+ "frame": "No mock frame was provided, though the dark muted tone seamlessly matches the background layer rules and will keep characters and hazards clearly readable.",
+ "attempt": 16,
+ "sheet": "garden_bog_16.png"
+}

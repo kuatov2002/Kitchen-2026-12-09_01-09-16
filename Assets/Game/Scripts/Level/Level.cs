@@ -402,7 +402,7 @@ namespace Kitchen
         void Enter(Room r, bool save = true)
         {
             if (Current != null && Current != r && Current.hurtMark >= 0 && !Current.cleared) Current.hurtMark = -2;   // left a fight: no longer a clean room
-            if (Current != null && Current != r && !r.cleared && r.node.type != RoomType.Boss) Combat.QuietUntil = GameTime.Now + (Mathf.Abs(Tim.body.vel.y) > 1f || Tim.Climbing ? 1.4f : 0.9f);
+            if (Current != null && Current != r && !r.cleared && r.node.type != RoomType.Boss) Combat.QuietUntil = GameTime.Now + (Mathf.Abs(Tim.body.vel.y) > 1f || Tim.Climbing ? 1.7f : Run.seen.Contains(r.node.id) ? 0.9f : 1.4f);
             if (Current != r) { _before = Current; _since = 0f; }
             Current = r;
             if (r.hurtMark == -1) r.hurtMark = Tim.HurtCount;

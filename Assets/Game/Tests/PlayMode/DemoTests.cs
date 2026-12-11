@@ -134,7 +134,7 @@ public class DemoTests : GameFixture
         Assert.AreEqual(1, a.status.Ferment, "one step for one roll through it");
         var b = Beast("spore-toad", 0f); b.body.pos = a.body.pos + new Vector2(2.6f, 0f);
         a.status.AddFerment(2, 1f); yield return Frames(2);
-        Assert.AreEqual(2, b.status.Ferment, "two steps, and from further away");
+        Assert.AreEqual(2, b.status.Ferment, "two steps, and from further away: a " + a.body.pos + " b " + b.body.pos + " hp " + a.hp + " " + b.hp + " " + string.Join("; ", CombatLog.Entries.TakeLast(14).Select(x => x.type + " " + x.detail)));
         Assert.IsTrue(Patch.Active.Any(p => p.kind == Patch.Kind.Caramel) && Patch.Active.Any(p => p.kind == Patch.Kind.Fire), "both fusions");
     }
 

@@ -451,7 +451,7 @@ namespace Kitchen
             if (pushDir != 0 && body.wallDir == pushDir && body.wallSolid != null)
             {
                 float rise = body.wallSolid.Top - body.pos.y;
-                if (rise > 0f && rise <= F.ledgeAssistHeight)
+                if (rise > 0f && rise <= F.ledgeAssistHeight + (_water != null ? 0.6f : 0f))      // out of the water it is a longer reach
                 {
                     body.pos.y = body.wallSolid.Top + 0.001f;
                     body.pos.x += pushDir * 0.2f;

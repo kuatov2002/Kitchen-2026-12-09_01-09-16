@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, bold silhouette with a warm saturated wooden handle, dark brown colored outlines, flat cel-shading, and crisp glossy highlights that match the play-layer rules and read clearly at game size.",
+ "frame": "The can opener scales accurately relative to Tim and pops nicely against the darker background in both color and greyscale without interfering with the danger bar.",
+ "attempt": 11,
+ "sheet": "full_keys_11.png"
+}

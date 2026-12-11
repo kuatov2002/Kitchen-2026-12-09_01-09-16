@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, outline-free flat backdrop in the exact three low-contrast dark blue-grey tones required for the far layer. Both horizontal and vertical repeats tile seamlessly without visible joints, gradients, or edge artifacts, though bay spacing varies very slightly.",
+ "frame": "At 16x12 units, the grand arched bays scale convincingly behind a 1.8-unit Tim while staying dark and flat enough to preserve full foreground readability in colour and greyscale.",
+ "attempt": 18,
+ "sheet": "king_far_18.png"
+}

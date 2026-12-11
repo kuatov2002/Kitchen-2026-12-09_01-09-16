@@ -246,7 +246,7 @@ namespace Kitchen.EditorTools
                 cellar.Add(puff);
                 // ---- the flooded mine: a shield, a thread across the screen, an ambush and slow bubbles
                 var cray = Beast("crayfish", "k", 80f, Weight.Heavy, 1.9f, 8f, 2.6f, new Vector2(1.2f, 1.15f), Blow("crayfish-pound", "warn_crayfish", 0.7f, 1.1f, 15f, 0.9f));
-                var eel = Beast("eel", "g", 34f, Weight.Light, 4.4f, 10f, 7f, new Vector2(1.2f, 0.5f), Blow("eel-zap", "warn_eel", 0.6f, 1.1f, 12f, 0.5f), e => { e.flies = true; e.minDepth = 0.3f; });
+                var eel = Beast("eel", "g", 34f, Weight.Light, 4.4f, 10f, 7f, new Vector2(1.2f, 0.5f), Blow("eel-zap", "warn_eel", 0.6f, 1.1f, 12f, 0.5f), e => { e.flies = true; e.minDepth = 0.12f; });
                 var angler = Beast("angler", "n", 95f, Weight.Heavy, 1.7f, 6f, 2.2f, new Vector2(1.4f, 1.2f), Blow("angler-snap", "warn_angler", 0.6f, 1.3f, 18f, 0.8f, false), e => { e.minDepth = 0.45f; e.frequency = 0.7f; });
                 var bog = Beast("bog-toad", "q", 105f, Weight.Heavy, 2.6f, 10f, 9f, new Vector2(1.5f, 1.2f), Blow("bog-bubbles", "warn_bog", 0.8f, 1.2f, 6f, 0.1f, false), e => { e.minDepth = 0.45f; e.frequency = 0.6f; });
                 mine.AddRange(new[] { cray, eel, angler, bog });
