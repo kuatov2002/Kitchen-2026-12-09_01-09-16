@@ -242,3 +242,142 @@ beast.crab-foreman;Краб-Бригадир
 beast.crab-foreman.desc;Объявляет перерыв только себе.
 beast.icicle-mammoth;Мамонтёнок-Сосулька
 beast.icicle-mammoth.desc;Злится, потому что холодно. Холодно, потому что он злится.
+# 1.0: Сад, Кухня Короля, перечница и лопата, двенадцать блюд на кухню
+dish.shashlik.name;Шашлык
+dish.shashlik.desc;Тяжёлый удар по горящему врагу рассыпает искры: {0} урона всем рядом, и они тоже горят
+dish.tom_yam.name;Том-ям
+dish.tom_yam.desc;После перекуса восемь секунд за Тимом горят следы: {0} урона в секунду
+dish.chili_oil.name;Масло с чили
+dish.chili_oil.desc;Любой огонь на полу горит на {0}% дольше и занимает больше места
+dish.flambe.name;Фламбе
+dish.flambe.desc;Утварь поджигает всех рядом, а тех, кто уже горит, обжигает на {0}
+dish.caviar.name;Икра
+dish.caviar.desc;Мокрый враг с шансом {0}% роняет лишнюю порцию провизии
+dish.fishing_net.name;Рыбацкая уха в сети
+dish.fishing_net.desc;Особый приём притягивает всех мокрых врагов к Тиму: {0} урона. Остальных рядом мочит
+dish.sea_breeze.name;Морской бриз
+dish.sea_breeze.desc;Конец переката окатывает всех рядом: {0} урона, враги мокрые и отлетают
+dish.fishballs.name;Рыбные шарики
+dish.fishballs.desc;Любая утварь пускает волну в обе стороны: {0} урона, враги мокрые
+dish.jelly.name;Желе
+dish.jelly.desc;Перекат покрывает Тима сахарной коркой: держит {0} урона. Раз в три секунды
+dish.gingerbread.name;Пряничный домик
+dish.gingerbread.desc;Тяжёлый удар по увязшему в карамели: ещё {0} урона, а Тиму крошки — немного здоровья
+dish.marshmallow.name;Жареный зефир
+dish.marshmallow.desc;Сахарная корка, раскалываясь, бьёт всех рядом на {0} и обливает карамелью
+dish.jam_tart.name;Тарт с вареньем
+dish.jam_tart.desc;Утварь оставляет лужу варенья и возвращает Тиму {0} здоровья
+dish.pickles.name;Малосольные огурцы
+dish.pickles.desc;Особый приём брызжет рассолом: все рядом раздуваются на ступень, сила {0}
+dish.miso.name;Мисо
+dish.miso.desc;Каждое лопнувшее облако рядом возвращает Тиму {0} здоровья
+dish.kefir.name;Кефир на ночь
+dish.kefir.desc;После перекуса восемь секунд любой удар раздувает врага на ступень, сила {0}
+dish.natto.name;Натто
+dish.natto.desc;Тяжёлый удар тянет нить: брожение переходит к соседу, и его подтягивает ближе. Сила {0}
+dish.snow_cone.name;Снежок с сиропом
+dish.snow_cone.desc;Конец переката обдаёт всех рядом холодом: {0}% заморозки
+dish.frappe.name;Фраппе
+dish.frappe.desc;После перекуса восемь секунд каждый удар морозит врага на {0}%
+dish.icicle_candy.name;Сосулька на палочке
+dish.icicle_candy.desc;Тяжёлый удар выпускает вперёд сосульку: {0} урона и холод
+dish.eskimo.name;Эскимо
+dish.eskimo.desc;Замёрзшие хоть немного враги бьют Тима на {0}% слабее
+dish.glazed_chili.name;Перец в карамели
+dish.glazed_chili.desc;Если увязший в карамели враг горит, удар взрывает глазурь: {0} урона всем рядом
+dish.salted_caramel.name;Солёная карамель
+dish.salted_caramel.desc;Мокрый враг, лопаясь, покрывает Тима сахарной коркой: держит {0} урона
+dish.fish_sauce.name;Рыбный соус
+dish.fish_sauce.desc;Облака брожения мочат врагов, отталкивают и бьют ещё на {0}
+dish.frozen_kefir.name;Мороженый кефир
+dish.frozen_kefir.desc;Облака брожения морозят всех, кого задели: {0}% заморозки
+dish.leviathan.name;Суп из Левиафана
+dish.leviathan.desc;Пока рядом есть мокрый враг, каждые восемь секунд через всю комнату идёт волна: {0} урона
+dish.jubilee_cake.name;Юбилейный торт
+dish.jubilee_cake.desc;Когда здоровья меньше трети, Тима сама покрывает корка на {0} урона, а врагов — карамель. Раз в полминуты
+dish.permafrost.name;Вечная мерзлота
+dish.permafrost.desc;Каждый четвёртый замёрзший враг замораживает всех вокруг и бьёт их на {0}
+utensil.jam_bomb.name;Банка варенья
+utensil.jam_bomb.desc;Бьётся о пол: большая липкая лужа на шесть секунд
+utensil.popcorn.name;Попкорница
+utensil.popcorn.desc;Четыре секунды стреляет попкорном во все стороны
+utensil.dough_ball.name;Колобок
+utensil.dough_ball.desc;Катится вперёд до стены, растёт на ходу и сбивает всех с ног
+utensil.cheese.name;Сыр
+utensil.cheese.desc;Пахнет так, что звери забывают про Тима и идут к нему
+utensil.fan.name;Вентилятор
+utensil.fan.desc;Три секунды сдувает врагов и их снаряды
+utensil.tureen.name;Супница
+utensil.tureen.desc;Пять секунд лечит Тима, если стоять рядом
+utensil.meat_grinder.name;Мясорубка
+utensil.meat_grinder.desc;Затягивает тех, кто перед ней, и бьёт пять раз в секунду
+utensil.tray_wall.name;Поднос
+utensil.tray_wall.desc;Встаёт на ребро стеной: пять секунд никто и ничто не пройдёт
+goods.pepper_honey;Перечный мёд
+goods.pepper_honey.dish;Медовые рёбрышки с перцем: гость подарит блюдо своей кухни
+goods.sundew_nectar;Нектар росянки
+goods.sundew_nectar.dish;Пирожное на нектаре: гость подарит утварь или корзинку перекуса
+goods.royal_spice;Королевская пряность
+goods.royal_spice.dish;Плов по-королевски: гость подарит блюдо-шедевр своей кухни
+goods.trophy_sundew;Щупальце Росянки
+goods.trophy_king;Маленькая корона
+guest.fisherman;Водяной-рыбак
+guest.vampire;Вампир-вегетарианец
+guest.yeti;Йети-мороженщик
+guest.king;Дедушка без короны
+weapon.pepper_mill.name;Перечница-огнемёт
+weapon.pepper_mill.desc;Держи удар — льётся огонь. Две секунды подряд, и она перегреется. Особый приём: все вокруг чихают
+weapon.pizza_peel.name;Лопата для пиццы
+weapon.pizza_peel.desc;Широкий взмах, подцеп вверх, шлепок. Особый приём: поддеть врага и швырнуть в остальных или в печь
+aspect.pan.pancake.name;Блинная сковорода
+aspect.pan.pancake.desc;Вместо защиты особый приём бросает её, и она возвращается
+aspect.cleaver.cheese.name;Сырный тесак
+aspect.cleaver.cheese.desc;Зарубки на враге держатся вдвое дольше
+aspect.siphon.cider.name;Сидр
+aspect.siphon.cider.desc;Под врагом, в которого попала пробка, остаётся липкая лужа
+aspect.rolling_pin.cut_glass.name;Гранёная скалка
+aspect.rolling_pin.cut_glass.desc;Третий удар бьёт волной по полу на три шага вперёд
+aspect.pepper_mill.chili.name;Чили
+aspect.pepper_mill.chili.desc;Поджигает в полтора раза сильнее
+aspect.pepper_mill.black.name;Чёрный перец
+aspect.pepper_mill.black.desc;От особого приёма чихают почти вдвое дольше
+aspect.pepper_mill.white.name;Белый перец
+aspect.pepper_mill.white.desc;Огонь уже, зато достаёт в полтора раза дальше
+aspect.pizza_peel.master.name;Мастер-пиццайоло
+aspect.pizza_peel.master.desc;Подброшенный враг крутится и бьёт соседей
+aspect.pizza_peel.bread.name;Хлебная лопата
+aspect.pizza_peel.bread.desc;Длиннее и медленнее, шлепок оглушает вдвое дольше
+aspect.pizza_peel.baker.name;Пекарская лопата
+aspect.pizza_peel.baker.desc;Брошенный враг горит и поджигает тех, в кого влетел
+up.dew_jar.name;Банка с росой
+up.dew_jar.desc;В забег Тим входит в сахарной корке, и она держит 20 урона
+up.crown_hook.name;Корона на гвоздике
+up.crown_hook.desc;Первый торговец в забеге уступает четверть цены. Из уважения
+biome.garden;Сад хищных растений
+biome.sundew;Сад хищных растений
+biome.king;Кухня Короля-Обжоры
+biome.throne;Кухня Короля-Обжоры
+beast.flytrap;Мухоловка-ловушка
+beast.flytrap.desc;Никуда не ходит. Ждёт, что придут к ней. Мышей ест молча, Тима — с неохотой.
+beast.pepper-wasp;Перечная оса
+beast.pepper-wasp.desc;Летает парами. Вторая всегда уверена, что первая промахнётся.
+beast.pumpkin-spider;Тыквенный паук
+beast.pumpkin-spider.desc;Вяжет под потолком. Что именно — ещё не решил.
+beast.nectar-toad;Нектарная жаба
+beast.nectar-toad.desc;Тиму от её дыхания ничего. А вот все остальные вдруг полны сил.
+beast.thorn-mole;Колючий крот
+beast.thorn-mole.desc;Отрастил шипы, чтобы его не гладили. Никто и не собирался.
+beast.fat-slime;Толстый слизень
+beast.fat-slime.desc;Прыгает редко. Пол запоминает каждый раз.
+beast.fat-toad;Откормленная жаба
+beast.fat-toad.desc;Ела с королевского стола. Отрыжка тоже королевская.
+beast.fat-hen;Откормленная курица
+beast.fat-hen.desc;Летать разучилась, зато катится превосходно.
+beast.tin-mouse;Мышь в кастрюльке
+beast.tin-mouse.desc;Нашла каску по размеру. Гордится.
+beast.soup-slime;Суповой слизень
+beast.soup-slime.desc;Лопнет — станет двумя порциями. Обе злые.
+beast.sundew-matriarch;Матриарх-Росянка
+beast.sundew-matriarch.desc;Хозяйка сада. Всех гостей встречает с распростёртыми щупальцами.
+beast.glutton-king;Король-Обжора
+beast.glutton-king.desc;Съел всё, чего хотел, и всё ещё голоден.

@@ -105,7 +105,8 @@ namespace Kitchen
                 p.Dress(Content.Spr("fire_gob"), 1.3f, at => { Blaze.Put(at.x - 0.8f, at.x + 0.8f, at.y, 0.9f, 8f, on); Fx.I?.Shake(0.15f, Vector2.down); Sfx.I?.Play("fire_land", 0.7f, x: at.x); }); p.Mark(new Vector2(_aim[i], _tops[i]));
             }
             Sfx.I?.Play("basilisk_spit", 0.9f, x: body.pos.x);
-            ClearMarks(); SetState("punish"); Open(data.id + "_spit", 1f); fx.Squash(0.92f, 1.08f);
+            ClearMarks(); fx.Squash(0.92f, 1.08f); if (Stars.On("strict")) { StartTail(); return; }      // the strict critic: spit and tail in one go
+            SetState("punish"); Open(data.id + "_spit", 1f);
         }
 
         // ------------------------------------------------------------------ the tail along the floor
@@ -220,6 +221,7 @@ namespace Kitchen
         {
             facing = _sweepDir; _sweeps = hp < MaxHp * 0.16f ? 2 : 1;
             Wind("gaze-windup", data.id + "_gaze-windup", Windup(gaze));
+            _marks.Add(Telegraphs.I.Stripe(body.pos.x - 2.8f, body.pos.x + 2.8f, FloorY, Floor));      // the shell is red-hot while he looks: nobody sits it out under his belly
             PlaceBeam(body.pos.x + facing * 0.4f);      // from under his own belly: nobody sits the look out there
         }
 
@@ -232,8 +234,9 @@ namespace Kitchen
 
         void GazeWindup()
         {
-            Pulse(stateT / LastPlanned);
+            Pulse(stateT / LastPlanned); foreach (var m in _marks) if (m != null) Telegraphs.I.Pulse(m, stateT / LastPlanned);
             if (stateT < LastPlanned - 0.0005f) return;
+            foreach (var m in _marks) if (m != null) Telegraphs.I.Release(m); _marks.Clear(); Blaze.Put(body.pos.x - 2.8f, body.pos.x + 2.8f, FloorY, 2.4f, 10f, Floor);
             EndWindup(); _hit = false; SetState("gaze"); Play(data.id + "_gaze"); Sfx.I?.Play("basilisk_gaze", 1f, x: body.pos.x);
         }
 
@@ -245,7 +248,7 @@ namespace Kitchen
             bool end = _sweepDir > 0 ? _beam > Field.xMax - 0.5f : _beam < Field.xMin + 0.5f;
             if (!end) return;
             if (--_sweeps > 0) { _sweepDir = -_sweepDir; _hit = false; Sfx.I?.Play("basilisk_gaze", 0.9f, 1.15f, x: body.pos.x); return; }
-            Open(data.id + "_spent", 1.6f);
+            Open(data.id + "_spent", 1.3f);
         }
 
         // ------------------------------------------------------------------ tidy

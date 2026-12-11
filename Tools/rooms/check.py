@@ -133,7 +133,7 @@ if __name__ == '__main__':
     for f in files:
         rooms = load(f, '--fix' in sys.argv)
         for head, rows in rooms:
-            if 'FieldKitchen' in head or ' Boss' in head: continue
+            if 'FieldKitchen' in head or ' Boss' in head or ' tiles' in head: continue
             if len({len(r) for r in rows}) > 1: continue
             if '--mend' in sys.argv:
                 new = mend(head, rows)

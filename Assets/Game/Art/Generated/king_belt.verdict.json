@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean strict side-view conveyor belt with crisp cel-shaded white rubber and cold steel tones, dark blue-grey outlines, and bold readability at small sizes.",
+ "frame": "No mock frame was provided, though the belt's proportions, contrast, and clean silhouette are well suited to sit clearly in the play layer alongside Tim.",
+ "attempt": 3,
+ "sheet": "king_things1_3.png"
+}

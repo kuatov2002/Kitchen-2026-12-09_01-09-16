@@ -12,6 +12,7 @@ namespace Kitchen
         bool _hitDone;
         int _bursts;                 // garnished: undermines twice in a row
         float _awayT;                // how long Tim has been out of reach of the floor
+        public AttackData thorns;    // the garden's mole comes out with five of them in a fan
         public AttackData clod;      // a clod of earth lobbed at Tim when he sits on a shelf or the ledge
         const float ClodGravity = 16f;
         public bool Underground { get; private set; }
@@ -207,6 +208,7 @@ namespace Kitchen
             body.vel = new Vector2(0f, Mathf.Sqrt(2f * 30f * EmergeHeight));
             body.grounded = false;
             _hitDone = false;
+            if (thorns) for (int i = -2; i <= 2; i++) { var p = Projectile.Lob(body.pos + new Vector2(0f, 1.2f), new Vector2(i * 3.4f, 9f - Mathf.Abs(i)), 22f, thorns, this); p.Dress(Content.Spr("thorn"), 1f, at => Fx.I?.Spawn("vfx_dirt", at, 0f, 0.5f, 1, 17)); p.Mark(body.pos + new Vector2(i * 3.4f * 0.93f, 0.5f)); }
             LastDamageWindowStart = GameTime.Now;
             fx.Squash(0.7f, 1.45f);
             Fx.I?.Spawn("vfx_dirt", body.pos, 0, 1.3f, 1, 17);

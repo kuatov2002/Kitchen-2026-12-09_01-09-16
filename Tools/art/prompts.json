@@ -259,6 +259,10 @@
   [
    "cart",
    "cart_burnt"
+  ],
+  [
+   "can_door",
+   "can_door_open"
   ]
  ],
  "jobs": [
@@ -1594,6 +1598,270 @@
    "refs": [
     "food_sheet__approved.png"
    ]
+  },
+  {
+   "id": "full_dish0",
+   "names": [
+    "dish_shashlik",
+    "dish_tom_yam",
+    "dish_chili_oil",
+    "dish_flambe"
+   ],
+   "layer": "dish",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "full_dish1",
+   "names": [
+    "dish_caviar",
+    "dish_fishing_net",
+    "dish_sea_breeze",
+    "dish_fishballs"
+   ],
+   "layer": "dish",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "full_dish2",
+   "names": [
+    "dish_jelly",
+    "dish_gingerbread",
+    "dish_marshmallow",
+    "dish_jam_tart"
+   ],
+   "layer": "dish",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "full_dish3",
+   "names": [
+    "dish_pickles",
+    "dish_miso",
+    "dish_kefir",
+    "dish_natto"
+   ],
+   "layer": "dish",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "full_dish4",
+   "names": [
+    "dish_snow_cone",
+    "dish_frappe",
+    "dish_icicle_candy",
+    "dish_eskimo"
+   ],
+   "layer": "dish",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "full_dish5",
+   "names": [
+    "dish_glazed_chili",
+    "dish_salted_caramel",
+    "dish_fish_sauce",
+    "dish_frozen_kefir"
+   ],
+   "layer": "dish",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "full_dish6",
+   "names": [
+    "dish_leviathan",
+    "dish_jubilee_cake",
+    "dish_permafrost"
+   ],
+   "layer": "dish",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "full_gadgets1",
+   "names": [
+    "gadget_jam_bomb",
+    "gadget_popcorn",
+    "gadget_dough_ball",
+    "gadget_cheese"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "full_gadgets2",
+   "names": [
+    "gadget_fan",
+    "gadget_tureen",
+    "gadget_meat_grinder",
+    "gadget_tray_wall"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "full_small",
+   "names": [
+    "popcorn_grain",
+    "thorn"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "full_weapons",
+   "names": [
+    "weapon_pepper_mill",
+    "weapon_pizza_peel"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png",
+    "weapons_poses__approved.png"
+   ]
+  },
+  {
+   "id": "full_keys",
+   "names": [
+    "key_plunger",
+    "key_opener",
+    "key_fridge",
+    "plunger_tile"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "full_doors",
+   "names": [
+    "can_door",
+    "can_door_open",
+    "fridge_door"
+   ],
+   "layer": "game",
+   "refs": [
+    "food_sheet__approved.png"
+   ]
+  },
+  {
+   "id": "fisherman",
+   "names": [
+    "guest_fisherman",
+    "portrait_fisherman"
+   ],
+   "layer": "tavern",
+   "refs": [
+    "guests_portraits__approved.png"
+   ],
+   "extra": "Both pictures show the same character: the Water fisherman guest from the attached sheet. Keep his design."
+  },
+  {
+   "id": "vampire",
+   "names": [
+    "guest_vampire",
+    "portrait_vampire"
+   ],
+   "layer": "tavern",
+   "refs": [
+    "guests_portraits__approved.png"
+   ],
+   "extra": "Both pictures show the same character: the Vegetarian vampire guest from the attached sheet. Keep his design."
+  },
+  {
+   "id": "yeti",
+   "names": [
+    "guest_yeti",
+    "portrait_yeti"
+   ],
+   "layer": "tavern",
+   "refs": [
+    "guests_portraits__approved.png"
+   ],
+   "extra": "Both pictures show the same character: the Yeti ice-cream maker guest from the attached sheet. Keep his design."
+  },
+  {
+   "id": "king_guest",
+   "names": [
+    "guest_king",
+    "portrait_king"
+   ],
+   "layer": "tavern",
+   "refs": [
+    "guests_portraits__approved.png"
+   ],
+   "extra": "Both pictures show the same new character, drawn in the style of the guests on the attached sheet."
+  },
+  {
+   "id": "cure_1",
+   "names": [
+    "cure_1"
+   ],
+   "layer": "screen",
+   "refs": [
+    "tim_ingame-sheet__approved.png",
+    "bosses_lineup__approved.png"
+   ],
+   "opaque": true,
+   "size": "2560x1440"
+  },
+  {
+   "id": "cure_2",
+   "names": [
+    "cure_2"
+   ],
+   "layer": "screen",
+   "refs": [
+    "tim_ingame-sheet__approved.png",
+    "bosses_lineup__approved.png"
+   ],
+   "opaque": true,
+   "size": "2560x1440"
+  },
+  {
+   "id": "cure_3",
+   "names": [
+    "cure_3"
+   ],
+   "layer": "screen",
+   "refs": [
+    "tim_ingame-sheet__approved.png",
+    "guests_portraits__approved.png"
+   ],
+   "opaque": true,
+   "size": "2560x1440"
+  },
+  {
+   "id": "cure_4",
+   "names": [
+    "cure_4"
+   ],
+   "layer": "screen",
+   "refs": [
+    "tim_ingame-sheet__approved.png",
+    "guests_portraits__approved.png"
+   ],
+   "opaque": true,
+   "size": "2560x1440"
   }
  ],
  "items": {
@@ -3086,6 +3354,230 @@
   },
   "sign_throne": {
    "text": "a hanging wooden sign with a painted a tiny golden crown over a wide open mouth, no text"
+  },
+  "dish_shashlik": {
+   "tolerance": 1.5,
+   "text": "four thick grilled meat skewers with onion rings on a clay plate, appetizing, no pink, no magenta"
+  },
+  "dish_tom_yam": {
+   "tolerance": 1.5,
+   "text": "a clay bowl of red-orange tom yam soup with shrimps, lemongrass and a small green chilli, appetizing, no pink, no magenta"
+  },
+  "dish_chili_oil": {
+   "tolerance": 1.5,
+   "text": "a glass jar of deep red chilli oil with whole dried peppers inside and a spoon, appetizing, no pink, no magenta"
+  },
+  "dish_flambe": {
+   "tolerance": 1.5,
+   "text": "a small black pan with crepes burning with a low orange flame, appetizing, no pink, no magenta"
+  },
+  "dish_caviar": {
+   "tolerance": 1.5,
+   "text": "a round tin of shiny orange caviar on crushed ice with a small spoon, appetizing, no pink, no magenta"
+  },
+  "dish_fishing_net": {
+   "tolerance": 1.5,
+   "text": "a fish stew with mussels served in a bowl wrapped in a small rope net, appetizing, no pink, no magenta"
+  },
+  "dish_sea_breeze": {
+   "tolerance": 1.5,
+   "text": "a salad of seaweed, cucumber and white fish on a pale blue plate, appetizing, no pink, no magenta"
+  },
+  "dish_fishballs": {
+   "tolerance": 1.5,
+   "text": "three round golden fish balls on a wooden stick over a paper tray, appetizing, no pink, no magenta"
+  },
+  "dish_jelly": {
+   "tolerance": 1.5,
+   "text": "a wobbly amber fruit jelly on a small plate, see-through, with a cherry on top, appetizing, no pink, no magenta"
+  },
+  "dish_gingerbread": {
+   "tolerance": 1.5,
+   "text": "a thick gingerbread house piece with white icing lines, appetizing, no pink, no magenta"
+  },
+  "dish_marshmallow": {
+   "tolerance": 1.5,
+   "text": "three puffy toasted cream marshmallows on a stick, appetizing, no pink, no magenta"
+  },
+  "dish_jam_tart": {
+   "tolerance": 1.5,
+   "text": "an open round tart with dark plum jam and a lattice crust, appetizing, no pink, no magenta"
+  },
+  "dish_pickles": {
+   "tolerance": 1.5,
+   "text": "a glass jar of pickled cucumbers with dill and garlic, appetizing, no pink, no magenta"
+  },
+  "dish_miso": {
+   "tolerance": 1.5,
+   "text": "a black lacquer bowl of miso soup with tofu cubes and green onion, appetizing, no pink, no magenta"
+  },
+  "dish_kefir": {
+   "tolerance": 1.5,
+   "text": "a clay mug of thick white kefir with a foam moustache mark on the rim and a slice of rye bread, appetizing, no pink, no magenta"
+  },
+  "dish_natto": {
+   "tolerance": 1.5,
+   "text": "a bowl of rice topped with brown natto beans with stretching threads, appetizing, no pink, no magenta"
+  },
+  "dish_snow_cone": {
+   "tolerance": 1.5,
+   "text": "a paper cone with a round ball of shaved ice and blue-violet berry syrup, appetizing, no pink, no magenta"
+  },
+  "dish_frappe": {
+   "tolerance": 1.5,
+   "text": "a tall glass of iced coffee frappe with foam and a straw, appetizing, no pink, no magenta"
+  },
+  "dish_icicle_candy": {
+   "tolerance": 1.5,
+   "text": "three long clear ice-blue sugar candies shaped like icicles in a small glass, appetizing, no pink, no magenta"
+  },
+  "dish_eskimo": {
+   "tolerance": 1.5,
+   "text": "a chocolate-covered ice cream bar on a wooden stick with one bite missing, appetizing, no pink, no magenta"
+  },
+  "dish_glazed_chili": {
+   "tolerance": 1.5,
+   "text": "two big red chilli peppers covered with shiny caramel glaze on a plate, appetizing, no pink, no magenta"
+  },
+  "dish_salted_caramel": {
+   "tolerance": 1.5,
+   "text": "a bowl of salted caramel with coarse sea salt crystals and a small shell, appetizing, no pink, no magenta"
+  },
+  "dish_fish_sauce": {
+   "tolerance": 1.5,
+   "text": "a small glass bottle of amber fish sauce with a fish on the label and a saucer, appetizing, no pink, no magenta"
+  },
+  "dish_frozen_kefir": {
+   "tolerance": 1.5,
+   "text": "a frosted glass of frozen kefir with mint and pale ice crystals, appetizing, no pink, no magenta"
+  },
+  "dish_leviathan": {
+   "tolerance": 1.5,
+   "text": "a huge steaming tureen of sea soup with a big tentacle and a fish tail sticking out, royal, appetizing, no pink, no magenta"
+  },
+  "dish_jubilee_cake": {
+   "tolerance": 1.5,
+   "text": "a tall three-tier cream cake with golden icing and one burnt black side, royal, appetizing, no pink, no magenta"
+  },
+  "dish_permafrost": {
+   "tolerance": 1.5,
+   "text": "a whole roasted ham sealed inside a clear block of ice on a silver dish, royal, appetizing, no pink, no magenta"
+  },
+  "gadget_jam_bomb": {
+   "tolerance": 1.4,
+   "text": "a round glass jar of dark plum jam with a short burning wick stuck in its cloth lid, strictly from the side"
+  },
+  "gadget_popcorn": {
+   "tolerance": 1.4,
+   "text": "a steel popcorn pan with a lid lifted by popcorn on a tiny burner, strictly from the side"
+  },
+  "gadget_dough_ball": {
+   "tolerance": 1.4,
+   "text": "a big round ball of raw dough dusted with flour, two raisins in it, strictly from the side"
+  },
+  "gadget_cheese": {
+   "tolerance": 1.4,
+   "text": "a thick wedge of yellow holey cheese, strictly from the side"
+  },
+  "gadget_fan": {
+   "tolerance": 1.4,
+   "text": "an old steel kitchen fan on a round foot, its face turned to the right, strictly from the side"
+  },
+  "gadget_tureen": {
+   "tolerance": 1.4,
+   "text": "a white enamel soup tureen with a blue rim, its lid ajar, strictly from the side"
+  },
+  "gadget_meat_grinder": {
+   "tolerance": 1.4,
+   "text": "a cast-iron hand meat grinder clamped to a small board, the mouth to the right, a wooden handle, strictly from the side"
+  },
+  "gadget_tray_wall": {
+   "tolerance": 1.4,
+   "text": "a tall polished steel serving tray standing upright on its narrow side on two short feet, strictly from the side"
+  },
+  "popcorn_grain": {
+   "tolerance": 1.4,
+   "text": "one fluffy cream-yellow popcorn flake"
+  },
+  "thorn": {
+   "tolerance": 1.8,
+   "text": "one sharp brown-green plant thorn pointing up"
+  },
+  "weapon_pepper_mill": {
+   "tolerance": 1.6,
+   "text": "a big turned dark wood pepper mill with a brass crank top lying horizontally, its mouth to the right"
+  },
+  "weapon_pizza_peel": {
+   "tolerance": 1.8,
+   "text": "a long wooden pizza peel with a flat round-cornered blade lying horizontally, the blade to the right"
+  },
+  "key_plunger": {
+   "tolerance": 1.4,
+   "text": "a rubber sink plunger with a coil of thin rope tied to its wooden handle"
+  },
+  "key_opener": {
+   "tolerance": 1.4,
+   "text": "an old steel can opener with a wooden handle and a sharp curved tooth"
+  },
+  "key_fridge": {
+   "tolerance": 1.4,
+   "text": "a heavy cold-blue iron key with a snowflake-shaped head and a fur tag"
+  },
+  "plunger_tile": {
+   "tolerance": 1.4,
+   "text": "one clean white enamel wall tile with a brass ring in the middle, seen exactly from the front"
+  },
+  "can_door": {
+   "tolerance": 1.4,
+   "text": "a tall oval tin lid of a giant can set into a wall instead of a door, with concentric ridges and a small dent, seen exactly from the front"
+  },
+  "can_door_open": {
+   "tolerance": 1.5,
+   "text": "the same tall oval opening of a giant can with a ragged cut tin edge all around, dark inside, the lid bent aside"
+  },
+  "fridge_door": {
+   "tolerance": 1.4,
+   "text": "a tall white enamel refrigerator door with a big steel lever handle and a rim of frost, seen exactly from the front"
+  },
+  "guest_fisherman": {
+   "tolerance": 1.5,
+   "text": "the Water fisherman guest in full figure, a gloomy water spirit fisherman standing upright, blue-skinned, a beard of dark green water weed, a wide straw hat, a patched waxed coat, a fishing rod in hand, in side view facing right, two and a half heads high"
+  },
+  "portrait_fisherman": {
+   "text": "a bust portrait of the Water fisherman guest, large, turned to the right, gloomy frown under heavy brows, a water-weed beard, a fish hook in the hat, cut off straight at the chest along the lower edge, nothing behind him, no marks around him"
+  },
+  "guest_vampire": {
+   "tolerance": 1.5,
+   "text": "the Vegetarian vampire guest in full figure, a prim pale old-fashioned vampire standing upright, thin, slicked black hair, a high collar, a dark green tailcoat, a napkin in the collar, holding a carrot with the little finger stuck out, in side view facing right, two and a half heads high"
+  },
+  "portrait_vampire": {
+   "text": "a bust portrait of the Vegetarian vampire guest, large, turned to the right, prim raised eyebrows, small neat fangs, holding a carrot with the little finger stuck out, cut off straight at the chest along the lower edge, nothing behind him, no marks around him"
+  },
+  "guest_yeti": {
+   "tolerance": 1.5,
+   "text": "the Yeti ice-cream maker guest in full figure, a huge shy white furry yeti standing upright, round shoulders, blushing cheeks in pale peach, a small striped apron, holding a big ice-cream cone in front of his chest, in side view facing right, two and a half heads high"
+  },
+  "portrait_yeti": {
+   "text": "a bust portrait of the Yeti ice-cream maker guest, large, turned to the right, shy smile half hidden behind one big furry paw, peach cheeks, cut off straight at the chest along the lower edge, nothing behind him, no marks around him"
+  },
+  "guest_king": {
+   "tolerance": 1.5,
+   "text": "a guest of the tavern in full figure: a short round elderly man with a big soft nose, a wide kind mouth, rosy cheeks, thin grey hair, no crown, no beard and no moustache, a plain cream shirt and a grey-blue knitted cardigan, a white napkin tucked into his collar, holding an empty clay bowl with one chipped edge in both hands, in side view facing right, two and a half heads high"
+  },
+  "portrait_king": {
+   "text": "a bust portrait of a guest of the tavern, large, turned to the right: a short round elderly man with a big soft nose, a wide kind mouth, rosy cheeks, thin grey hair, no crown, no beard and no moustache, a plain cream shirt and a grey-blue knitted cardigan, a white napkin tucked into his collar, a shy sleepy smile, cut off straight at the chest along the lower edge, nothing behind him, no marks around him"
+  },
+  "cure_1": {
+   "text": "Over a plain clay bowl of golden soup with one chipped edge rises soft steam, and in the steam one sees a memory: a small boy without a crown sits at a simple wooden table by a tiny fire and eats soup from the same bowl, a woman's figure sits beside him, seen from behind"
+  },
+  "cure_2": {
+   "text": "The gigantic Glutton King from the attached line-up, almost all mouth, holds the tiny clay bowl in both hands and drinks from it with closed eyes, one big tear rolls down; calm Tim stands beside him with a ladle"
+  },
+  "cure_3": {
+   "text": "In the middle of a huge empty royal kitchen hall sits a short round elderly man with a big soft nose, a wide kind mouth, rosy cheeks, thin grey hair, no crown, no beard and no moustache, a plain cream shirt and a grey-blue knitted cardigan, a white napkin tucked into his collar; around him lies a fallen little golden crown and an enormous empty royal robe that is far too big for him; he looks with surprise at his own small hands, Tim calmly offers him a hand"
+  },
+  "cure_4": {
+   "text": "A cosy tavern in the evening: at one long table, among friendly monsters (a wooden chest monster with a tongue, a cheerful skeleton in an apron, a small green goblin in a brass helmet), sits a short round elderly man with a big soft nose, a wide kind mouth, rosy cheeks, thin grey hair, no crown, no beard and no moustache, a plain cream shirt and a grey-blue knitted cardigan, a white napkin tucked into his collar; Tim ladles soup into his chipped clay bowl, warm light"
   }
  }
 }

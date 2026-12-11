@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the steel palette and cel-shaded style with a flat strict side profile and dark blue-grey outlines. The hanging chains and low rim read cleanly.",
+ "frame": "No mock frame was provided in the submission, though based on the unit dimensions and bold cold-toned silhouettes the passing props will contrast cleanly against characters and backgrounds.",
+ "attempt": 1,
+ "sheet": "king_things2_1.png"
+}

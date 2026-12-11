@@ -74,6 +74,7 @@ namespace Kitchen
             float half = body.size.x * 0.5f + 0.1f; bool wall = body.wallDir == facing || (facing > 0 ? body.pos.x + half >= Field.xMax : body.pos.x - half <= Field.xMin);
             if (!wall && stateT < 2.5f) return;
             _ram = false; body.vel.x = 0f; Fx.I?.Shake(0.8f, new Vector2(facing, 0f)); Sfx.I?.Play("body_thud_heavy", 1f, 0.7f, x: body.pos.x); Fx.I?.Spawn("vfx_dirt", body.pos + new Vector2(facing * 1.6f, 1.5f), 0f, 1.6f, -facing, 24);
+            if (Stars.On("strict")) { FaceTim(); StartSlam(); return; }
             Open(data.id + "_dazed", 1.8f);
         }
 

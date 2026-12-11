@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Appetizing warm cel-shaded glaze, clean colored outlines, strict side profile, and a smooth, even middle section ready for horizontal stretching.",
+ "frame": "No mock frame image was included, though roast_spit has clean proportions and high readability for Tim's scale while king_belt's visible top plane would break the flat side-view floor alignment.",
+ "attempt": 2,
+ "sheet": "king_things1_2.png"
+}

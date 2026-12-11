@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean enamel and blue-rim palette with dark colored outlines, and the glossy roast meatball looks warm and appetizing. Reads clearly at game size.",
+ "frame": "No mock frame was provided in the submission, though based on the unit dimensions and bold cold-toned silhouettes the passing props will contrast cleanly against characters and backgrounds.",
+ "attempt": 1,
+ "sheet": "king_things2_1.png"
+}

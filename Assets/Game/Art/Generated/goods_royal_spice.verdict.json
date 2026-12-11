@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean cel-shaded silver box with three distinct spice heaps, dark colored outlines, and clear readability at game size.",
+ "frame": "All three props sit at the proper scale next to Tim and remain distinct against the dark background and magenta danger bar in both color and greyscale.",
+ "attempt": 1,
+ "sheet": "king_goods_1.png"
+}

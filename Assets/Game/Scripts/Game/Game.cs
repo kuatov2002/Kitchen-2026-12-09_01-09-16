@@ -115,9 +115,10 @@ namespace Kitchen
             Clean(); Stars.Apply();
             string id = Run.place == "kitchen" ? "kitchen" : Run.biome;
             tim.Equip(Content.Weapon(Run.weapon), Run.aspect);
-            Where = Run.place;
+            Where = Run.place; bool opening = Run.route.Count == 1 && Run.time <= 0f && Run.place == "biome";
             Meta.SetFlag("been:" + Run.biome);
             Build(id, Run, Meta.runs == 1 && Run.place == "biome" && Run.route.Count == 1);
+            if (opening && Meta.Upgrade("dew_jar") > 0) tim.Sugar(20f, 600f);
             hud.Show(true);
             Sfx.I?.Ambient("ambient_" + (Run.place == "kitchen" ? "kitchen" : Content.Biome(Run.biome).Skin), 0.5f);
             if (save) SaveSystem.Save(Run);
@@ -397,7 +398,7 @@ namespace Kitchen
                 var dish = Cookbook.Offer(Run, Content.I.dishes, Meta.recipes, rng, 1).FirstOrDefault();
                 Run.shop = $"spice:12|snack:18|{(Loot.Gadget(rng) is { Length: > 0 } g ? $"gadget.{g}:25" : "food:15")}" + (dish != null ? $"|dish.{dish.id}.{dish.rarity}:{22 + 10 * dish.rarity}" : "");
             }
-            float k = Stars.On("empty_purse") ? 1.5f : 1f;
+            float k = (Stars.On("empty_purse") ? 1.5f : 1f) * (Meta.Upgrade("crown_hook") > 0 && !Run.route.Contains("bakery") && !Run.route.Contains("mine") ? 0.75f : 1f);
             Modal.Open<ListScreen>(s =>
             {
                 s.title = Loc.T("shop.title");
@@ -461,7 +462,7 @@ namespace Kitchen
         /// <summary>The lift home: provision sent now is safe from death and gone for this run.</summary>
         public void OpenLift()
         {
-            float k = Stars.On("stingy_lift") ? 0.7f : 1f;
+            float k = Stars.On("stingy_lift") ? 0.6f : 1f;
             Modal.Open<ListScreen>(s =>
             {
                 s.title = Loc.T("lift.title"); s.width = 900f;

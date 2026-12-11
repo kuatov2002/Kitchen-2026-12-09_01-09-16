@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, readable silhouette of a hanging pan and utensil rack in flat, unoutlined dark blue-grey tones with appropriately low contrast and no highlights.",
+ "frame": "Although no mock frame was attached, both assets match the specified dark, low-contrast palette and proportions to recede cleanly behind Tim and foreground gameplay elements.",
+ "attempt": 2,
+ "sheet": "king_bg2_2.png"
+}

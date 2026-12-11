@@ -72,6 +72,7 @@ namespace Kitchen
         public int fires;                              // campfires used: the first is free
         public int rerolls;
         public float time, biomeTime;
+        public bool shortcut;                          // the next biome is entered by its middle fire
         public int kills, elites, cleanRooms;
         public int curse;                              // kills left until the indigestion passes
         public string vip = "", vipFrom = "";          // "elites", "goods", "clean"

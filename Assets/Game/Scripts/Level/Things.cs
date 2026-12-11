@@ -78,6 +78,9 @@ namespace Kitchen
                 case '(': return new Bud(l, r, id, at);
                 case '\'': return new Dew(l, r, id, at + new Vector2(0f, 1f));
                 case '|': return new Tray(l, r, id, at);
+                case '&': return new Tile(l, r, id, at);
+                case 'Z': return Game.Meta.keys.Contains("plunger") ? new WayOut(l, r, id, at, 0, "pantry") : null;
+                case 'F': return Game.Meta.keys.Contains("fridge") && l.Run.nextBiome is "pantry" or "garden" ? new FridgeDoor(l, r, id, at) : null;
                 case 'v': return used ? null : new Icicle(l, r, id, at + new Vector2(0f, 1f));
                 case 'c': return new MineCart(l, r, id, at);
                 case 'a': return new AlarmBell(l, r, id, at);
@@ -395,6 +398,51 @@ namespace Kitchen
         }
     }
 
+    /// <summary>A tin lid across a doorway: the vampire's opener cuts it round in a moment (B).</summary>
+    public class CanDoor : Thing
+    {
+        readonly Rect _hole; readonly Solid _solid; float _cut; bool _cutting;
+        public CanDoor(Level l, Level.Room r, int id, Rect hole) : base(l, r, id, new Vector2(hole.center.x, hole.yMin))
+        {
+            _hole = hole; reach = 1.9f; Look(Done ? "can_door_open" : "can_door", 5); if (!Done) _solid = Arena.I.Add(hole, false, false, "tin");
+        }
+        public override bool Usable => !Done && !_cutting && Game.Meta.keys.Contains("opener");
+        public override void Use(Player p) { _cutting = true; SetFocus(false); Sfx.I?.Play("cleaver_swing", 0.7f, 0.6f, x: pos.x); }
+        public override bool Struck(Rect hb, AttackData a, int dir) { if (Done || !hb.Overlaps(_hole)) return false; fx.Squash(0.95f, 1.04f); Sfx.I?.Play("armor_clank", 0.6f, 0.7f, x: pos.x); return true; }
+        public override void Tick(float dt)
+        {
+            base.Tick(dt); if (!_cutting || Done || dt <= 0f) return; _cut += dt;
+            float a = _cut / 0.8f * Mathf.PI * 2f; if ((int)(_cut * 20f) != (int)((_cut - dt) * 20f)) { Fx.I?.Spawn("vfx_impact", _hole.center + new Vector2(Mathf.Sin(a) * 0.8f, Mathf.Cos(a) * 1.3f), a * Mathf.Rad2Deg, 0.5f, 1, 45); Sfx.I?.Play("cleaver_hit", 0.25f, 1.6f, x: pos.x); }
+            if (_cut < 0.8f) return;
+            Done = true; Arena.I.Remove(_solid); sr.sprite = Content.Spr("can_door_open") ?? sr.sprite; fx.Squash(1.2f, 0.85f); Sfx.I?.Play("jar_break", 0.8f, 0.7f, x: pos.x); Sfx.I?.Play("gate_close", 0.8f, 1.2f, x: pos.x); Fx.I?.Shake(0.3f, Vector2.right); Telemetry.Log("key", "opener");
+        }
+    }
+
+    /// <summary>A white tile for the plunger: a special move in the air within six units of it pulls Tim there.</summary>
+    public class Tile : Thing
+    {
+        public static readonly List<Tile> All = new();
+        public Tile(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at + new Vector2(0f, 0.5f)) { Look("plunger_tile", 2); All.RemoveAll(x => x.gone || x.level != l); All.Add(this); }
+        public override void Tick(float dt) { base.Tick(dt); if (Game.Meta.keys.Contains("plunger") && (Tim.Center - pos).sqrMagnitude < 36f && Mathf.Repeat(t, 1.6f) < dt) fx.Glint(0.15f); }
+        public void Nudge() => fx.Squash(0.8f, 1.2f);
+        /// <summary>The tile he means: the nearest one ahead or above, with nothing solid between.</summary>
+        public static Tile For(Player p)
+        {
+            Tile best = null; float bd = 36f;
+            foreach (var x in All) { if (x.gone || x.level != Level.I) continue; var d = x.pos - p.Center; if (d.sqrMagnitude > bd || d.sqrMagnitude < 1.5f || d.x * p.facing < -0.8f && d.y < 1.5f || !Arena.I.Clear(p.Center, x.pos)) continue; bd = d.sqrMagnitude; best = x; }
+            return best;
+        }
+    }
+
+    /// <summary>The white door in the field kitchen after a second-tier boss: straight to the fire in the middle of the ice pantry.</summary>
+    public class FridgeDoor : Thing
+    {
+        bool _left;
+        public FridgeDoor(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { reach = 1.2f; Look("fridge_door", 2); }
+        public override bool Usable => !_left;
+        public override void Use(Player p) { _left = true; Sfx.I?.Play("oven_shut", 0.8f, 1.3f, x: pos.x); Sfx.I?.Play("frost_breath", 0.7f, x: pos.x); Telemetry.Log("key", "fridge"); Run.nextBiome = "pantry"; Run.shortcut = true; Game.I.LeaveBiome("pantry"); }
+    }
+
     public class Merchant : Thing
     {
         public Merchant(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { teach = "merchant"; reach = 1.8f; Look("merchant", 6); }
@@ -415,13 +463,13 @@ namespace Kitchen
     /// <summary>The way out: walking into the arch leaves the biome. The sign above shows the beast and the delicacies ahead.</summary>
     public class WayOut : Thing
     {
-        readonly int _which; bool _left, _hidden; readonly SpriteRenderer _sign;
+        readonly int _which; readonly string _to; bool _left, _hidden; readonly SpriteRenderer _sign;
         public override bool Usable => !_left && !_hidden;
-        public WayOut(Level l, Level.Room r, int id, Vector2 at, int which) : base(l, r, id, at)
+        public WayOut(Level l, Level.Room r, int id, Vector2 at, int which, string to = null) : base(l, r, id, at)
         {
-            _which = which; teach = "exit"; reach = 1.1f; Look("exit_arch", 2);
-            string next = l.Biome.id == "kitchen" ? l.Run.nextBiome : l.Biome.next.Length > which ? l.Biome.next[which] : "home";
-            _sign = LevelDecor.Put(l.transform, Content.Biome(next)?.boss is { Length: > 0 } ? "sign_boss" : "sign_" + next, at + new Vector2(0f, 3.4f), 3);
+            _which = which; _to = to; teach = "exit"; reach = 1.1f; Look("exit_arch", 2);
+            string next = to ?? (l.Biome.id == "kitchen" ? l.Run.nextBiome : l.Biome.next.Length > which ? l.Biome.next[which] : "home");
+            _sign = LevelDecor.Put(l.transform, Content.Spr("sign_" + next) ? "sign_" + next : "sign_boss", at + new Vector2(0f, 3.4f), 3);
         }
         /// <summary>On a boss's arena there is no way out until the boss is gone.</summary>
         void Hide(bool on) { _hidden = on; go.SetActive(!on); if (_sign) _sign.gameObject.SetActive(!on); }
@@ -439,7 +487,7 @@ namespace Kitchen
             if (_left || Tim.state == Player.State.Dead) return;
             if (Combat.Threat) { Sfx.I?.Play("ui_refuse", 0.6f, 1f, 0f); return; }       // not with a fight behind his back
             _left = true;
-            Game.I.LeaveBiome(level.Biome.next.Length > _which ? level.Biome.next[_which] : "home");
+            Game.I.LeaveBiome(_to ?? (level.Biome.next.Length > _which ? level.Biome.next[_which] : "home"));
         }
     }
 }

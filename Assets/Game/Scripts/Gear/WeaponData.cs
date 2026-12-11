@@ -23,6 +23,7 @@ namespace Kitchen
         public AttackData counter, toss, plop;
         public string special = "bong";          // "bong": the raised pan, "throw": the weapon flies out and comes back
         public AttackData throwing;              // the special's own blow: the flying cleaver, the jet, the rolling pin
+        public AttackData stream;                // what pours out while the button is held: the pepper mill's cone
         public WeaponAspect[] aspects = System.Array.Empty<WeaponAspect>();
         public string Name => Loc.T($"weapon.{id}.name");
         public string Desc => Loc.T($"weapon.{id}.desc");

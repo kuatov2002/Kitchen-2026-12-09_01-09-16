@@ -168,6 +168,7 @@ namespace Kitchen
         }
 
         /// <summary>Boards that close a hole in a floor (stone on both sides of them).</summary>
+        public const float HotTime = 420f;
         readonly HashSet<(int, int)> _rungs = new();      // boards that are only steps of a ladder: they are drawn as one
         List<Rect> _ladders; readonly List<Rect> _shafts = new();
         /// <summary>The top of this ladder is an open hole in a floor: he hops out of it.</summary>
@@ -189,7 +190,7 @@ namespace Kitchen
                         _shafts.Add(new Rect(x, y, 3f, top - y));
                         // one piece of ladder from each foothold to the next, so its rungs always meet the boards
                         var steps = Arena.I.solids.Where(s => s.oneWay && !s.homeOnly && s.rect.xMin < x + 1.5f && s.rect.xMax > x + 1.5f && s.Top > y + 0.1f && s.Top < top - 0.1f).Select(s => s.Top).Append(top).OrderBy(v => v).ToList();
-                        float from = y; foreach (float v in steps) { if (v - from > 0.3f) { var l = LevelDecor.Stretch(_root, "ladder", new Rect(x, from, 3f, v - from), 1); if (l) l.color = new Color(0.84f, 0.76f, 0.74f); } from = v; }
+                        Rungs(x, 3f, steps.Prepend(y));
                     }
                 _ladders.AddRange(_shafts);
                 foreach (var g in Arena.I.solids.Where(s => s.oneWay && !s.homeOnly && s.name is "shelf" or "plank" && s.rect.width < 3.6f).GroupBy(s => (Mathf.RoundToInt(s.rect.xMin), Mathf.RoundToInt(s.rect.width))))
@@ -197,7 +198,7 @@ namespace Kitchen
                     var run = new List<Solid>();
                     void Close()
                     {
-                        if (run.Count >= 3) { var under = Arena.I.SurfaceBelow(run[0].rect.center.x, run[0].rect.yMin - 0.05f); float y = under != null && run[0].Top - under.Top < 2.6f ? under.Top : run[0].Top; _ladders.Add(new Rect(run[0].rect.x, y, run[0].rect.width, run[^1].Top - y)); }
+                        if (run.Count >= 3) { var under = Arena.I.SurfaceBelow(run[0].rect.center.x, run[0].rect.yMin - 0.05f); float y = under != null && run[0].Top - under.Top < 2.6f ? under.Top : run[0].Top; var l = new Rect(run[0].rect.x, y, run[0].rect.width, run[^1].Top - y); _ladders.Add(l); if (!_shafts.Any(h => h.Overlaps(l))) Rungs(l.x, l.width, run.Select(b => b.Top).Prepend(y)); }
                         run.Clear();
                     }
                     foreach (var s in g.OrderBy(s => s.Top)) { if (run.Count > 0 && s.Top - run[^1].Top > 2.2f) Close(); run.Add(s); }
@@ -206,6 +207,21 @@ namespace Kitchen
             }
             foreach (var l in _ladders) if (feet.x > l.xMin - 0.9f && feet.x < l.xMax + 0.9f && feet.y > l.yMin - 0.15f && feet.y < l.yMax + 0.1f) return l;
             return default;
+        }
+
+        /// <summary>Where a thrown beast ends at once: spikes, an oven's mouth, a flytrap's.</summary>
+        public bool DeadlyFor(Enemy e)
+        {
+            var b = e.body.Rect;
+            foreach (var th in things) if (th is Spikes s && s.area.Overlaps(b) || th is Oven o && Mathf.Abs(o.pos.x + o.Dir * 0.8f - b.center.x) < 0.9f && Mathf.Abs(o.pos.y + 0.6f - b.center.y) < 1.2f || th is Boiler k && Mathf.Abs(k.pos.x - b.center.x) < 0.9f && b.yMin > k.pos.y + 0.8f && b.yMin < k.pos.y + 2.2f) return true;
+            foreach (var f in Combat.Enemies) if (f is Flytrap && f != e && !f.dead && f.Hurtbox.Overlaps(b)) return true;
+            return false;
+        }
+
+        void Rungs(float x, float w, IEnumerable<float> levels)
+        {
+            float from = float.NaN;
+            foreach (float v in levels) { if (v - from > 0.3f) { var l = LevelDecor.Stretch(_root, "ladder", new Rect(x, from, w, v - from), 1); if (l) l.color = new Color(0.84f, 0.76f, 0.74f); } from = v; }
         }
 
         bool InFloor(int x, int y) => Solid(x - 1, y) && Solid(x + RoomDoor.Size, y);
@@ -272,7 +288,8 @@ namespace Kitchen
             }
             foreach (var (d, to) in n.doors)
                 if (to.hidden && to.parent == n) things.Add(new CrackedWall(this, r, 90000 + to.id, Through(n, d)));
-            if (n.type == RoomType.Key) foreach (var (d, to) in n.doors) if (to == n.parent) things.Add(new FireWall(this, r, 92000 + n.id, DoorWorld(n, d)));
+            if (n.type == RoomType.Key) foreach (var (d, to) in n.doors) if (to == n.parent) things.Add(n.template.tags.Contains("tin") ? new CanDoor(this, r, 92000 + n.id, DoorWorld(n, d)) : n.template.tags.Contains("tiles") ? null : new FireWall(this, r, 92000 + n.id, DoorWorld(n, d)));
+            things.RemoveAll(x => x == null);
             if (Game.Meta?.Guest("frog") != null && Biome.tier > 0 && Biome.boss == "" && n.type is RoomType.Start or RoomType.Campfire or RoomType.Exit && Biome.beasts.Count > 0) Stop(r, n, t);
             if (n.type == RoomType.Timed) foreach (var (d, to) in n.doors) if (to == n.parent) things.Add(new TimedGate(this, r, 91000 + n.id, DoorWorld(n, d)));
         }
@@ -364,6 +381,8 @@ namespace Kitchen
 
         public void Begin()
         {
+            // through the white door one lands by the fire in the middle
+            if (Run.shortcut) { Run.shortcut = false; var fire = Layout.rooms.Where(r => r.main && r.type == RoomType.Campfire).OrderBy(r => r.depth).FirstOrDefault(); if (fire != null) Run.room = fire.id; }
             var n = Layout.rooms[Mathf.Clamp(Run.room, 0, Layout.rooms.Count - 1)];
             // back where he stood, unless a locked fight is going on there
             var stood = new Vector2(Run.x, Run.y);
@@ -575,7 +594,12 @@ namespace Kitchen
         // ------------------------------------------------------------------ the frame
         public override void Tick(float dt)
         {
-            if (dt > 0f && Tim.state != Player.State.Dead) { Run.time += dt; Run.biomeTime += dt; }
+            if (dt > 0f && Tim.state != Player.State.Dead)
+            {
+                Run.time += dt; Run.biomeTime += dt;
+                // "while it is hot": after seven minutes the soup goes cold by two a time, never to the last drop
+                if (Stars.On("while_hot") && Biome.tier > 0 && Run.biomeTime > HotTime && (int)(Run.biomeTime / 10f) != (int)((Run.biomeTime - dt) / 10f)) { Tim.hp = Mathf.Max(1f, Tim.hp - 2f); Fx.I?.Spawn("vfx_steam", Tim.Center, 0f, 0.8f, 1, 42); Sfx.I?.Play("freeze", 0.35f, 1.4f); }
+            }
             var c = Tim.Center;
             if (Current == null || !Current.rect.Contains(c))
             {

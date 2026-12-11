@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Clean side-view silhouette, colored outlines, and cel-shaded fills match the garden palette.",
+ "frame": "No mock frame was provided, but all five assets have bold silhouettes and saturation well suited to read clearly against darker backgrounds at game scale.",
+ "attempt": 1,
+ "sheet": "garden_things2_1.png"
+}

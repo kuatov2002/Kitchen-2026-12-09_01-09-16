@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Matches the approved food jar style closely with bold dark-brown outlines, appetizing glossy honey tones, and a clear green chilli silhouette that reads easily at game size.",
+ "frame": "No mock frame was provided in this batch, though at their target 0.8-0.9 unit sizes next to Tim, the honey jar reads clearly while the sundew's tiny stalks would become noisy.",
+ "attempt": 1,
+ "sheet": "garden_goods_1.png"
+}

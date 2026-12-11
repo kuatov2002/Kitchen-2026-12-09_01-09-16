@@ -30,6 +30,7 @@ namespace Kitchen
             // a fresh puddle on top of an old one only renews it: the floor never fills with layers
             foreach (var o in Active) if (o.kind == kind && Mathf.Abs(o.pos.x - at.x) < width * 0.35f && Mathf.Abs(o.pos.y - at.y) < 0.6f) { o._t = 0f; o.life = Mathf.Max(o.life, life); o.power = Mathf.Max(o.power, power); return o; }
             var p = Free.Count > 0 ? Free.Pop() : new Patch();
+            if (kind == Kind.Fire) { life *= DishEffects.FireTime; width *= Mathf.Sqrt(DishEffects.FireTime); }
             p.kind = kind; p.pos = at; p.width = width; p.life = life; p.power = power; p._t = 0f; p._tick = 0f;
             p.height = height > 0f ? height : kind is Kind.Ferment or Kind.Flour ? 1.8f : kind == Kind.Fire ? 0.9f : 0.35f;
             string sprite = Puddle[(int)kind];
@@ -76,6 +77,9 @@ namespace Kitchen
                 if (!e.dead) e.status.AddFerment(infect, power * (wide > 1f ? Cookbook.Power("starter") : 1f));
             }
             DishEffects.Popped(at);
+            if (DishEffects.Has("miso") && Combat.Player && (Combat.Player.Center - at).sqrMagnitude < 100f) Combat.Player.hp = Mathf.Min(Combat.Player.MaxHp, Combat.Player.hp + 2f * Cookbook.Power("miso"));
+            if (DishEffects.Has("fish_sauce")) Utensils.Blast(at, 3.4f, 5f * Cookbook.Power("fish_sauce"), 0f, 0, o => o.status.Wetten(5f), 1.2f);
+            if (DishEffects.Has("frozen_kefir")) { Utensils.Blast(at, 3f, 0f, 0f, 0, o => o.status.Chill(45f * Cookbook.Power("frozen_kefir"))); Fx.I?.Spawn("vfx_frost-dust", at, 0f, 1.3f, 1, 42); }
             if (DishEffects.Has("kimchi_bomb")) Put(Kind.Fire, new Vector2(at.x, under != null ? under.Top : at.y), 2.8f, 2f, Cookbook.Power("kimchi_bomb") * 8f);
             if (DishEffects.Has("caramel_kvass") && under != null) Put(Kind.Caramel, new Vector2(at.x, under.Top), 3f, 4f);
         }

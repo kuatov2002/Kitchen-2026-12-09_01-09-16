@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Cleanly drawn dark blue-grey ceiling stones with subtle cel shading, non-black outlines, properly scaled short steel hooks, and a clean horizontal repeat.",
+ "frame": "No mock frame was attached, though the calm dark blue-grey values and flat styling will sit cleanly behind characters without competing for attention.",
+ "attempt": 9,
+ "sheet": "king_strips_9.png"
+}

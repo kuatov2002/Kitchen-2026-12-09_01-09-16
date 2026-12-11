@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Reads immediately as an upside-down dented saucepan with chipped white enamel, a short steel handle, dark blue-grey outlines, and clean cel-shaded highlights. Bold shape and simple details will hold up well at small game size.",
+ "frame": "No mock frame was attached, so placement could not be checked directly, though both props have clean edges, appropriate aspect ratios, and high-contrast silhouettes suited for the play layer.",
+ "attempt": 1,
+ "sheet": "king_things3_1.png"
+}

@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean side-view stone slabs with flat cel-shadow tones, dark green-brown outlines, a level grass rim, and a wrap joint that reads naturally as a vertical mortar line when tiled.",
+ "frame": "Both muted grey-green stone strips maintain low saturation and calm contrast so foreground characters and floor hazard markers remain clearly readable at game scale.",
+ "attempt": 8,
+ "sheet": "garden_strips_8.png"
+}

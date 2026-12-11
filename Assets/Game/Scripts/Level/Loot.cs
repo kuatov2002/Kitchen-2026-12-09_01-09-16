@@ -85,7 +85,8 @@ namespace Kitchen
     /// <summary>Which Michelin stars are on (wiki design/michelin-stars).</summary>
     public static class Stars
     {
-        public static readonly string[] All = { "oversalted", "hungry", "garnish", "fussy", "less_snack", "small_portions" };
+        static readonly string[] Early = { "oversalted", "hungry", "garnish", "fussy", "less_snack", "small_portions" }, Late = { "stingy_lift", "empty_purse", "inspection", "while_hot", "no_seconds", "strict" };
+        public static IEnumerable<string> All => Content.Biome("king") != null ? Early.Concat(Late) : Early;
         /// <summary>What the stars do to every beast, set once a run begins.</summary>
         public static void Apply() { Enemy.HpMult = On("oversalted") ? 1.3f : 1f; Enemy.PaceMult = On("hungry") ? 1.15f : 1f; }
         /// <summary>Spikes, ovens, icicles and steam under the sanitary inspection.</summary>

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Kitchen
@@ -216,6 +217,28 @@ namespace Kitchen
             if (_garnish) _garnish.enabled = elite;
         }
 
+        float _hurl; bool _hurlBurns; readonly List<Enemy> _hurled = new();
+        /// <summary>Thrown off the pizza peel: flies over the room, hurts whoever it meets and itself where it lands. Spikes, an oven and a flytrap finish it.</summary>
+        public void Hurl(int dir, float dist, float dmg, bool burns)
+        {
+            if (dead || IsBoss) return;
+            StunFor(1.1f); _hurl = dmg; _hurlBurns = burns; _hurled.Clear(); StartKnock(dir, dist, 0.6f); body.vel.y = 9f; body.grounded = false; Play(TossedAnim);
+        }
+        void Flying()
+        {
+            foreach (var o in Combat.Enemies.ToArray())
+            {
+                if (o == this || o.dead || !o.Targetable || _hurled.Contains(o) || !o.Hurtbox.Overlaps(body.Rect)) continue;
+                _hurled.Add(o); if (_hurlBurns) o.status.Burn(7f, 3f);
+                o.TakeHit(new HitInfo { team = Team.Player, damage = _hurl, point = o.Center, dir = _knockDir, knockDistance = 0.9f, knockTime = 0.2f, stun = 0.6f, stunsHeavy = true, power = 1, hitstopFrames = 4, source = this });
+                Fx.I?.Spawn("vfx_impact", (Center + o.Center) * 0.5f, 0f, 1f, 1, 45); Sfx.I?.Play("body_thud_heavy", 0.9f, x: body.pos.x); TimeManager.I?.HitStop(4);
+            }
+            bool trap = Level.I && Level.I.DeadlyFor(this);
+            if (!body.grounded && !trap) return;
+            float dmg = trap ? 9999f : _hurl; _hurl = 0f; if (_hurlBurns) status.Burn(7f, 3f);
+            Fx.I?.Spawn("vfx_dust", body.pos, 0f, 1.2f, 1, 18); Sfx.I?.Play("body_thud_heavy", 0.8f, 0.9f, x: body.pos.x); if (!dead) Scald(dmg);
+        }
+
         void KnockMove(float dt)
         {
             if (_knockT < _knockTime)
@@ -231,6 +254,7 @@ namespace Kitchen
             Arena.I.Move(body, body.vel * dt);
             if (body.grounded) _airHits = 0;
             if (_bowls) Bowl();
+            if (_hurl > 0f && !dead) Flying();
         }
 
         /// <summary>Skittles: a light enemy sent flying by a heavy hit knocks over the first one in its way, an armoured one's windup too.</summary>

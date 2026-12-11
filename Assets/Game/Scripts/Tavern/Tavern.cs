@@ -16,9 +16,9 @@ namespace Kitchen
             ("frog", m => m.runs >= 3),
             ("troll", m => m.runs >= 4),
             ("ghost", m => m.runs >= 6 && m.cooked.Count >= 5),
-            ("fisherman", m => m.runs >= 5 && m.Flag("boss:crab")),
-            ("vampire", m => m.runs >= 7 && m.Flag("been:garden")),
-            ("yeti", m => m.runs >= 7 && m.Flag("boss:mammoth")),
+            ("fisherman", m => m.Flag("boss:crab")),
+            ("vampire", m => m.wins >= 3),
+            ("yeti", m => m.Flag("boss:mammoth")),
             ("king", m => m.Flag("cured")),
         };
 
@@ -41,6 +41,7 @@ namespace Kitchen
             if (id == "skeleton" && !m.weapons.Contains("cleaver")) m.weapons.Add("cleaver");
             if (id == "frog") Learn(Cuisine.Sea);
             if (id == "troll") Learn(Cuisine.Ice);
+            foreach (Cuisine c in Enum.GetValues(typeof(Cuisine))) if (id is "fisherman" or "vampire" or "yeti") Learn(c);
         }
 
         /// <summary>The librarian's pages: a species popped ten times is a filled page, and filled pages give back torn-out recipes.</summary>
@@ -153,9 +154,9 @@ namespace Kitchen
             Sfx.I?.Play("sizzle", 0.9f, 1f, 0f);
             var scene = Talk.Next(guest, M, true);
             void Present() { Supper = false; LevelCamera.I.closeUp = null; g.scene += scene != null ? 1 : 0;
-                bool mitts = guest == "goblin" && g.scene >= 3 && !M.keys.Contains("mitts"); if (mitts) M.keys.Add("mitts");
+                string key = guest switch { "goblin" => "mitts", "fisherman" => "plunger", "vampire" => "opener", "yeti" => "fridge", _ => "" }; bool got = key != "" && g.scene >= 3 && !M.keys.Contains(key); if (got) M.keys.Add(key);
                 SaveSystem.Save(M);
-                if (mitts) { Modal.Open<AskScreen>(k => { k.icon = "key_mitts"; k.head = Loc.T("guest.goblin"); k.text = Loc.T("key.mitts"); k.answers.Add((Loc.T("ask.ok"), null)); }); return; }
+                if (got) { Modal.Open<AskScreen>(k => { k.icon = "key_" + key; k.head = Loc.T("guest." + guest); k.text = Loc.T("key." + key); k.answers.Add((Loc.T("ask.ok"), null)); }); return; }
                 Modal.Open<AskScreen>(s => { s.icon = GiftIcon(gift); s.head = Loc.T("guest." + guest); s.text = Loc.T("dinner.thanks", GiftText(gift)) + (gift.StartsWith("dish:") ? " " + Cookbook.Describe(Content.Dish(gift.Substring(5))) + "." : ""); s.answers.Add((Loc.T("ask.ok"), null)); }); }
             Game.I.After(1.3f, () => { if (scene != null) Say(guest, scene, Present); else Present(); });
         }
@@ -450,7 +451,7 @@ namespace Kitchen
         protected override void OnInput()
         {
             var s = Step();
-            if (s.y != 0) { int to = (_sel - s.y + _rows.Count) % _rows.Count; if (to != _sel) { _sel = to; Tick(); Paint(); } }
+            if (s.y != 0) { int to = Fresh ? (_sel - s.y + _rows.Count) % _rows.Count : Mathf.Clamp(_sel - s.y, 0, _rows.Count - 1); if (to != _sel) { _sel = to; Tick(); Paint(); } }
             if (Yes || Inp.pause.WasPressedThisFrame()) { Click(); _rows[_sel].act(); }
         }
     }

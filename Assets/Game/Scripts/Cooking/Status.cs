@@ -28,7 +28,7 @@ namespace Kitchen
         public void Cut(int n)
         {
             if (_e.dead) return;
-            Cuts = Mathf.Min(CutsMax, Cuts + n); _cutT = 3f;
+            Cuts = Mathf.Min(CutsMax, Cuts + n); _cutT = Combat.Player && Combat.Player.Rule == "notches" ? 6f : 3f;
             Notches();
         }
         void Notches()

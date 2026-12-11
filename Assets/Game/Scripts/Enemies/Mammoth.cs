@@ -95,6 +95,16 @@ namespace Kitchen
             Sfx.I?.Play("swing_heavy", 1f, 0.7f, x: body.pos.x); ClearMarks(); Open(data.id + "_throw", 1.1f);
         }
 
+        /// <summary>The strict critic's addition: three more icicles come down between the waves.</summary>
+        void Scatter()
+        {
+            for (int i = -1; i <= 1; i++)
+            {
+                float x = Mathf.Clamp(Tim.body.pos.x + i * 3.2f, Field.xMin + 0.7f, Field.xMax - 0.7f); const float g = 22f; var from = body.pos + new Vector2(facing * 2f, 2.6f); float up = 12f, fly = up / g + Mathf.Sqrt(2f * Mathf.Max(0.1f, from.y + up * up / (2f * g) - FloorY) / g);
+                var p = Projectile.Lob(from, new Vector2((x - from.x) / fly, up), g, icicle, this); p.Dress(Content.Spr("icicle_small"), 1f, at => Fx.I?.Spawn("vfx_ice", at, 0f, 0.8f, 1, 24)); p.Mark(new Vector2(x, FloorY));
+            }
+        }
+
         // ------------------------------------------------------------------ the roar: icicles fall in a wave from him to the walls, one gap in every row
         void StartRoar()
         {
@@ -137,6 +147,7 @@ namespace Kitchen
         void StartStomp() { Wind("stomp-windup", data.id + "_out_rear", Windup(stomp)); _marks.Add(Telegraphs.I.Stripe(Field.xMin, body.pos.x - 1.2f, FloorY, null)); _marks.Add(Telegraphs.I.Stripe(body.pos.x + 1.2f, Field.xMax, FloorY, null)); }
         void Stomping(float dt)
         {
+            if (Stars.On("strict") && _wave is 1 or 2 && (int)(_roarT / 0.85f) != (int)((_roarT + dt) / 0.85f)) Scatter();
             float was = _roarT; _roarT += dt;
             if (_wave == 0 || (int)(_roarT / 0.85f) != (int)(was / 0.85f)) { if (_wave >= 3) { if (_roarT > 0.85f * 3f + 0.9f) { ClearMarks(); Open(data.id + "_out_spent", 1.3f); } return; } _wave++; _hit = false; Fx.I?.Shake(0.6f, Vector2.down); Sfx.I?.Play("body_thud_heavy", 1f, 0.7f, x: body.pos.x); fx.Squash(1.15f, 0.85f); }
             foreach (var m in _marks) if (m != null) Telegraphs.I.Pulse(m, 0.75f);

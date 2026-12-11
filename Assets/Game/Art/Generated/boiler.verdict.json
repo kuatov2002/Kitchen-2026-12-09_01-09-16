@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, bold silhouette with proper copper and steel palette, dark coloured outlines, and crisp cel-shading that matches the approved kitchen references. All requested details—steel lid, two ring handles, small fire, and short legs—read clearly from the side without showing a flat top plane.",
+ "frame": "No mock frame was attached, so placement could not be checked directly, though both props have clean edges, appropriate aspect ratios, and high-contrast silhouettes suited for the play layer.",
+ "attempt": 1,
+ "sheet": "king_things3_1.png"
+}

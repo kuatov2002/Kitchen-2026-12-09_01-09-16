@@ -75,7 +75,7 @@ namespace Kitchen
             }
             // the soup that is left flashes when Tim is hit, never as pale as what was spilled: a full ladle must not look empty
             if (_flashT > 0f && GameSettings.ShakeAndFlash) { _flashT -= GameTime.RealDelta; soupFill.color = Mathf.Repeat(_flashT * 15f, 1f) < 0.5f ? Color.Lerp(soup, Color.white, 0.3f) : soup; }
-            else soupFill.color = soup;
+            else soupFill.color = Stars.On("while_hot") && Level.I ? Color.Lerp(soup, new Color(0.62f, 0.68f, 0.72f), Mathf.Clamp01(Level.I.Time / Level.HotTime)) : soup;      // the soup goes cold before one's eyes
 
             if (_shakeT > 0f)
             {

@@ -6,7 +6,7 @@ namespace Kitchen
     /// <summary>Tim with the frying pan. Ticked by <see cref="CombatWorld"/> in a fixed order each frame.</summary>
     public class Player : MonoBehaviour, IHittable
     {
-        public enum State { Move, Attack, PlopDive, PlopLand, Bong, Snack, Roll, Hurt, Dead, Throw }
+        public enum State { Move, Attack, PlopDive, PlopLand, Bong, Snack, Roll, Hurt, Dead, Throw, Spray, Hook }
 
         [Header("Data")]
         public AnimLibrary lib;
@@ -93,7 +93,7 @@ namespace Kitchen
             hp = MaxHp; snacks = Game.Run != null ? Game.Run.snacks : F.snackCharges; portions = 0; Footing = 1f; _counterUntil = -99f;
             state = State.Move; stateT = 0f; facing = 1;
             _jumpT = _attackT = _rollT = _snackT = _specialT = -99f;
-            GraterUntil = -99f; Held = Hidden = false; _gluedT = -99f; _pull = 0f; Mired = 1f; fx.offset = Vector2.zero; _coldT = -99f; _water = null; fx.tint = Color.white; Glaze = 0f; _crust = null; _empty = false; _thrownT = -99f;
+            GraterUntil = -99f; _heat = 0f; _hotUntil = -99f; _onPeel = null; Held = Hidden = false; _gluedT = -99f; _pull = 0f; Mired = 1f; fx.offset = Vector2.zero; _coldT = -99f; _water = null; fx.tint = Color.white; Glaze = 0f; _crust = null; _empty = false; _thrownT = -99f;
             _spat = false; _invulnUntil = _trailSafe = _useT = -99f; _rollCdUntil = -99f; _rollStartT = -99f; _lastGroundedT = -99f; _wasGrounded = true; _airRollUsed = false;
             _knockT = _knockTime = 0f; _bongToggleOn = false; comboIndex = 0;
             fx.alpha = 1f; fx.squash = fx.hold = Vector2.one; fx.facing = 1;
@@ -112,20 +112,21 @@ namespace Kitchen
         }
 
         /// <summary>Takes a weapon in hand: its string, answer, toss and plop, its own sheets.</summary>
-        public WeaponAspect aspect; string Rule => aspect != null ? aspect.rule : ""; float Tempo => aspect != null ? aspect.tempo : 1f;
+        public WeaponAspect aspect; public string Rule => aspect != null ? aspect.rule : ""; float Tempo => aspect != null ? aspect.tempo : 1f;
         public void Equip(WeaponData w, string style = "")
         {
             weapon = w; _empty = false; aspect = w ? System.Array.Find(w.aspects, a => a.id == style) : null;
             if (!w) return;
             combo = w.combo; counter = w.counter; toss = w.toss; plop = w.plop;
         }
-        bool Throws => weapon && weapon.special != "bong";      // the special is a press, not a guard
+        bool Throws => weapon && (weapon.special != "bong" || Rule == "boomerang");      // the special is a press, not a guard
         bool _empty;                 // the weapon is in the air: nothing to swing with until it comes back
         public bool EmptyHanded => _empty;
 
         string Sheet(string n)
         {
-            if (!weapon || weapon.prefix == "tim_" || n.StartsWith(weapon.prefix)) return n;
+            if (weapon && weapon.prefix == "tim_") return _empty && n is "tim_idle" or "tim_run" ? "tim_cleaver_empty-" + n.Substring(4) : n is "tim_throw" or "tim_catch" ? "tim_cleaver_" + n.Substring(4) : n;
+            if (!weapon || n.StartsWith(weapon.prefix)) return n;
             if (_empty && (n == "tim_idle" || n == "tim_run")) return weapon.prefix + "empty-" + n.Substring(4);
             return weapon.prefix + n.Substring(4);
         }
@@ -290,7 +291,10 @@ namespace Kitchen
                     case State.Hurt: TickHurt(dt); break;
                     case State.Dead: TickDead(dt); break;
                     case State.Throw: TickThrow(dt); break;
+                    case State.Spray: TickSpray(dt); break;
+                    case State.Hook: TickHook(dt); break;
                 }
+                if (state != State.Spray) _heat = Mathf.Max(0f, _heat - dt * (Hot ? MaxHeat / CoolTime : 3f));
                 anim.Tick(dt);
                 if (_pull != 0f) { Arena.I.Move(body, new Vector2(_pull * dt, 0f)); _pull = 0f; }
             }
@@ -360,6 +364,7 @@ namespace Kitchen
             }
             if (TrySnack()) return true;
             // a tap in the air just before the landing raises the pan on landing
+            if (!body.grounded && Buffered(_specialT, F.jumpBuffer) && Hook()) return true;
             if ((BongWanted || !Throws && !GameSettings.BongToggle && Buffered(_specialT, F.jumpBuffer)) && body.grounded) { StartBong(); return true; }
             return false;
         }
@@ -567,9 +572,10 @@ namespace Kitchen
             foreach (var e in Combat.Enemies)
             {
                 if (!e.Targetable) continue;
-                float dx = (e.Center.x - body.pos.x) * facing;
-                if (dx < -0.2f || dx > bd || Mathf.Abs(e.Center.y - Center.y) > 1.3f) continue;
-                bd = dx; best = e;
+                // a wide body is as near as its side, not as its middle
+                float dx = (e.Center.x - body.pos.x) * facing, wide = Mathf.Max(0f, e.Hurtbox.width * 0.5f - 0.6f), tall = Mathf.Max(0f, e.Hurtbox.height * 0.5f - 0.6f);
+                if (dx < -0.2f || dx - wide > bd || Mathf.Abs(e.Center.y - Center.y) > 1.3f + tall) continue;
+                bd = dx - wide; best = e;
             }
             return best;
         }
@@ -604,6 +610,7 @@ namespace Kitchen
                 if (!_anyHit && _atk.shot <= 0f) { Sfx.I?.Play(_atk.missSfx, 0.55f); Log("miss"); }
             }
             if (afterContact) TryGadget();
+            if (weapon && weapon.stream && input.attack.IsPressed() && !Hot && stateT > 0.14f && state == State.Attack) { StartSpray(); return; }
             if (!active && TryDefend()) { _nextSwingQueued = false; return; }
             // next swing: earlier after a hit than after a whiff; after the heavy the string loops
             float comboFrom = _anyHit || _atk.shot > 0f ? _atk.comboFromMs / 1000f / Tempo : Mathf.Max(_atk.comboFromMs / 1000f / Tempo, activeEnd + F.missComboDelay);
@@ -696,6 +703,13 @@ namespace Kitchen
                 LastHitGameTime = GameTime.Now; LastHitFrame = Time.frameCount;
                 Combat.PlayerHitFeedback(a, e, r, point, dir);
                 DishEffects.SwingHit(this, a, e, r);
+                if (Rule == "spin" && a.launch > 0f) { var at = e.Center; Utensils.Blast(at, 2f, 8f, 0.3f, 0, null, 0.8f); Fx.I?.Spawn("vfx_dust", at, 0f, 1.4f, facing, 42); }
+            }
+            // the cut-glass pin: the third blow runs on along the floor
+            if (Rule == "wave" && a == combo[^1] && !_shot)
+            {
+                _shot = true; for (int i = 1; i <= 3; i++) Fx.I?.Spawn("vfx_dust", body.pos + new Vector2(facing * (1.4f + i), 0f), 0f, 1.1f, facing, 18);
+                foreach (var e in Combat.Enemies.ToArray()) if (e.Targetable && !_hitThisSwing.Contains(e) && (e.Center.x - body.pos.x) * facing is > 0f and < 5f && Mathf.Abs(e.body.pos.y - body.pos.y) < 1f) { _hitThisSwing.Add(e); e.TakeHit(new HitInfo { team = Team.Player, damage = Styled(a, e) * 0.6f, point = e.Center, dir = facing, knockDistance = 0.8f, knockTime = 0.2f, stun = 0.6f, stunsHeavy = true, power = 1, hitstopFrames = 3, source = this }); _anyHit = true; }
             }
             if (Stage.I != null && Stage.I.Struck(hb, a, facing)) { _anyHit = true; _missChecked = true; }
             // reflected projectiles can be batted too
@@ -764,6 +778,63 @@ namespace Kitchen
             else if (!_empty && Buffered(_attackT, F.attackBuffer) && stateT >= F.plopCancelFrom) StartAttack(0);
         }
 
+        // ------------------------------------------------------------------ the pepper mill: a cone of fire for as long as the button is held
+        const float MaxHeat = 2.2f, CoolTime = 1.2f; float _heat, _hotUntil = -99f, _sprayT; int _puffs;
+        public bool Hot => GameTime.Now < _hotUntil && _hotUntil - GameTime.Now < 10f;
+        public float Heat => Hot ? 1f : _heat / MaxHeat;
+        void StartSpray()
+        {
+            state = State.Spray; stateT = 0f; _sprayT = 0f; _puffs = 0; _attackT = -99f; _nextSwingQueued = false; PlayAnim("tim_spray"); Sfx.I?.Play("fire_breath", 0.6f, 1.3f); Log("spray");
+        }
+        void TickSpray(float dt)
+        {
+            int x = InputX(); if (x != 0) facing = x;
+            body.vel.x = x * F.runSpeed * 0.55f * Footing; Gravity(dt, body.grounded ? 1f : 0.5f); Step(dt, 0); _heat += dt;
+            fx.tint = Color.Lerp(Color.white, new Color(1f, 0.72f, 0.6f), _heat / MaxHeat);
+            if ((_sprayT -= dt) <= 0f) { _sprayT += 1f / 6f; Pour(); }
+            TryGadget();
+            bool over = _heat >= MaxHeat;
+            if (over) { _hotUntil = GameTime.Now + CoolTime; Sfx.I?.Play("overheat", 0.9f); for (int i = 0; i < 3; i++) Fx.I?.Spawn("vfx_steam", Center + new Vector2(facing * 0.5f, 0.2f * i), 0f, 1.1f, facing, 42); Log("overheat"); }
+            if (!over && input.attack.IsPressed() && !Buffered(_rollT, F.rollBuffer) && !Buffered(_jumpT, F.jumpBuffer) && !Buffered(_specialT, F.attackBuffer)) return;
+            fx.tint = Color.white; _attackT = -99f; if (TryDefend()) return;
+            state = State.Move; stateT = 0f; PlayAnim(x != 0 && body.grounded ? "tim_run" : "tim_idle");
+        }
+        void Pour()
+        {
+            float reach = 3.4f * (aspect?.reach ?? 1f), high = Rule == "white" ? 1f : 1.6f; var a = weapon.stream; _puffs++;
+            for (int i = 0; i < 2; i++) { var f = Fx.I?.Spawn("vfx_flame", Center + new Vector2(facing * 0.7f, 0.1f), 0f, 0.9f + 0.3f * i, facing, 42); if (f != null) { f.velocity = new Vector2(facing * reach / 0.36f, Random.Range(-1f, 1f) * high); f.life = 0.34f; f.fadeFrom = 0.2f; } }
+            var r = new Rect(facing > 0 ? body.pos.x + 0.2f : body.pos.x - 0.2f - reach, body.pos.y + 0.75f - high * 0.5f, reach, high); bool any = false;
+            for (int i = Combat.Enemies.Count - 1; i >= 0; i--)
+            {
+                if (i >= Combat.Enemies.Count) continue;
+                var e = Combat.Enemies[i]; if (!e.Targetable || !r.Overlaps(e.Hurtbox)) continue;
+                any = true; HitsLanded++; LastHitGameTime = GameTime.Now;
+                if (_puffs % 3 == 1) { var h = e.TakeHit(new HitInfo { team = Team.Player, damage = Styled(a, e), point = e.Center, dir = facing, knockDistance = 0.12f, knockTime = 0.08f, stun = 0.18f, hitstopFrames = 1, source = this, attack = a }); if (h != HitResult.Ignored) DishEffects.SwingHit(this, a, e, h); }
+                else e.Scald(Styled(a, e));
+                if (!e.dead && !(e.IsBoss && e.Bounced)) e.status.Burn(5f * (Rule == "chili" ? 1.5f : 1f), 2.5f);
+            }
+            if (_puffs % 3 == 1) { Sfx.I?.Play(any ? "burn" : "fire_breath", 0.4f, 1.5f); Stage.I?.Struck(r, a, facing); Fx.I?.Rumble(0.1f, 0.25f, 0.1f); }
+        }
+        /// <summary>A cloud of pepper: for a moment nobody in it can do anything but sneeze.</summary>
+        void Sneeze()
+        {
+            _jetReady = GameTime.Now + 5f; var at = Center + new Vector2(facing * 2f, 0f); float time = Rule == "black" ? 1.8f : 1f;
+            for (int i = 0; i < 4; i++) { var f = Fx.I?.Spawn("vfx_dust", Center + new Vector2(facing * (0.8f + 0.7f * i), Random.Range(-0.3f, 0.5f)), 0f, 1.5f, facing, 42); if (f != null) { f.velocity = new Vector2(facing * 2f, 0.3f); f.life = 0.6f; f.fadeFrom = 0.3f; } }
+            Sfx.I?.Play("sneeze", 0.9f); Fx.I?.Shake(0.2f, new Vector2(facing, 0f));
+            foreach (var e in Combat.Enemies.ToArray()) if (!e.dead && e.Targetable && (e.Center.x - body.pos.x) * facing is > -0.3f and < 3.6f && Mathf.Abs(e.Center.y - Center.y) < 1.8f) { e.TakeHit(new HitInfo { team = Team.Player, damage = weapon.throwing.damage, point = e.Center, dir = facing, knockDistance = 0.3f, knockTime = 0.12f, stun = time, stunsHeavy = true, power = 2, hitstopFrames = 3, source = this, attack = weapon.throwing }); if (!e.dead) e.StunFor(time); }
+        }
+
+        // ------------------------------------------------------------------ the pizza peel: into the oven with you
+        Enemy _onPeel;
+        void Scoop()
+        {
+            _onPeel = null; float bd = 2.3f;
+            foreach (var e in Combat.Enemies) { if (!e.Targetable || e.IsBoss) continue; float d = (e.Center.x - body.pos.x) * facing; if (d < -0.3f || d > bd || Mathf.Abs(e.Center.y - Center.y) > 1.5f) continue; bd = d; _onPeel = e; }
+            if (!_onPeel) return;
+            if (_onPeel.data.weight == Weight.Heavy) { _onPeel.Push(facing, 4.3f); _onPeel.Scald(8f); Sfx.I?.Play("body_thud_heavy", 0.8f); _onPeel = null; return; }
+            _onPeel.StunFor(0.5f); Sfx.I?.Play("swing_heavy", 0.7f, 1.2f);
+        }
+
         int _long; bool _shot;
         /// <summary>The fillet cleaver's string goes round its first two cuts once more before the heavy one.</summary>
         int NextSwing()
@@ -792,17 +863,36 @@ namespace Kitchen
                 var d = e.Center - from; if (d.x * facing < 0.2f || d.magnitude > bd || Mathf.Abs(d.y) > Mathf.Abs(d.x) * 0.58f) continue;
                 bd = d.magnitude; to = d;
             }
-            Projectile.Shoot(from, to.normalized * _atk.shot, _atk.damage * (aspect?.damage ?? 1f) * _damageMult, Content.Spr(_atk.stunsHeavy ? "cap_big" : "cap"), 1f, _atk, Rule == "tonic");
+            var cap = Projectile.Shoot(from, to.normalized * _atk.shot, _atk.damage * (aspect?.damage ?? 1f) * _damageMult, Content.Spr(_atk.stunsHeavy ? "cap_big" : "cap"), 1f, _atk, Rule == "tonic");
+            if (Rule == "cider") cap.onHit = e => { var s = Arena.I.SurfaceBelow(e.body.pos.x, e.body.pos.y + 0.2f); if (s != null) Patch.Put(Patch.Kind.Caramel, new Vector2(e.body.pos.x, s.Top), 1.8f, 3f); };
             Fx.I?.Spawn("vfx_drops", from, 0f, 0.6f, facing, 24); Sfx.I?.Play(_atk.hitSfx, 0.8f);
             if (!body.grounded) body.vel.y = Mathf.Max(body.vel.y, 1.5f);
             if (_atk.stunsHeavy) body.pos.x -= facing * 0.12f;
         }
 
         // ------------------------------------------------------------------ the throw (cleaver), the jet (siphon), the rolling pin
+        Tile _tile; SpriteRenderer _rope;
+        /// <summary>The plunger on a string: off to a white tile, and Tim after it.</summary>
+        bool Hook()
+        {
+            if (Game.Meta == null || !Game.Meta.keys.Contains("plunger") || (_tile = Tile.For(this)) == null) return false;
+            _specialT = -99f; state = State.Hook; stateT = 0f; facing = _tile.pos.x >= body.pos.x ? 1 : -1; PlayAnim("tim_jump-rise"); Sfx.I?.Play("thread", 0.8f, 1.2f); _tile.Nudge();
+            if (!_rope) { _rope = new GameObject("rope").AddComponent<SpriteRenderer>(); _rope.sprite = CombatWorld.I.projectileSprite; _rope.sharedMaterial = spriteRenderer.sharedMaterial; _rope.sortingOrder = 19; _rope.color = new Color(0.85f, 0.75f, 0.58f); }
+            Log("hook"); return true;
+        }
+        void TickHook(float dt)
+        {
+            var to = _tile.pos - new Vector2(0f, 1.1f) - body.pos; float left = to.magnitude; body.vel = to.normalized * 17f; Arena.I.Move(body, Vector2.ClampMagnitude(body.vel * dt, left)); body.grounded = false;
+            var a = Center + new Vector2(facing * 0.2f, 0.5f); var d = _tile.pos - a; _rope.enabled = true; _rope.transform.position = a + d * 0.5f; _rope.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg); _rope.transform.localScale = new Vector3(d.magnitude / _rope.sprite.bounds.size.x, 0.07f / _rope.sprite.bounds.size.y, 1f);
+            if (left > 0.35f && stateT < 0.6f && !Buffered(_jumpT, F.jumpBuffer)) return;
+            _rope.enabled = false; state = State.Move; stateT = 0f; _airRollUsed = false; body.vel = new Vector2(facing * 4f, 10f); _jumpCut = true; Sfx.I?.Play("cap_pop", 0.6f, 0.8f); PlayAnim("tim_jump-rise");
+        }
+
         float _thrownT = -99f; bool _released;
         /// <summary>The weapon leaves the hand 6 units ahead and comes back by itself. Tim keeps running, jumping and rolling; only swinging waits.</summary>
         bool TryThrow()
         {
+            if (!body.grounded && Buffered(_specialT, F.attackBuffer) && Hook()) return true;
             if (!Throws || _empty || !Buffered(_specialT, F.attackBuffer) || GameTime.Now < _jetReady) return false;
             _specialT = -99f;
             int x = InputX(); if (x != 0) facing = x; else if (GameSettings.AutoAim && NearestInFront(7f) == null) { facing = -facing; if (NearestInFront(7f) == null) facing = -facing; }
@@ -810,6 +900,7 @@ namespace Kitchen
             PlayAnim("tim_throw");
             Sfx.I?.Play("swing", 0.7f, 0.9f);
             fx.Squash(1.1f, 0.92f);
+            if (weapon.special == "oven") Scoop();
             Log("throw");
             return true;
         }
@@ -820,15 +911,18 @@ namespace Kitchen
             body.vel.x = x * F.runSpeed * 0.7f * Footing;
             Gravity(dt, body.grounded ? 1f : 0.6f);
             Step(dt, 0);
+            if (!_released && _onPeel && !_onPeel.dead) { _onPeel.body.pos = Vector2.Lerp(_onPeel.body.pos, body.pos + new Vector2(facing * 0.5f, 1.7f), 0.35f); _onPeel.body.vel = Vector2.zero; }
             if (!_released && stateT + dt * 0.5f >= (anim.Anim ? anim.Anim.HitTime : 0.1f))
             {
                 _released = true;
                 if (weapon.special == "jet") { Jet(); DishEffects.Special(this); return; }
+                if (weapon.special == "sneeze") { Sneeze(); DishEffects.Special(this); return; }
+                if (weapon.special == "oven") { if (_onPeel && !_onPeel.dead) { _onPeel.Hurl(facing, 7f, weapon.throwing.damage * (aspect?.damage ?? 1f), Rule == "baker"); Fx.I?.Shake(0.3f, new Vector2(facing, 0.3f)); } _onPeel = null; _jetReady = GameTime.Now + 0.7f; Sfx.I?.Play("swing_heavy", 0.9f); DishEffects.Special(this); return; }
                 _empty = true; _thrownT = GameTime.Now;
                 if (weapon.special == "roll") { Boomerang.Roll(body.pos + new Vector2(facing * 0.6f, 0f), facing, 9f * (aspect?.reach ?? 1f), weapon.throwing, Content.Spr("rolling_pin"), Caught); Sfx.I?.Play("pin_roll", 0.9f); DishEffects.Special(this); }
                 else
-                Boomerang.Throw(Center + new Vector2(facing * 0.5f, 0.1f), facing, 6f, 0.8f, weapon.throwing, Content.Spr("cleaver"), 1f, 99, 0.6f, true, Caught);
-                if (weapon.special == "throw") { Sfx.I?.Play("cleaver_throw", 0.8f); DishEffects.Special(this); }
+                Boomerang.Throw(Center + new Vector2(facing * 0.5f, 0.1f), facing, 6f, 0.8f, weapon.throwing, Content.Spr(weapon.special == "throw" ? "cleaver" : "weapon_pan"), 1f, 99, 0.6f, true, Caught);
+                if (weapon.special is "throw" or "bong") { Sfx.I?.Play("cleaver_throw", 0.8f); DishEffects.Special(this); }
             }
             if (Buffered(_rollT, F.rollBuffer) && CanRoll()) { StartRoll(); return; }
             if (_released && Buffered(_jumpT, F.jumpBuffer) && CanJumpNow) { state = State.Move; stateT = 0f; Jump(); PlayAnim("tim_jump-rise"); return; }
@@ -857,7 +951,7 @@ namespace Kitchen
 
         void Caught()
         {
-            _empty = false; if (weapon.special == "throw") _jetReady = GameTime.Now + 0.5f;
+            _empty = false; if (weapon.special is "throw" or "bong") _jetReady = GameTime.Now + 0.5f;
             if (state == State.Dead) return;
             Sfx.I?.Play("cleaver_catch", 0.7f);
             fx.Squash(0.94f, 1.06f);
@@ -1071,7 +1165,7 @@ namespace Kitchen
                 return HitResult.Ignored;
             }
             if (state == State.Bong && !hit.blockable) { Tossed(hit); return HitResult.Blocked; }
-            float dmg = DishEffects.DamageTaken(GameSettings.IncomingDamage(hit.damage));
+            float dmg = DishEffects.DamageTaken(GameSettings.IncomingDamage(hit.damage), hit.source);
             if (hit.source is "fire" && Game.Run != null && Game.Meta.Upgrade("helmet") > 0) dmg *= 0.7f;
             if (Glaze > 0f)
             {
@@ -1125,7 +1219,7 @@ namespace Kitchen
             if (_crust != null && _crust.active) Fx.I?.Release(_crust);
             _crust = null;
             Fx.I?.Spawn("vfx_glaze-break", Center, 0f, 1.2f, facing, 43);
-            Sfx.I?.Play("glaze_break", 0.9f);
+            Sfx.I?.Play("glaze_break", 0.9f); DishEffects.GlazeBroke(this);
         }
 
         public object LastHurtBy { get; private set; }

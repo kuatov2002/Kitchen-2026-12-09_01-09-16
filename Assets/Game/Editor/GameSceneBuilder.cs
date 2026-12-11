@@ -147,6 +147,24 @@ namespace Kitchen.EditorTools
                     var cr = SceneBuilder.MakeEnemy<Crab>(root, e.id, e, lib, mat, 10);
                     cr.slam = A("crab-slam"); cr.roof = A("crab-roof"); cr.leap = A("crab-leap"); cr.helper = Content.Enemy("crayfish");
                     return cr;
+                case "flytrap": return SceneBuilder.MakeEnemy<Flytrap>(root, e.id, e, lib, mat, 12);
+                case "pepper-wasp": return SceneBuilder.MakeEnemy<Wasp>(root, e.id, e, lib, mat, 14);
+                case "pumpkin-spider": return SceneBuilder.MakeEnemy<Spider>(root, e.id, e, lib, mat, 13);
+                case "nectar-toad": return SceneBuilder.MakeEnemy<NectarToad>(root, e.id, e, lib, mat, 11);
+                case "thorn-mole": var tm = SceneBuilder.MakeEnemy<Mole>(root, e.id, e, lib, mat, 10); tm.thorns = A("thorn-fan"); return tm;
+                case "fat-slime": return SceneBuilder.MakeEnemy<FatSlime>(root, e.id, e, lib, mat, 12);
+                case "fat-toad": return SceneBuilder.MakeEnemy<FatToad>(root, e.id, e, lib, mat, 11);
+                case "fat-hen": return SceneBuilder.MakeEnemy<FatHen>(root, e.id, e, lib, mat, 12);
+                case "tin-mouse": return SceneBuilder.MakeEnemy<TinMouse>(root, e.id, e, lib, mat, 13);
+                case "soup-slime": return SceneBuilder.MakeEnemy<SoupSlime>(root, e.id, e, lib, mat, 12);
+                case "sundew-matriarch":
+                    var su = SceneBuilder.MakeEnemy<Sundew>(root, e.id, e, lib, mat, 10);
+                    su.whip = A("sundew-whip"); su.vines = A("sundew-vines"); su.lunge = A("sundew-lunge"); su.helper = Content.Enemy("pumpkin-spider");
+                    return su;
+                case "glutton-king":
+                    var gk = SceneBuilder.MakeEnemy<King>(root, e.id, e, lib, mat, 10);
+                    gk.ladle = A("king-ladle"); gk.inhale = A("king-inhale"); gk.helpers = new[] { Content.Enemy("soup-slime"), Content.Enemy("tin-mouse"), Content.Enemy("fat-slime") };
+                    return gk;
                 case "icicle-mammoth":
                     var ma = SceneBuilder.MakeEnemy<Mammoth>(root, e.id, e, lib, mat, 10);
                     ma.icicle = A("mammoth-icicle"); ma.roar = A("mammoth-roar"); ma.stomp = A("mammoth-stomp"); ma.sulk = A("mammoth-sulk");

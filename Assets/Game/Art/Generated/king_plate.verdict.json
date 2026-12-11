@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean white enamel plate on a folded white napkin with crisp cel shadows and dark blue outlines. Shows only a minimal dish opening and reads well at game size.",
+ "frame": "No mock frame was provided in the submission, though based on the unit dimensions and bold cold-toned silhouettes the passing props will contrast cleanly against characters and backgrounds.",
+ "attempt": 1,
+ "sheet": "king_things2_1.png"
+}

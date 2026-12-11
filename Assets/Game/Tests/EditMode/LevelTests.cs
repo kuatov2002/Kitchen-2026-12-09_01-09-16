@@ -75,7 +75,7 @@ public class LevelTests
         var bad = new List<string>();
         foreach (var t in Content.Rooms(biome))
         {
-            if (t.name.EndsWith("~") || t.type is RoomType.FieldKitchen or RoomType.Boss) continue;
+            if (t.name.EndsWith("~") || t.tags.Contains("tiles") || t.type is RoomType.FieldKitchen or RoomType.Boss) continue;
             // the top doors open at once, each with its shelves
             var g = new char[t.w, t.h];
             for (int x = 0; x < t.w; x++) for (int y = 0; y < t.h; y++) g[x, y] = t[x, y];

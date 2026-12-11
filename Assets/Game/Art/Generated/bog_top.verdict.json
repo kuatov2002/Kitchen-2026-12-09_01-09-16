@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Clean side-view bog edge with dark green colored outlines, flat cel shading, and a seamless horizontal join. The duplicated bubble cluster creates a slightly regular rhythm when tiled, though it remains calm enough not to compete with characters.",
+ "frame": "No full mock frame was provided, though in the tiled preview strip the bog surface repeats cleanly at a low profile that keeps foreground characters and floor markers clearly readable.",
+ "attempt": 2,
+ "sheet": "garden_bogtop_2.png"
+}

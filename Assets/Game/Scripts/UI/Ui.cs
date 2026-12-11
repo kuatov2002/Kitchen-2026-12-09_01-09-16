@@ -91,7 +91,9 @@ namespace Kitchen
         /// <summary>When the last screen went away: the press that closed it does not open it again.</summary>
         public static float ClosedAt { get; private set; } = -9f;
         public static void Deafen(float seconds) => _deafUntil = GameTime.RealNow + seconds;
-        float _nav;
+        float _nav; bool _ready;
+        /// <summary>This step is a press of its own, not the repeat of a held stick: only such a step goes round the end of a list.</summary>
+        protected bool Fresh { get; private set; }
 
         public static T Open<T>(Action<T> setup = null) where T : Modal
         {
@@ -146,9 +148,10 @@ namespace Kitchen
             var m = Inp.menuDpad.ReadValue<Vector2>();
             if (m.sqrMagnitude < 0.2f) m = Inp.Move;
             _nav -= GameTime.RealDelta;
-            if (m.sqrMagnitude < 0.2f || Inp.menuDpad.WasPressedThisFrame()) _nav = 0f;
-            if (_nav > 0f || m.sqrMagnitude < 0.25f) return Vector2Int.zero;
-            _nav = 0.22f;
+            // a stick still held from the run belongs to the run: the list waits until it is let go
+            if (m.sqrMagnitude < 0.2f || Inp.menuDpad.WasPressedThisFrame()) { _nav = 0f; _ready = Fresh = true; }
+            if (!_ready || _nav > 0f || m.sqrMagnitude < 0.25f) return Vector2Int.zero;
+            Fresh = _nav == 0f; _nav = 0.22f;
             return Mathf.Abs(m.y) > Mathf.Abs(m.x) ? new Vector2Int(0, m.y > 0 ? 1 : -1) : new Vector2Int(m.x > 0 ? 1 : -1, 0);
         }
 
@@ -253,7 +256,7 @@ namespace Kitchen
             var s = Step();
             if (s.y != 0 && rows.Count > 0)
             {
-                int to = (_sel - s.y + rows.Count) % rows.Count;
+                int to = Fresh ? (_sel - s.y + rows.Count) % rows.Count : Mathf.Clamp(_sel - s.y, 0, rows.Count - 1);
                 if (to != _sel) { _sel = to; Tick(); if (_sel < _first || _sel >= _first + Visible) Rebuild(); else Refresh(); }
             }
             else if (s.x != 0 && rows.Count > 0 && rows[_sel].change != null) Change(s.x);

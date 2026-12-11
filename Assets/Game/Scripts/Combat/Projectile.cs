@@ -65,6 +65,7 @@ namespace Kitchen
             _sr.SetPropertyBlock(_mpb);
         }
 
+        public System.Action<Enemy> onHit;          // what else it does to the one it meets
         AttackData _blow; bool _pierces; readonly List<Enemy> _through = new();      // a bottle cap has a blow of its own
         float _damage = 15f;
         bool _mine;
@@ -83,7 +84,7 @@ namespace Kitchen
         public static Projectile Fire(Vector2 at, Vector2 velocity, AttackData atk)
         {
             var p = Free.Count > 0 ? Free.Pop() : Create();
-            p.pos = at; p.vel = velocity; p.team = Team.Enemy; p._life = 4f; p.attack = atk; p.gravity = 0f; p.thrower = null; p._damage = 15f; p._mine = false; p._honey = false; p._landed = null; p._blow = null; p._pierces = false;
+            p.pos = at; p.vel = velocity; p.team = Team.Enemy; p._life = 4f; p.attack = atk; p.gravity = 0f; p.thrower = null; p._damage = 15f; p._mine = false; p._honey = false; p._landed = null; p._blow = null; p.onHit = null; p._pierces = false;
             p._sr.sprite = sprite; p._go.transform.localScale = Vector3.one * 0.34f; p.Outline(0f);
             p._go.SetActive(true);
             p._go.transform.position = at;
@@ -154,12 +155,12 @@ namespace Kitchen
                         {
                             var b = p._blow; int d = p.vel.x >= 0f ? 1 : -1;
                             var hit = e.TakeHit(new HitInfo { team = Team.Player, damage = p._damage, point = p.pos, dir = d, knockDistance = b.knockDistance, knockTime = b.knockTime, stun = b.stun, stunsHeavy = b.stunsHeavy, power = b.power, hitstopFrames = b.hitstopFrames, bowls = b.bowls, source = p, attack = b });
-                            if (hit != HitResult.Ignored) { Combat.PlayerHitFeedback(b, e, hit, p.pos, d); DishEffects.SwingHit(tim, b, e, hit); }
+                            if (hit != HitResult.Ignored) { Combat.PlayerHitFeedback(b, e, hit, p.pos, d); DishEffects.SwingHit(tim, b, e, hit); if (!e.dead) p.onHit?.Invoke(e); }
                             if (p._pierces) p._through.Add(e); else kill = true;
                             break;
                         }
                         var info = new HitInfo { team = Team.Player, damage = p._damage, point = p.pos, dir = Mathf.Sign(p.vel.x), knockDistance = p._mine ? 0.35f : 0.6f, knockTime = 0.15f, stun = 0.3f, hitstopFrames = p._mine ? 2 : 4, source = p };
-                        e.TakeHit(info);
+                        e.TakeHit(info); if (!e.dead) p.onHit?.Invoke(e);
                         if (p._mine) { Fx.I?.Spawn("vfx_impact", p.pos, 0f, 0.45f, 1, 45); Sfx.I?.Play("body_thud", 0.5f, 1.2f, x: p.pos.x); }
                         kill = true;
                         break;

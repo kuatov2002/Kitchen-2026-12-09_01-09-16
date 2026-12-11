@@ -62,6 +62,7 @@ namespace Kitchen
         {
             EndWindup(); fx.outline = 0f; ClearMarks(); Play(data.id + "_tray"); SetState("punish"); Sfx.I?.Play("tray", 1f, x: body.pos.x);
             foreach (var (y, i) in _trays) { var s = LevelDecor.Put(Level.I.transform, "tray_flying", Vector2.zero, 36); _fly.Add((s, new Vector2(body.pos.x + facing * (2f - i * 5.5f), y), facing * 15f, false)); }
+            if (Stars.On("strict")) { StartInhale(); return; }
             Open(data.id + "_tray", 1.5f);
         }
         void Trays(float dt)

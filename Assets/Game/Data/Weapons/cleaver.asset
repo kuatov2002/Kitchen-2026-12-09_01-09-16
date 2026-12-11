@@ -25,4 +25,5 @@ MonoBehaviour:
   plop: {fileID: 11400000, guid: 4ac2adc68b3471145932f89dd7e69117, type: 2}
   special: throw
   throwing: {fileID: 11400000, guid: 0b40667e1b12d3a4f84d07eb01e18966, type: 2}
+  stream: {fileID: 0}
   aspects: []

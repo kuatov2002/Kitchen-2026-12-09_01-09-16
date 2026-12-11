@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Clean, appetizing play-layer food prop with warm saturated cel-shading, dark brown outlines, and clear ingredients that read well even at game scale. Omitting floating steam properly respects the play-layer rule against loose VFX bits.",
+ "frame": "The soup bowl sits at the proper scale relative to Tim and reads clearly against the darker dungeon background and floor in both color and greyscale.",
+ "attempt": 2,
+ "sheet": "king_goods_2.png"
+}

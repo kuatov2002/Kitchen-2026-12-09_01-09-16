@@ -76,6 +76,9 @@ namespace Kitchen
             foreach (var l in _cols.Values) l.Remove(s);
         }
 
+        /// <summary>Nothing of stone between two points.</summary>
+        public bool Clear(Vector2 a, Vector2 b) { float n = Mathf.Ceil((b - a).magnitude / 0.4f); for (float i = 1f; i < n; i++) if (Blocked(Vector2.Lerp(a, b, i / n))) return false; return true; }
+
         public Solid Add(Rect r, bool oneWay, bool isFloor = false, string name = null)
         {
             var s = new Solid { rect = r, oneWay = oneWay, isFloor = isFloor, name = name };

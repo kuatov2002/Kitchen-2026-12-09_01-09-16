@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 7,
+ "notes": "Matches the flat, unoutlined dark blue-grey palette and strict side-view requirements for the far background layer.",
+ "frame": "No mock frame was provided, though the low-contrast dark silhouette will sit cleanly behind foreground elements.",
+ "attempt": 6,
+ "sheet": "king_bg1_6.png"
+}

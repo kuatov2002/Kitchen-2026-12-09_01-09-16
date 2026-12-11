@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Has all seven blue-rimmed white enamel plates in a strict side view with no top surface visible and clean cel shading. Bold silhouette reads well at game scale.",
+ "frame": "No mock frame was provided in the submission, though based on the unit dimensions and bold cold-toned silhouettes the passing props will contrast cleanly against characters and backgrounds.",
+ "attempt": 1,
+ "sheet": "king_things2_1.png"
+}

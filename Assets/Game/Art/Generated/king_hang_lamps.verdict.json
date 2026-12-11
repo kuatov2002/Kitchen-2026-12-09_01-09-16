@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 9,
+ "notes": "Simple, unlit enamel pendant lamps rendered in flat desaturated blue-grey shapes without outlines or light effects, matching the far-wall background rules.",
+ "frame": "Although no mock frame was attached, both assets match the specified dark, low-contrast palette and proportions to recede cleanly behind Tim and foreground gameplay elements.",
+ "attempt": 2,
+ "sheet": "king_bg2_2.png"
+}

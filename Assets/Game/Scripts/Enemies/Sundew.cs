@@ -11,7 +11,7 @@ namespace Kitchen
         protected override float[] PhaseAt => new[] { 2f / 3f, 1f / 3f };
         protected override bool Falls => true;
         readonly List<DangerShape> _marks = new(); readonly List<float> _aim = new(); readonly List<(Rect r, SpriteRenderer look, Solid solid, float left)> _grown = new(); readonly List<Rect> _ways = new();
-        readonly Enemy[] _crew = new Enemy[2]; int _last = -1, _turn, _kicks; float _callAt, _to, _eat, _bite; bool _hit;
+        readonly Enemy[] _crew = new Enemy[2]; int _last = -1, _turn, _kicks; float _callAt, _to, _eat, _bite; bool _hit, _again;
 
         protected override void OnInit() { base.OnInit(); _last = -1; _turn = 0; _callAt = -99f; _eat = 0f; _crew[0] = _crew[1] = null; }
         protected override void Live(float dt) { body.vel.x = 0f; }
@@ -51,7 +51,9 @@ namespace Kitchen
                 case "whip":
                     Pulse(1f); float x = body.pos.x + facing * (1.5f + stateT / 0.35f * Field.width * 0.5f);
                     if (!_hit && stateT < 0.36f && HitTim(new Rect(Mathf.Min(body.pos.x + facing * 1.2f, x), FloorY, Mathf.Abs(x - body.pos.x - facing * 1.2f), 0.65f), whip) != HitResult.Ignored) _hit = true;
-                    if (stateT > 0.4f) Open(data.id + "_spent", 1.2f); break;
+                    if (stateT <= 0.4f) break;
+                    if (Stars.On("strict") && !_again) { _again = true; _hit = false; ClearMarks(); StartWhip(-facing); break; }
+                    _again = false; Open(data.id + "_spent", 1.2f); break;
                 case "vines-windup": foreach (var m in _marks) Telegraphs.I.Pulse(m, k); if (ready) Grow(); break;
                 case "lunge-windup": Pulse(k); if (!Committed) Aim(); if (ready) Lunge(); break;
                 case "bitten": Digest(dt); break;

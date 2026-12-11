@@ -1,0 +1,10 @@
+{
+ "model": "gpt-6.2-astra",
+ "judge": "gemini-4-carbon",
+ "pass": true,
+ "score": 8,
+ "notes": "Properly darker and slimmer rough stone strip in strict side view with muted grey-green fills, colored outlines, and smooth horizontal tiling free of obvious repeats.",
+ "frame": "Both muted grey-green stone strips maintain low saturation and calm contrast so foreground characters and floor hazard markers remain clearly readable at game scale.",
+ "attempt": 8,
+ "sheet": "garden_strips_8.png"
+}

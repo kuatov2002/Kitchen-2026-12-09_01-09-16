@@ -138,7 +138,7 @@ namespace Kitchen
                 p.fx.Squash(1.1f, 0.92f);
             }
 
-            public void Hide() { if (_go) _go.SetActive(false); }
+            public void Hide() { if (_go) _go.SetActive(false); if (_wall != null) { Arena.I?.Remove(_wall); _wall = null; } }
 
             /// <summary>Flies in a short arc, lands, then does its work where it stands.</summary>
             public void Tick(float dt)
@@ -182,6 +182,14 @@ namespace Kitchen
                     case "skewers": Skewers(); break;
                     case "mustard_jar": MustardJar(); break;
                     case "kitchen_timer": KitchenTimer(); break;
+                    case "jam_bomb": JamBomb(); break;
+                    case "popcorn": Popcorn(); break;
+                    case "dough_ball": DoughBall(); break;
+                    case "cheese": Cheese(); break;
+                    case "fan": Fan(); break;
+                    case "tureen": Tureen(); break;
+                    case "meat_grinder": Grinder(); break;
+                    case "tray_wall": TrayWall(); break;
                     default: done = true; break;
                 }
             }
@@ -258,6 +266,73 @@ namespace Kitchen
                 foreach (var e in Combat.Enemies) if (!e.dead && Mathf.Abs(e.Center.x - _pos.x) < 4f && Mathf.Abs(e.Center.y - Mid.y) < 2.6f) e.status.Slow(0.2f, 0.45f);
                 if (_t >= _u.time) { done = true; Sfx.I?.Play("counter_ready", 0.8f, 1.2f); Fx.I?.Spawn("vfx_pop-cloud", Mid, 0f, 0.6f, 1, 42); }
             }
+
+            void JamBomb()
+            {
+                done = true; Patch.Put(Patch.Kind.Jam, _pos, 5f, _u.time); Blast(Mid, 2.4f, _u.damage, 0.4f, 1);
+                Fx.I?.Spawn("vfx_jam-splash", Mid, 0f, 2.2f, 1, 42); Sfx.I?.Play("jar_break", 1f, x: _pos.x); Fx.I?.Shake(0.3f, Vector2.up); TimeManager.I?.HitStop(3);
+            }
+
+            // a pan of corn over a burner: grains jump out on every side
+            void Popcorn()
+            {
+                if (_t >= _u.time) { Vanish(); return; }
+                _fx.offset = new Vector2(Mathf.Sin(_t * 70f) * 0.03f, 0f); if (_t < _next) return; _next = _t + 0.16f;
+                _fx.Squash(1.1f, 0.9f); Sfx.I?.Play("pop", 0.4f, Random.Range(1.3f, 1.8f), x: _pos.x);
+                Projectile.Shoot(Mid + new Vector2(0f, 0.4f), Quaternion.Euler(0f, 0f, Random.Range(-70f, 70f)) * new Vector2(Random.value < 0.5f ? -11f : 11f, 2f), _u.damage, Content.Spr("popcorn_grain"), 0.7f);
+            }
+
+            // rolls along the floor until a wall and grows as it goes
+            void DoughBall()
+            {
+                float dt = GameTime.Delta; if (_stage == 0) { _stage = 1; _hit.Clear(); Sfx.I?.Play("pin_roll", 0.8f, 0.8f, x: _pos.x); }
+                _pos.x += _dir * 8.5f * dt; float k = 1f + Mathf.Min(0.9f, _t * 0.6f); _fx.hold = Vector2.one * k; if (_go) _sr.transform.Rotate(0f, 0f, -_dir * 420f * dt);
+                var s = Arena.I.SurfaceBelow(_pos.x, _pos.y + 0.4f); if (s == null) { _vel.y -= 30f * dt; _pos.y += _vel.y * dt; } else if (s.Top < _pos.y - 0.05f) { _vel.y -= 30f * dt; _pos.y = Mathf.Max(s.Top, _pos.y + _vel.y * dt); } else { _pos.y = s.Top; _vel.y = 0f; }
+                foreach (var e in Combat.Enemies.ToArray())
+                    if (!e.dead && e.Targetable && !_hit.Contains(e) && new Rect(_pos.x - 0.6f * k, _pos.y, 1.2f * k, 1.1f * k).Overlaps(e.Hurtbox)) { _hit.Add(e); e.TakeHit(new HitInfo { team = Team.Player, damage = _u.damage * k, point = e.Center, dir = _dir, knockDistance = 1.6f, knockTime = 0.25f, stun = 0.8f, stunsHeavy = true, power = 2, bowls = true, hitstopFrames = 4, source = "utensil" }); Sfx.I?.Play("pin_hit", 0.8f, x: _pos.x); }
+                if (Arena.I.Blocked(_pos + new Vector2(_dir * 0.7f, 0.5f)) || _t > _u.time) { _sr.transform.localRotation = Quaternion.identity; _fx.hold = Vector2.one; Vanish(); Patch.Put(Patch.Kind.Dough, _pos, 2.6f, 4f); }
+            }
+
+            // beasts leave Tim and go to the smell
+            void Cheese()
+            {
+                foreach (var e in Combat.Enemies)
+                {
+                    if (e.dead || e.IsBoss || !e.Targetable || e.Stunned || Mathf.Abs(e.Center.x - _pos.x) > 8f || Mathf.Abs(e.Center.y - Mid.y) > 2.5f) continue;
+                    e.status.Blinded(0.3f); if (Mathf.Abs(e.Center.x - _pos.x) > 0.8f && !e.InWindup) e.body.pos.x = Mathf.MoveTowards(e.body.pos.x, _pos.x, 2.6f * GameTime.Delta);
+                }
+                if (_t >= _next) { _next = _t + 0.6f; Fx.I?.Spawn("vfx_bubbles", Mid, 0f, 0.8f, 1, 24); } if (_t >= _u.time) Vanish();
+            }
+
+            void Fan()
+            {
+                if (_stage == 0) { _stage = 1; Sfx.I?.Play("frost_breath", 0.7f, 0.7f, x: _pos.x); } _fx.offset = new Vector2(Mathf.Sin(_t * 50f) * 0.03f, 0f);
+                foreach (var e in Combat.Enemies) if (!e.dead && e.Targetable && !e.IsBoss && (e.Center.x - _pos.x) * _dir is > 0f and < 7f && Mathf.Abs(e.Center.y - Mid.y) < 1.6f) Arena.I.Move(e.body, new Vector2(_dir * (e.data.weight == Weight.Heavy ? 2.4f : 6f) * GameTime.Delta, 0f));
+                if (_t >= _next) { _next = _t + 0.12f; Projectile.HitByPlayer(new Rect(_dir > 0 ? _pos.x : _pos.x - 6f, _pos.y, 6f, 1.6f), _dir); var f = Fx.I?.Spawn("vfx_dust", _pos + new Vector2(_dir * 0.7f, Random.Range(0.2f, 1.2f)), 0f, 0.8f, _dir, 24); if (f != null) { f.velocity = new Vector2(_dir * 12f, 0f); f.life = 0.45f; } }
+                if (_t >= _u.time) Vanish();
+            }
+
+            // a tureen of soup: whoever stands by it mends
+            void Tureen()
+            {
+                var tim = Combat.Player; if (_t >= _next) { _next = _t + 0.5f; Fx.I?.Spawn("vfx_steam", Mid + new Vector2(0f, 0.4f), 0f, 1f, 1, 24); if (tim && tim.state != Player.State.Dead && Mathf.Abs(tim.body.pos.x - _pos.x) < 2f && Mathf.Abs(tim.body.pos.y - _pos.y) < 1.5f && tim.hp < tim.MaxHp) { tim.hp = Mathf.Min(tim.MaxHp, tim.hp + _u.damage); Sfx.I?.Play("snack_done", 0.4f, 1.3f); } }
+                if (_t >= _u.time) Vanish();
+            }
+
+            void Grinder()
+            {
+                if (_t >= _next) { _next = _t + 0.2f; _fx.Squash(1.08f, 0.94f); Sfx.I?.Play("whisk", 0.35f, 0.6f, x: _pos.x); foreach (var e in Combat.Enemies.ToArray()) if (!e.dead && e.Targetable && new Rect(_dir > 0 ? _pos.x : _pos.x - 1.8f, _pos.y, 1.8f, 1.6f).Overlaps(e.Hurtbox)) e.TakeHit(new HitInfo { team = Team.Player, damage = _u.damage, point = e.Center, dir = -_dir, knockDistance = 0.08f, knockTime = 0.06f, stun = 0.15f, hitstopFrames = 1, source = "utensil" }); }
+                if (_t >= _u.time) Vanish();
+            }
+
+            // a tray stood on its edge: nobody and nothing passes
+            void TrayWall()
+            {
+                if (_wall == null) { _wall = Arena.I.Add(new Rect(_pos.x - 0.15f, _pos.y, 0.3f, 1.9f), false, false, "tray"); Sfx.I?.Play("gong", 0.5f, 1.4f, x: _pos.x); Blast(Mid, 1.2f, _u.damage, 0.4f, 1); }
+                if (_t >= _u.time) { Arena.I.Remove(_wall); _wall = null; Vanish(); }
+            }
+            Solid _wall; readonly HashSet<Enemy> _hit = new();
+            void Vanish() { done = true; _fx.offset = Vector2.zero; Fx.I?.Spawn("vfx_pop-cloud", Mid, 0f, 0.7f, 1, 42); Sfx.I?.Play("pop", 0.5f, x: _pos.x); }
 
             void FlourBag()
             {

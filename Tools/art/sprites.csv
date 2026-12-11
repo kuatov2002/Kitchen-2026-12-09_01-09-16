@@ -353,3 +353,61 @@ sign_garden;common;2.0;1.1;200;c;;a hanging wooden sign with a painted a green l
 sign_king;common;2.0;1.1;200;c;;a hanging wooden sign with a painted a big copper cauldron under a tiny crown, no text
 sign_sundew;common;2.0;1.1;200;c;;a hanging wooden sign with a painted a green sundew with one amber drop, no text
 sign_throne;common;2.0;1.1;200;c;;a hanging wooden sign with a painted a tiny golden crown over a wide open mouth, no text
+dish_shashlik;dish;3;3;100;c;;four thick grilled meat skewers with onion rings on a clay plate, appetizing, no pink, no 
+dish_tom_yam;dish;3;3;100;c;;a clay bowl of red-orange tom yam soup with shrimps, lemongrass and a small green chilli, 
+dish_chili_oil;dish;3;3;100;c;;a glass jar of deep red chilli oil with whole dried peppers inside and a spoon, appetizing
+dish_flambe;dish;3;3;100;c;;a small black pan with crepes burning with a low orange flame, appetizing, no pink, no mag
+dish_caviar;dish;3;3;100;c;;a round tin of shiny orange caviar on crushed ice with a small spoon, appetizing, no pink,
+dish_fishing_net;dish;3;3;100;c;;a fish stew with mussels served in a bowl wrapped in a small rope net, appetizing, no pink
+dish_sea_breeze;dish;3;3;100;c;;a salad of seaweed, cucumber and white fish on a pale blue plate, appetizing, no pink, no 
+dish_fishballs;dish;3;3;100;c;;three round golden fish balls on a wooden stick over a paper tray, appetizing, no pink, no
+dish_jelly;dish;3;3;100;c;;a wobbly amber fruit jelly on a small plate, see-through, with a cherry on top, appetizing
+dish_gingerbread;dish;3;3;100;c;;a thick gingerbread house piece with white icing lines, appetizing, no pink, no magenta
+dish_marshmallow;dish;3;3;100;c;;three puffy toasted cream marshmallows on a stick, appetizing, no pink, no magenta
+dish_jam_tart;dish;3;3;100;c;;an open round tart with dark plum jam and a lattice crust, appetizing, no pink, no magenta
+dish_pickles;dish;3;3;100;c;;a glass jar of pickled cucumbers with dill and garlic, appetizing, no pink, no magenta
+dish_miso;dish;3;3;100;c;;a black lacquer bowl of miso soup with tofu cubes and green onion, appetizing, no pink, no
+dish_kefir;dish;3;3;100;c;;a clay mug of thick white kefir with a foam moustache mark on the rim and a slice of rye b
+dish_natto;dish;3;3;100;c;;a bowl of rice topped with brown natto beans with stretching threads, appetizing, no pink,
+dish_snow_cone;dish;3;3;100;c;;a paper cone with a round ball of shaved ice and blue-violet berry syrup, appetizing, no p
+dish_frappe;dish;3;3;100;c;;a tall glass of iced coffee frappe with foam and a straw, appetizing, no pink, no magenta
+dish_icicle_candy;dish;3;3;100;c;;three long clear ice-blue sugar candies shaped like icicles in a small glass, appetizing, 
+dish_eskimo;dish;3;3;100;c;;a chocolate-covered ice cream bar on a wooden stick with one bite missing, appetizing, no 
+dish_glazed_chili;dish;3;3;100;c;;two big red chilli peppers covered with shiny caramel glaze on a plate, appetizing, no pin
+dish_salted_caramel;dish;3;3;100;c;;a bowl of salted caramel with coarse sea salt crystals and a small shell, appetizing, no p
+dish_fish_sauce;dish;3;3;100;c;;a small glass bottle of amber fish sauce with a fish on the label and a saucer, appetizing
+dish_frozen_kefir;dish;3;3;100;c;;a frosted glass of frozen kefir with mint and pale ice crystals, appetizing, no pink, no m
+dish_leviathan;dish;3;3;100;c;;a huge steaming tureen of sea soup with a big tentacle and a fish tail sticking out, royal
+dish_jubilee_cake;dish;3;3;100;c;;a tall three-tier cream cake with golden icing and one burnt black side, royal, appetizing
+dish_permafrost;dish;3;3;100;c;;a whole roasted ham sealed inside a clear block of ice on a silver dish, royal, appetizing
+gadget_jam_bomb;gadget;0.8;1.0;200;b;;a round glass jar of dark plum jam with a short burning wick stuck in its cloth lid, stric
+gadget_popcorn;gadget;1.1;1.1;200;b;;a steel popcorn pan with a lid lifted by popcorn on a tiny burner, strictly from the side
+gadget_dough_ball;gadget;1.0;1.0;200;b;;a big round ball of raw dough dusted with flour, two raisins in it, strictly from the side
+gadget_cheese;gadget;1.0;0.8;200;b;;a thick wedge of yellow holey cheese, strictly from the side
+gadget_fan;gadget;1.0;1.2;200;b;;an old steel kitchen fan on a round foot, its face turned to the right, strictly from the 
+gadget_tureen;gadget;1.2;1.0;200;b;;a white enamel soup tureen with a blue rim, its lid ajar, strictly from the side
+gadget_meat_grinder;gadget;1.0;1.2;200;b;;a cast-iron hand meat grinder clamped to a small board, the mouth to the right, a wooden h
+gadget_tray_wall;gadget;0.5;1.9;200;b;;a tall polished steel serving tray standing upright on its narrow side on two short feet, 
+popcorn_grain;common;0.35;0.35;200;c;;one fluffy cream-yellow popcorn flake
+thorn;common;0.3;0.6;200;c;;one sharp brown-green plant thorn pointing up
+weapon_pepper_mill;common;0.9;0.45;200;c;;a big turned dark wood pepper mill with a brass crank top lying horizontally, its mouth to
+weapon_pizza_peel;common;1.2;0.45;200;c;;a long wooden pizza peel with a flat round-cornered blade lying horizontally, the blade to
+key_plunger;common;1.0;0.9;200;c;;a rubber sink plunger with a coil of thin rope tied to its wooden handle
+key_opener;common;0.9;0.7;200;c;;an old steel can opener with a wooden handle and a sharp curved tooth
+key_fridge;common;0.7;0.9;200;c;;a heavy cold-blue iron key with a snowflake-shaped head and a fur tag
+plunger_tile;common;1.0;1.0;200;c;;one clean white enamel wall tile with a brass ring in the middle, seen exactly from the fr
+can_door;common;2.0;3.0;200;b;;a tall oval tin lid of a giant can set into a wall instead of a door, with concentric ridg
+can_door_open;common;2.0;3.0;200;b;;the same tall oval opening of a giant can with a ragged cut tin edge all around, dark insi
+fridge_door;common;2.0;3.0;200;b;;a tall white enamel refrigerator door with a big steel lever handle and a rim of frost, se
+guest_fisherman;tavern;1.5;2.0;200;b;;the Water fisherman guest in full figure, a gloomy water spirit fisherman standing upright
+portrait_fisherman;portrait;4;4;100;c;;a bust portrait of the Water fisherman guest, large, turned to the right, gloomy frown und
+guest_vampire;tavern;1.2;2.2;200;b;;the Vegetarian vampire guest in full figure, a prim pale old-fashioned vampire standing up
+portrait_vampire;portrait;4;4;100;c;;a bust portrait of the Vegetarian vampire guest, large, turned to the right, prim raised e
+guest_yeti;tavern;2.2;2.6;200;b;;the Yeti ice-cream maker guest in full figure, a huge shy white furry yeti standing uprigh
+portrait_yeti;portrait;4;4;100;c;;a bust portrait of the Yeti ice-cream maker guest, large, turned to the right, shy smile h
+guest_king;tavern;1.6;1.9;200;b;;a guest of the tavern in full figure: a short round elderly man with a big soft nose, a wi
+portrait_king;portrait;4;4;100;c;;a bust portrait of a guest of the tavern, large, turned to the right: a short round elderl
+cure_1;screen;19.2;10.8;100;c;;Over a plain clay bowl of golden soup with one chipped edge rises soft steam, and in the s
+cure_2;screen;19.2;10.8;100;c;;The gigantic Glutton King from the attached line-up, almost all mouth, holds the tiny clay
+cure_3;screen;19.2;10.8;100;c;;In the middle of a huge empty royal kitchen hall sits a short round elderly man with a big
+cure_4;screen;19.2;10.8;100;c;;A cosy tavern in the evening: at one long table, among friendly monsters (a wooden chest m

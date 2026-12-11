@@ -23,4 +23,5 @@ MonoBehaviour:
   plop: {fileID: 11400000, guid: f6cabea34ac51004480081fac7fabdb3, type: 2}
   special: bong
   throwing: {fileID: 0}
+  stream: {fileID: 0}
   aspects: []
