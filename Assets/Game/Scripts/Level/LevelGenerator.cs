@@ -41,7 +41,7 @@ namespace Kitchen
     public static class LevelGenerator
     {
         /// <summary>The graph as text: rooms of the main path in order; after a colon the branches of that room.
-        /// "combat/utensil" wants a tag, "?cursed" appears in half of the levels, "*secret" hides behind a cracked wall, "combat>treasure" is a branch of two rooms,
+        /// "combat/utensil" wants a tag, "?cursed" appears in half of the levels, "{a|b}" is one of the two, "*secret" hides behind a cracked wall, "combat>treasure" is a branch of two rooms,
         /// "climb^" goes on up through its ceiling, "combatv" down through its floor.</summary>
         public static List<RoomNode> Graph(string pattern, System.Random rng)
         {
@@ -59,6 +59,8 @@ namespace Kitchen
                 list.Add(n);
                 return n;
             }
+            // "{timed|cursed|treasure}" is one of them, a different one from seed to seed
+            pattern = System.Text.RegularExpressions.Regex.Replace(pattern, @"\{([^}]*)\}", m => { var o = m.Groups[1].Value.Split('|'); return o[rng.Next(o.Length)]; });
             foreach (var token in pattern.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 var parts = token.Split(':');
@@ -92,7 +94,7 @@ namespace Kitchen
             {
                 Attempts++;
                 var rng = new System.Random(seed * 31 + attempt);
-                var nodes = Graph(patterns[(int)((uint)(seed * 2654435761u + (uint)(attempt / 6)) % patterns.Length)], rng);      // seeds next to each other get unlike graphs
+                var nodes = Graph(patterns[(int)(((uint)seed * 2654435761u >> 13) + (uint)(attempt / 6)) % patterns.Length], rng);      // seeds next to each other get unlike graphs
                 if (nodes.Count == 1) { nodes[0].template = templates.First(t => t.type == nodes[0].type); nodes[0].pos = Vector2Int.zero; }   // the tavern, the field kitchen
                 else if (Place(nodes, templates, rng) == null) continue;
                 var level = new LevelLayout { biome = biome, seed = seed, rooms = nodes };

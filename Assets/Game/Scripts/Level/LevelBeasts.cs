@@ -9,7 +9,7 @@ namespace Kitchen
     public partial class Level
     {
         /// <summary>Units of the way per one light beast at the start of a biome and at its end.</summary>
-        public const float StepFirst = 10.5f, StepLast = 7.5f;
+        public const float StepFirst = 11f, StepLast = 8f;
 
         static float Cost(EnemyData d) => (d.weight == Weight.Heavy ? 1.5f : d.flies ? 1.2f : 1f) * (d.pack > 1 ? 0.55f * d.pack : 1f);
 
@@ -64,13 +64,19 @@ namespace Kitchen
             // nobody lies in wait right behind the door Tim comes through, nor on the edge of a ladder that comes up
             if (n.parent != null && !arena)
             {
-                float near = n.doors.Any(d => d.to == n.parent && d.door.side is Side.Bottom or Side.Top) ? 9f : 9f;
-                for (int i = marks.Count - 1; i >= 0 && marks.Count > 1; i--) if (Far(marks[i].at) < near) marks.RemoveAt(i);
+                for (int i = marks.Count - 1; i >= 0 && marks.Count > 1; i--) if (Far(marks[i].at) < 10f) marks.RemoveAt(i);
+            }
+            // nor on the lip of any doorway, the way on included: whoever climbs out of a shaft has his hands full
+            if (!arena)
+            {
+                var holes = n.doors.Select(d => DoorWorld(n, d.door).center).ToList();
+                for (int i = marks.Count - 1; i >= 0 && marks.Count > 1; i--) if (holes.Any(h => (h - marks[i].at).sqrMagnitude < 30f)) marks.RemoveAt(i);
             }
             var here = new List<(Vector2 at, EnemyData data)>(); int k = 0; float spent = 0f;
             void Take((char c, Vector2 at, int id) m)
             {
-                var data = Pick(m.c, progress, rng, here);
+                bool board = !Solid(Mathf.FloorToInt(m.at.x), Mathf.FloorToInt(m.at.y - 0.5f));      // a mole cannot dig into a shelf
+                var data = Pick(m.c, progress, rng, here, board);
                 if (!data) return;
                 here.Add((m.at, data)); spent += Cost(data);
                 int wave = arena ? (m.c == 'E' ? 2 : k++ / 2) : 0;
@@ -90,7 +96,7 @@ namespace Kitchen
             }
         }
 
-        EnemyData Pick(char mark, float progress, System.Random rng, List<(Vector2 at, EnemyData data)> here)
+        EnemyData Pick(char mark, float progress, System.Random rng, List<(Vector2 at, EnemyData data)> here, bool board)
         {
             bool Knows(EnemyData b) => b && (b.needs == "" || Game.Meta != null && Game.Meta.flags.Any(f => f.StartsWith(b.needs)));
             int Same(EnemyData b) => here.Count(h => h.data == b);
@@ -104,7 +110,7 @@ namespace Kitchen
                 return from[^1];
             }
             float Share(EnemyData b) => Mathf.Max(0.05f, b.frequency) / Mathf.Pow(1 + Same(b), 2);
-            var can = Biome.beasts.Where(b => Knows(b) && b.minDepth <= progress + 0.001f && Same(b) < b.most).ToList();
+            var can = Biome.beasts.Where(b => Knows(b) && b.minDepth <= progress + 0.001f && Same(b) < b.most && !(board && b.id.Contains("mole"))).ToList();
             if (mark is not ('e' or 'E'))
             {
                 var due = can.Where(b => b.likes.Contains(mark)).ToList(); if (due.Count > 0) return Draw(due);      // too early for it or enough of it: somebody else keeps its place
