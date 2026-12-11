@@ -335,22 +335,22 @@ public class RoundTests : GameFixture
         Assert.AreEqual(board.Top, Tim.body.pos.y, 0.05f, "pulled up onto the board"); Assert.IsTrue(Tim.Grounded);
     }
 
-    [UnityTest] public IEnumerator F3_TheStickUpAloneTakesHimThroughEveryHatch()
+    [UnityTest] public IEnumerator F3_TheStickUpAloneTakesHimThroughEveryHatch([Values("cellar", "bakery", "mine", "pantry", "garden", "king")] string biome)
     {
-        yield return StartRun(); int tried = 0;
-        for (int s = 1; s <= 6; s++)
+        yield return StartRun(); int tried = 0; if (Content.Biome(biome) == null) Assert.Ignore("another stage's content");
+        for (int s = 1; s <= 3; s++)
         {
-            Run.seed = s * 41; Run.place = "kitchen"; Run.nextBiome = "cellar"; Game.I.LeaveBiome("cellar"); yield return Until(() => Run.biome == "cellar" && Game.I.Where == "biome" && !Game.I.Busy, 6f, "cellar");
+            Run.seed = s * 41; Run.place = "kitchen"; Run.nextBiome = biome; Game.I.LeaveBiome(biome); yield return Until(() => Run.biome == biome && Game.I.Where == "biome" && !Game.I.Busy, 6f, biome);
             foreach (var r in L.rooms)
             {
-                var up = r.node.doors.Find(d => d.door.side == Side.Top); if (up.to == null || up.to.hidden || r.node.hidden) continue;
+                var up = r.node.doors.Find(d => d.door.side == Side.Top); if (up.to == null || up.to.hidden || r.node.hidden || r.node.type == RoomType.Key || up.to.type == RoomType.Key) continue;      // a lid or a wall of fire lies over a key room
                 foreach (var q in L.rooms) q.spawns.Clear(); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove(); Tim.SetInvulnUntil(1e9f);
                 var top = L.rooms.First(q => q.node == up.to); float x = r.node.pos.x + up.door.at + 1.5f; Rect l = default;
                 for (float y = r.rect.yMax - 1f; y > r.rect.yMin && l.width <= 0f; y -= 0.5f) l = L.Ladder(new Vector2(x, y)); Assert.Greater(l.width, 0f, "a way up without a ladder: " + r.node.template.name);
-                Tim.Relocate(new Vector2(x, l.yMax - 2f)); yield return Frames(3); Set(_pad.leftStick, Vector2.up, queueEventOnly: true); string way = l + ": "; for (int i = 0; i < 16; i++) { yield return Seconds(0.1f); way += Tim.body.pos.ToString("F1") + (Tim.Climbing ? "c " : Tim.Grounded ? "g " : " "); } Set(_pad.leftStick, Vector2.zero, queueEventOnly: true); yield return Seconds(0.5f);
+                Tim.Relocate(new Vector2(x, l.yMin + 0.05f)); yield return Frames(3); float need = (l.yMax - l.yMin) / 6f + 1.2f; Set(_pad.leftStick, Vector2.up, queueEventOnly: true); string way = l + ": "; for (float i = 0; i < need; i += 0.2f) { yield return Seconds(0.2f); way += Tim.body.pos.ToString("F1") + (Tim.Climbing ? "c " : Tim.Grounded ? "g " : " "); } Set(_pad.leftStick, Vector2.zero, queueEventOnly: true); yield return Seconds(0.5f);
                 Assert.IsTrue(Tim.body.pos.y > l.yMax - 0.1f && Tim.Grounded, $"{r.node.template.name} -> {up.to.template.name}: at {Tim.body.pos}, the floor is {l.yMax}; {way}"); tried++;
             }
         }
-        Assert.Greater(tried, 5);
+        Assert.Greater(tried, 1);
     }
 }

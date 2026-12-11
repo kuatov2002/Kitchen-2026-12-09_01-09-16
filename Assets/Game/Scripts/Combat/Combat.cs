@@ -28,7 +28,7 @@ namespace Kitchen
         /// <summary>A swing or plop through the furniture: jars, cracked walls. True when something was struck.</summary>
         bool Struck(Rect hitbox, AttackData a, int dir) => false;
         /// <summary>The ladder of boards these feet are on or beside, or an empty rect.</summary>
-        Rect Ladder(Vector2 feet) => default;
+        Rect Ladder(Vector2 feet, bool up = true) => default;
         /// <summary>To which side of the top of this ladder there is a floor: the wanted one if it will do.</summary>
         int FloorBeside(Rect ladder, int want) => want;
         /// <summary>The top of this ladder is an open hole in a floor: he hops out of it.</summary>

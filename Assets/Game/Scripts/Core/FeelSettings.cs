@@ -28,7 +28,7 @@ namespace Kitchen
         public float coyoteTime = 0.12f;
         public float jumpBuffer = 0.15f;
         [Tooltip("How much faster the run gets with no beast about")] public float hurry = 0.4f;
-        public float ledgeAssistHeight = 1f;
+        public float ledgeAssistHeight = 1.25f;
         [Tooltip("A shelf or a belt missed by this much is caught by its edge")] public float shelfAssistHeight = 0.55f;
         [Tooltip("A full jump that ends this far under a board is finished with the hands")] public float pullUpHeight = 1.25f;
         public float dropThroughTime = 0.25f;

@@ -177,6 +177,7 @@ namespace Kitchen
         public float width = 1120f;
         public string portrait = "";
         public string why = "";      // what a press on a row that only tells about itself answers
+        public Row Selected => rows.Count > 0 ? rows[Mathf.Clamp(_sel, 0, rows.Count - 1)] : null;
         int _sel, _first;
         Text _note; RectTransform _list, _stock; float _sayT = -9f; int _saySel;
         /// <summary>Why the row refused: stands in the line below for a moment.</summary>

@@ -181,7 +181,7 @@ namespace Kitchen
             return Free(want) || !Free(-want) ? want : -want;
         }
         /// <summary>Three boards or more, one over another, each a step from the next: it looks like a ladder, so it is one.</summary>
-        public override Rect Ladder(Vector2 feet)
+        public override Rect Ladder(Vector2 feet, bool up = true)
         {
             if (_ladders == null)
             {
@@ -195,10 +195,10 @@ namespace Kitchen
                         float x = r.node.pos.x + d.at, low = r.node.pos.y + rows[^1] + 0.95f, top = Through(to, back.door).yMax;
                         var foot = Arena.I.SurfaceBelow(x + 1.5f, low - 0.1f); float y = foot != null ? foot.Top : low;
                         // standing on a board, it goes on down while something is near below: nobody has to look for the way round to its foot
-                        for (; foot != null && foot.oneWay; y = foot.Top)
+                        for (; foot != null && foot.oneWay && !InStone(foot); y = foot.Top)
                         {
                             foot = Arena.I.SurfaceBelow(x + 1.5f, y - 0.1f);
-                            if (foot == null || foot.homeOnly || y - foot.Top > 5.1f || Cell(Mathf.FloorToInt(x + 1.5f), Mathf.RoundToInt(foot.Top)) is not ('.' or '-')) break;
+                            if (foot == null || foot.homeOnly || y - foot.Top > 5.1f || Bites(r.node, d.at, Mathf.RoundToInt(foot.Top) - r.node.pos.y)) break;
                         }
                         _shafts.Add(new Rect(x, y, 3f, top - y));
                         // one piece of ladder from each foothold to the next, so its rungs always meet the boards
@@ -219,8 +219,9 @@ namespace Kitchen
                     Close();
                 }
             }
-            foreach (var l in _ladders) if (feet.x > l.xMin - (feet.y > l.yMax - 0.2f ? 1.4f : 0.9f) && feet.x < l.xMax + (feet.y > l.yMax - 0.2f ? 1.4f : 0.9f) && feet.y > l.yMin - 0.15f && feet.y < l.yMax + 0.1f) return l;
-            return default;
+            Rect best = default;      // where one ladder ends another may begin: up takes the one that goes higher, down the one that goes lower
+            foreach (var l in _ladders) if (feet.x > l.xMin - (feet.y > l.yMax - 0.2f ? 1.4f : 0.9f) && feet.x < l.xMax + (feet.y > l.yMax - 0.2f ? 1.4f : 0.9f) && feet.y > l.yMin - 0.15f && feet.y < l.yMax + 0.1f) if (best.width <= 0f || (up ? l.yMax > best.yMax : l.yMin < best.yMin)) best = l;
+            return best;
         }
 
         /// <summary>Where a thrown beast ends at once: spikes, an oven's mouth, a flytrap's.</summary>
@@ -238,6 +239,10 @@ namespace Kitchen
             foreach (float v in levels) { if (v - from > 0.3f) { var l = LevelDecor.Stretch(_root, "ladder", new Rect(x, from, w, v - from), 1); if (l) l.color = new Color(0.84f, 0.76f, 0.74f); } from = v; }
         }
 
+        /// <summary>Spikes, an oven or a cauldron where a ladder would end: then it stops at the board above.</summary>
+        static bool Bites(RoomNode n, int at, int y) { for (int i = -1; i <= RoomDoor.Size; i++) for (int k = -2; k <= 0; k++) if (n.template[at + i, Mathf.Clamp(y + k, 0, n.template.h - 1)] is '^' or 'h' or 'o') return true; return false; }
+        /// <summary>A board over a hole in a floor or against a wall, not one that stands free in a room.</summary>
+        bool InStone(Solid b) { int y = Mathf.FloorToInt(b.Top - 0.5f); return Solid(Mathf.FloorToInt(b.rect.xMin) - 1, y) || Solid(Mathf.CeilToInt(b.rect.xMax), y); }
         bool InFloor(int x, int y) => Solid(x - 1, y) && Solid(x + RoomDoor.Size, y);
 
         // ------------------------------------------------------------------ what lives in a room
@@ -643,7 +648,7 @@ namespace Kitchen
             if (Tim.Grounded && Tim.state is Player.State.Move or Player.State.Attack)
             {
                 _safeT += dt;
-                if (_safeT > 0.15f && Tim.body.ground != null && Tim.body.pos.x > Tim.body.ground.rect.xMin + 1f && Tim.body.pos.x < Tim.body.ground.rect.xMax - 1f && !NearSpikes(Tim.body.pos)) _safe = Tim.body.pos;
+                if (_safeT > 0.15f && Tim.body.ground != null && Tim.body.pos.x > Tim.body.ground.rect.xMin + 1f && Tim.body.pos.x < Tim.body.ground.rect.xMax - 1f && Tim.body.ground.belt == 0f && Tim.body.ground.name is not ("spit" or "tray") && !NearSpikes(Tim.body.pos)) _safe = Tim.body.pos;      // not on what turns or moves: it would throw him off again
             }
             else _safeT = 0f;
             base.Tick(dt);

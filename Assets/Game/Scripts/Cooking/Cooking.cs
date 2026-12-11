@@ -106,8 +106,22 @@ namespace Kitchen
 
         static int CountOf(Cuisine c, RunSave run, IReadOnlyList<DishData> all) => run.dishes.Count(o => { var d = all.FirstOrDefault(x => x.id == o.id); return d != null && !d.fusion && !d.signature && d.cuisine == c; });
 
+        /// <summary>Which dishes put a beast in which state. Two cuisines are not enough for a fusion: something has to light, wet or freeze.</summary>
+        static readonly Dictionary<string, string[]> Makes = new()
+        {
+            ["burn"] = new[] { "pepper_steak", "hot_roll", "adjika", "kharcho", "mustard", "wasabi", "tom_yam", "flambe" },
+            ["ferment"] = new[] { "sauerkraut", "kvass", "pickled_utensil", "kombucha", "brine", "stinky_tofu", "pickles", "kefir" },
+            ["caramel"] = new[] { "caramel_apple", "taffy", "cotton_candy", "honey_cake", "marshmallow" },
+            ["wet"] = new[] { "fish_slap", "broth_wave", "sushi", "octopus", "fishing_net", "sea_breeze", "fishballs" },
+            ["frost"] = new[] { "frost_strike", "compote", "popsicle", "frozen_veg", "ice_cream", "snow_cone", "frappe", "icicle_candy" },
+        };
+        static string[] Needs(string fusion) => fusion switch
+        {
+            "fire_ukha" => new[] { "burn", "wet" }, "pepper_ice_cream" => new[] { "burn", "frost" }, "stroganina" => new[] { "wet", "frost" }, "glazed_chili" => new[] { "burn", "caramel" },
+            "sundae" => new[] { "frost" }, "salted_caramel" => new[] { "wet" }, _ => new[] { "ferment" },
+        };
         public static bool Ready(DishData d, RunSave run, IReadOnlyList<DishData> all) =>
-            d.fusion ? CountOf(d.cuisine, run, all) > 0 && CountOf(d.second, run, all) > 0
+            d.fusion ? CountOf(d.cuisine, run, all) > 0 && CountOf(d.second, run, all) > 0 && Needs(d.id).All(n => Makes[n].Any(id => run.Dish(id) != null))
                      : CountOf(d.cuisine, run, all) >= 3 && run.Dish(d.key) != null;
 
         /// <summary>Takes a dish: it enters its slot (the old one leaves), its cuisine enters the menu.</summary>

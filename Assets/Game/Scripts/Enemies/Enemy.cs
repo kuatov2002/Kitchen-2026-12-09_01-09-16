@@ -110,6 +110,7 @@ namespace Kitchen
         protected abstract void OnInit();
         protected abstract void Think(float dt);
         protected virtual void OnInterrupted() { }
+        protected virtual bool Acting => false;
 
         protected void Play(string n, bool restart = true) { var a = lib.Get(n); if (a) anim.Play(a, restart); }
         protected void PlayFit(string n, float seconds) { var a = lib.Get(n); if (a) anim.PlayFit(a, seconds); }
@@ -389,6 +390,7 @@ namespace Kitchen
             bool wasWindup = InWindup;
             if (wasWindup) EndWindup(true);
             if (wasWindup || stateName == "attack") { attackInterrupted = true; OnInterrupted(); }
+            else if (Acting) OnInterrupted();      // in the middle of a leap, a wave, a spit: its marks go and stone is stone again
             InWindup = false;
         }
 

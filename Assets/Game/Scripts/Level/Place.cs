@@ -97,7 +97,7 @@ namespace Kitchen
 
         public virtual void OnEnemyKilled(Enemy e) { }
         public virtual void OnTimDied() => Game.I?.OnTimDied();
-        public virtual Rect Ladder(Vector2 feet) => default;
+        public virtual Rect Ladder(Vector2 feet, bool up = true) => default;
         public virtual int FloorBeside(Rect ladder, int want) => want;
         public virtual bool OpenTop(Rect ladder) => false;
         public virtual bool Slippery(Vector2 feet) => false;      // here, or the interface's own answer hides the level's

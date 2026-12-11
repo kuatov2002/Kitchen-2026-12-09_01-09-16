@@ -84,11 +84,14 @@ namespace Kitchen
         }
 
         /// <summary>Walks to a place on its own level without stepping off an edge; false when there is nowhere to go.</summary>
+        int _held, _wayD; float _wayX;
         protected bool WalkTo(float x, float speed)
         {
             float dx = x - body.pos.x;
             int d = dx > 0f ? 1 : -1;
-            if (Mathf.Abs(dx) < 0.2f || Cliff(d) || body.wallDir == d) { body.vel.x = 0f; return false; }
+            // legs that go and a body that stays: something is in the way, so it stands for a second and tries again
+            _held = d == _wayD && GameTime.Delta > 0f && Mathf.Abs(body.pos.x - _wayX) < speed * GameTime.Delta * 0.2f ? _held + 1 : 0; _wayD = d; _wayX = body.pos.x; if (_held > 60) _held = 0;
+            if (Mathf.Abs(dx) < 0.2f || Cliff(d) || body.wallDir == d || _held > 4) { if (_held > 4) _stuck = true; body.vel.x = 0f; return false; }
             body.vel.x = d * speed;
             return true;
         }
@@ -147,6 +150,7 @@ namespace Kitchen
             SetState("punish"); BeginPunish(); Play(pose);
         }
 
+        protected override bool Acting => stateName is not ("idle" or "notice" or "chase" or "hop" or "punish" or "react" or "waiting" or "asleep");
         protected override void OnInterrupted() { ClearMarks(); fx.outline = 0f; fx.hold = Vector2.one; EndWindup(); EndPunish(); if (stateName == "attack") body.vel.x = 0f; }
 
         protected override void OnRecoverFromHit()

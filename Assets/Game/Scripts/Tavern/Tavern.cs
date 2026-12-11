@@ -182,7 +182,8 @@ namespace Kitchen
         public static void OpenStoreroom() => Modal.Open<ListScreen>(s =>
         {
             s.title = Loc.T("store.title"); s.width = 1240f;
-            s.stock = () => { var l = new List<(string, string)>(); foreach (var g in M.goods) l.Add(("goods_" + g.id, g.n.ToString())); l.Add(("provision", M.provision.ToString())); return l; };
+            // the larder has a dozen kinds of delicacies: shown is the provision and what this row asks for
+            s.stock = () => { var l = new List<(string, string)> { ("provision", M.provision.ToString()) }; if (s.Selected?.price != null) foreach (var (icon, _, _) in s.Selected.price()) if (icon.StartsWith("goods_")) l.Add((icon, SaveSystem.Get(M.goods, icon.Substring(6)).ToString())); return l; };
             foreach (var u in Content.I.upgrades.Where(Offered).OrderBy(u => M.Upgrade(u.id) >= u.max))
             {
                 var up = u;

@@ -93,7 +93,7 @@ namespace Kitchen
             hp = MaxHp; snacks = Game.Run != null ? Game.Run.snacks : F.snackCharges; portions = 0; Footing = 1f; _counterUntil = -99f;
             state = State.Move; stateT = 0f; facing = 1;
             _jumpT = _attackT = _rollT = _snackT = _specialT = -99f;
-            GraterUntil = -99f; _heat = 0f; _hotUntil = -99f; _onPeel = null; Held = Hidden = false; _gluedT = -99f; _pull = 0f; Mired = 1f; fx.offset = Vector2.zero; _coldT = -99f; _water = null; fx.tint = Color.white; Glaze = 0f; _crust = null; _empty = false; _thrownT = -99f;
+            GraterUntil = -99f; _heat = 0f; _hotUntil = -99f; _onPeel = null; Held = Hidden = false; _gluedT = _steadyT = -99f; _pull = 0f; Mired = 1f; fx.offset = Vector2.zero; _coldT = -99f; _water = null; fx.tint = Color.white; Glaze = 0f; _crust = null; _empty = false; _thrownT = -99f;
             _spat = false; _invulnUntil = _trailSafe = _useT = -99f; _rollCdUntil = -99f; _rollStartT = -99f; _lastGroundedT = -99f; _wasGrounded = true; _airRollUsed = false;
             _knockT = _knockTime = 0f; _bongToggleOn = false; comboIndex = 0;
             fx.alpha = 1f; fx.squash = fx.hold = Vector2.one; fx.facing = 1;
@@ -152,7 +152,8 @@ namespace Kitchen
         {
             float now = GameTime.Now;
             // B beside something to use is not a roll
-            bool used = input.interact.WasPressedThisFrame() && state == State.Move && body.grounded && Stage.I != null && Stage.I.Interact(this);
+            bool echo = GameTime.RealNow - Modal.ClosedAt < 0.35f && input.interact.WasPressedThisFrame();      // one tap too many at the end of a talk does not begin the next
+            bool used = echo || input.interact.WasPressedThisFrame() && state == State.Move && body.grounded && Stage.I != null && Stage.I.Interact(this);
             if (!used && input.interact.WasPressedThisFrame() && state is State.Move or State.Attack && Stage.I != null && (_useDir = Stage.I.UseAhead(this)) != 0) { _useT = now; used = true; }
             else if (!used && now - _useT < 0.7f && state == State.Move && body.grounded && Stage.I != null && Stage.I.Near(this)) { _useT = -99f; Stage.I.Interact(this); }
             if (used) { _rollT = -99f; _rollDenied = false; }
@@ -188,6 +189,7 @@ namespace Kitchen
         {
             if (!Buffered(_gadgetT, F.attackBuffer)) return false;
             _gadgetT = -99f;
+            if (Mathf.Abs(input.Move.x) > 0.2f) facing = input.Move.x > 0f ? 1 : -1;      // it flies where the stick points, however lightly
             if (!Utensils.Use(_gadget, this)) { GadgetRefused?.Invoke(_gadget); Sfx.I?.Play("ui_move", 0.5f, 0.8f); return false; }
             Log("gadget");
             return false;   // the state does not change
@@ -304,7 +306,7 @@ namespace Kitchen
             // invulnerability blink after a hit (not during the roll's own i-frames)
             // no blink when the pan took the mole's blow: blinking means "hurt"
             bool blink = GameTime.Now < _invulnUntil && GameTime.Now >= _noBlinkUntil && state != State.Dead;
-            fx.alpha = blink || GameTime.Now < _gluedT && state == State.Move && body.vel == Vector2.zero ? (Mathf.Repeat(GameTime.Now * F.blinkHz, 1f) < 0.5f ? 0.55f : 1f) : 1f;
+            fx.alpha = blink || GameTime.Now < _steadyT ? (Mathf.Repeat(GameTime.Now * F.blinkHz, 1f) < 0.5f ? 0.55f : 1f) : 1f;
             if (Hidden) fx.alpha = 0f;
             fx.facing = facing;
             transform.position = body.pos;
@@ -321,6 +323,7 @@ namespace Kitchen
             Hurry = 1f + F.hurry * Mathf.Clamp01((_stride - 0.4f) / 0.5f);
             float want = x * F.runSpeed * Footing * Cold * Hurry * Mired; Mired = 1f;
             if (GameTime.Now < _gluedT) { want = 0f; _jumpT = -99f; }
+            if (GameTime.Now < _steadyT) { if (Buffered(_jumpT, F.jumpBuffer)) _steadyT = -99f; else want = 0f; }
             _water = Water.At(body.pos + new Vector2(0f, 0.5f));
             if (_water != null) want = want * 0.7f + _water.current;
             // ice is the only floor with inertia: a third of a second to get going, to stop and to turn round
@@ -377,11 +380,11 @@ namespace Kitchen
         public bool Held;             // inside a bubble: hangs, but a swing or a roll gets him out
         [System.NonSerialized] public bool Hidden;           // swallowed whole
         [System.NonSerialized] public float Mired = 1f;      // a bog: how much of a step is left, renewed every frame by the bog itself
-        float _gluedT = -99f, _pull;
+        float _gluedT = -99f, _steadyT = -99f, _pull;
         /// <summary>Stuck to something for a moment: the feet do not move, the pan does; a roll tears him off.</summary>
         public void Glue(float time) { _gluedT = GameTime.Now + time; body.vel = new Vector2(0f, Mathf.Min(0f, body.vel.y)); fx.Squash(0.9f, 1.12f); Sfx.I?.Play("slime_land", 0.7f, 1.4f); Log("glued"); }
         /// <summary>Set down after a fall: a moment to look before the feet obey a stick that is still held.</summary>
-        public void Steady(float time) { _gluedT = GameTime.Now + time; _jumpT = -99f; }
+        public void Steady(float time) { _steadyT = GameTime.Now + time; }
         /// <summary>Dragged along by something, units per second, for this frame.</summary>
         public void Pull(float v) => _pull += v;
         /// <summary>Thrown up by a bud or a pillar of steam; the air roll comes back.</summary>
@@ -410,7 +413,7 @@ namespace Kitchen
         {
             float y = input.Move.y; bool was = Climbing; Climbing = false; if (was || y < 0.6f) _upT = was ? 1f : 0f;
             if (Mathf.Abs(y) < 0.6f || Mathf.Abs(input.Move.x) > 0.5f || Stage.I == null || Buffered(_jumpT, F.jumpBuffer)) return false;
-            var l = Stage.I.Ladder(body.pos); if (l.width <= 0f) return false;
+            var l = Stage.I.Ladder(body.pos, y > 0f); if (l.width <= 0f) return false;
             if (y > 0f && Combat.Threat && (_upT += dt) < 0.12f) return false;      // in a fight a flick up belongs to the blow that tosses
             bool up = y > 0f;
             // the stick down at the edge of a hole with a ladder: a step aside and onto it

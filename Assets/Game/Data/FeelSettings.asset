@@ -26,7 +26,7 @@ MonoBehaviour:
   coyoteTime: 0.12
   jumpBuffer: 0.15
   hurry: 0.4
-  ledgeAssistHeight: 1
+  ledgeAssistHeight: 1.25
   shelfAssistHeight: 0.55
   pullUpHeight: 1.25
   dropThroughTime: 0.25

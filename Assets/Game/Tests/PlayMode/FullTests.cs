@@ -260,4 +260,20 @@ public class FullTests : StageFixture
         foreach (var w in Content.I.weapons) foreach (var key in new[] { "slot.Special.", "controls.special.", "weapon." }) { string k = key + w.id + (key == "weapon." ? ".name" : ""); Assert.AreNotEqual(k, Loc.T(k), "a raw key on a card"); }
         int beasts = Content.I.enemies.Count(e => !e.likes.Contains('z') && !e.id.EndsWith("-small")); Assert.LessOrEqual(Guests.Torn.Max(t => t.pages), beasts, "more pages than beasts");
     }
+
+    [UnityTest] public IEnumerator FatSlime_CaughtInItsFall_LandsOnTheFloorAndLeavesNoMark()
+    {
+        yield return Run0(); yield return Go("king"); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove(); Tim.SetInvulnUntil(1e9f);
+        var slime = EnemyPool.I.Take(Content.Enemy("fat-slime")); slime.zone = L.Current.inner; slime.spawnId = -1; slime.Init(Tim.body.pos + new Vector2(3f, 0.1f)); slime.hp = 9999f; slime.Alert(); float floor = Tim.body.pos.y;
+        yield return Until(() => slime.stateName == "fall" && slime.body.pos.y < floor + 6f, 12f, () => "it leaps: " + slime.stateName);
+        slime.StunFor(1.5f); yield return Seconds(1.2f);
+        Assert.AreEqual(floor, slime.body.pos.y, 0.1f, "stone holds it"); Assert.AreEqual(0, Telegraphs.I.active.Count(a => a.active), "no mark is left");
+    }
+
+    [UnityTest] public IEnumerator Fusions_AreOfferedOnlyWhenTheyCanWork()
+    {
+        yield return Run0(); var all = Content.I.dishes; var glaze = Content.Dish("glazed_chili");
+        Run.dishes.Clear(); Cook("pepper_steak"); Cook("donut"); Assert.IsFalse(Cookbook.Ready(glaze, Run, all), "nobody is in caramel");
+        Cook("cotton_candy"); Assert.IsTrue(Cookbook.Ready(glaze, Run, all)); Run.dishes.Clear();
+    }
 }
