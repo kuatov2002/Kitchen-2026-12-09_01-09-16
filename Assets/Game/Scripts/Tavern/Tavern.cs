@@ -81,10 +81,9 @@ namespace Kitchen
                 var g = i < Content.I.guests.Count ? M?.Guest(Content.I.guests[i]) : null;
                 return g == null ? null : new Guest(l, r, id, at, g.id);
             }
-            return c switch { 'G' => M.Guest("troll") != null ? new StarBoard(l, r, id, at) : null, 'W' => M.weapons.Count > 1 ? new WeaponRack(l, r, id, at) : null, 'M' => M.weapons.Count > 1 ? new Dummy(l, r, id, at) : null, 'H' => new Hatch(l, r, id, at), 'O' => new Stove(l, r, id, at), 'R' => l.Biome.id == "tavern" ? new Storeroom(l, r, id, at) : new Larder(l, r, id, at), 'B' => new Book(l, r, id, at), 'L' => l.Biome.id == "tavern" ? Decor(l, at) : new HomeLift(l, r, id, at), _ => null };
+            return c switch { 'G' => M.Guest("troll") != null ? new StarBoard(l, r, id, at) : null, 'W' => M.weapons.Count > 1 ? new WeaponRack(l, r, id, at) : null, 'M' => M.weapons.Count > 1 ? new Dummy(l, r, id, at) : null, 'H' => new Hatch(l, r, id, at), 'O' => new Stove(l, r, id, at), 'R' => l.Biome.id == "tavern" ? new Storeroom(l, r, id, at) : new Larder(l, r, id, at), 'B' => new Book(l, r, id, at), 'L' => l.Biome.id == "tavern" ? new SpitLift(l, r, id, at) : new HomeLift(l, r, id, at), _ => null };
         }
 
-        static Thing Decor(Level l, Vector2 at) { LevelDecor.Put(l.transform, "lift", at, 3); return null; }
 
         /// <summary>The lift spits Tim out: a new pose every time, and everyone looks.</summary>
         public static void Arrive(Level l)
@@ -271,7 +270,7 @@ namespace Kitchen
         float _blink = 2f, _eat, _startle; SpriteRenderer _note, _food;
         public Guest(Level l, Level.Room r, int id, Vector2 at, string who) : base(l, r, id, at)
         {
-            this.who = who; reach = 1.7f; teach = "guest";
+            this.who = who; reach = 1.2f; teach = "guest";      // the book and the stove stand two steps away
             Look("guest_" + who, 8);
             _note = LevelDecor.Put(l.transform, "bubble_new", at + new Vector2(0.5f, sr.sprite ? sr.sprite.bounds.size.y + 0.35f : 2f), 30);
             _food = LevelDecor.Put(l.transform, "provision", at, 9); if (_food) _food.enabled = false;
@@ -309,6 +308,8 @@ namespace Kitchen
     public class Hatch : Thing
     {
         public Hatch(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { teach = "hatch"; reach = 1.2f; Look("hatch", 4); LevelDecor.Put(l.transform, "lantern_way", at + new Vector2(0f, 3.2f), 3); }
+        // the way out of the tavern calls from across the room
+        public override void Tick(float dt) { base.Tick(dt); Beckon(!focus && !Tavern.Supper && Mathf.Abs(Tim.body.pos.x - pos.x) < 20f, Content.Spr("icon_swords"), 1.9f, dt); }
         public override bool Usable => true;
         public override void Use(Player p)
         {
@@ -426,6 +427,14 @@ namespace Kitchen
             Sfx.I?.Play("snack_done", 0.9f, 1.1f); Floaters.Show(Content.Spr("basket"), p.Center + new Vector2(0f, 1.1f));
             level.SaveRun();
         }
+    }
+
+    /// <summary>The kitchen lift in the tavern only brings up. Asked to go down it rattles, and the picture over it is the hatch.</summary>
+    public class SpitLift : Thing
+    {
+        public SpitLift(Level l, Level.Room r, int id, Vector2 at) : base(l, r, id, at) { Look("lift", 3); reach = 1.2f; }
+        public override bool Usable => true;
+        public override void Use(Player p) { fx.Squash(1.08f, 0.94f); Sfx.I?.Play("gate_close", 0.6f, 0.8f, x: pos.x); Floaters.Show(Content.Spr("hatch"), pos + new Vector2(0f, 3.4f), size: 1.3f); }
     }
 
     public class HomeLift : Thing

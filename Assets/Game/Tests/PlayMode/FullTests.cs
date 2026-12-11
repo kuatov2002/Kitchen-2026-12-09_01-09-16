@@ -276,4 +276,20 @@ public class FullTests : StageFixture
         Run.dishes.Clear(); Cook("pepper_steak"); Cook("donut"); Assert.IsFalse(Cookbook.Ready(glaze, Run, all), "nobody is in caramel");
         Cook("cotton_candy"); Assert.IsTrue(Cookbook.Ready(glaze, Run, all)); Run.dishes.Clear();
     }
+
+    [UnityTest] public IEnumerator Siphon_CorksBreakACrackedWall()
+    {
+        yield return Run0(); CrackedWall wall = null; int side = 0;
+        for (int seed = 1; seed <= 10 && wall == null; seed++)
+        {
+            Run.seed = seed * 53; yield return Go("cellar");
+            // an upright one, with a floor and open air on one side of it
+            foreach (var w in L.things.OfType<CrackedWall>()) foreach (int d in new[] { -1, 1 })
+                if (wall == null && !Arena.I.Blocked(w.pos + new Vector2(d * 4f, 1f)) && !Arena.I.Blocked(w.pos + new Vector2(d * 2f, 1f)) && Arena.I.SurfaceBelow(w.pos.x + d * 4f, w.pos.y + 0.3f) is { } f && Mathf.Abs(f.Top - w.pos.y) < 0.2f) { wall = w; side = d; }
+        }
+        Assert.IsNotNull(wall, "ten cellars without an upright cracked wall"); foreach (var r in L.rooms) r.spawns.Clear(); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove(); Tim.SetInvulnUntil(1e9f);
+        Run.weapon = "siphon"; Tim.Equip(Content.Weapon("siphon"), ""); Tim.Relocate(wall.pos + new Vector2(side * 4f, 0.1f)); yield return Frames(5); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
+        for (int i = 0; i < 12 && !wall.gone; i++) { Tim.facing = -side; yield return Tap(_pad.buttonWest); yield return Seconds(0.45f); }
+        Assert.IsTrue(wall.gone, "corks break it");
+    }
 }

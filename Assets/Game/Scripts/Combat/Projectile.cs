@@ -121,6 +121,8 @@ namespace Kitchen
                 p._go.transform.position = p.pos;
 
                 bool kill = p._life <= 0f || !Arena.I.bounds.Contains(p.pos) || (p._mine || p.gravity > 0f && p._life < 3.7f) && Arena.I.Blocked(p.pos);      // stone stops a thrown thing; only the mole's first hand's breadth is inside the floor
+                // what Tim shoots knocks on cracked walls and jars like a blow of his hand
+                if (kill && p._mine && p._blow && p._life > 0f && Arena.I.Blocked(p.pos)) Stage.I?.Struck(new Rect(p.pos.x - 0.6f, p.pos.y - 0.5f, 1.2f, 1f), p._blow, p.vel.x >= 0f ? 1 : -1);
                 if (p.gravity > 0f && p.vel.y < 0f)
                 {
                     var under = Arena.I.SurfaceBelow(p.pos.x, p.pos.y + 0.3f);
