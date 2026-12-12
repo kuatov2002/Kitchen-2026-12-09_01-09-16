@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Kitchen.Game::Kitchen.AttackData
   anim: tim_pan-attack-1
   activeMs: 100
-  comboFromMs: 200
+  comboFromMs: 170
   rollCancelFromMs: 234
   windup: 0
   elite: 0
@@ -22,7 +22,7 @@ MonoBehaviour:
   warnSfx: 
   blockable: 1
   damage: 10
-  hitstopFrames: 4
+  hitstopFrames: 3
   knockDistance: 0.55
   knockTime: 0.16
   stun: 0.28

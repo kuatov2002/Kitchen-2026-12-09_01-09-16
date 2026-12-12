@@ -88,7 +88,7 @@ namespace Kitchen
         {
             input ??= new GameInput();
             if (fx == null) { fx = new SpriteFx(spriteRenderer); anim = new FramePlayer(spriteRenderer); }
-            body.size = bodySize; body.corner = 0.3f;
+            body.size = bodySize; body.corner = 0.3f; fx.Cream();
             body.pos = pos; body.vel = Vector2.zero;
             body.grounded = false; body.ground = null; body.ignore = null;   // a teleport is not standing anywhere until the first step
             hp = MaxHp; snacks = Game.Run != null ? Game.Run.snacks : F.snackCharges; portions = 0; Footing = 1f; _counterUntil = -99f;
@@ -154,8 +154,9 @@ namespace Kitchen
             float now = GameTime.Now;
             // B beside something to use is not a roll
             bool echo = GameTime.RealNow - Modal.ClosedAt < 0.35f && input.interact.WasPressedThisFrame();      // one tap too many at the end of a talk does not begin the next
-            bool used = echo || input.interact.WasPressedThisFrame() && state == State.Move && body.grounded && Stage.I != null && Stage.I.Interact(this);
-            if (!used && input.interact.WasPressedThisFrame() && state is State.Move or State.Attack && Stage.I != null && (_useDir = Stage.I.UseAhead(this)) != 0) { _useT = now; used = true; }
+            // in a fight B is the roll it says in the pause, never a talk with the sign behind him (feel round 4)
+            bool used = echo || input.interact.WasPressedThisFrame() && state == State.Move && body.grounded && Stage.I != null && !Combat.Threat && Stage.I.Interact(this);
+            if (!used && input.interact.WasPressedThisFrame() && state is State.Move or State.Attack && Stage.I != null && !Combat.Threat && (_useDir = Stage.I.UseAhead(this)) != 0) { _useT = now; used = true; }
             else if (!used && now - _useT < 0.7f && state == State.Move && body.grounded && Stage.I != null && Stage.I.Near(this)) { _useT = -99f; Stage.I.Interact(this); }
             if (used) { _rollT = -99f; _rollDenied = false; }
             int ix = InputX();
@@ -238,6 +239,8 @@ namespace Kitchen
 
         void CounterCue()
         {
+            // the answer is ready for as long as Tim wears a cream outline: seen at a glance, nothing over him (feel rounds 3-4)
+            fx.outline = CounterReady ? 1f : 0f;
             if (!CounterReady) return;
             if (!body.grounded) _counterUntil = Mathf.Max(_counterUntil, GameTime.Now + 0.3f);      // tossed by a blocked blow: the answer waits for the landing (feel round 3)
             // a mole rolled through is still flying overhead: the answer waits for it to come down
@@ -245,7 +248,7 @@ namespace Kitchen
             // a boss that has rushed by is answered when Tim gets to it, not while it is still running away
             if (_counterTarget && _counterTarget.IsBoss && !_counterTarget.dead && GameTime.Now - _defendedT < 3.2f && Mathf.Abs(_counterTarget.Hurtbox.center.x - body.pos.x) - _counterTarget.Hurtbox.width * 0.5f > 1.6f) _counterUntil = Mathf.Max(_counterUntil, GameTime.Now + 0.6f);
             if (GameTime.Now < _nextTwinkle) return;
-            _nextTwinkle = GameTime.Now + 0.24f;
+            _nextTwinkle = GameTime.Now + 9f;      // one spark when the window opens, the outline does the rest
             // only a spark on the pan: a flash of the whole body reads as a hit taken
             var s = Fx.I?.Spawn("vfx_impact", Center + new Vector2(facing * 0.35f, 0.75f), Random.Range(0f, 360f), 0.65f, 1, 46);      // seen, but no cloud over Tim (feel rounds 0-2)
             if (s != null) s.follow = transform;
@@ -906,6 +909,8 @@ namespace Kitchen
         {
             // the heavy finisher at nobody is 0.4 s at the air: with no beast about the string starts over with the quick first blow (feel round 3)
             if (comboIndex == combo.Length - 2 && Rule != "long" && !BeastAbout(3.2f)) return 0;
+            // in the air the string loops the quick blows: the heavy's long windup only falls past what it was swung at (feel round 4)
+            if (comboIndex == combo.Length - 2 && Rule != "long" && !body.grounded) return 0;
             if (Rule == "long" && comboIndex == combo.Length - 2 && _long == 0) { _long = 1; return 0; }
             if (comboIndex >= combo.Length - 2) _long = 0;
             return comboIndex < combo.Length - 1 ? comboIndex + 1 : 0;

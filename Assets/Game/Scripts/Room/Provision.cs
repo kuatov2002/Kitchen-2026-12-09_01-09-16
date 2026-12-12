@@ -35,10 +35,10 @@ namespace Kitchen
             var g = new GameObject("glow");
             g.transform.SetParent(p._go.transform, false);
             p._glow = g.AddComponent<SpriteRenderer>();
-            p._glow.sprite = glowSprite; p._glow.sortingOrder = 34; p._glow.sharedMaterial = material;
+            p._glow.sprite = glowSprite; p._glow.sortingOrder = 16; p._glow.sharedMaterial = material;
             g.transform.localScale = Vector3.one * 2.2f;
             p._sr = p._go.AddComponent<SpriteRenderer>();
-            p._sr.sprite = sprite; p._sr.sortingOrder = 35; p._sr.sharedMaterial = material;
+            p._sr.sprite = sprite; p._sr.sortingOrder = 17; p._sr.sharedMaterial = material;
             p._go.SetActive(false);
             Created++;
             return p;
