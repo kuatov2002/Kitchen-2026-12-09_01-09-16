@@ -118,7 +118,8 @@ namespace Kitchen
             var here = new List<(Vector2 at, EnemyData data)>(); int k = 0; float spent = 0f;
             void Take((char c, Vector2 at, int id) m)
             {
-                bool board = !Solid(Mathf.FloorToInt(m.at.x), Mathf.FloorToInt(m.at.y - 0.5f));      // a mole cannot dig into a shelf
+                int fx = Mathf.FloorToInt(m.at.x), fy = Mathf.FloorToInt(m.at.y - 0.5f);
+                bool board = Enumerable.Range(-2, 5).Count(d => Solid(fx + d, fy)) < 5;      // a mole digs only into a floor wide enough to stalk along
                 var data = Pick(m.c, progress, rng, here, board);
                 if (!data) return;
                 here.Add((m.at, data)); spent += Cost(data);

@@ -60,6 +60,7 @@ namespace Kitchen
                 return n;
             }
             // "{timed|cursed|treasure}" is one of them, a different one from seed to seed
+            if (pattern.StartsWith("plan ")) pattern = Plan(pattern, rng);
             pattern = System.Text.RegularExpressions.Regex.Replace(pattern, @"\{([^}]*)\}", m => { var o = m.Groups[1].Value.Split('|'); return o[rng.Next(o.Length)]; });
             foreach (var token in pattern.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
             {
@@ -77,7 +78,57 @@ namespace Kitchen
         public static (string first, string[] graphs) Graphs(string text)
         {
             var lines = text.Split('\n').Select(l => l.Trim()).TakeWhile(l => !l.StartsWith("==")).ToList();
-            return (lines.FirstOrDefault(l => l.StartsWith("first "))?.Substring(6) ?? "", lines.Where(l => l.StartsWith("graph ")).Select(l => l.Substring(6)).ToArray());
+            return (lines.FirstOrDefault(l => l.StartsWith("first "))?.Substring(6) ?? "", lines.Where(l => l.StartsWith("graph ") || l.StartsWith("plan ")).Select(l => l.StartsWith("plan ") ? l : l.Substring(6)).ToArray());
+        }
+
+        /// <summary>A concept graph made up for one seed from the biome's plan: "plan intro/toad intro/climb fork key". The skeleton is always
+        /// the biome's (a start, 10-12 rooms on the way, one or two campfires, an arena on the way or aside, two or three climbs, a gadget, three
+        /// or four branches: a hidden room, a reward at the end of one to three rooms, a hot door well into the biome, now and then a cursed chest),
+        /// but where each beat falls, which climbs go up or down and where the branches hang differ every time.</summary>
+        public static string Plan(string plan, System.Random rng)
+        {
+            var words = plan.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Skip(1).ToList();
+            var intros = words.Where(w => w.StartsWith("intro/")).ToList();
+            int n = 10 + rng.Next(3);                                   // rooms on the way, the start and the way out included
+            var slot = new string[n]; var aside = new List<string>[n];
+            for (int i = 0; i < n; i++) aside[i] = new List<string>();
+            bool board = rng.Next(5) < 3;
+            slot[n - 1] = words.Contains("fork") ? "exit/fork" : "exit";
+            bool Free(int i) => i > 0 && i < n - 1 && slot[i] == null;
+            int Pick(int lo, int hi, Func<int, bool> ok) { var c = Enumerable.Range(lo, Math.Max(0, hi - lo + 1)).Where(ok).ToList(); return c.Count == 0 ? -1 : c[rng.Next(c.Count)]; }
+            // campfires: one early, one late, never side by side with the arena; one of them keeps the shop, or the shop stands aside
+            bool two = rng.Next(7) > 0, shopAside = rng.Next(10) < 3, arenaAside = rng.Next(10) < 3;
+            if (arenaAside && shopAside) shopAside = false;
+            if (arenaAside || shopAside) board = true;      // no more than four branches: the order hangs on the start then
+            int c1 = Pick(3, 5, Free); slot[c1] = "campfire";
+            int c2 = two ? Pick(Math.Max(c1 + 3, n - 4), n - 2, Free) : -1; if (c2 > 0) slot[c2] = "campfire";
+            if (!shopAside) { int s = c2 > 0 && rng.Next(2) == 0 ? c2 : c1; slot[s] += "/shop"; }
+            if (c2 > 0 && rng.Next(3) == 0) slot[slot[c2] == "campfire" ? c2 : c1] += "/lift";
+            slot[0] = board ? "start/board" : "start";
+            if (intros.Count > 0 && rng.Next(10) < 7 && Free(1)) slot[1] = intros[rng.Next(intros.Count)];
+            if (!arenaAside) { int a = Pick(3, n - 3, i => Free(i) && slot[i - 1]?.StartsWith("campfire") != true && slot[i + 1]?.StartsWith("campfire") != true); if (a > 0) slot[a] = "arena"; else arenaAside = true; }
+            // climbs, some of them going up through a ceiling or down through a floor: only into a fight or another climb
+            int climbs = 2 + rng.Next(2);
+            for (int k = 0; k < climbs; k++) { int c = Pick(1, n - 3, Free); if (c > 0) slot[c] = "climb"; }
+            for (int i = 1; i < n - 1; i++) slot[i] ??= "combat";
+            for (int i = 1; i < n - 2; i++)
+                if (slot[i] is "climb" or "combat" && slot[i + 1] is "climb" or "combat" && (i < 2 || !slot[i - 1].EndsWith("^") && !slot[i - 1].EndsWith("v")))
+                { int r = rng.Next(10); if (slot[i] == "climb" ? r < 6 : r < 2) slot[i] += r % 2 == 0 ? "^" : "v"; }
+            int u = Pick(2, n - 3, i => slot[i] == "combat"); if (u > 0) slot[u] += "/utensil";
+            // the branches hang off fights and climbs, never off a room that goes up or down
+            bool Host(int i) => i > 0 && i < n - 1 && (slot[i].StartsWith("combat") || slot[i].StartsWith("climb") || slot[i] == "arena") && !slot[i].Contains('^') && !slot[i].Contains('v') && aside[i].Count == 0;
+            void Hang(string what, int lo, int hi) { int h = Pick(Math.Max(1, lo), Math.Min(n - 2, hi), Host); if (h > 0) aside[h].Add(what); }
+            // what must hang first; then, while there are fewer than four branches, what may
+            Hang("*secret", 1, n - 2);
+            Hang(new[] { "treasure", "combat>treasure", "climb>treasure", "combat>combat>treasure" }[rng.Next(4)], 2, n - 2);
+            if (arenaAside) Hang("arena", 3, n - 3);
+            if (shopAside) Hang("shop", 3, n - 2);
+            if (!board) Hang("event", 1, 4);
+            int Count() => aside.Sum(a => a.Count);
+            if (Count() < 4 && rng.Next(10) < 7) Hang("timed", 4, n - 3);
+            if (Count() < 4 && words.Contains("key") && rng.Next(10) < 5) Hang("key", 3, n - 2);
+            if (Count() < 4 && rng.Next(10) < 4) Hang("cursed", 3, n - 2);
+            return string.Join(" ", Enumerable.Range(0, n).Select(i => slot[i] + string.Concat(aside[i].Select(a => ":" + a))));
         }
 
         // the way on and the ways aside never swap doors: a room says which is which

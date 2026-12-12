@@ -100,6 +100,7 @@ namespace Kitchen
                 case 'c': return new MineCart(l, r, id, at);
                 case 'a': return new AlarmBell(l, r, id, at);
                 case 'b': return used ? null : new FlourSack(l, r, id, at, l.Biome.breakable);
+                case 'J': Patch.Put(Patch.Kind.Jam, at, 3f, 1e6f); return null;      // jam spilled long ago: it holds everyone for good
                 default: return null;
             }
         }

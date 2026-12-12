@@ -17,7 +17,7 @@ namespace Kitchen.EditorTools
         static bool Full => Stage == "full";
 
         /// <summary>The graphs stand in the room files as the full game has them: before the second biome is there the fork is one arch, without keys their rooms hold a plain chest.</summary>
-        static string Plan(string graph, string biome) { if (!Early) graph = graph.Replace("exit/fork", "exit"); return Full || Early && biome == "bakery" ? graph : graph.Replace(":key", ":treasure"); }
+        static string Plan(string graph, string biome) { if (!Early) graph = graph.Replace("exit/fork", "exit").Replace(" fork", ""); return Full || Early && biome == "bakery" ? graph : graph.Replace(":key", ":treasure").Replace(" key", ""); }
         static string[] Graphs(string biome) => LevelGenerator.Graphs(File.ReadAllText(Rooms + "/" + biome + ".txt")).graphs.Select(g => Plan(g, biome)).ToArray();
 
         /// <summary>Pictures of what this stage does not have stay out of the build.</summary>
