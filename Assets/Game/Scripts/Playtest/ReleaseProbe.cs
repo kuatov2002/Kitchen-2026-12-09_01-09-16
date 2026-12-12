@@ -76,15 +76,33 @@ namespace Kitchen
                 if (b.id != "cellar")
                 {
                     Game.Run.place = "kitchen"; Game.Run.nextBiome = b.id; Game.I.LeaveBiome(b.id);
-                    while (Game.Run.biome != b.id || Game.I.Where != "biome" || Game.I.Busy) yield return null;
+                    var way = new List<float>();
+                    while (Game.Run.biome != b.id || Game.I.Where != "biome" || Game.I.Busy) { yield return null; way.Add(Time.unscaledDeltaTime * 1000f); }
+                    _log.AppendLine($"to {b.id} (behind the fade): {way.Count} frames, worst {way.Max():0.0} ms, over 33 ms: {way.Count(x => x > 33f)}");
                     Tim.Relocate(Level.I.Entry(Level.I.rooms.Where(r => r.node.type == RoomType.Combat).OrderByDescending(r => r.rect.width * r.rect.height).First().node));
                     yield return new WaitForSecondsRealtime(1f);
                 }
                 Tim.hp = Tim.MaxHp; Tim.SetInvulnUntil(1e9f);
                 yield return Fight(b.id);
+                yield return Rooms(b.id);
             }
             File.WriteAllText(_out, _log.ToString());
             Application.Quit();
+        }
+
+        /// <summary>Walking into every room of the level: the frames right after Tim appears at its door, when the room wakes up.</summary>
+        IEnumerator Rooms(string biome)
+        {
+            EnemyPool.I.ClearAll();
+            var dt = new List<float>(); int rooms = 0;
+            foreach (var r in Level.I.rooms.ToArray())
+            {
+                Tim.Relocate(Level.I.Entry(r.node)); rooms++;
+                _pad.Stick = new Vector2(1f, 0f); _pad.Push();
+                for (int i = 0; i < 30; i++) { yield return null; dt.Add(Time.unscaledDeltaTime * 1000f); }
+            }
+            _pad.Stick = Vector2.zero; _pad.Push();
+            _log.AppendLine($"{biome}, entering {rooms} rooms: {dt.Count} frames, mean {dt.Average():0.0} ms, worst {dt.Max():0.0}; over 33 ms: {dt.Count(x => x > 33f)}");
         }
 
         /// <summary>The largest fighting room of a biome with ten more of everything that lives in this game.</summary>
@@ -107,7 +125,7 @@ namespace Kitchen
                 for (int i = 0; i < 12; i++) { yield return null; dt.Add(Time.unscaledDeltaTime * 1000f); }
             }
             dt.Sort();
-            _log.AppendLine($"{biome}, heaviest fight: {dt.Count} frames, mean {dt.Average():0.0} ms, median {dt[dt.Count / 2]:0.0}, 99% {dt[(int)(dt.Count * 0.99f)]:0.0}, worst {dt[^1]:0.0}; over 17.5 ms: {100f * dt.Count(x => x > 17.5f) / dt.Count:0.0}%");
+            _log.AppendLine($"{biome}, heaviest fight: {dt.Count} frames, mean {dt.Average():0.0} ms, median {dt[dt.Count / 2]:0.0}, 99% {dt[(int)(dt.Count * 0.99f)]:0.0}, worst {dt[^1]:0.0}; over 17.5 ms: {100f * dt.Count(x => x > 17.5f) / dt.Count:0.0}%; over 33 ms: {dt.Count(x => x > 33f)}");
         }
     }
 }

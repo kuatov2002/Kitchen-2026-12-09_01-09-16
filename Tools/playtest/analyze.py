@@ -21,7 +21,7 @@ def rows(p):
 def press_frames(d):
     """Frames where a button goes down, from input.tsv (bit masks of the Input System's GamepadButton)."""
     # GamepadButton: DpadUp0 Down1 Left2 Right3 North4(Y) East5(B) South6(A) West7(X) LS8 RS9 LB10 RB11 Start12 Select13 ... LT32 RT33
-    bits = {"Y": 4, "B": 5, "A": 6, "X": 7, "MENU": 12, "LT": 32, "RT": 33}
+    bits = {"UP": 0, "Y": 4, "B": 5, "A": 6, "X": 7, "LB": 10, "RB": 11, "MENU": 12, "LT": 32, "RT": 33}
     prev = 0
     out = collections.defaultdict(list)
     src = os.path.join(d, "input.tsv")
@@ -118,6 +118,23 @@ def session_digest(d):
                 n += 1
                 lst.append(round(f / 60, 2))
         eaten[b] = {"count": n, "of": len(presses.get(b, [])), "at_s": lst[:30]}
+    # the other buttons, loosely: a press after which Tim did nothing at all for a quarter of a second (no event of his, no change of
+    # state). Some are by design (a jump pressed in mid-air, a snack at full health, a gadget still cooling): each is checked by hand.
+    acts = sorted(int(r[0]) for r in ev if len(r) > 3 and r[2] in ("tim", "tim_state", "ui", "run"))
+    air = []                                     # (frame, airborne) by the jump and landing events
+    for r in ev:
+        if len(r) > 3 and r[2] == "tim" and r[3] in ("jump", "drop", "plop", "bounce", "land", "plop_land", "ledge_grab", "pull_up"):
+            air.append((int(r[0]), r[3] in ("jump", "drop", "plop", "bounce")))
+    silent = {}
+    for b in ("A", "B", "Y", "LT", "UP", "LB", "RB"):
+        lst = []
+        for f in presses.get(b, []):
+            if state_at(f) in blocked_states or in_menu(f) or any(f <= x <= f + 15 for x in acts):
+                continue
+            if b == "A" and ([on for ff, on in air if ff < f] or [False])[-1]:
+                continue
+            lst.append(round(f / 60, 2))
+        silent[b] = {"count": len(lst), "of": len(presses.get(b, [])), "at_s": lst[:30]}
     pauses = len(presses.get("MENU", []))
     notes = []
     if os.path.exists(os.path.join(d, "notes.jsonl")):
@@ -133,15 +150,16 @@ def session_digest(d):
             use = json.load(f)
     return {"turns": st.get("turns"), "game_s": round(end / 60, 1), "deaths": deaths, "hits_taken": dict(hits_taken),
             "swings": swings, "hits_landed": landed, "rolls": rolls, "blocks": blocks, "snacks": snacks, "pauses": pauses,
-            "eaten_presses": eaten, "rooms": rooms, "story": waves, "notes": len(notes), "want": rep.get("want_to_keep_playing"), "controls": rep.get("controls"),
+            "eaten_presses": eaten, "silent_presses": silent, "rooms": rooms, "story": waves, "notes": len(notes), "want": rep.get("want_to_keep_playing"), "controls": rep.get("controls"),
             "over": st.get("over"), "usage": use}
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--round", required=True)
+    ap.add_argument("--root", default="game")
     a = ap.parse_args()
-    rd = os.path.join(stand.ROOT, "Recordings", "game", *a.round.split("/"))
+    rd = os.path.join(stand.ROOT, "Recordings", a.root, *a.round.split("/"))
     out = {}
     for p in sorted(os.listdir(rd)):
         d = os.path.join(rd, p)
@@ -160,6 +178,8 @@ def main():
     print("\n".join(lines))
     for p, s in out.items():
         print(f"\n{p}: " + "; ".join(s["story"])[:1800])
+        print("  съедено X:", s["eaten_presses"]["X"]["at_s"], "RT:", s["eaten_presses"]["RT"]["at_s"])
+        print("  без ответа (проверить):", {b: v["at_s"] for b, v in s["silent_presses"].items() if v["count"]})
     v = [s["want"] for s in out.values() if isinstance(s["want"], (int, float))]
     print("\nхочу играть дальше, среднее:", round(sum(v) / len(v), 2) if v else None)
 

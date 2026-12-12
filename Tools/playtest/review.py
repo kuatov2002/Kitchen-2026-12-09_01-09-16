@@ -74,11 +74,12 @@ THE INPUT BAR under the picture shows the player's gamepad on every frame, as in
 - left: the stick (the square is where it is tilted);
 - the lamps A B X Y LB / RB LT RT UP MENU light up while the button is held;
 - the piano roll: the last two seconds of input, the right edge is NOW; the top row is the stick (teal = right, orange = left, a white
-  line on its upper or lower edge = up or down), then one row per button A, X, Y, B, RT, LB, RB, LT;
+  line on its upper or lower edge = up or down), then one row per button A, X, Y, B, RT, LB, RB, LT (d-pad UP only has a lamp);
 - the game clock in seconds.
-Controls: left stick moves; A jump (hold = higher; down + A on a board drops through); X attack (a series by pressing again); Y the
-special attack; B dodge roll; RT hold = guard with the weapon; down + X in the air = dive attack; LB eat a snack (heal); RB and LT the two
-gadgets; MENU pause. Use the bar to see WHEN a button went down and on which frame Tim visibly answered.
+Controls: left stick moves; A jump (hold = higher; down + A on a board drops through it); X attack (press again for the series;
+up + X launches a light enemy; down + X in the air = dive attack); Y the weapon's special (the pan: hold = raised guard); RT or B dodge
+roll (B also takes or uses what is near); LB and RB the two gadgets; LT or d-pad UP eat a snack (heal); VIEW map; MENU pause.
+Use the bar to see WHEN a button went down and on which frame Tim visibly answered.
 {weapons}
 PLACEHOLDERS, do not judge them: the drawing and frame-by-frame animation of Tim, the enemies and the effects (flat stand-ins) and every
 sound (synthesized, no music). Judge only timing, motion, response, feedback and the camera.

@@ -11,7 +11,8 @@ The plan: {"novice": {"turns": 900, "save": ""}, "career": {"turns": 1200, "save
 `save` is a folder with an ordinary save of the game (a slice); empty means a new game. The session id is
 "<round with a dash>-<persona>". A feel round adds per player: "persona" (when the key is not a persona's name: one persona
 may have two sessions), "polygon": true (starts on the testing ground, Tools/playtest/polygon.txt, with the `bench` tool),
-"dense": true (the observation is a strip of every second frame of the turn), "weapon". `start` copies the build into the round's folder first, `close` of the whole round removes that copy."""
+"dense": true (the observation is a strip of every second frame of the turn), "bench": "weapon" (real fights where the
+player may change the weapon in hand), "weapon" (what the save holds: told to the video reviewer). `start` copies the build into the round's folder first, `close` of the whole round removes that copy."""
 import argparse
 import json
 import os
@@ -47,7 +48,7 @@ def start_session(round_name, key, port, seed, o):
     reg = stand.registry()
     reg[sid] = {"dir": d, "port": port, "seed": seed, "persona": persona, "reaction_ms": reaction,
                 "min_turn_ms": min_turn, "max_turns": turns, "save": save, "pid": proc.pid,
-                "dense": bool(o.get("dense", o.get("polygon"))), "bench": bool(o.get("polygon"))}
+                "dense": bool(o.get("dense", o.get("polygon"))), "bench": o.get("bench", bool(o.get("polygon")))}
     stand.save_registry(reg)
     stand.send(port, {"cmd": "look"}, timeout=180)   # waits until the copy listens
     if o.get("polygon"):

@@ -33,8 +33,8 @@ TOOLS = [
     {"name": "play", "description": "Сделать ход: игра проиграет время до следующего взгляда с твоим вводом и покажет, что было. " + PLAN_DOC,
      "inputSchema": {"type": "object", "properties": {"session": {"type": "string"}, "plan": {"type": "object"}},
                      "required": ["session", "plan"]}},
-    {"name": "bench", "description": "Пульт полигона: выдать оружие, поставить манекен или зверя, убрать зверей, перенестись к участку, сбросить полигон. "
-                                     "Команда — строка; список команд даёт команда help. Игровое время при этом почти не идёт.",
+    {"name": "bench", "description": "Пульт стенда (есть не в каждой сессии). На полигоне: выдать оружие, поставить манекен или зверя, убрать зверей, перенестись к участку, сбросить полигон. "
+                                     "В сессии настоящих боёв — только сменить оружие. Команда — строка; список команд даёт команда help. Игровое время при этом почти не идёт.",
      "inputSchema": {"type": "object", "properties": {"session": {"type": "string"}, "command": {"type": "string"}},
                      "required": ["session", "command"]}},
     {"name": "note", "description": "Записать заметку о моменте игры (время игры подставится само): что хотел сделать, что нажал, что ожидал, что случилось, как это ощущалось. Хорошее тоже.",
@@ -158,9 +158,14 @@ def tool_bench(args):
     dev = lambda a: stand.send(s["port"], {"cmd": "dev", "arg": a})
     c = p[0].lower() if p else "help"
     z = zones()
+    only_weapon = s["bench"] == "weapon"      # a session of real fights: the bench only changes the weapon in hand
+    if only_weapon and c not in ("help", "weapon"):
+        return [text("В этой сессии пульт умеет только weapon <оружие> [аспект]. Список оружия — команда help.")]
     if c == "help":
         got = dev("list").get("ok", "")
         w, b, g = (x.split(" ", 1)[1] if " " in x else "" for x in (got.split(" | ") + ["", "", ""])[:3])
+        if only_weapon:
+            return [text(f"Команда одна: weapon <оружие> [аспект] — взять оружие.\nОружие (в скобках аспекты): {w}.")]
         return [text(BENCH_HELP + f"Участки: {', '.join(z)}.\nОружие (в скобках аспекты): {w}.\n"
                      f"Звери (^ — летает, ! — тяжёлый): {b}.\nУтварь: {g}.")]
     if c == "weapon" and len(p) > 1:
