@@ -23,6 +23,7 @@ namespace Kitchen
         public bool cold;                                 // its ovens are freezers
         public string[] backdrop = Array.Empty<string>(); // name prefixes of the things against the back wall
         public string Skin => id == "kitchen" && Game.Run != null && Content.Biome(Game.Run.biome) is { id: not "kitchen" } b ? b.Skin : skin != "" ? skin : id;
+        public float density = 1f;                      // beasts per unit of the way, against the others (the mine has few places a room)
         public float timedDoor = 150f;                 // "while it is hot": seconds from the start of the biome
         public Color dark = new(0.16f, 0.09f, 0.18f);  // what fills the world behind everything
     }
@@ -96,6 +97,12 @@ namespace Kitchen
             l = new List<RoomTemplate>();
             foreach (var t in RoomTemplate.Parse(biome, Biome(biome).rooms.text)) { l.Add(t); if (!t.tags.Contains("oneway")) l.Add(t.Mirrored()); }
             return I._rooms[biome] = l;
+        }
+
+        /// <summary>Other rooms and graphs for a biome, without a new build (the stand reads them from a file).</summary>
+        public static void Override(string biome, string text)
+        {
+            var b = Biome(biome); b.rooms = new TextAsset(text); I._rooms?.Remove(biome); var (first, graphs) = LevelGenerator.Graphs(text); b.firstGraph = first; if (graphs.Length > 0) b.graphs = graphs;
         }
 
         void OnEnable() { _sprites = null; _textures = null; _rooms = null; }

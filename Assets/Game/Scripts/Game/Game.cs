@@ -110,7 +110,7 @@ namespace Kitchen
             Telemetry.Log("gift", gift, from);
         }
 
-        void EnterPlace(bool save)
+        internal void EnterPlace(bool save)
         {
             Clean(); Stars.Apply();
             string id = Run.place == "kitchen" ? "kitchen" : Run.biome;
@@ -457,12 +457,14 @@ namespace Kitchen
             }
             if (s.rows.Count == 0) s.Add(() => Loc.T("stops.none"), () => s.Close(), dim: () => true);
         });
-        IEnumerator Ride(LiftStop to)
+        public void RideTo(Vector2 at) => StartCoroutine(Ride(at, null));
+        IEnumerator Ride(LiftStop to) => Ride(to.pos, to);
+        IEnumerator Ride(Vector2 at, LiftStop to)
         {
             Busy = true; Sfx.I?.Play("lift", 0.9f); fader.FadeOut(0.25f);
             for (float t = 0f; t < 0.3f; t += GameTime.RealDelta) yield return null;
-            tim.Relocate(to.pos + new Vector2(0f, 0.05f)); yield return null; LevelCamera.I.Cut();
-            fader.FadeIn(0.3f); Busy = false; to.fxPop();
+            tim.Relocate(at + new Vector2(0f, 0.05f)); yield return null; LevelCamera.I.Cut();
+            fader.FadeIn(0.3f); Busy = false; to?.fxPop();
         }
 
         // ------------------------------------------------------------------ the field kitchen

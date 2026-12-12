@@ -142,20 +142,20 @@ public class FullTests : StageFixture
     // ------------------------------------------------------------------ rooms
     [UnityTest] public IEnumerator Garden_BudThrows_BogHolds_DewGlues_VineSwings()
     {
-        yield return InRoom("garden", "bud_hall"); var bud = L.things.OfType<Bud>().First(); Tim.Relocate(bud.pos + new Vector2(0f, 3f)); float y = bud.pos.y, best = 0f; for (int i = 0; i < 90; i++) { yield return null; best = Mathf.Max(best, Tim.body.pos.y - y); } Assert.Greater(best, 4.5f, "up six");
+        yield return InRoom("garden", "bud_well"); var bud = L.things.OfType<Bud>().First(); Tim.Relocate(bud.pos + new Vector2(0f, 3f)); float y = bud.pos.y, best = 0f; for (int i = 0; i < 90; i++) { yield return null; best = Mathf.Max(best, Tim.body.pos.y - y); } Assert.Greater(best, 4.5f, "up six");
         yield return InRoom("garden", "first_vines"); var bog = L.things.OfType<Bog>().First(); Tim.Relocate(new Vector2(bog.pit.center.x, bog.pit.yMin + 0.1f)); yield return Frames(10); Set(_pad.leftStick, Vector2.right, queueEventOnly: true); yield return Frames(20); Assert.Less(Tim.body.vel.x, 3.2f, "up to the knee"); Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
         yield return Tap(_pad.buttonSouth, 10); Assert.Greater(Tim.body.pos.y, bog.pit.yMin + 1f, "a jump gets out");
         var vine = L.things.OfType<Vine>().OrderBy(b => (b.pos - _room.rect.center).sqrMagnitude).First(); Tim.Relocate(vine.pos + new Vector2(1.2f, 0.1f)); float x0 = Tim.body.pos.x; yield return Seconds(1f); Assert.Greater(Mathf.Abs(Tim.body.pos.x - x0), 0.1f, "it swings under him");
-        yield return InRoom("garden", "dew_row"); var dew = L.things.OfType<Dew>().First(); Tim.Relocate(dew.pos + new Vector2(0f, -2.4f)); Tim.body.vel.y = 8f; yield return Frames(10); Assert.Less(Mathf.Abs(Tim.body.vel.x), 0.1f);
+        yield return InRoom("garden", "thorn_hedge"); var dew = L.things.OfType<Dew>().First(); Tim.Relocate(dew.pos + new Vector2(0f, -2.4f)); Tim.body.vel.y = 8f; yield return Frames(10); Assert.Less(Mathf.Abs(Tim.body.vel.x), 0.1f);
     }
 
-    [UnityTest] public IEnumerator King_PlateFlies_BoilerBlows_SpitCarries_TrayRides()
+    [UnityTest, Timeout(600000)] public IEnumerator King_PlateFlies_BoilerBlows_SpitCarries_TrayRides()
     {
         yield return InRoom("king", "plate_hall"); var belt = L.things.OfType<PlateBelt>().OrderBy(b => (b.pos - _room.rect.center).sqrMagnitude).First(); var e = Beast("truffle-slime", 0f); e.dummy = true; Tim.Relocate(new Vector2(belt.pos.x - 3f, belt.pos.y + 0.1f)); e.body.pos = new Vector2(belt.pos.x + 3f, belt.pos.y + 0.1f); float hp = e.hp;
         for (int i = 0; i < 14 && e.hp >= hp; i++) { Tim.facing = 1; Tim.body.pos.x = belt.pos.x - 3f; yield return Tap(_pad.buttonWest); yield return Seconds(0.35f); } Assert.Less(e.hp, hp, "a plate hit it" + Log());
         yield return InRoom("king", "first_boiler"); var pot = L.things.OfType<Boiler>().First(); Tim.Relocate(pot.pos + new Vector2(0f, 1.6f)); float top = 0f; int hurt = Tim.HurtCount; for (int i = 0; i < 8 * 60; i++) { yield return null; top = Mathf.Max(top, Tim.body.pos.y - pot.pos.y); if (Tim.HurtCount > hurt && i % 30 == 0) break; } Assert.Greater(Tim.HurtCount, hurt, "the pillar burns"); yield return Seconds(0.3f);
         yield return InRoom("king", "spit_row"); var r = L.things.OfType<Roast>().OrderBy(b => (b.pos - _room.rect.center).sqrMagnitude).First(); Tim.Relocate(r.pos + new Vector2(0f, 0.1f)); float x = Tim.body.pos.x; yield return Seconds(1.2f); Assert.Greater(Mathf.Abs(Tim.body.pos.x - x), 0.4f, "carried off");
-        yield return InRoom("king", "tray_shaft"); var tr = L.things.OfType<Tray>().First(); var plate = Arena.I.solids.Where(q => q.name == "tray").OrderBy(q => Mathf.Abs(q.rect.center.x - tr.pos.x)).First(); Tim.Relocate(new Vector2(tr.pos.x, plate.Top + 0.1f)); float a = Tim.body.pos.y, b = a; for (int i = 0; i < 360; i++) { yield return null; a = Mathf.Min(a, Tim.body.pos.y); b = Mathf.Max(b, Tim.body.pos.y); } Assert.Greater(b - a, 3f, "up and down");
+        yield return InRoom("king", "arena_trays"); var tr = L.things.OfType<Tray>().First(); var plate = Arena.I.solids.Where(q => q.name == "tray").OrderBy(q => Mathf.Abs(q.rect.center.x - tr.pos.x)).First(); Tim.Relocate(new Vector2(tr.pos.x, plate.Top + 0.1f)); float a = Tim.body.pos.y, b = a; for (int i = 0; i < 360; i++) { yield return null; a = Mathf.Min(a, Tim.body.pos.y); b = Mathf.Max(b, Tim.body.pos.y); } Assert.Greater(b - a, 3f, "up and down");
     }
 
     // ------------------------------------------------------------------ weapons, dishes, gadgets

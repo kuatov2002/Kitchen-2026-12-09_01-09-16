@@ -225,7 +225,7 @@ public class DemoTests : GameFixture
 
     [UnityTest] public IEnumerator Bakery_OvenBreathesByTheClock_AlarmHushesIt()
     {
-        yield return InBakery(t => t.name.StartsWith("alarm_room"));
+        yield return InBakery(t => t.name.StartsWith("sack_store"));
         var bell = L.things.OfType<AlarmBell>().First(b => L.things.Any(o => o is Oven && o.room == b.room)); var oven = L.things.OfType<Oven>().First(o => o.room == bell.room);
         Tim.Relocate(oven.pos + new Vector2(0f, 0.1f)); yield return Frames(3);
         yield return Until(() => oven.Burning, 6f, "it breathes");
@@ -241,7 +241,7 @@ public class DemoTests : GameFixture
         Tim.Relocate(start.pos + new Vector2(start.Dir * 2.5f, 0.1f));
         yield return Until(() => Tim.HurtCount > hurt, 7f, () => "the breath reaches along the stripe: " + start.pos + " dir " + start.Dir + " tim " + Tim.body.pos + Log());
         Tim.hp = Tim.MaxHp;
-        var belt = Find<Belt>();
+        var belt = L.things.OfType<Belt>().First(b => start.room.rect.Contains(b.pos));      // the belt of this room, not of the start
         Tim.Relocate(belt.pos + new Vector2(0f, 0.1f)); yield return Frames(20);
         float x = Tim.body.pos.x; yield return Seconds(1f);
         Assert.AreEqual(1.6f, Mathf.Abs(Tim.body.pos.x - x), 0.2f, "carried along");

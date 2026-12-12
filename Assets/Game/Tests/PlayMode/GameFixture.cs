@@ -44,14 +44,14 @@ public abstract class GameFixture : InputTestFixture
     protected IEnumerator StartRun(int runs = 3, RoomType? with = null, System.Func<RoomTemplate, bool> room = null)
     {
         yield return Boot();
-        if (with != null || room != null)       // a seed whose level has the room the test is about
+        // a seed whose level has the room the test is about, and starts in a flat room: the tests put beasts a few units from Tim
         {
             var b = Content.Biome("cellar");
             for (int s = 5000; ; s++)
             {
                 Assert.Less(s, 5400, "no level with " + with);
                 var l = LevelGenerator.Generate("cellar", Content.Rooms("cellar"), b.graphs, Level.Seed(new RunSave { seed = s + runs + 1 }, b));
-                if ((with == null || l.rooms.Any(r => r.type == with)) && (room == null || l.rooms.Any(r => room(r.template)))) { Game.SeedOverride = s; break; }
+                if ((with == null || l.rooms.Any(r => r.type == with)) && (room == null || l.rooms.Any(r => room(r.template))) && l.rooms[0].template.name is "start" or "start_board") { Game.SeedOverride = s; break; }
             }
         }
         Game.Meta = Game.Fresh();

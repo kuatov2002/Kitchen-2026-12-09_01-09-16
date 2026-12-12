@@ -8,12 +8,16 @@ namespace Kitchen
 
     public enum Side { Left, Right, Top, Bottom }
 
+    /// <summary>What a doorway of a main room is for: D any, [ the way in, ] the way on (then D leads only aside). A mirrored room is walked the other way round.</summary>
+    public enum Role { Any, In, Out }
+
     /// <summary>An opening of three cells in the border of a room. Left and right doors stand on the floor of the room.</summary>
     [Serializable]
     public struct RoomDoor
     {
         public Side side;
         public int at;      // left/right: lowest open row; top/bottom: leftmost open column
+        public Role role;
         public const int Size = 3;
     }
 
@@ -22,7 +26,7 @@ namespace Kitchen
     /// e enemy (s t m… a species' own place)   E elite or a tougher enemy   j jam jar   C campfire   T chest   K cursed chest
     /// U utensil   p portion   P bundle of provision   L kitchen lift   N spice merchant   V event   X way out   Y second way out
     /// @ Tim   S cracked wall   h hazard of the biome (an oven)   a fire alarm bell   b flour sack   > < conveyor belts
-    /// ~ water by the clock   { } a chute of water running left, right   % rotten board   * ice stone   _ ice shelf   v icicle   c mine cart
+    /// [ ] a door in, a door on (Role)   ~ water by the clock   { } a chute of water running left, right   % rotten board   * ice stone   _ ice shelf   v icicle   c mine cart
     /// " vine that swings   ( bud that throws up   ; bog   ' drop of dew   + roast on a spit   | tray on chains   everything else is air.</summary>
     public class RoomTemplate
     {
@@ -34,7 +38,8 @@ namespace Kitchen
         public readonly HashSet<string> tags = new();
 
         public char this[int x, int y] => x < 0 || y < 0 || x >= w || y >= h ? '#' : cells[y * w + x];
-        public static bool IsSolid(char c) => c is '#' or 'D' or 'S' or '*';
+        public static bool IsSolid(char c) => c is '#' or 'D' or '[' or ']' or 'S' or '*';
+        static bool IsDoor(char c) => c is 'D' or '[' or ']';
         public static bool IsShelf(char c) => c is '-' or '=' or '>' or '<' or '_' or '%' or '"' or '+';
         public static bool IsWater(char c) => c is '~' or '{' or '}';
 
@@ -59,7 +64,7 @@ namespace Kitchen
         {
             var m = new RoomTemplate { name = name + "~", biome = biome, type = type, w = w, h = h, cells = new char[w * h] };
             foreach (var t in tags) m.tags.Add(t);
-            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) m.cells[y * w + x] = cells[y * w + (w - 1 - x)] switch { '>' => '<', '<' => '>', '{' => '}', '}' => '{', var c => c };
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) m.cells[y * w + x] = cells[y * w + (w - 1 - x)] switch { '>' => '<', '<' => '>', '{' => '}', '}' => '{', '[' => ']', ']' => '[', var c => c };
             m.FindDoors();
             return m;
         }
@@ -69,20 +74,21 @@ namespace Kitchen
             doors.Clear();
             for (int y = 0; y + 2 < h; y++)
             {
-                if (Run(0, y, 0, 1)) doors.Add(new RoomDoor { side = Side.Left, at = y });
-                if (Run(w - 1, y, 0, 1)) doors.Add(new RoomDoor { side = Side.Right, at = y });
+                Run(Side.Left, y, 0, y, 0, 1);
+                Run(Side.Right, y, w - 1, y, 0, 1);
             }
             for (int x = 1; x + 2 < w - 1; x++)
             {
-                if (Run(x, 0, 1, 0)) doors.Add(new RoomDoor { side = Side.Bottom, at = x });
-                if (Run(x, h - 1, 1, 0)) doors.Add(new RoomDoor { side = Side.Top, at = x });
+                Run(Side.Bottom, x, x, 0, 1, 0);
+                Run(Side.Top, x, x, h - 1, 1, 0);
             }
         }
 
-        bool Run(int x, int y, int dx, int dy)
+        void Run(Side side, int at, int x, int y, int dx, int dy)
         {
-            for (int i = 0; i < 3; i++) if (this[x + dx * i, y + dy * i] != 'D') return false;
-            return this[x - dx, y - dy] != 'D';
+            char c = this[x, y];
+            if (!IsDoor(c) || this[x + dx, y + dy] != c || this[x + dx * 2, y + dy * 2] != c || this[x - dx, y - dy] == c) return;
+            doors.Add(new RoomDoor { side = side, at = at, role = c == '[' ? Role.In : c == ']' ? Role.Out : Role.Any });
         }
 
         /// <summary>Parses a biome's file. A room starts with "== name type [tags…]", its rows follow top to bottom.</summary>

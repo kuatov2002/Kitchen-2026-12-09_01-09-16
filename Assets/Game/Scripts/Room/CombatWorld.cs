@@ -57,7 +57,7 @@ namespace Kitchen
         {
             if (!director && Stage.I == null) return;   // the title, or a place being changed
             float dt = GameTime.Delta;
-            tim.Tick(dt);
+            if (Tour.Active) Tour.Tick(dt, tim); else tim.Tick(dt);
             for (int i = Combat.Ticking.Count - 1; i >= 0; i--)
             {
                 if (i >= Combat.Ticking.Count) continue;

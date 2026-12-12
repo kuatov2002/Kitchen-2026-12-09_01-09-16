@@ -16,8 +16,9 @@ namespace Kitchen.EditorTools
         static bool Early => Stage switch { "demo" => false, "ea" or "full" => true, _ => throw new System.Exception("stage.txt: demo, ea or full") };
         static bool Full => Stage == "full";
 
-        /// <summary>With two biomes ahead the way out is a room with two arches.</summary>
-        static string[] Fork(string[] graphs) => Early ? graphs.Select(g => g[..^4] + "exit/fork").ToArray() : graphs;
+        /// <summary>The graphs stand in the room files as the full game has them: before the second biome is there the fork is one arch, without keys their rooms hold a plain chest.</summary>
+        static string Plan(string graph, string biome) { if (!Early) graph = graph.Replace("exit/fork", "exit").Replace(" fork", ""); return Full || Early && biome == "bakery" ? graph : graph.Replace(":key", ":treasure").Replace(" key", ""); }
+        static string[] Graphs(string biome) => LevelGenerator.Graphs(File.ReadAllText(Rooms + "/" + biome + ".txt")).graphs.Select(g => Plan(g, biome)).ToArray();
 
         /// <summary>Pictures of what this stage does not have stay out of the build.</summary>
         static void Strip(Content c)
@@ -224,7 +225,7 @@ namespace Kitchen.EditorTools
             var honey = DataBuilder.En("Enemies/honey-slime", true, e =>
             {
                 e.id = "honey-slime"; e.hp = 40; e.weight = Weight.Light; e.moveSpeed = 2.3f; e.noticeRange = 9f; e.attackRange = 2.4f; e.bodySize = new Vector2(1.3f, 0.85f);
-                e.attack = set.slimePlop; e.attack2 = spit; e.provision = 1; e.likes = "y"; e.minDepth = 0.45f; e.frequency = 0.7f;
+                e.attack = set.slimePlop; e.attack2 = spit; e.provision = 1; e.likes = "y"; e.minDepth = 0.12f; e.frequency = 0.7f; e.most = 2;
             });
             set.toad.attack2 = DataBuilder.Atk("Attacks/toad-flop", true, a => { a.warnSfx = "warn_flop"; a.windup = 0.7f; a.punishWindow = 1f; a.damage = 12; a.knockDistance = 0.7f; a.knockTime = 0.2f; a.hitstopFrames = 6; a.blockable = true; });
             var cellar = new List<EnemyData> { set.slime, set.toad, set.mole, honey };
@@ -289,41 +290,23 @@ namespace Kitchen.EditorTools
                 Blow("king-ladle", "warn_ladle", 0.9f, 1.3f, 25f, 1.2f, false); Blow("king-inhale", "warn_inhale", 0.9f, 1.2f, 23f, 0.2f, false);
                 c.enemies = c.enemies.Concat(garden).Append(sundew).Concat(royal).Append(half).Append(king).ToList();
             }
-            foreach (var e in c.enemies) EditorUtility.SetDirty(e);
+            // heavy ones hold a room together, a room full of them is a wall
+            foreach (var e in c.enemies) { if (e.weight == Weight.Heavy) e.most = e.frequency < 0.7f ? 1 : 2; else if (e.flies) e.most = 3; EditorUtility.SetDirty(e); }
 
             // ---------------------------------------------------------------- places
             c.biomes.Clear();
             c.biomes.Add(new BiomeData
             {
                 id = "cellar", tier = 1, rooms = Text(Rooms + "/cellar.txt"), goods = new[] { "truffle", "mushroom_honey" }, next = Early ? new[] { "mine", "bakery" } : new[] { "bakery" }, timedDoor = 150f, dark = new Color(0.13f, 0.075f, 0.15f),
-                firstGraph = "start intro/toad combat campfire:*secret intro/climb combat/utensil combat:treasure climb campfire/lift combat:arena shop combat exit",
-                graphs = Fork(new[]
-                {
-                    // the order board and the hot door stand early: there must be a biome left to carry out an order in, and time to reach the pie
-                    "start combat event campfire:*secret combat:timed climb combat/utensil combat:treasure climb combat:arena campfire/lift combat exit",
-                    "start combat:timed climb event combat campfire:*secret combat/utensil combat:arena shop climb combat:treasure campfire/lift combat exit",
-                    "start climb combat campfire:*secret event combat:treasure combat/utensil climb combat:?cursed campfire/lift combat:arena combat exit",
-                    "start combat event combat:timed campfire:*secret climb combat:cursed combat/utensil shop combat campfire/lift combat:treasure exit",
-                }.Select(g => Full ? g.Replace("combat campfire/lift", "combat:key campfire/lift") : g).ToArray()),
+                firstGraph = LevelGenerator.Graphs(File.ReadAllText(Rooms + "/cellar.txt")).first,
+                graphs = Graphs("cellar"),
                 beasts = cellar
             });
             c.biomes.Add(new BiomeData
             {
                 id = "bakery", tier = 2, rooms = Text(Rooms + "/bakery.txt"), goods = new[] { "fire_egg", "salamander_pepper" }, next = new[] { "basilisk" }, timedDoor = 160f, dark = new Color(0.16f, 0.085f, 0.06f), beasts = bakery,
                 // the mice, then the belts come first by themselves: each shows its own thing before they mix
-                graphs = Early ? new[]
-                {
-                    "start intro/mice combat:*secret campfire event combat:timed climb combat/utensil combat:key climb combat:arena campfire/lift combat exit",
-                    "start intro/belt combat campfire:*secret event combat climb combat:cursed shop combat:treasure climb combat:key campfire/lift combat:arena exit",
-                    "start intro/mice climb combat:key campfire:*secret combat:timed event combat/utensil climb combat:arena combat:?cursed campfire/lift combat:treasure exit",
-                    "start intro/belt combat:treasure campfire:*secret climb event combat combat:arena combat/utensil climb combat:key campfire/lift shop combat exit",
-                } : new[]
-                {
-                    "start intro/mice combat:*secret campfire event combat:timed climb combat/utensil combat:treasure climb combat:arena campfire/lift combat exit",
-                    "start intro/belt combat campfire:*secret event combat climb combat:cursed shop combat:treasure climb combat campfire/lift combat:arena exit",
-                    "start intro/mice climb combat campfire:*secret combat:timed event combat/utensil climb combat:arena combat:?cursed campfire/lift combat:treasure exit",
-                    "start intro/belt combat:treasure campfire:*secret climb event combat combat:arena combat/utensil climb shop campfire/lift combat exit",
-                },
+                graphs = Graphs("bakery"),
             });
             c.biomes.Add(new BiomeData { id = "basilisk", tier = 2, boss = "basilisk", skin = "bakery", backdrop = new[] { "bakery" }, rooms = Text(Rooms + "/basilisk.txt"), graphs = new[] { "boss" }, goods = new[] { "fire_egg", "salamander_pepper" }, dark = new Color(0.16f, 0.085f, 0.06f), beasts = new List<EnemyData> { basilisk }, next = Full ? new[] { "pantry", "garden" } : Early ? new[] { "pantry" } : new string[0] });
             if (Early)
@@ -331,26 +314,14 @@ namespace Kitchen.EditorTools
                 Color wet = new(0.07f, 0.12f, 0.15f), ice = new(0.11f, 0.11f, 0.19f);
                 c.biomes.Add(new BiomeData
                 {
-                    id = "mine", tier = 2, rooms = Text(Rooms + "/mine.txt"), goods = new[] { "lantern_caviar", "crayfish_necks" }, next = new[] { "crab" }, timedDoor = 165f, dark = wet, beasts = mine, breakable = "ore_barrel",
-                    graphs = (new[]
-                    {
-                        "start intro/cray combat:*secret campfire event combat:timed climb combat/utensil combat:treasure climb combat:arena campfire/lift combat exit",
-                        "start intro/chute combat campfire:*secret event combat climb combat:cursed shop combat:treasure climb combat campfire/lift combat:arena exit",
-                        "start intro/cray climb combat campfire:*secret combat:timed event combat/utensil climb combat:arena combat:?cursed campfire/lift combat:treasure exit",
-                        "start intro/chute combat:treasure campfire:*secret climb event combat combat:arena combat/utensil climb shop campfire/lift combat exit",
-                    }).Select(g => Full ? g.Replace("climb combat campfire/lift", "climb combat:key campfire/lift").Replace("combat:treasure climb combat:arena", "combat:key climb combat:arena") : g).ToArray(),
+                    id = "mine", tier = 2, density = 1.3f, rooms = Text(Rooms + "/mine.txt"), goods = new[] { "lantern_caviar", "crayfish_necks" }, next = new[] { "crab" }, timedDoor = 165f, dark = wet, beasts = mine, breakable = "ore_barrel",
+                    graphs = Graphs("mine"),
                 });
                 c.biomes.Add(new BiomeData { id = "crab", tier = 2, boss = "crab", skin = "mine", backdrop = new[] { "mine" }, rooms = Text(Rooms + "/crab.txt"), graphs = new[] { "boss" }, goods = new[] { "lantern_caviar", "crayfish_necks" }, next = Full ? new[] { "pantry", "garden" } : new[] { "pantry" }, dark = wet, beasts = new List<EnemyData> { crab }, breakable = "ore_barrel" });
                 c.biomes.Add(new BiomeData
                 {
                     id = "pantry", tier = 3, rooms = Text(Rooms + "/pantry.txt"), goods = new[] { "ice_shrimp", "eternal_salt" }, next = new[] { "mammoth" }, timedDoor = 170f, dark = ice, beasts = pantry, breakable = "snowdrift", cold = true,
-                    graphs = new[]
-                    {
-                        "start intro/rabbit combat:*secret campfire event combat:timed climb combat/utensil combat:treasure climb combat:arena campfire/lift combat exit",
-                        "start intro/freezer combat campfire:*secret event combat climb combat:cursed shop combat:treasure climb combat campfire/lift combat:arena exit",
-                        "start intro/rabbit climb combat campfire:*secret combat:timed event combat/utensil climb combat:arena combat:?cursed campfire/lift combat:treasure exit",
-                        "start intro/freezer combat:treasure campfire:*secret climb event combat combat:arena combat/utensil climb shop campfire/lift combat exit",
-                    },
+                    graphs = Graphs("pantry"),
                 });
                 c.biomes.Add(new BiomeData { id = "mammoth", tier = 3, boss = "mammoth", skin = "pantry", backdrop = new[] { "pantry" }, rooms = Text(Rooms + "/mammoth.txt"), graphs = new[] { "boss" }, goods = new[] { "ice_shrimp", "eternal_salt" }, dark = ice, beasts = new List<EnemyData> { mammoth }, breakable = "snowdrift", cold = true, next = Full ? new[] { "king" } : new string[0] });
             }
@@ -359,27 +330,15 @@ namespace Kitchen.EditorTools
                 Color leaf = new(0.07f, 0.11f, 0.08f), steel = new(0.08f, 0.1f, 0.125f);
                 c.biomes.Add(new BiomeData
                 {
-                    id = "garden", tier = 3, rooms = Text(Rooms + "/garden.txt"), goods = new[] { "pepper_honey", "sundew_nectar" }, next = new[] { "sundew" }, timedDoor = 170f, dark = leaf, beasts = garden, breakable = "seed_pot",
-                    graphs = new[]
-                    {
-                        "start intro/flytrap combat:*secret campfire event combat:timed climb combat/utensil combat:treasure climb combat:arena campfire/lift combat exit",
-                        "start intro/vines combat campfire:*secret event combat climb combat:cursed shop combat:treasure climb combat campfire/lift combat:arena exit",
-                        "start intro/flytrap climb combat campfire:*secret combat:timed event combat/utensil climb combat:arena combat:?cursed campfire/lift combat:treasure exit",
-                        "start intro/vines combat:treasure campfire:*secret climb event combat combat:arena combat/utensil climb shop campfire/lift combat exit",
-                    },
+                    id = "garden", tier = 3, density = 1.15f, rooms = Text(Rooms + "/garden.txt"), goods = new[] { "pepper_honey", "sundew_nectar" }, next = new[] { "sundew" }, timedDoor = 170f, dark = leaf, beasts = garden, breakable = "seed_pot",
+                    graphs = Graphs("garden"),
                 });
                 c.biomes.Add(new BiomeData { id = "sundew", tier = 3, boss = "sundew", skin = "garden", backdrop = new[] { "garden" }, rooms = Text(Rooms + "/sundew.txt"), graphs = new[] { "boss" }, goods = new[] { "pepper_honey", "sundew_nectar" }, dark = leaf, beasts = new List<EnemyData> { sundew }, breakable = "seed_pot", next = new[] { "king" } });
                 c.biomes.Add(new BiomeData
                 {
                     id = "king", tier = 4, rooms = Text(Rooms + "/king.txt"), goods = new[] { "royal_spice" }, next = new[] { "throne" }, timedDoor = 175f, dark = steel, beasts = royal, breakable = "plate_stack",
                     garnished = cellar.Concat(bakery).Concat(mine).Concat(pantry).Concat(garden).Where(e => !e.flies && e.pack <= 1 && e.id != "puffball-mouse").ToList(),
-                    graphs = new[]
-                    {
-                        "start intro/plates combat:*secret campfire event combat:timed climb combat/utensil combat:key climb combat:arena campfire/lift combat exit",
-                        "start intro/boiler combat campfire:*secret event combat climb combat:cursed shop combat:treasure climb combat:key campfire/lift combat:arena exit",
-                        "start intro/plates climb combat campfire:*secret combat:timed event combat/utensil climb combat:arena combat:?cursed campfire/lift combat:treasure exit",
-                        "start intro/boiler combat:treasure campfire:*secret climb event combat combat:arena combat/utensil climb shop campfire/lift combat exit",
-                    },
+                    graphs = Graphs("king"),
                 });
                 c.biomes.Add(new BiomeData { id = "throne", tier = 4, boss = "king", skin = "king", backdrop = new[] { "king" }, rooms = Text(Rooms + "/throne.txt"), graphs = new[] { "boss" }, goods = new[] { "royal_spice" }, dark = steel, beasts = new List<EnemyData> { king }, breakable = "plate_stack" });
             }
