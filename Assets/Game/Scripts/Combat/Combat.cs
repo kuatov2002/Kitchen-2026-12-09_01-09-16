@@ -106,13 +106,17 @@ namespace Kitchen
         }
 
         /// <summary>Feedback for Tim hitting an enemy. Hit-stop by attack weight, kill adds a short extra pause.</summary>
+        static int _frozenSwing = -1;
         public static void PlayerHitFeedback(AttackData atk, Enemy target, HitResult r, Vector2 point, int dir)
         {
             var feel = FeelSettings.I;
             int frames = atk.hitstopFrames;
             if (r == HitResult.Killed) frames += Near == 0 ? feel.killExtraHitstopFrames : feel.killExtraHitstopFramesBusy;
             if (r == HitResult.Killed && target && target.data.weight == Weight.Heavy) frames = Mathf.Max(frames, feel.heavyKillMinHitstopFrames);
-            TimeManager.I?.HitStop(frames);
+            // one swing stops the world once: a second beast it reaches a few frames later gets its sparks and sound, not a second stop and buzz (feel round 5)
+            int swing = Player && Player.state == Player.State.Attack ? Player.LastAttackStartFrame : -1;
+            bool again = swing >= 0 && swing == _frozenSwing;
+            if (!again) { TimeManager.I?.HitStop(frames); _frozenSwing = swing; }
             if (Fx.I)
             {
                 float rot = (dir > 0 ? 0f : 180f) + Random.Range(-feel.sparkRotJitter, feel.sparkRotJitter);
@@ -125,7 +129,7 @@ namespace Kitchen
                 if (spark != null) spark.unscaled = true;   // the burst plays through the hit-stop freeze
                 bool heavyTarget = target && target.data.weight == Weight.Heavy;
                 Fx.I.Shake(atk.shake * (r == HitResult.Killed ? 1.3f : 1f) * (heavyTarget ? 1.15f : 1f), new Vector2(dir * 0.8f, -0.2f) * (bounced ? 0.3f : 1f));
-                if (!bounced) Fx.I.Rumble(atk.rumbleLow, atk.rumbleHigh, atk.rumbleTime);
+                if (!bounced && !again) Fx.I.Rumble(atk.rumbleLow, atk.rumbleHigh, atk.rumbleTime);
                 else Fx.I.Rumble(0.08f, 0.3f, 0.05f);      // armour: a short dry buzz, so the blow reads as landed on something (feel round 3)
             }
             if (Sfx.I)

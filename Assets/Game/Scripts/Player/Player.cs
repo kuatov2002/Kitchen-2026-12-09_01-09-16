@@ -154,9 +154,8 @@ namespace Kitchen
             float now = GameTime.Now;
             // B beside something to use is not a roll
             bool echo = GameTime.RealNow - Modal.ClosedAt < 0.35f && input.interact.WasPressedThisFrame();      // one tap too many at the end of a talk does not begin the next
-            // in a fight B is the roll it says in the pause, never a talk with the sign behind him (feel round 4)
-            bool used = echo || input.interact.WasPressedThisFrame() && state == State.Move && body.grounded && Stage.I != null && !Combat.Threat && Stage.I.Interact(this);
-            if (!used && input.interact.WasPressedThisFrame() && state is State.Move or State.Attack && Stage.I != null && !Combat.Threat && (_useDir = Stage.I.UseAhead(this)) != 0) { _useT = now; used = true; }
+            bool used = echo || input.interact.WasPressedThisFrame() && state == State.Move && body.grounded && Stage.I != null && Stage.I.Interact(this);
+            if (!used && input.interact.WasPressedThisFrame() && state is State.Move or State.Attack && Stage.I != null && (_useDir = Stage.I.UseAhead(this)) != 0) { _useT = now; used = true; }
             else if (!used && now - _useT < 0.7f && state == State.Move && body.grounded && Stage.I != null && Stage.I.Near(this)) { _useT = -99f; Stage.I.Interact(this); }
             if (used) { _rollT = -99f; _rollDenied = false; }
             int ix = InputX();
@@ -311,7 +310,7 @@ namespace Kitchen
             // invulnerability blink after a hit (not during the roll's own i-frames)
             // no blink when the pan took the mole's blow: blinking means "hurt"
             bool blink = GameTime.Now < _invulnUntil && GameTime.Now >= _noBlinkUntil && state != State.Dead;
-            fx.alpha = blink || GameTime.Now < _steadyT ? (Mathf.Repeat(GameTime.Now * F.blinkHz, 1f) < 0.5f ? 0.25f : 1f) : 1f;
+            fx.alpha = blink || GameTime.Now < _steadyT ? (Mathf.Repeat(GameTime.Now * F.blinkHz, 1f) < 0.5f ? 0.45f : 1f) : 1f;
             if (Hidden) fx.alpha = 0f;
             fx.facing = facing;
             transform.position = body.pos;
@@ -360,7 +359,7 @@ namespace Kitchen
             Step(dt, x);
             if (body.grounded)
             {
-                if (x != 0) PlayAnim("tim_run", false); else if (GameTime.RealNow >= _bite) PlayAnim("tim_idle", false);
+                if (x != 0 && body.wallDir != x) PlayAnim("tim_run", false); else if (GameTime.RealNow >= _bite) PlayAnim("tim_idle", false);      // at a wall he stands, he does not run on the spot (feel round 5)
                 _stepT += dt;
                 if (x != 0 && _stepT >= F.stepInterval)
                 {
@@ -491,7 +490,7 @@ namespace Kitchen
             {
                 _pulled = _jumpCut = true;
                 body.vel.y = Mathf.Sqrt(4f * F.jumpHeight / (F.jumpRiseTime * F.jumpRiseTime) * (rise + 0.15f));
-                fx.Squash(0.88f, 1.14f); Sfx.I?.Play("jump", 0.35f, 1.15f); Log("pull_up");      // a hop up, not a step that sounds like a second landing
+                fx.Squash(0.88f, 1.14f); Log("pull_up");      // silent: a step sounded like a second landing, a jump like a second jump (feel rounds 2, 5)
             }
             else if (pushDir != 0 && !body.grounded && !DownHeld && body.vel.y < 1.5f)
             {
@@ -510,7 +509,7 @@ namespace Kitchen
             {
                 _pulled = _jumpCut = true; body.pos.x = Mathf.Clamp(body.pos.x, board.rect.xMin + 0.05f, board.rect.xMax - 0.05f);
                 body.vel.y = Mathf.Sqrt(4f * F.jumpHeight / (F.jumpRiseTime * F.jumpRiseTime) * (board.Top - body.pos.y + 0.15f));
-                fx.Squash(0.88f, 1.14f); Sfx.I?.Play("jump", 0.35f, 1.15f); Log("pull_up");      // a hop up, not a step that sounds like a second landing
+                fx.Squash(0.88f, 1.14f); Log("pull_up");      // silent: a step sounded like a second landing, a jump like a second jump (feel rounds 2, 5)
             }
             // the roll passes through enemies; the swing step may press into a body instead of stopping dead at it
             if (state != State.Roll && !(state == State.Attack && stateT <= _lungeEnd)) Separate();
@@ -675,9 +674,9 @@ namespace Kitchen
             if (afterContact && x != 0 && _tiltStartT > LastAttackPressGameTime + 0.1f) { _nextSwingQueued = false; _attackT = -99f; }
             // the room is clear and the slow-motion has stretched the wait: a swing at nobody a second later only feels like lag
             if (Combat.Near == 0 && GameTime.RealNow - _attackPressReal > GameTime.Now - LastAttackPressGameTime + 0.25f) { _nextSwingQueued = false; _attackT = -99f; }
-            // a press lives a third of a second of real time: a blow that starts by itself later (the heavy's recovery, a freeze, a slow-motion)
-            // reads as lag (feel rounds 1-2). Mashing still chains: the latest press is always fresh.
-            if (_nextSwingQueued && GameTime.RealNow - _attackPressReal > F.swingPressLife) { _nextSwingQueued = false; _attackT = -99f; }
+            // a press waits for the next blow as long as there is a beast to hit (feel rounds 3, 5: a press in the heavy's windup must not vanish);
+            // with nobody about it burns after a moment, so no blow comes out by itself at the air after a kill (feel rounds 2, 5)
+            if (_nextSwingQueued && _atk.shot <= 0f && GameTime.RealNow - _attackPressReal > F.swingPressLife && !BeastAbout(3.2f)) { _nextSwingQueued = false; _attackT = -99f; }
             if ((_nextSwingQueued || Buffered(_attackT, F.attackBuffer)) && stateT >= comboFrom) { StartAttack(NextSwing()); return; }
             // outside the active window a snack takes over at once, like a roll: after the last kill the slow-motion outlives its buffer,
             // and a snack pressed in a heavy windup would outlive it too
@@ -693,7 +692,7 @@ namespace Kitchen
             }
             float lastFrame = anim.Anim ? (anim.Anim.Duration - anim.Anim.frameMs[anim.Anim.frameMs.Length - 1] / 1000f) / Tempo : 0.4f;
             // the stick ends the follow-through 0.15 s after the active window (feel round 2: half a second of heavy recovery held him in place)
-            bool walkOut = x != 0 && stateT >= Mathf.Min(lastFrame, activeEnd + 0.15f);
+            bool walkOut = x != 0 && stateT >= Mathf.Min(lastFrame, activeEnd + 0.05f);
             bool landedInRecovery = _attackFromAir && body.grounded && stateT >= activeEnd;
             if (anim.Finished || walkOut || landedInRecovery) { state = State.Move; stateT = 0f; PlayAnim(x != 0 && body.grounded ? "tim_run" : "tim_idle"); }
         }
@@ -794,7 +793,7 @@ namespace Kitchen
             bool fromSwing = state == State.Attack;      // an air swing turned into a plop has already whooshed
             _attackT = -99f;
             state = State.PlopDive; stateT = 0f;
-            _plopVx = body.vel.x * 0.5f;      // half of the run or jump goes on: a plop at a moving beast lands on it
+            _plopVx = body.vel.x * 0.7f;      // half of the run or jump goes on: a plop at a moving beast lands on it
             body.vel = new Vector2(0f, F.plopStartHop);
             fx.hold = new Vector2(0.8f, 1.3f);
             PlayAnim("tim_plop-dive");
@@ -907,8 +906,6 @@ namespace Kitchen
         /// <summary>The fillet cleaver's string goes round its first two cuts once more before the heavy one.</summary>
         int NextSwing()
         {
-            // the heavy finisher at nobody is 0.4 s at the air: with no beast about the string starts over with the quick first blow (feel round 3)
-            if (comboIndex == combo.Length - 2 && Rule != "long" && !BeastAbout(3.2f)) return 0;
             // in the air the string loops the quick blows: the heavy's long windup only falls past what it was swung at (feel round 4)
             if (comboIndex == combo.Length - 2 && Rule != "long" && !body.grounded) return 0;
             if (Rule == "long" && comboIndex == combo.Length - 2 && _long == 0) { _long = 1; return 0; }

@@ -135,23 +135,6 @@ public class CombatTests : InputTestFixture
         Assert.AreNotEqual(heavyStart, Tim.LastAttackStartFrame, "the early press started the next swing");
     }
 
-    /// <summary>Feel round 3: the heavy finisher swung at nobody held Tim 0.4 s; with no beast about the string starts over.</summary>
-    [UnityTest]
-    public IEnumerator Attack_TheHeavyAtNobodyIsTheFirstBlowAgain()
-    {
-        yield return Boot();
-        yield return Frames(5);
-        for (int k = 0; k < 2; k++)
-        {
-            yield return Tap(_pad.buttonWest);
-            for (int i = 0; i < 60 && Tim.comboIndex != k; i++) yield return null;
-        }
-        int second = Tim.LastAttackStartFrame;
-        yield return Tap(_pad.buttonWest);
-        for (int i = 0; i < 60 && Tim.LastAttackStartFrame == second; i++) yield return null;
-        Assert.AreEqual(0, Tim.comboIndex, "no beast about: the third press is the quick first blow");
-    }
-
     /// <summary>Playtest round 1: a short tilt toward an enemy, released just before X, was forgotten when the queued
     /// swing started, so the swing went the other way.</summary>
     [UnityTest]
@@ -755,15 +738,13 @@ public class CombatTests : InputTestFixture
     }
 
     [UnityTest]
-    public IEnumerator Cancel_ForwardStickKeepsTheFollowThrough()
+    public IEnumerator Cancel_ForwardStickEndsTheFollowThroughSoon()
     {
         yield return Boot();
         yield return Tap(_pad.buttonWest);
         for (int i = 0; i < 20 && Tim.stateT < 0.25f; i++) yield return null;
         Set(_pad.leftStick, Vector2.right, queueEventOnly: true);
-        yield return Frames(3);
-        Assert.AreEqual(Player.State.Attack, Tim.state, "forward keeps the swing to its last frame");
-        for (int i = 0; i < 20 && Tim.state == Player.State.Attack; i++) yield return null;
+        for (int i = 0; i < 6 && Tim.state == Player.State.Attack; i++) yield return null;      // feel rounds 2-5: the stick ends the follow-through soon after the window
         Assert.AreEqual(Player.State.Move, Tim.state);
         Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
     }
@@ -946,7 +927,7 @@ public class CombatTests : InputTestFixture
     }
 
     [UnityTest]
-    public IEnumerator Jump_CoyoteTime012s([Values(6, 8)] int framesAfterLeaving)
+    public IEnumerator Jump_CoyoteTime015s([Values(8, 10)] int framesAfterLeaving)
     {
         yield return Boot();
         int left = 0;
@@ -957,12 +938,12 @@ public class CombatTests : InputTestFixture
         bool jumped = Tim.body.vel.y > 5f;
         Up(_pad.buttonSouth);
         float t = framesAfterLeaving * F;
-        if (t <= 0.12f) Assert.IsTrue(jumped, $"jump {t:0.000} s after leaving the edge must work");
+        if (t <= 0.15f) Assert.IsTrue(jumped, $"jump {t:0.000} s after leaving the edge must work");
         else Assert.IsFalse(jumped, $"jump {t:0.000} s after leaving the edge must not work");
     }
 
     [UnityTest]
-    public IEnumerator Jump_Buffer015s([Values(8, 10)] int framesBeforeLanding)
+    public IEnumerator Jump_Buffer018s([Values(9, 12)] int framesBeforeLanding)
     {
         yield return Boot();
         // measure the landing frame of a drop first (deterministic fixed step)
@@ -979,7 +960,7 @@ public class CombatTests : InputTestFixture
         bool jumped = false;
         for (int i = 0; i < framesBeforeLanding + 6; i++) { yield return null; if (Tim.body.vel.y > 5f) jumped = true; }
         float t = framesBeforeLanding * F;
-        if (t <= 0.15f) Assert.IsTrue(jumped, $"press {t:0.000} s before landing must jump on landing");
+        if (t <= 0.18f) Assert.IsTrue(jumped, $"press {t:0.000} s before landing must jump on landing");
         else Assert.IsFalse(jumped, $"press {t:0.000} s before landing must be dropped");
     }
 

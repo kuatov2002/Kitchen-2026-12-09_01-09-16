@@ -25,11 +25,11 @@ namespace Kitchen
         public float fastFallGravityMult = 2.8f;
         public float maxFallSpeed = 17f;
         public float fastFallMaxSpeed = 26f;
-        public float coyoteTime = 0.12f;
-        public float jumpBuffer = 0.15f;
+        public float coyoteTime = 0.15f;
+        public float jumpBuffer = 0.18f;
         [Tooltip("How much faster the run gets with no beast about")] public float hurry = 0.25f;
         [Tooltip("How long after its contact a swing holds back a jump, roll or Bong")] public float swingCommit = 0.05f;
-        [Tooltip("Real seconds a press waits for the next swing of the string before it burns")] public float swingPressLife = 0.5f;
+        [Tooltip("Real seconds a press waits for the next swing of the string before it burns")] public float swingPressLife = 0.3f;
         public float ledgeAssistHeight = 1.25f;
         [Tooltip("In the air, a ledge whose top is this far above the feet is reached with the hands: he pulls himself up")] public float ledgeReach = 1.7f;
         [Tooltip("A shelf or a belt missed by this much is caught by its edge")] public float shelfAssistHeight = 0.55f;
@@ -69,7 +69,7 @@ namespace Kitchen
 
         [Header("Bong (block)")]
         public float bongPushTim = 0.35f;
-        public float bongPushAttacker = 1.2f;
+        public float bongPushAttacker = 0.9f;
         public int bongHitstopFrames = 4;
         public float bongShake = 0.2f;
 

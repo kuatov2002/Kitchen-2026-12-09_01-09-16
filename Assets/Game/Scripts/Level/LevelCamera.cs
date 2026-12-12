@@ -64,7 +64,8 @@ namespace Kitchen
             if (!tim) return;
             float dt = GameTime.RealDelta;
             // the lead is for running: standing, he only looks a little where he faces (feel round 2: the frame drifted 2.5 units off a Tim who stood)
-            _ahead = Mathf.Lerp(_ahead, tim.facing * lookAhead * (Mathf.Abs(tim.body.vel.x) > 1f ? 1f : 0.3f), 1f - Mathf.Exp(-lookAheadDamping * dt));
+            // in a fight the lead is short: turning about in close combat must not swing the frame 100 px each time (feel round 5)
+            _ahead = Mathf.Lerp(_ahead, tim.facing * lookAhead * (Mathf.Abs(tim.body.vel.x) > 1f ? 1f : 0.15f) * (Combat.Threat ? 0.4f : 1f), 1f - Mathf.Exp(-lookAheadDamping * dt));
             // the stick held down (or up) by a Tim who stands still: what is below?
             float stick = tim.input != null && tim.state == Player.State.Move && tim.Grounded && Mathf.Abs(tim.input.Move.x) < 0.3f ? tim.input.Move.y : 0f;
             _lookT = Mathf.Abs(stick) > 0.7f ? _lookT + dt : 0f;
@@ -91,7 +92,7 @@ namespace Kitchen
                     float bx = 0.55f * _size * Aspect, ty = tim.body.pos.y + 0.8f;
                     goal = Clamp(new Vector2(Mathf.Clamp(goal.x, tim.body.pos.x - bx, tim.body.pos.x + bx), Mathf.Clamp(goal.y, ty - 0.4f * _size, ty + 0.45f * _size)));
                     // ...but never lurches: at most twice the run, or Tim's own speed and a little (feel round 1: a catch-up four times the run)
-                    float cap = Mathf.Max(2f * (FeelSettings.I ? FeelSettings.I.runSpeed : 6.3f), tim.body.vel.magnitude + 4f);
+                    float cap = Mathf.Max(2f * (FeelSettings.I ? FeelSettings.I.runSpeed : 6.3f), Mathf.Max(tim.body.vel.magnitude + 4f, (goal - was).magnitude * 3f));
                     _pos = Vector2.MoveTowards(was, goal, cap * dt);
                 }
                 else _pos = goal;

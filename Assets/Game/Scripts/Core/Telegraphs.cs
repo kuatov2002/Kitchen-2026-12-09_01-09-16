@@ -11,6 +11,7 @@ namespace Kitchen
         public MaterialPropertyBlock mpb = new();
         public bool active;
         public bool column;
+        public float height;
     }
 
     /// <summary>Pool of danger shapes drawn by the Kitchen/Danger shader (magenta with a white core).</summary>
@@ -98,7 +99,7 @@ namespace Kitchen
             float sw = white.rect.width / ppu, sh = white.rect.height / ppu;
             d.go.transform.position = new Vector3(r.center.x, r.center.y, 0f);
             d.go.transform.localScale = new Vector3(r.width / sw, r.height / sh, 1f);
-            d.sr.sortingOrder = order;
+            d.sr.sortingOrder = order; d.height = r.height;
         }
 
         /// <summary>A stripe laid along any line: the way of a dive.</summary>
@@ -124,7 +125,8 @@ namespace Kitchen
         {
             if (d == null) return;
             // the shape fills as the windup runs out: from a faint warning to full strength (feel round 1: "the box stays the same until the blow")
-            float a = (d.column ? columnAlpha : 1f) * Mathf.Lerp(0.45f, 1f, Mathf.Clamp01(progress));
+            // a zone tall enough to stand in is at most half-opaque: the danger reads, Tim stays visible inside it (feel round 5)
+            float a = (d.column ? columnAlpha : d.height > 0.4f ? 0.5f : 1f) * Mathf.Lerp(0.45f, 1f, Mathf.Clamp01(progress));
             Set(d, a, d.column ? 0.08f : 0.3f, d.column ? 1f : 0f, d.column ? 0.6f : 1f, progress > 0.85f || progress > Enemy.CommitAt && progress < Enemy.CommitAt + 0.12f ? 1f : 0f, Mathf.Clamp01(progress));
         }
 

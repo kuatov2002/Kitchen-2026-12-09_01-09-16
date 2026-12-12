@@ -23,11 +23,11 @@ MonoBehaviour:
   fastFallGravityMult: 2.8
   maxFallSpeed: 17
   fastFallMaxSpeed: 26
-  coyoteTime: 0.12
-  jumpBuffer: 0.15
+  coyoteTime: 0.15
+  jumpBuffer: 0.18
   hurry: 0.25
   swingCommit: 0.05
-  swingPressLife: 0.5
+  swingPressLife: 0.3
   ledgeAssistHeight: 1.25
   ledgeReach: 1.7
   shelfAssistHeight: 0.55
@@ -57,7 +57,7 @@ MonoBehaviour:
   snackHeal: 35
   snackCharges: 2
   bongPushTim: 0.35
-  bongPushAttacker: 1.2
+  bongPushAttacker: 0.9
   bongHitstopFrames: 4
   bongShake: 0.2
   plopDiveSpeed: 22
