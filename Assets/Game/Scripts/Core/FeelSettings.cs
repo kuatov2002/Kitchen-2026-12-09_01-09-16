@@ -43,9 +43,9 @@ namespace Kitchen
         [Header("Roll")]
         public float rollInvuln = 0.35f;
         public float rollDuration = 0.36f;
-        public float rollDistance = 3.6f;
+        public float rollDistance = 4.2f;
         public float rollCooldown = 0.06f;
-        public float rollAttackCancelFrom = 0.16f;
+        public float rollAttackCancelFrom = 0.12f;
         public float rollFrontLoad = 0.45f;
         public float airControlInAttack = 5f;       // air drift while swinging (~half of free air control)
         public float missComboDelay = 0.034f;       // after a whiff the next swing opens 2 frames after the active window

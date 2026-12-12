@@ -50,9 +50,10 @@ namespace Kitchen
         void Hold(float dt)
         {
             _hold -= dt;
-            if (Tim.state is Player.State.Attack or Player.State.Roll or Player.State.Throw) { _hold *= 0.5f; fx.Squash(1.12f, 0.9f); Sfx.I?.Play("body_thud", 0.6f, 1.3f, x: body.pos.x); Tim.ForceState(Player.State.Move); if (_hold < 0.2f) _hold = 0f; }
+            if (Tim.state == Player.State.Roll) { _hold = 0f; fx.Squash(1.12f, 0.9f); Sfx.I?.Play("body_thud", 0.6f, 1.3f, x: body.pos.x); }      // a roll slips out of the jaws at once (feel round 6)
+            else if (Tim.state is Player.State.Attack or Player.State.Throw) { _hold *= 0.5f; fx.Squash(1.12f, 0.9f); Sfx.I?.Play("body_thud", 0.6f, 1.3f, x: body.pos.x); Tim.ForceState(Player.State.Move); if (_hold < 0.2f) _hold = 0f; }
             if (_hold > 0f && Tim.state != Player.State.Dead) { Tim.Held = true; Tim.body.pos = body.pos + new Vector2(facing * 0.9f, 0.5f + 0.06f * Mathf.Sin(stateT * 40f)); Tim.body.vel = Vector2.zero; return; }
-            _hold = 0f; _snaps = 0; Tim.Held = false; Tim.SetInvulnUntil(GameTime.Now + 0.6f); Tim.body.vel = new Vector2(facing * 4f, 8f); Punish(data.id + "_chew");
+            _hold = 0f; _snaps = 0; Tim.Held = false; Tim.SetInvulnUntil(GameTime.Now + 0.6f); if (Tim.state != Player.State.Roll) Tim.body.vel = new Vector2(facing * 4f, 8f); Punish(data.id + "_chew");
         }
         protected override void OnInterrupted() { base.OnInterrupted(); if (_hold > 0f && Tim) Tim.Held = false; _hold = 0f; _snaps = 0; }
     }

@@ -37,9 +37,9 @@ MonoBehaviour:
   rollBuffer: 0.5
   rollInvuln: 0.35
   rollDuration: 0.36
-  rollDistance: 3.6
+  rollDistance: 4.2
   rollCooldown: 0.06
-  rollAttackCancelFrom: 0.16
+  rollAttackCancelFrom: 0.12
   rollFrontLoad: 0.45
   airControlInAttack: 5
   missComboDelay: 0.034

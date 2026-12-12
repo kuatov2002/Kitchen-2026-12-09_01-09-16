@@ -29,8 +29,8 @@ MonoBehaviour:
   power: 1
   launch: 11.5
   bowls: 0
-  hitboxOffset: {x: 0.9, y: 1.2}
-  hitboxSize: {x: 1.9, y: 2.4}
+  hitboxOffset: {x: 0.75, y: 1.7}
+  hitboxSize: {x: 1.8, y: 3.2}
   lungeDistance: 0.3
   lungeMs: 120
   magnetRange: 1.9
