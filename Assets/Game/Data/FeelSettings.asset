@@ -57,7 +57,7 @@ MonoBehaviour:
   snackHeal: 35
   snackCharges: 2
   bongPushTim: 0.35
-  bongPushAttacker: 0.8
+  bongPushAttacker: 1.2
   bongHitstopFrames: 4
   bongShake: 0.2
   plopDiveSpeed: 22

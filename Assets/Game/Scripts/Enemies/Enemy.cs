@@ -436,9 +436,9 @@ namespace Kitchen
         public void BlockPush(float dx)
         {
             Interrupt();
-            StartKnock(Mathf.Sign(dx), Mathf.Abs(dx) * (data.weight == Weight.Heavy ? 0.4f : 1f), 0.2f);
+            StartKnock(Mathf.Sign(dx), Mathf.Abs(dx) * (data.weight == Weight.Heavy ? 0.6f : 1f), 0.2f);
             hitstunLeft = Mathf.Max(hitstunLeft, 0.35f);
-            fx.Squash(0.85f, 1.12f);
+            fx.Squash(0.78f, 1.2f); fx.Flash(2);      // it bounced off the pan, and it shows (feel round 4: "no recoil on the attacker")
         }
 
         // ------------------------------------------------------------------ death

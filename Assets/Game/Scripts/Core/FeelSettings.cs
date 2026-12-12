@@ -69,7 +69,7 @@ namespace Kitchen
 
         [Header("Bong (block)")]
         public float bongPushTim = 0.35f;
-        public float bongPushAttacker = 0.8f;
+        public float bongPushAttacker = 1.2f;
         public int bongHitstopFrames = 4;
         public float bongShake = 0.2f;
 
