@@ -28,7 +28,7 @@ MonoBehaviour:
   stun: 0.3
   stunsHeavy: 0
   hitboxOffset: {x: 1.15, y: 1}
-  hitboxSize: {x: 2.2, y: 1.8}
+  hitboxSize: {x: 2.2, y: 2.2}
   lungeDistance: 0.6
   lungeMs: 120
   magnetRange: 2.6

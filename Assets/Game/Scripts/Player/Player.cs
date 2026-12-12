@@ -562,7 +562,12 @@ namespace Kitchen
                 if (_counterTarget && _counterTarget.Targetable) facing = _counterTarget.body.pos.x >= body.pos.x ? 1 : -1;
                 _answerHigh = _counterTarget && _counterTarget.Targetable && _counterTarget.Center.y > Center.y + 1f && _counterTarget.Center.y < Center.y + 3.2f
                     && Mathf.Abs(_counterTarget.body.pos.x - body.pos.x) <= F.counterRange;
-                if (!_answerHigh && NearestInFront(F.counterRange) == null) { facing = was; answer = NearestInFront(F.counterRange) != null; }
+                if (!_answerHigh && NearestInFront(F.counterRange) == null)
+                {
+                    facing = was; answer = NearestInFront(F.counterRange) != null;
+                    // nobody where he looks: the answer goes to the nearest beast on either side, on the first press (feel round 7)
+                    if (!answer) { facing = -facing; answer = NearestInFront(F.counterRange) != null; if (!answer) facing = was; }
+                }
             }
             bool up = (UpHeld || _pressUp || NearestInFront(_atkMagnet(i)) == null && Overhead()) && toss;
             _pressUp = false;
@@ -595,7 +600,7 @@ namespace Kitchen
                 dist = Mathf.Clamp(gap, _atk.lungeDistance * 0.6f, pull);   // always a small step, pulled further toward a target
             }
             // the step never carries Tim through the body in front: the rest of the string would swing at nothing behind it
-            if (NearestInFront(F.counterRange) is Enemy ahead) dist = Mathf.Min(dist, Mathf.Max(0f, Mathf.Abs(ahead.Hurtbox.center.x - body.pos.x) - Mathf.Max(0.45f, ahead.Hurtbox.width * 0.5f - 0.2f)));
+            if (NearestInFront(F.counterRange) is Enemy ahead) dist = Mathf.Min(dist, Mathf.Max(0f, Mathf.Abs(ahead.Hurtbox.center.x - body.pos.x) - Mathf.Max(0.55f, ahead.Hurtbox.width * 0.5f + 0.15f)));      // at the edge of a wide body, not inside the toad (feel round 7)
             _lungeSpeed = dist / Mathf.Max(0.01f, _atk.lungeMs / 1000f);
             _lungeEnd = _atk.lungeMs / 1000f;
             body.vel.x = 0f;
@@ -651,6 +656,8 @@ namespace Kitchen
                 float vx = stateT <= _lungeEnd ? facing * _lungeSpeed : slides ? facing * 8f : 0f;
                 // the step of a blow never carries him off the board or ledge he swings on
                 if (vx != 0f && !Arena.I.GroundAt(body.pos.x + vx * dt, body.pos.y)) vx = 0f;
+                // nor into a danger zone he stood outside of (feel round 7)
+                if (vx != 0f && Telegraphs.I && Telegraphs.I.DangerAt(new Vector2(body.pos.x + vx * dt + facing * 0.3f, body.pos.y + 0.1f)) && !Telegraphs.I.DangerAt(body.pos + new Vector2(0f, 0.1f))) vx = 0f;
                 body.vel.x = vx;
             }
             else body.vel.x = Mathf.Lerp(body.vel.x, x * F.runSpeed, 1f - Mathf.Exp(-F.airControlInAttack * dt));
@@ -805,6 +812,9 @@ namespace Kitchen
         {
             if (stateT > 0.06f) body.vel.y = -F.plopDiveSpeed;
             body.vel.x = _plopVx;
+            // a narrow board just beside his feet in this frame's fall catches the plop: aimed at a beast on a shelf, he lands on the shelf (feel rounds 0, 7)
+            if (body.vel.y < 0f && Arena.I.BoardUnder(body.pos.x, body.pos.y, body.pos.y + body.vel.y * dt, 0.5f) is { } board)
+                body.pos.x = Mathf.Clamp(body.pos.x, board.rect.xMin + 0.16f, board.rect.xMax - 0.16f);
             Step(dt, 0);
             // a light enemy hanging in the air beside him goes down with the plop: the end of an air string
             foreach (var e in Combat.Enemies) if (e.Targetable && !e.body.grounded && Mathf.Abs(e.Center.x - body.pos.x) < 1.3f && Mathf.Abs(e.Center.y - Center.y) < 1.5f) e.Spike(F.plopDiveSpeed);
@@ -1332,6 +1342,8 @@ namespace Kitchen
             _knockT += dt;
             float t1 = Mathf.Min(1f, _knockT / _knockTime);
             body.vel.x = _knockDir * _knockDist * (c.Evaluate(t1) - c.Evaluate(t0)) / dt;
+            // a block's or a blow's push never throws him off the board he stands on (feel rounds 0, 7: the answer was lost below the shelf)
+            if (body.grounded && !Arena.I.GroundAt(body.pos.x + body.vel.x * dt, body.pos.y)) body.vel.x = 0f;
         }
 
         void Die()

@@ -204,7 +204,9 @@ namespace Kitchen
             if (_ffIn != null)
             {
                 var raw = _tex.GetRawTextureData<byte>();
-                _ffIn.Write(raw.AsReadOnlySpan());
+                // ffmpeg can die under the stand (out of memory after a long wait): the video stops, the game and its logs go on
+                try { _ffIn.Write(raw.AsReadOnlySpan()); }
+                catch (IOException ex) { Debug.LogWarning("[Playtest] video stopped: " + ex.Message); _ffIn = null; }
             }
             if (shot)
             {

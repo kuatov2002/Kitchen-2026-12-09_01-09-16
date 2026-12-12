@@ -98,7 +98,7 @@ namespace Kitchen
         public float runMagnetRange = 3.6f;       // stick held toward an enemy just out of reach
         public float runLunge = 1.3f;
         public float airHitHang = 1.5f;
-        public float airHitboxDrop = 0.35f;      // air swings reach further down (the drawn arc does)          // upward speed kept after an air hit (units/s)        // below this a down + attack is a normal swing
+        public float airHitboxDrop = 0.7f;      // air swings reach further down (the drawn arc does)          // upward speed kept after an air hit (units/s)        // below this a down + attack is a normal swing
         public float plopCancelFrom = 0.08f;       // plop landing recovery cancels into a swing or a roll
         public float plopLandingGrace = 0.034f;   // 2 frames
 

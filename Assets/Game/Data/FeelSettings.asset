@@ -80,7 +80,7 @@ MonoBehaviour:
   runMagnetRange: 3.6
   runLunge: 1.3
   airHitHang: 1.5
-  airHitboxDrop: 0.35
+  airHitboxDrop: 0.7
   plopCancelFrom: 0.08
   plopLandingGrace: 0.034
   impactFlashFrames: 2

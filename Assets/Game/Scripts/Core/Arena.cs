@@ -187,6 +187,14 @@ namespace Kitchen
             return best;
         }
 
+        /// <summary>A board whose top lies between two heights of a fall, within reach of x (for the plop to land on).</summary>
+        public Solid BoardUnder(float x, float yFrom, float yTo, float reach)
+        {
+            foreach (var s in Near(x - reach, x + reach, _far))
+                if (s.oneWay && !s.homeOnly && s.Top <= yFrom + 0.02f && s.Top >= yTo && x + reach > s.rect.xMin && x - reach < s.rect.xMax) return s;
+            return null;
+        }
+
         /// <summary>Nothing of stone inside this rectangle (boards do not count).</summary>
         public bool Fits(Rect r)
         {

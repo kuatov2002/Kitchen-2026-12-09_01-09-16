@@ -57,6 +57,9 @@ namespace Kitchen
             return d;
         }
 
+        /// <summary>Is this point inside a danger shape being shown?</summary>
+        public bool DangerAt(Vector2 p) { foreach (var d in active) if (d.active && d.sr && d.sr.bounds.Contains(new Vector3(p.x, p.y, d.sr.bounds.center.z))) return true; return false; }
+
         public void Release(DangerShape d)
         {
             if (d == null || !d.active) return;
