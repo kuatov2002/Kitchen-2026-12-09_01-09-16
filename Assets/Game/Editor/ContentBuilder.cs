@@ -314,7 +314,7 @@ namespace Kitchen.EditorTools
                 Color wet = new(0.07f, 0.12f, 0.15f), ice = new(0.11f, 0.11f, 0.19f);
                 c.biomes.Add(new BiomeData
                 {
-                    id = "mine", tier = 2, rooms = Text(Rooms + "/mine.txt"), goods = new[] { "lantern_caviar", "crayfish_necks" }, next = new[] { "crab" }, timedDoor = 165f, dark = wet, beasts = mine, breakable = "ore_barrel",
+                    id = "mine", tier = 2, density = 1.3f, rooms = Text(Rooms + "/mine.txt"), goods = new[] { "lantern_caviar", "crayfish_necks" }, next = new[] { "crab" }, timedDoor = 165f, dark = wet, beasts = mine, breakable = "ore_barrel",
                     graphs = Graphs("mine"),
                 });
                 c.biomes.Add(new BiomeData { id = "crab", tier = 2, boss = "crab", skin = "mine", backdrop = new[] { "mine" }, rooms = Text(Rooms + "/crab.txt"), graphs = new[] { "boss" }, goods = new[] { "lantern_caviar", "crayfish_necks" }, next = Full ? new[] { "pantry", "garden" } : new[] { "pantry" }, dark = wet, beasts = new List<EnemyData> { crab }, breakable = "ore_barrel" });
@@ -330,7 +330,7 @@ namespace Kitchen.EditorTools
                 Color leaf = new(0.07f, 0.11f, 0.08f), steel = new(0.08f, 0.1f, 0.125f);
                 c.biomes.Add(new BiomeData
                 {
-                    id = "garden", tier = 3, rooms = Text(Rooms + "/garden.txt"), goods = new[] { "pepper_honey", "sundew_nectar" }, next = new[] { "sundew" }, timedDoor = 170f, dark = leaf, beasts = garden, breakable = "seed_pot",
+                    id = "garden", tier = 3, density = 1.15f, rooms = Text(Rooms + "/garden.txt"), goods = new[] { "pepper_honey", "sundew_nectar" }, next = new[] { "sundew" }, timedDoor = 170f, dark = leaf, beasts = garden, breakable = "seed_pot",
                     graphs = Graphs("garden"),
                 });
                 c.biomes.Add(new BiomeData { id = "sundew", tier = 3, boss = "sundew", skin = "garden", backdrop = new[] { "garden" }, rooms = Text(Rooms + "/sundew.txt"), graphs = new[] { "boss" }, goods = new[] { "pepper_honey", "sundew_nectar" }, dark = leaf, beasts = new List<EnemyData> { sundew }, breakable = "seed_pot", next = new[] { "king" } });

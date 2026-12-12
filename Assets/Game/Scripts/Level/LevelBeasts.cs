@@ -58,7 +58,7 @@ namespace Kitchen
             float budget = way / Mathf.Lerp(StepFirst, StepLast, progress);
             // a hall with floors above its way has room for more
             budget *= 1f + 0.5f * Mathf.Clamp01(far.Count / Mathf.Max(1f, way * 7f) - 1f);
-            budget *= 1f + 0.12f * Mathf.Max(0, Biome.tier - 1);      // the deeper the floor, the thicker the game, as in Dead Cells
+            budget *= (1f + 0.12f * Mathf.Max(0, Biome.tier - 1)) * Biome.density;      // the deeper the floor, the thicker the game, as in Dead Cells
             if (Game.Meta != null && Game.Meta.runs < 3) budget *= 0.7f;      // a newcomer meets fewer of them
             budget = Mathf.Max(1f, budget);
 

@@ -43,7 +43,7 @@ namespace Kitchen
         /// <summary>The graph as text: rooms of the main path in order; after a colon the branches of that room.
         /// "combat/utensil" wants a tag, "?cursed" appears in half of the levels, "{a|b}" is one of the two, "*secret" hides behind a cracked wall, "combat>treasure" is a branch of two rooms,
         /// "climb^" goes on up through its ceiling, "combatv" down through its floor.</summary>
-        public static List<RoomNode> Graph(string pattern, System.Random rng)
+        public static List<RoomNode> Graph(string pattern, System.Random rng, bool simple = false)
         {
             var list = new List<RoomNode>();
             RoomNode prev = null;
@@ -60,7 +60,7 @@ namespace Kitchen
                 return n;
             }
             // "{timed|cursed|treasure}" is one of them, a different one from seed to seed
-            if (pattern.StartsWith("plan ")) pattern = Plan(pattern, rng);
+            if (pattern.StartsWith("plan ")) pattern = Plan(pattern, rng, simple);
             pattern = System.Text.RegularExpressions.Regex.Replace(pattern, @"\{([^}]*)\}", m => { var o = m.Groups[1].Value.Split('|'); return o[rng.Next(o.Length)]; });
             foreach (var token in pattern.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
             {
@@ -85,7 +85,7 @@ namespace Kitchen
         /// the biome's (a start, 10-12 rooms on the way, one or two campfires, an arena on the way or aside, two or three climbs, a gadget, three
         /// or four branches: a hidden room, a reward at the end of one to three rooms, a hot door well into the biome, now and then a cursed chest),
         /// but where each beat falls, which climbs go up or down and where the branches hang differ every time.</summary>
-        public static string Plan(string plan, System.Random rng)
+        public static string Plan(string plan, System.Random rng, bool simple = false)
         {
             var words = plan.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Skip(1).ToList();
             var intros = words.Where(w => w.StartsWith("intro/")).ToList();
@@ -105,17 +105,17 @@ namespace Kitchen
             if (!shopAside) { int s = c2 > 0 && rng.Next(2) == 0 ? c2 : c1; slot[s] += "/shop"; }
             if (c2 > 0 && rng.Next(3) == 0) slot[slot[c2] == "campfire" ? c2 : c1] += "/lift";
             slot[0] = board ? "start/board" : "start";
-            if (intros.Count > 0 && rng.Next(10) < 7 && Free(1)) slot[1] = intros[rng.Next(intros.Count)];
+            if (intros.Count > 0 && rng.Next(10) < 4 && Free(1)) slot[1] = intros[rng.Next(intros.Count)];
             if (!arenaAside) { int a = Pick(3, n - 3, i => Free(i) && slot[i - 1]?.StartsWith("campfire") != true && slot[i + 1]?.StartsWith("campfire") != true); if (a > 0) slot[a] = "arena"; else arenaAside = true; }
             // climbs, some of them going up through a ceiling or down through a floor: only into a fight or another climb
             int climbs = 2 + rng.Next(2);
             for (int k = 0; k < climbs; k++) { int c = Pick(1, n - 3, Free); if (c > 0) slot[c] = "climb"; }
             for (int i = 1; i < n - 1; i++) slot[i] ??= "combat";
-            for (int i = 1; i < n - 2; i++)
+            for (int i = 1; i < n - 2 && !simple; i++)
                 if (slot[i] is "climb" or "combat" && slot[i + 1] is "climb" or "combat" && (i < 2 || !slot[i - 1].EndsWith("^") && !slot[i - 1].EndsWith("v")))
                 {
                     // a biome that goes down (the mine) or up (the garden) says so in its plan
-                    int r = rng.Next(10); if (!(slot[i] == "climb" ? r < 6 : r < 3)) continue;
+                    int r = rng.Next(10); if (words.Contains("flat") ? r > 0 || slot[i] != "climb" : !(slot[i] == "climb" ? r < 6 : r < 3)) continue;      // the King's halls stay level, all but now and then
                     slot[i] += words.Contains("down") ? (r < 5 ? "v" : r < 8 ? "v" : "^") : words.Contains("up") ? (r < 8 ? "^" : "v") : r % 2 == 0 ? "^" : "v";
                 }
             int u = Pick(2, n - 3, i => slot[i] == "combat"); if (u > 0) slot[u] += "/utensil";
@@ -133,9 +133,10 @@ namespace Kitchen
             if (shopAside) Hang("shop", 3, n - 2);
             if (!board) Hang("event", 1, 4);
             int Count() => aside.Sum(a => a.Count);
+            if (simple) return string.Join(" ", Enumerable.Range(0, n).Select(i => slot[i] + string.Concat(aside[i].Select(a => ":" + a))));
             if (Count() < 4 && rng.Next(10) < 7) Hang("timed", 4, n - 3, false);      // never behind a locked arena: the hot door is a race
             if (Count() < 4 && words.Contains("key") && rng.Next(10) < 5) Hang("key", 3, n - 2);
-            if (Count() < 4 && rng.Next(10) < 4) Hang("cursed", half, n - 2);
+            if (Count() < 4 && rng.Next(10) < 4) Hang("cursed", half, n - 3);      // a curse with no fights left to lift it is no choice
             return string.Join(" ", Enumerable.Range(0, n).Select(i => slot[i] + string.Concat(aside[i].Select(a => ":" + a))));
         }
 
@@ -149,11 +150,11 @@ namespace Kitchen
         public static LevelLayout Generate(string biome, IReadOnlyList<RoomTemplate> templates, string[] patterns, int seed)
         {
             // a graph that Edgar cannot lay out with these rooms gets other rooms, then another graph: never a broken level
-            for (int attempt = 0; attempt < 24; attempt++)
+            for (int attempt = 0; attempt < 48; attempt++)
             {
                 Attempts++;
                 var rng = new System.Random(seed * 31 + attempt);
-                var nodes = Graph(patterns[(int)(((uint)seed * 2654435761u >> 13) + (uint)(attempt / 6)) % patterns.Length], rng);      // seeds next to each other get unlike graphs
+                var nodes = Graph(patterns[(int)(((uint)seed * 2654435761u >> 13) + (uint)(attempt / 6)) % patterns.Length], rng, attempt >= 16);      // a seed that will not lay out gets a plainer plan: a level is never late      // seeds next to each other get unlike graphs
                 if (nodes.Count == 1) { nodes[0].template = templates.First(t => t.type == nodes[0].type); nodes[0].pos = Vector2Int.zero; }   // the tavern, the field kitchen
                 else if (Place(nodes, templates, rng) == null) continue;
                 if (nodes.GroupBy(k => Base(k.template)).Any(g => g.Count() > 1)) continue;      // Edgar chose the same room for two places: never shown twice
@@ -170,12 +171,13 @@ namespace Kitchen
             var desc = new LevelDescriptionGrid2D<int> { MinimumRoomDistance = 0, RoomTemplateRepeatModeDefault = RoomTemplateRepeatMode.AllowRepeat };
             var byName = new Dictionary<string, RoomTemplate>();
             var used = new Dictionary<string, int>();
-            // three candidates per room, and no room is a candidate twice while there are others: a level never shows one room two times
-            var fits = nodes.ToDictionary(n => n, n => templates.Where(t => t.type == n.type && (n.want == null ? !t.tags.Contains("special") : t.tags.Contains(n.want) || n.want == "utensil" && !t.tags.Contains("special")) && HasDoors(t, n, nodes) && Meets(t, n)).OrderBy(_ => rng.Next()).ToList());
+            // three candidates per room, and no room is a candidate twice while there are others: a level never shows one room two times.
+            // A climb may be any fight with the right doors: the few climbs of a biome would otherwise come in every level
+            var fits = nodes.ToDictionary(n => n, n => templates.Where(t => (t.type == n.type || n.type == RoomType.Climb && n.want == null && t.type == RoomType.Combat) && (n.want == null ? !t.tags.Contains("special") : t.tags.Contains(n.want) || n.want == "utensil" && !t.tags.Contains("special")) && HasDoors(t, n, nodes) && Meets(t, n)).OrderBy(_ => rng.Next()).ToList());
             foreach (var n in nodes.OrderBy(n => fits[n].Count))
             {
                 if (fits[n].Count == 0) { Debug.LogWarning($"[Level] no template for {n.type}/{n.want}{n.rise} with {nodes.Count(k => k.parent == n)} ways on"); return null; }      // another graph then
-                int rivals = nodes.Count(k => k.type == n.type && k.want == n.want), bases = fits[n].Select(Base).Distinct().Count();
+                int rivals = nodes.Count(k => (k.type == n.type || k.type is RoomType.Climb or RoomType.Combat && n.type is RoomType.Climb or RoomType.Combat) && k.want == n.want), bases = fits[n].Select(Base).Distinct().Count();
                 var pick = fits[n].OrderBy(t => used.TryGetValue(Base(t), out var u) ? u : 0).Take(Mathf.Clamp(bases / rivals, 1, 3)).ToList();
                 foreach (var t in pick) used[Base(t)] = (used.TryGetValue(Base(t), out var u) ? u : 0) + 1;
                 var list = new List<RoomTemplateGrid2D>();
@@ -188,7 +190,7 @@ namespace Kitchen
                 desc.AddRoom(n.id, new RoomDescriptionGrid2D(false, list));
             }
             foreach (var n in nodes) if (n.parent != null) desc.AddConnection(n.parent.id, n.id);
-            var gen = new GraphBasedGeneratorGrid2D<int>(desc, new GraphBasedGeneratorConfiguration<int> { RoomsCanTouch = true, EarlyStopIfIterationsExceeded = 4000 });
+            var gen = new GraphBasedGeneratorGrid2D<int>(desc, new GraphBasedGeneratorConfiguration<int> { RoomsCanTouch = true, EarlyStopIfIterationsExceeded = 1200 });
             gen.InjectRandomGenerator(rng);
             var layout = gen.GenerateLayout();
             if (layout == null) return null;

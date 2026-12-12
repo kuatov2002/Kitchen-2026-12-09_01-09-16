@@ -36,8 +36,8 @@ class Copy:
         if 'ok' not in r: raise RuntimeError(f'{arg}: {r}')
         return r['ok']
 
-    def build(self, biome, seed, first=False):
-        self.dev(f'rooms-from {biome} {os.path.join(ROOT, "Assets", "Game", "Data", "Rooms", biome + ".txt")}')
+    def build(self, biome, seed, first=False, rooms=''):
+        self.dev(f'rooms-from {biome} {os.path.abspath(rooms) if rooms else os.path.join(ROOT, "Assets", "Game", "Data", "Rooms", biome + ".txt")}')
         self.dev(f'level {biome} {seed}' + (' first' if first else ''))
         return os.path.join(self.dir, 'map.json')
 
@@ -59,7 +59,7 @@ def maps(a, seeds, port=9300):
 
 def maps_in(c, a, seeds, out):
     for s in seeds:
-        f = c.build(a.biome, s, a.first)
+        f = c.build(a.biome, s, a.first, a.rooms)
         if a.out:
             d = os.path.join(a.out, name(s, a.first)); os.makedirs(d, exist_ok=True); shutil.copy(f, os.path.join(d, 'map.json')); f = os.path.join(d, 'map.json')
         l = Level(f); bad = l.check(); out.append((s, l.stats(), bad))
@@ -117,7 +117,7 @@ def seeds(s):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('cmd', choices=['maps', 'check', 'film']); ap.add_argument('--biome', required=True)
-    ap.add_argument('--seeds', required=True); ap.add_argument('--out', default=''); ap.add_argument('--first', action='store_true'); ap.add_argument('--copies', type=int, default=2); ap.add_argument('--port', type=int, default=9300)
+    ap.add_argument('--seeds', required=True); ap.add_argument('--out', default=''); ap.add_argument('--first', action='store_true'); ap.add_argument('--copies', type=int, default=2); ap.add_argument('--port', type=int, default=9300); ap.add_argument('--rooms', default='', help='another room file, for maps of an older state')
     a = ap.parse_args(); ss = seeds(a.seeds)
     if a.cmd == 'film':
         n = min(a.copies, len(ss))

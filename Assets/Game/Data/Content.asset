@@ -156,16 +156,7 @@ MonoBehaviour:
     tier: 1
     rooms: {fileID: 4900000, guid: fdc58fabc8016ba4281ebcaac8515f91, type: 3}
     graphs:
-    - start/board combat combat:*secret climb campfire combat:combat>treasure combat/utensil
-      climb:timed combat arena campfire/shop combat climb combat exit/fork
-    - start combat:event climb combat combat:timed campfire/shop combat/utensil climb:*secret
-      combat combat:arena campfire/lift combat combat exit/fork
-    - start/board climb combat:treasure combat:*secret campfire climb combat/utensil:?cursed
-      combat arena climb combat campfire/lift combat:key combat exit/fork
-    - start/board combat combat:timed campfire climb combat:*secret combat/utensil:combat>treasure
-      climb campfire/shop combat arena combat exit/fork
-    - start combat combat/utensil:event climb campfire:*secret combat combat:treasure
-      climb arena campfire/shop combat:cursed climb combat exit/fork
+    - plan fork key
     firstGraph: start intro/toad combat campfire:*secret intro/climb combat/utensil
       combat:treasure climb campfire/lift combat:arena shop combat exit
     beasts:
@@ -186,20 +177,14 @@ MonoBehaviour:
     breakable: flour_sack
     cold: 0
     backdrop: []
+    density: 1
     timedDoor: 150
     dark: {r: 0.13, g: 0.075, b: 0.15, a: 1}
   - id: bakery
     tier: 2
     rooms: {fileID: 4900000, guid: 27982c56411f0524f9d388158a320469, type: 3}
     graphs:
-    - start intro/mice combat:*secret campfire event combat:timed climb combat/utensil
-      combat:key climb combat:arena campfire/lift combat exit
-    - start intro/belt combat campfire:*secret event combat climb combat:cursed shop
-      combat:treasure climb combat:key campfire/lift combat:arena exit
-    - start intro/mice climb combat:key campfire:*secret combat:timed event combat/utensil
-      climb combat:arena combat:?cursed campfire/lift combat:treasure exit
-    - start intro/belt combat:treasure campfire:*secret climb event combat combat:arena
-      combat/utensil climb combat:key campfire/lift shop combat exit
+    - plan intro/mice intro/belt key
     firstGraph: 
     beasts:
     - {fileID: 11400000, guid: 03731b1b3d80b3b4e8d98bd3ba7fa142, type: 2}
@@ -217,6 +202,7 @@ MonoBehaviour:
     breakable: flour_sack
     cold: 0
     backdrop: []
+    density: 1
     timedDoor: 160
     dark: {r: 0.16, g: 0.085, b: 0.06, a: 1}
   - id: basilisk
@@ -240,20 +226,14 @@ MonoBehaviour:
     cold: 0
     backdrop:
     - bakery
+    density: 1
     timedDoor: 150
     dark: {r: 0.16, g: 0.085, b: 0.06, a: 1}
   - id: mine
     tier: 2
     rooms: {fileID: 4900000, guid: 7e1322a168955d146a8f4410c58163d8, type: 3}
     graphs:
-    - start intro/cray combat:*secret campfire event combat:timed climb combat/utensil
-      combat:key climb combat:arena campfire/lift combat exit
-    - start intro/chute combat campfire:*secret event combat climb combat:cursed
-      shop combat:treasure climb combat:key campfire/lift combat:arena exit
-    - start intro/cray climb combat campfire:*secret combat:timed event combat/utensil
-      climb combat:arena combat:?cursed campfire/lift combat:treasure exit
-    - start intro/chute combat:treasure campfire:*secret climb event combat combat:arena
-      combat/utensil climb shop campfire/lift combat exit
+    - plan intro/cray intro/chute key down
     firstGraph: 
     beasts:
     - {fileID: 11400000, guid: 6c137e03649ddfa40b2670634d312342, type: 2}
@@ -271,6 +251,7 @@ MonoBehaviour:
     breakable: ore_barrel
     cold: 0
     backdrop: []
+    density: 1.3
     timedDoor: 165
     dark: {r: 0.07, g: 0.12, b: 0.15, a: 1}
   - id: crab
@@ -294,20 +275,14 @@ MonoBehaviour:
     cold: 0
     backdrop:
     - mine
+    density: 1
     timedDoor: 150
     dark: {r: 0.07, g: 0.12, b: 0.15, a: 1}
   - id: pantry
     tier: 3
     rooms: {fileID: 4900000, guid: 17e63a2440da05c49ade8328de90d97f, type: 3}
     graphs:
-    - start intro/rabbit combat:*secret campfire event combat:timed climb combat/utensil
-      combat:treasure climb combat:arena campfire/lift combat exit
-    - start intro/freezer combat campfire:*secret event combat climb combat:cursed
-      shop combat:treasure climb combat campfire/lift combat:arena exit
-    - start intro/rabbit climb combat campfire:*secret combat:timed event combat/utensil
-      climb combat:arena combat:?cursed campfire/lift combat:treasure exit
-    - start intro/freezer combat:treasure campfire:*secret climb event combat combat:arena
-      combat/utensil climb shop campfire/lift combat exit
+    - plan intro/rabbit intro/freezer
     firstGraph: 
     beasts:
     - {fileID: 11400000, guid: 772c379f26dec54468780dce4e349138, type: 2}
@@ -326,6 +301,7 @@ MonoBehaviour:
     breakable: snowdrift
     cold: 1
     backdrop: []
+    density: 1
     timedDoor: 170
     dark: {r: 0.11, g: 0.11, b: 0.19, a: 1}
   - id: mammoth
@@ -348,20 +324,14 @@ MonoBehaviour:
     cold: 1
     backdrop:
     - pantry
+    density: 1
     timedDoor: 150
     dark: {r: 0.11, g: 0.11, b: 0.19, a: 1}
   - id: garden
     tier: 3
     rooms: {fileID: 4900000, guid: e7e402c4382362c4eb4595b68aee9ad1, type: 3}
     graphs:
-    - start intro/flytrap combat:*secret campfire event combat:timed climb combat/utensil
-      combat:treasure climb combat:arena campfire/lift combat exit
-    - start intro/vines combat campfire:*secret event combat climb combat:cursed
-      shop combat:treasure climb combat campfire/lift combat:arena exit
-    - start intro/flytrap climb combat campfire:*secret combat:timed event combat/utensil
-      climb combat:arena combat:?cursed campfire/lift combat:treasure exit
-    - start intro/vines combat:treasure campfire:*secret climb event combat combat:arena
-      combat/utensil climb shop campfire/lift combat exit
+    - plan intro/flytrap intro/vines up
     firstGraph: 
     beasts:
     - {fileID: 11400000, guid: b1763dd8bde970b4e91806f6371f5148, type: 2}
@@ -380,6 +350,7 @@ MonoBehaviour:
     breakable: seed_pot
     cold: 0
     backdrop: []
+    density: 1.15
     timedDoor: 170
     dark: {r: 0.07, g: 0.11, b: 0.08, a: 1}
   - id: sundew
@@ -402,20 +373,14 @@ MonoBehaviour:
     cold: 0
     backdrop:
     - garden
+    density: 1
     timedDoor: 150
     dark: {r: 0.07, g: 0.11, b: 0.08, a: 1}
   - id: king
     tier: 4
     rooms: {fileID: 4900000, guid: 54b2668d98f02344ea481c2bd1dc943e, type: 3}
     graphs:
-    - start intro/plates combat:*secret campfire event combat:timed climb combat/utensil
-      combat:key climb combat:arena campfire/lift combat exit
-    - start intro/boiler combat campfire:*secret event combat climb combat:cursed
-      shop combat:treasure climb combat:key campfire/lift combat:arena exit
-    - start intro/plates climb combat campfire:*secret combat:timed event combat/utensil
-      climb combat:arena combat:?cursed campfire/lift combat:treasure exit
-    - start intro/boiler combat:treasure campfire:*secret climb event combat combat:arena
-      combat/utensil climb shop campfire/lift combat exit
+    - plan intro/plates intro/boiler key flat
     firstGraph: 
     beasts:
     - {fileID: 11400000, guid: 4989ba38731e50d429c695faa869aefd, type: 2}
@@ -449,6 +414,7 @@ MonoBehaviour:
     breakable: plate_stack
     cold: 0
     backdrop: []
+    density: 1
     timedDoor: 175
     dark: {r: 0.08, g: 0.1, b: 0.125, a: 1}
   - id: throne
@@ -469,6 +435,7 @@ MonoBehaviour:
     cold: 0
     backdrop:
     - king
+    density: 1
     timedDoor: 150
     dark: {r: 0.08, g: 0.1, b: 0.125, a: 1}
   - id: kitchen
@@ -488,6 +455,7 @@ MonoBehaviour:
     backdrop:
     - kitchen
     - cellar
+    density: 1
     timedDoor: 150
     dark: {r: 0.13, g: 0.075, b: 0.15, a: 1}
   - id: tavern
@@ -505,6 +473,7 @@ MonoBehaviour:
     breakable: flour_sack
     cold: 0
     backdrop: []
+    density: 1
     timedDoor: 150
     dark: {r: 0.12, g: 0.07, b: 0.1, a: 1}
   upgrades:

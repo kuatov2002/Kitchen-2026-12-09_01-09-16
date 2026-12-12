@@ -10,6 +10,7 @@ public static class Graphs
         var text = System.IO.File.ReadAllText($"Assets/Game/Data/Rooms/{biome}.txt");
         Kitchen.Content.Override(biome, text);
         var (_, graphs) = Kitchen.LevelGenerator.Graphs(text);
+        if (System.IO.File.Exists("Temp/graphs_plan.txt")) graphs = System.IO.File.ReadAllLines("Temp/graphs_plan.txt");
         var sb = new System.Text.StringBuilder();
         foreach (var g in graphs)
         {
