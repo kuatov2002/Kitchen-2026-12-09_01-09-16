@@ -61,7 +61,7 @@ public class CombatTests : InputTestFixture
 
     // ---------------------------------------------------------------- attack timing
     [UnityTest]
-    public IEnumerator Attack_FirstFrameNextFrame_ContactAt134ms()
+    public IEnumerator Attack_FirstFrameNextFrame_ContactAt83ms()
     {
         yield return Boot();
         var e = Dummy("truffle-slime", -1.6f);
@@ -75,8 +75,8 @@ public class CombatTests : InputTestFixture
         int hitFrame = -1;
         for (int i = 0; i < 30 && hitFrame < 0; i++) { yield return null; if (Tim.HitsLanded > 0) hitFrame = Time.frameCount; }
         float ms = (hitFrame - start) * F * 1000f;
-        Assert.AreEqual(134f, ms, 1000f * F, $"contact at {ms:0.0} ms");
-        Assert.AreEqual(0.469f, Tim.anim.Anim.Duration, 0.001f);
+        Assert.AreEqual(83f, ms, 1000f * F, $"contact at {ms:0.0} ms");
+        Assert.AreEqual(0.418f, Tim.anim.Anim.Duration, 0.001f);
     }
 
     [UnityTest]
