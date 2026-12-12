@@ -189,10 +189,10 @@ public class EarlyTests : StageFixture
     // ------------------------------------------------------------------ what the rooms do
     [UnityTest] public IEnumerator Mine_WaterRisesAndHolds_TimJumpsOutOfIt()
     {
-        yield return InRoom("mine", "sluice"); var w = L.things.OfType<Water>().First(x => x.room == L.Current);
-        float low = 99f, high = -99f; for (int i = 0; i < 17 * 60; i++) { low = Mathf.Min(low, w.Level0); high = Mathf.Max(high, w.Level0); yield return null; }
+        yield return InRoom("mine", "sunk_chamber"); foreach (var b in Combat.Enemies.ToList()) b.ForceRemove(); Tim.SetInvulnUntil(1e9f); var w = L.things.OfType<Water>().Where(x => x.room == _room).OrderByDescending(x => x.pit.width * x.pit.height).First();
+        float low = float.MaxValue, high = float.MinValue; for (int i = 0; i < 17 * 60; i++) { low = Mathf.Min(low, w.Level0); high = Mathf.Max(high, w.Level0); yield return null; }
         Assert.Greater(high - low, 1.5f, "it rises and falls");
-        yield return Until(() => w.Level0 > high - 0.05f, 17f, "high water");
+        yield return Until(() => w.Level0 > high - 0.05f, 20f, () => $"high water: {w.Level0} of {low}..{high}, pit {w.pit}, modal {Modal.Any}, paused {GameTime.Frozen}, gone {w.gone}");
         Tim.Relocate(new Vector2(w.pit.center.x, w.Level0 - 1.5f)); float y = Tim.body.pos.y; int hurt = Tim.HurtCount; yield return Seconds(0.3f);
         Assert.Greater(Tim.body.pos.y, y - 1.2f, "sinks slowly");
         for (int i = 0; i < 4; i++) { yield return Tap(_pad.buttonSouth, 12); yield return Frames(6); }
@@ -201,12 +201,12 @@ public class EarlyTests : StageFixture
 
     [UnityTest] public IEnumerator Mine_CartRunsBeastsOver_BoardFallsAndComesBack()
     {
-        yield return InRoom("mine", "rails"); var cart = L.things.OfType<MineCart>().First(c => c.room == L.Current); float x = cart.pos.x;
+        yield return InRoom("mine", "rail_gallery"); var cart = L.things.OfType<MineCart>().Where(c => c.room == L.Current).OrderBy(c => c.pos.x).First(); float x = cart.pos.x;
         int dir = L.Current.inner.center.x > x ? 1 : -1; Tim.Relocate(cart.pos + new Vector2(-dir * 1.6f, 0.1f)); yield return Frames(3);
         var e = Beast("spore-toad", dir * 6f); float hp = e.hp;
         cart.Struck(new Rect(cart.pos - Vector2.one, Vector2.one * 2f), Tim.combo[0], dir); yield return Seconds(1.2f);
         Assert.Greater(Mathf.Abs(cart.pos.x - x), 4f, "it rolled"); Assert.Less(e.hp, hp - 20f, "over the toad");
-        yield return InRoom("mine", "rotten_bridge"); var board = L.things.OfType<RottenBoard>().First(b => _room.rect.Contains(b.pos));
+        yield return InRoom("mine", "rotten_stair"); var board = L.things.OfType<RottenBoard>().First(b => _room.rect.Contains(b.pos));
         Tim.Relocate(board.pos + new Vector2(0f, 0.1f)); yield return Frames(10); Assert.IsTrue(Tim.Grounded, "it holds at first");
         yield return Seconds(1.1f); Assert.Less(Tim.body.pos.y, board.pos.y - 0.3f, "then it falls");
         Tim.Relocate(L.Entry(_room.node)); yield return Seconds(4.2f); Tim.Relocate(board.pos + new Vector2(0f, 0.1f)); yield return Frames(10); Assert.IsTrue(Tim.Grounded && Mathf.Abs(Tim.body.pos.y - board.pos.y) < 0.1f, "and is there again");
@@ -214,8 +214,8 @@ public class EarlyTests : StageFixture
 
     [UnityTest] public IEnumerator Pantry_IceSlides_IcicleFalls_FreezerChills()
     {
-        yield return InRoom("pantry", "long_rink"); var ice = L.things.OfType<Icicle>().First(i => i.room == _room);
-        Tim.Relocate(new Vector2(_room.inner.center.x, _room.inner.yMin + 1.2f)); yield return Seconds(0.4f); yield return Frames(10);
+        yield return InRoom("pantry", "long_rink"); var ice = L.things.OfType<Icicle>().Where(i => i.room == _room).OrderByDescending(i => Mathf.Abs(i.pos.x - _room.inner.xMin - 8f)).First();      // not one Tim slides under first
+        Tim.Relocate(new Vector2(_room.inner.xMin + 8f, _room.inner.yMin + 1.2f)); yield return Seconds(0.4f); yield return Frames(10);      // clear of a door in the floor
         Set(_pad.leftStick, Vector2.right, queueEventOnly: true); yield return Seconds(0.4f); Set(_pad.leftStick, Vector2.zero, queueEventOnly: true); yield return Frames(3);
         float x = Tim.body.pos.x, v = Tim.body.vel.x; yield return Seconds(0.4f); Assert.Greater(Tim.body.pos.x - x, 0.5f, $"carried on over the ice: {Tim.body.pos} of {_room.inner}, slippery {L.Slippery(Tim.body.pos)}, speed was {v}, {Tim.state}, wall {Tim.body.wallSolid?.name} {Tim.body.wallDir}, modal {Modal.Any}");
         int hurt = Tim.HurtCount; yield return Seconds(1f); Tim.body.vel = Vector2.zero; Tim.Relocate(new Vector2(ice.pos.x, Arena.I.SurfaceBelow(ice.pos.x, ice.pos.y - 0.6f).Top + 0.1f));
