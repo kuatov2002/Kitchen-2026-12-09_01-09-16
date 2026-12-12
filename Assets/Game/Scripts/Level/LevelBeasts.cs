@@ -113,7 +113,10 @@ namespace Kitchen
             for (int i = marks.Count - 1; i >= 0 && marks.Count > 1; i--)
             {
                 int x = Mathf.FloorToInt(marks[i].at.x), y = Mathf.FloorToInt(marks[i].at.y + 0.1f);
-                for (int dx = -2; dx <= 2; dx++) if (ShelfAt(x + dx, y - 1) && ShelfAt(x + dx, y - 3) && ShelfAt(x + dx, y - 5)) { marks.RemoveAt(i); break; }
+                // a ladder is three boards over one another: nobody waits at its top or at its foot, nor a step to either side
+                bool lad = false;
+                for (int dx = -3; dx <= 3 && !lad; dx++) for (int dy = -1; dy <= 6 && !lad; dy++) lad = ShelfAt(x + dx, y - dy) && ShelfAt(x + dx, y - dy - 2) && ShelfAt(x + dx, y - dy - 4) && !ShelfAt(x + dx - 3, y - dy) && !ShelfAt(x + dx + 3, y - dy);
+                if (lad) marks.RemoveAt(i);
             }
             var here = new List<(Vector2 at, EnemyData data)>(); int k = 0; float spent = 0f;
             void Take((char c, Vector2 at, int id) m)

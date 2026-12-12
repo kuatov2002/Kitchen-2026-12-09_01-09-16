@@ -113,21 +113,27 @@ namespace Kitchen
             for (int i = 1; i < n - 1; i++) slot[i] ??= "combat";
             for (int i = 1; i < n - 2; i++)
                 if (slot[i] is "climb" or "combat" && slot[i + 1] is "climb" or "combat" && (i < 2 || !slot[i - 1].EndsWith("^") && !slot[i - 1].EndsWith("v")))
-                { int r = rng.Next(10); if (slot[i] == "climb" ? r < 6 : r < 2) slot[i] += r % 2 == 0 ? "^" : "v"; }
+                {
+                    // a biome that goes down (the mine) or up (the garden) says so in its plan
+                    int r = rng.Next(10); if (!(slot[i] == "climb" ? r < 6 : r < 3)) continue;
+                    slot[i] += words.Contains("down") ? (r < 5 ? "v" : r < 8 ? "v" : "^") : words.Contains("up") ? (r < 8 ? "^" : "v") : r % 2 == 0 ? "^" : "v";
+                }
             int u = Pick(2, n - 3, i => slot[i] == "combat"); if (u > 0) slot[u] += "/utensil";
             // the branches hang off fights and climbs, never off a room that goes up or down
             bool Host(int i) => i > 0 && i < n - 1 && (slot[i].StartsWith("combat") || slot[i].StartsWith("climb") || slot[i] == "arena") && !slot[i].Contains('^') && !slot[i].Contains('v') && aside[i].Count == 0;
-            void Hang(string what, int lo, int hi) { int h = Pick(Math.Max(1, lo), Math.Min(n - 2, hi), Host); if (h > 0) aside[h].Add(what); }
-            // what must hang first; then, while there are fewer than four branches, what may
-            Hang("*secret", 1, n - 2);
-            Hang(new[] { "treasure", "combat>treasure", "climb>treasure", "combat>combat>treasure" }[rng.Next(4)], 2, n - 2);
-            if (arenaAside) Hang("arena", 3, n - 3);
+            void Hang(string what, int lo, int hi, bool fight = true) { int h = Pick(Math.Max(1, lo), Math.Min(n - 2, hi), i => Host(i) && (fight || slot[i] != "arena")); if (h < 0) h = Pick(1, n - 2, i => Host(i) && (fight || slot[i] != "arena")); if (h > 0) aside[h].Add(what); }
+            // what must hang first; then, while there are fewer than four branches, what may. The early half gets the hidden room and the order,
+            // the late half the long branch and the curse: the way never runs dry of choices
+            int half = n / 2;
+            Hang("*secret", 1, half);
+            Hang(new[] { "treasure", "combat>treasure", "climb>treasure", "combat>combat>treasure" }[rng.Next(4)], half, n - 2);
+            if (arenaAside) Hang("arena", half - 1, n - 2);
             if (shopAside) Hang("shop", 3, n - 2);
             if (!board) Hang("event", 1, 4);
             int Count() => aside.Sum(a => a.Count);
-            if (Count() < 4 && rng.Next(10) < 7) Hang("timed", 4, n - 3);
+            if (Count() < 4 && rng.Next(10) < 7) Hang("timed", 4, n - 3, false);      // never behind a locked arena: the hot door is a race
             if (Count() < 4 && words.Contains("key") && rng.Next(10) < 5) Hang("key", 3, n - 2);
-            if (Count() < 4 && rng.Next(10) < 4) Hang("cursed", 3, n - 2);
+            if (Count() < 4 && rng.Next(10) < 4) Hang("cursed", half, n - 2);
             return string.Join(" ", Enumerable.Range(0, n).Select(i => slot[i] + string.Concat(aside[i].Select(a => ":" + a))));
         }
 

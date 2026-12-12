@@ -293,16 +293,30 @@ namespace Kitchen
             if (n.want == "utensil" && !things.Any(x => x is GadgetStand && x.room == r) && !Run.done.Contains(n.id * 100 + 96) && Far(r, n) is { } top) things.Add(new GadgetStand(this, r, n.id * 100 + 96, top, rng));
             if (Game.Meta?.Guest("frog") != null && Biome.tier > 0 && Biome.boss == "" && n.type is RoomType.Start or RoomType.Campfire or RoomType.Exit && Biome.beasts.Count > 0) Stop(r, n, t);
             if (n.type == RoomType.Timed) foreach (var (d, to) in n.doors) if (to == n.parent) things.Add(new TimedGate(this, r, 91000 + n.id, DoorWorld(n, d)));
-            // the far end of a long branch, or an arena aside, has a dumbwaiter back onto the way, a room ahead of where the branch began
+            // the far end of a long branch, or an arena aside, has a dumbwaiter back to the mouth of the branch: no walk back, and nothing of the way skipped
             if (!n.main && !Layout.rooms.Any(k => k.parent == n) && (!n.parent.main || n.type == RoomType.Arena))
             {
-                var root = n; while (!root.main) root = root.parent;
-                var next = Layout.rooms.FirstOrDefault(k => k.parent == root && k.main) ?? root;
-                if (FreeFloor(r, n, t) is { } at) things.Add(new ShortCut(this, r, n.id * 100 + 97, at, Entry(next)));
+                var first = n; while (!first.parent.main) first = first.parent;
+                var root = first.parent; var mouth = root.doors.Find(d => d.to == first);
+                if (mouth.to != null && FreeFloor(r, n, t) is { } at && Beside(root, mouth.door) is { } back) things.Add(new ShortCut(this, r, n.id * 100 + 97, at, back));
             }
         }
 
         void Stop(Room r, RoomNode n, RoomTemplate t) { if (FreeFloor(r, n, t) is { } at) things.Add(new LiftStop(this, r, n.id * 100 + 98, at)); }
+
+        /// <summary>Where one stands in a room just inside one of its doors.</summary>
+        Vector2? Beside(RoomNode n, RoomDoor d)
+        {
+            var h = DoorWorld(n, d).center; Vector2? best = null; float bd = 99f;
+            for (int y = n.pos.y + 1; y < n.pos.y + n.template.h - 1; y++)
+            for (int x = n.pos.x + 1; x < n.pos.x + n.template.w - 1; x++)
+            {
+                if (!(Solid(x, y - 1) || ShelfAt(x, y - 1)) || Cell(x, y) != '.' || Cell(x, y + 1) != '.') continue;
+                float dd = (new Vector2(x + 0.5f, y) - h).magnitude; if (dd < 2.5f || dd >= bd) continue;
+                bd = dd; best = new Vector2(x + 0.5f, y);
+            }
+            return best;
+        }
 
         /// <summary>A free stretch of floor, the lowest first, away from doors and from whatever else stands there.</summary>
         Vector2? FreeFloor(Room r, RoomNode n, RoomTemplate t)

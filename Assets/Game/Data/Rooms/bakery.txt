@@ -1,14 +1,7 @@
 // Брошенные пекарни. Легенда - RoomTemplate.cs: > < конвейеры, h печь, b мешок муки, a пожарный колокол;
 // r пепельные мыши (стая), d саламандра, f жар-курица (летает), o тестяная жаба. Проверка: python Tools/rooms/check.py, карты и пролёты: python Tools/levels/run.py
 // Пекарни - фабрика: длинные линии, конвейеры, ряды печей, стеллажи остывающего хлеба, мельницы. [ вход, ] выход, D вбок.
-graph start/board intro/mice combat:*secret climb combat campfire combat/utensil:combat>treasure arena combat:timed climb campfire/shop combat exit
-graph start intro/belt combat:event climb combat:*secret campfire/shop combat/utensil:treasure combat climb:key arena campfire/lift combat exit
-graph start/board combat climb:treasure combat:*secret campfire combat:arena combat/utensil climb combat:?cursed campfire/shop combat exit
-graph start/board intro/mice combat:timed climb campfire/shop combat/utensil:climb>combat>treasure combat:*secret arena combat campfire/lift exit
-graph start combat:event arena climb combat:*secret campfire combat/utensil:combat>cursed climb combat:key combat campfire/shop combat exit
-graph start/board intro/belt combat/utensil combat:*secret campfire/shop combat:combat>treasure climb combat:timed arena campfire/lift combat exit
-graph start/board combat:*secret combat campfire combat:arena climb combat/utensil:timed combat campfire/shop climb combat:combat>treasure exit
-graph start combat:event climb campfire/shop combat:combat>combat>treasure combat/utensil climb:*secret arena combat:key campfire/lift combat exit
+plan intro/mice intro/belt key
 
 == assembly_line Combat
 ########################################################DDD#######

@@ -43,7 +43,7 @@ ladders. Falls never hurt. This biome is {biome}
 
 What you get: the MAP of the whole level (legend at its foot) and a FLY-THROUGH video: the camera of the game follows Tim, who is carried along the
 shortest main way at running speed and looks into the side branches; the label in the corner names the room as on the map. In this recording the
-beasts live their idle lives and do not attack, locked arenas do not lock (three waves come in play), nothing is fought or picked up: imagine the fights from
+beasts live their idle lives and do not attack, locked arenas do not lock (three waves come in play, then a chest appears), nothing is fought or picked up: imagine the fights from
 where the beasts stand. In real play a level takes 5 to 8 minutes.
 {first}
 Do not judge the drawing, the animation of the beasts or the absence of sound and HUD. Fixed rules, do not propose breaking them: no bottomless
