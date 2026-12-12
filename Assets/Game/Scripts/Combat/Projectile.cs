@@ -42,13 +42,21 @@ namespace Kitchen
             p._sr.sprite = clodSprite ? clodSprite : sprite;
             p._sr.color = Color.white;
             p._go.transform.localScale = Vector3.one * 1.5f;
-            p.Outline(1f);
+            p.Outline(1f, 18f);      // feel round 1: the thin outline of a spit falling from above was lost against the dark wall
             return p;
         }
 
         DangerShape _mark;
         /// <summary>A stripe on the ground where the lob will land, for as long as it flies.</summary>
-        public void Mark(Vector2 to) { var s = Arena.I.SurfaceBelow(to.x, to.y + 0.1f); _mark = Telegraphs.I?.Stripe(to.x - 0.7f, to.x + 0.7f, s != null ? s.Top : to.y, s); if (_mark != null) Telegraphs.I.Pulse(_mark, 1f); }
+        public void Mark(Vector2 to)
+        {
+            var s = Arena.I.SurfaceBelow(to.x, to.y + 0.1f); float top = s != null ? s.Top : to.y;
+            _mark = Telegraphs.I?.Stripe(to.x - 0.7f, to.x + 0.7f, top, s);
+            // the stripe fills as the thing flies, so it says when it lands, not only where
+            _markT = 0f; _markTotal = gravity > 0f ? (vel.y + Mathf.Sqrt(Mathf.Max(0f, vel.y * vel.y + 2f * gravity * (pos.y - top)))) / gravity : 1f;
+            if (_mark != null) Telegraphs.I.Pulse(_mark, 0f);
+        }
+        float _markT, _markTotal = 1f;
         void Unmark() { if (_mark != null) Telegraphs.I?.Release(_mark); _mark = null; }
 
         System.Action<Vector2> _landed;
@@ -119,6 +127,7 @@ namespace Kitchen
                 if (p.gravity > 0f) p._go.transform.Rotate(0f, 0f, 400f * dt);
                 p._life -= dt;
                 p._go.transform.position = p.pos;
+                if (p._mark != null) { p._markT += dt; Telegraphs.I?.Pulse(p._mark, Mathf.Clamp01(p._markT / Mathf.Max(0.05f, p._markTotal))); }
 
                 bool kill = p._life <= 0f || !Arena.I.bounds.Contains(p.pos) || (p._mine || p.gravity > 0f && p._life < 3.7f) && Arena.I.Blocked(p.pos);      // stone stops a thrown thing; only the mole's first hand's breadth is inside the floor
                 // what Tim shoots knocks on cracked walls and jars like a blow of his hand

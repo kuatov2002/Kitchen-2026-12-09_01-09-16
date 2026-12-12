@@ -99,6 +99,27 @@ public class CombatTests : InputTestFixture
     public IEnumerator Attack_PressEarlyInTheHeavySwingIsNotLost()
     {
         yield return Boot();
+        Dummy("truffle-slime", -3f + 1.7f);                 // a beast in reach: the chain goes on however late it comes
+        yield return Frames(5);
+        for (int k = 0; k < 3; k++)
+        {
+            yield return Tap(_pad.buttonWest);
+            for (int i = 0; i < 60 && Tim.comboIndex != k; i++) yield return null;
+        }
+        Assert.AreEqual(2, Tim.comboIndex, "in the heavy swing");
+        int heavyStart = Tim.LastAttackStartFrame;
+        yield return Frames(2);
+        yield return Tap(_pad.buttonWest);                  // ~67 ms into the 603 ms heavy swing
+        for (int i = 0; i < 60 && Tim.LastAttackStartFrame == heavyStart; i++) yield return null;
+        Assert.AreNotEqual(heavyStart, Tim.LastAttackStartFrame, "the early press started the next swing");
+        Assert.AreEqual(0, Tim.comboIndex, "the string looped to swing 1");
+    }
+
+    /// <summary>Feel round 1: an extra X came out by itself 0.3-0.4 s later, at the air.</summary>
+    [UnityTest]
+    public IEnumerator Attack_StalePressAtNobodyBurns()
+    {
+        yield return Boot();
         yield return Frames(5);
         for (int k = 0; k < 3; k++)
         {
@@ -110,8 +131,7 @@ public class CombatTests : InputTestFixture
         yield return Frames(2);
         yield return Tap(_pad.buttonWest);                  // ~67 ms into the 603 ms heavy swing, with no enemy (a miss)
         for (int i = 0; i < 60 && Tim.LastAttackStartFrame == heavyStart; i++) yield return null;
-        Assert.AreNotEqual(heavyStart, Tim.LastAttackStartFrame, "the early press started the next swing");
-        Assert.AreEqual(0, Tim.comboIndex, "the string looped to swing 1");
+        Assert.AreEqual(heavyStart, Tim.LastAttackStartFrame, "a press that waited 0.3 s for a swing at nobody burned (feel round 1)");
     }
 
     /// <summary>Playtest round 1: a short tilt toward an enemy, released just before X, was forgotten when the queued
@@ -679,7 +699,7 @@ public class CombatTests : InputTestFixture
         yield return FramesUntil(Player.State.Roll, 30, n => frames = n);
         Up(_pad.rightTrigger);
         // 100 ms window counted in real time from contact, through the 4-frame freeze (was 100 ms + freeze)
-        Assert.That(frames, Is.InRange(5, 7), $"roll {frames} frames after contact");
+        Assert.That(frames, Is.InRange(3, 5), $"roll {frames} frames after contact (the swing commits 50 ms)");
     }
 
     [UnityTest]
@@ -698,7 +718,7 @@ public class CombatTests : InputTestFixture
         Up(_pad.rightTrigger);
         Assert.AreEqual(cuts0 + 1, TimeManager.I.Cuts, "the freeze was cut");
         Assert.AreEqual(3, GameTime.FrozenFrames - frozen0, "the cut freeze still lasts 3 frames");
-        Assert.That(frames, Is.InRange(5, 7), $"roll {frames} frames after the killing contact (the full freeze alone is 9)");
+        Assert.That(frames, Is.InRange(3, 5), $"roll {frames} frames after the killing contact (the full freeze alone is 9)");
     }
 
     [UnityTest]
@@ -870,7 +890,7 @@ public class CombatTests : InputTestFixture
             Down(_pad.rightTrigger); yield return null; Up(_pad.rightTrigger); yield return null;
             if (Tim.RollCount > rolls) second = Tim.RollStartGameTime - rollEnd;
         }
-        Assert.AreEqual(0.22f, second, 2 * F, $"next roll after {second:0.000} s");
+        Assert.AreEqual(0.12f, second, 2 * F, $"next roll after {second:0.000} s");
     }
 
     [UnityTest]
@@ -892,9 +912,11 @@ public class CombatTests : InputTestFixture
         }
         Assert.Greater(airPresses, 3, "several roll presses happened in the air");
         for (int i = 0; i < 60 && !Tim.Grounded; i++) yield return null;
+        for (int i = 0; i < 60 && Tim.state == Player.State.Roll; i++) yield return null;   // a press just before landing rolls on landing (the buffer)
         yield return Frames(30);
+        int before = Tim.RollCount;
         yield return Tap(_pad.rightTrigger);
-        Assert.AreEqual(2, Tim.RollCount, "rolling again after landing");
+        Assert.AreEqual(before + 1, Tim.RollCount, "rolling again after landing");
     }
 
     // ---------------------------------------------------------------- jump buffers

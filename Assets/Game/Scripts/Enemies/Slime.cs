@@ -129,7 +129,7 @@ namespace Kitchen
                 var to = new Vector2(_lockX + (i == 0 ? 0f : i == 1 ? 2f : -2f), _lockSurf != null ? _lockSurf.Top + 0.3f : body.pos.y);
                 float up = Mathf.Sqrt(2f * SpitGravity * (Mathf.Max(0f, to.y - from.y) + 1.6f));
                 float fly = up / SpitGravity + Mathf.Sqrt(2f * Mathf.Max(0.1f, from.y + up * up / (2f * SpitGravity) - to.y) / SpitGravity);
-                Projectile.Honey(from, new Vector2((to.x - from.x) / fly, up), SpitGravity, data.attack2, this);
+                Projectile.Honey(from, new Vector2((to.x - from.x) / fly, up), SpitGravity, data.attack2, this).Mark(to);      // the footprint goes with the throw: the gob's own stripe says where and when
             }
             ClearColumn();
             fx.outline = 0f; fx.hold = Vector2.one; fx.Squash(1.35f, 0.6f);

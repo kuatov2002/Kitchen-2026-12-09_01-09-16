@@ -440,17 +440,33 @@ namespace Kitchen
             if (save) SaveRun();
         }
 
-        /// <summary>How far past the side of this room the camera may look: through an open doorway Tim is heading for, into the next room.</summary>
-        public float Peek(int dir)
+        /// <summary>How far past the side of this room the camera may look through an open doorway: the whole half screen when Tim is
+        /// in it, nothing 14 units away. The rooms on both sides of a door let go alike, so crossing it moves the frame by nothing.</summary>
+        public float Peek(int dir, float half)
         {
             if (Current == null || !Tim) return 0f;
+            float best = 0f;
             foreach (var (d, to) in Current.node.doors)
             {
                 if (d.side != (dir > 0 ? Side.Right : Side.Left) || to.hidden && !Run.seen.Contains(to.id)) continue;
                 var w = DoorWorld(Current.node, d);
-                if (Mathf.Abs(w.center.x - Tim.body.pos.x) < 10f && Tim.body.pos.y > w.yMin - 2.5f && Tim.body.pos.y < w.yMax + 0.5f) return 4f;
+                if (Tim.body.pos.y > w.yMin - 2.5f && Tim.body.pos.y < w.yMax + 0.5f) best = Mathf.Max(best, half * Mathf.Clamp01(1f - Mathf.Abs(w.center.x - Tim.body.pos.x) / 14f));
             }
-            return 0f;
+            return best;
+        }
+
+        /// <summary>The same for a hole in the ceiling or the floor Tim is near: the frame looks up the shaft or down it.</summary>
+        public float PeekY(int dir, float half)
+        {
+            if (Current == null || !Tim) return 0f;
+            float best = 0f;
+            foreach (var (d, to) in Current.node.doors)
+            {
+                if (d.side != (dir > 0 ? Side.Top : Side.Bottom) || to.hidden && !Run.seen.Contains(to.id)) continue;
+                var w = DoorWorld(Current.node, d);
+                if (Tim.body.pos.x > w.xMin - 2f && Tim.body.pos.x < w.xMax + 2f) best = Mathf.Max(best, half * Mathf.Clamp01(1f - Mathf.Abs(w.center.y - Tim.body.pos.y) / 9f));
+            }
+            return best;
         }
 
         bool Close(Room r) => r == Current || r.node.parent == Current.node || Current.node.parent == r.node;

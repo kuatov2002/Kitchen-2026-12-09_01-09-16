@@ -19,6 +19,7 @@ namespace Kitchen
         int _next;
         AudioSource _ambient;
         readonly Dictionary<string, int> _counts = new();
+        readonly Dictionary<string, (int frame, AudioSource src)> _thisFrame = new();
         public string LastPlayed { get; private set; }
         public int PlayCount { get; private set; }
 
@@ -54,6 +55,8 @@ namespace Kitchen
         public AudioSource Play(string id, float volume = 1f, float pitch = 1f, float jitter = -1f, float priority = 1f, float x = float.NaN)
         {
             if (string.IsNullOrEmpty(id) || !_map.TryGetValue(id, out var clip)) return null;
+            // one blow through five beasts is one sound, a little louder, not five (feel round 1: 5 pops and 23 squeaks in a frame)
+            if (_thisFrame.TryGetValue(id, out var same) && same.frame == Time.frameCount && same.src) { same.src.volume = Mathf.Min(1f, same.src.volume * 1.12f); return same.src; }
             if (jitter < 0f) jitter = FeelSettings.I ? FeelSettings.I.pitchJitter : 0.065f;
             var s = _pool[_next];
             _next = (_next + 1) % _pool.Length;
@@ -68,6 +71,7 @@ namespace Kitchen
             PlayCount++;
             _counts.TryGetValue(id, out int n);
             _counts[id] = n + 1;
+            _thisFrame[id] = (Time.frameCount, s);
             return s;
         }
 

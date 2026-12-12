@@ -11,7 +11,7 @@ namespace Kitchen
         public static LevelCamera I { get; private set; }
         public CinemachineCamera cam;
         public Player tim;
-        public float lookAhead = 2.2f, lookAheadDamping = 4f, heightOffset = 2.2f;
+        public float lookAhead = 3.4f, lookAheadDamping = 4f, heightOffset = 2.2f;
         public const float Size = 7.3f;
 
         public Rect frame = new(-1000f, -1000f, 2000f, 2000f);   // what may be shown
@@ -44,12 +44,18 @@ namespace Kitchen
             float hy = _size, hx = _size * Aspect;
             if (closeUp) return (Vector2)closeUp.position + new Vector2(0f, 1.6f);
             if (still) return frame.center;
-            var p = new Vector2(tim.body.pos.x + _ahead, _groundY + heightOffset + _look);
+            return Clamp(new Vector2(tim.body.pos.x + _ahead, _groundY + heightOffset + _look));
+        }
+
+        Vector2 Clamp(Vector2 p)
+        {
+            float hy = _size, hx = _size * Aspect;
             // a frame smaller than the screen is centred, a larger one scrolls to its edges
             // running at an open doorway, the frame looks through it into the next room instead of stopping at this one's wall
-            float peekL = Level.I && tim.facing < 0 ? Level.I.Peek(-1) : 0f, peekR = Level.I && tim.facing > 0 ? Level.I.Peek(1) : 0f;
+            float peekL = Level.I ? Level.I.Peek(-1, hx) : 0f, peekR = Level.I ? Level.I.Peek(1, hx) : 0f;
             p.x = frame.width <= hx * 2f ? frame.center.x : Mathf.Clamp(p.x, frame.xMin + hx - peekL, frame.xMax - hx + peekR);
-            p.y = frame.height <= hy * 2f ? frame.center.y : Mathf.Clamp(p.y, frame.yMin + hy, frame.yMax - hy);
+            float peekD = Level.I ? Level.I.PeekY(-1, hy) : 0f, peekU = Level.I ? Level.I.PeekY(1, hy) : 0f;
+            p.y = frame.height <= hy * 2f ? frame.center.y : Mathf.Clamp(p.y, frame.yMin + hy - peekD, frame.yMax - hy + peekU);
             return p;
         }
 
@@ -74,7 +80,19 @@ namespace Kitchen
                 _glide = Mathf.Min(1f, _glide + dt / 0.7f); float k = _glide * _glide * (3f - 2f * _glide);
                 _pos = Vector2.Lerp(_from, Target(), k);
             }
-            else _pos = Vector2.Lerp(_pos, Target(), 1f - Mathf.Exp(-(closeUp ? 5f : 6.5f) * dt));
+            else
+            {
+                var was = _pos;
+                _pos = Vector2.Lerp(_pos, Target(), 1f - Mathf.Exp(-(closeUp ? 5f : 8f) * dt));      // the faster run left the frame lagging at 6.5
+                if (!closeUp && !still)
+                {
+                    // never a lurch: the frame moves at most twice the run's speed... (feel round 1: a catch-up four times the run)
+                    _pos = Vector2.MoveTowards(was, _pos, 2f * (FeelSettings.I ? FeelSettings.I.runSpeed : 6.3f) * dt);
+                    // ...and never lets Tim out of the middle of the screen, whatever the room's edge (a ladder down, a long fall)
+                    float bx = 0.55f * _size * Aspect, ty = tim.body.pos.y + 0.8f;
+                    _pos = Clamp(new Vector2(Mathf.Clamp(_pos.x, tim.body.pos.x - bx, tim.body.pos.x + bx), Mathf.Clamp(_pos.y, ty - 0.4f * _size, ty + 0.45f * _size)));
+                }
+            }
             Apply();
         }
 

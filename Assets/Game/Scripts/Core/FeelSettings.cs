@@ -28,6 +28,7 @@ namespace Kitchen
         public float coyoteTime = 0.12f;
         public float jumpBuffer = 0.15f;
         [Tooltip("How much faster the run gets with no beast about")] public float hurry = 0.25f;
+        [Tooltip("How long after its contact a swing holds back a jump, roll or Bong")] public float swingCommit = 0.05f;
         public float ledgeAssistHeight = 1.25f;
         [Tooltip("In the air, a ledge whose top is this far above the feet is reached with the hands: he pulls himself up")] public float ledgeReach = 1.7f;
         [Tooltip("A shelf or a belt missed by this much is caught by its edge")] public float shelfAssistHeight = 0.55f;
@@ -42,8 +43,8 @@ namespace Kitchen
         public float rollInvuln = 0.35f;
         public float rollDuration = 0.36f;
         public float rollDistance = 3.6f;
-        public float rollCooldown = 0.22f;
-        public float rollAttackCancelFrom = 0.24f;
+        public float rollCooldown = 0.12f;
+        public float rollAttackCancelFrom = 0.16f;
         public float rollFrontLoad = 0.45f;
         public float airControlInAttack = 5f;       // air drift while swinging (~half of free air control)
         public float missComboDelay = 0.034f;       // after a whiff the next swing opens 2 frames after the active window

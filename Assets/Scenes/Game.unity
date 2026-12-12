@@ -7248,7 +7248,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Kitchen.Game::Kitchen.LevelCamera
   cam: {fileID: 483932817}
   tim: {fileID: 751760785}
-  lookAhead: 2.2
+  lookAhead: 3.4
   lookAheadDamping: 4
   heightOffset: 2.2
   frame:

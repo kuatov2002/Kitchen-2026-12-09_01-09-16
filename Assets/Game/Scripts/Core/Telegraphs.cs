@@ -123,7 +123,8 @@ namespace Kitchen
         public void Pulse(DangerShape d, float progress)
         {
             if (d == null) return;
-            float a = d.column ? columnAlpha : 1f;
+            // the shape fills as the windup runs out: from a faint warning to full strength (feel round 1: "the box stays the same until the blow")
+            float a = (d.column ? columnAlpha : 1f) * Mathf.Lerp(0.45f, 1f, Mathf.Clamp01(progress));
             Set(d, a, d.column ? 0.08f : 0.3f, d.column ? 1f : 0f, d.column ? 0.6f : 1f, progress > 0.85f || progress > Enemy.CommitAt && progress < Enemy.CommitAt + 0.12f ? 1f : 0f, Mathf.Clamp01(progress));
         }
 

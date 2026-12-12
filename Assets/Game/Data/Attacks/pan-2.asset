@@ -29,7 +29,7 @@ MonoBehaviour:
   stunsHeavy: 0
   hitboxOffset: {x: 1, y: 1}
   hitboxSize: {x: 1.9, y: 1.8}
-  lungeDistance: 0.48
+  lungeDistance: 0.6
   lungeMs: 120
   magnetRange: 2.6
   shake: 0.36
