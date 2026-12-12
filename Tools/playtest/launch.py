@@ -112,7 +112,9 @@ def main():
         shutil.copy(plan_path, os.path.join(rd, "plan.json"))
     bd = os.path.join(rd, "build")
     if not os.path.exists(bd):
-        shutil.copytree(os.path.dirname(stand.EXE), bd, ignore=shutil.ignore_patterns("*DoNotShip*"))
+        # hard links: the round keeps the build it was played with (a rebuild replaces the files, the links keep the old ones)
+        # without another 4-5 GB on the disk
+        shutil.copytree(os.path.dirname(stand.EXE), bd, ignore=shutil.ignore_patterns("*DoNotShip*"), copy_function=os.link)
     for i, (p, o) in enumerate(plan.items()):
         if only and p not in only:
             continue

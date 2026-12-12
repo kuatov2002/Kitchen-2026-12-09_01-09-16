@@ -13,7 +13,7 @@ namespace Kitchen
         public float timHeight = 1.8f;              // 360 px at PPU 200
 
         [Header("Run (no inertia)")]
-        public float runSpeed = 4.7f;               // 2.6 Tim heights per second
+        public float runSpeed = 6.3f;               // 3.5 Tim heights per second (the approved cycle plays 1.5x faster, the feet stay planted)
         public float runStrideSpeed = 4.14f;        // the approved run cycle's own stride; the cycle plays faster in step
         public float stickDeadzone = 0.3f;
 
@@ -27,7 +27,7 @@ namespace Kitchen
         public float fastFallMaxSpeed = 26f;
         public float coyoteTime = 0.12f;
         public float jumpBuffer = 0.15f;
-        [Tooltip("How much faster the run gets with no beast about")] public float hurry = 0.4f;
+        [Tooltip("How much faster the run gets with no beast about")] public float hurry = 0.25f;
         public float ledgeAssistHeight = 1.25f;
         [Tooltip("In the air, a ledge whose top is this far above the feet is reached with the hands: he pulls himself up")] public float ledgeReach = 1.7f;
         [Tooltip("A shelf or a belt missed by this much is caught by its edge")] public float shelfAssistHeight = 0.55f;

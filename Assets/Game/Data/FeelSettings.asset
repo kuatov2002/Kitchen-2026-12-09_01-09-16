@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: FeelSettings
   m_EditorClassIdentifier: Kitchen.Game::Kitchen.FeelSettings
   timHeight: 1.8
-  runSpeed: 4.7
+  runSpeed: 6.3
   runStrideSpeed: 4.14
   stickDeadzone: 0.3
   jumpHeight: 3
@@ -25,7 +25,7 @@ MonoBehaviour:
   fastFallMaxSpeed: 26
   coyoteTime: 0.12
   jumpBuffer: 0.15
-  hurry: 0.4
+  hurry: 0.25
   ledgeAssistHeight: 1.25
   ledgeReach: 1.7
   shelfAssistHeight: 0.55

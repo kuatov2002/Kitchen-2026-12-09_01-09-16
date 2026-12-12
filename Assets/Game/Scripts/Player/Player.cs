@@ -245,7 +245,7 @@ namespace Kitchen
             if (GameTime.Now < _nextTwinkle) return;
             _nextTwinkle = GameTime.Now + 0.16f;
             // only a spark on the pan: a flash of the whole body reads as a hit taken
-            var s = Fx.I?.Spawn("vfx_impact", Center + new Vector2(facing * 0.35f, 0.75f), Random.Range(0f, 360f), 0.6f, 1, 46);
+            var s = Fx.I?.Spawn("vfx_impact", Center + new Vector2(facing * 0.35f, 0.75f), Random.Range(0f, 360f), 0.85f, 1, 46);      // both players of feel round 0 never saw the 0.6 one
             if (s != null) s.follow = transform;
             if (s != null) s.followOffset = new Vector2(facing * 0.35f, 1.55f);
         }
@@ -533,8 +533,7 @@ namespace Kitchen
                 if (!me.Overlaps(r)) continue;
                 float push = body.pos.x < e.body.pos.x ? r.xMin - me.xMax : r.xMax - me.xMin;
                 if (Mathf.Abs(push) < 0.4f) body.pos.x += push * 0.5f;
-                // a beast that lands on him does not hide him: he is eased out from under it toward the nearer side
-                else body.pos.x += Mathf.Sign(push) * (e.IsBoss ? 5f : 3f) * GameTime.Delta;
+                else if (e.IsBoss) body.pos.x += Mathf.Sign(push) * 5f * GameTime.Delta;      // nobody fights from inside a boss
             }
         }
 
