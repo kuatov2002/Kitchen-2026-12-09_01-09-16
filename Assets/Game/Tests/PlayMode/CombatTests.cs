@@ -96,7 +96,7 @@ public class CombatTests : InputTestFixture
     /// <summary>Playtest round 1: X pressed early in the heavy third swing was lost, because the heavy only chains
     /// after 0.4-0.47 s and the buffer held the press for 0.25 s.</summary>
     [UnityTest]
-    public IEnumerator Attack_PressEarlyInTheHeavySwingIsNotLost()
+    public IEnumerator Attack_PressLateInTheHeavySwingChains()
     {
         yield return Boot();
         Dummy("truffle-slime", -3f + 1.7f);                 // a beast in reach: the chain goes on however late it comes
@@ -108,16 +108,16 @@ public class CombatTests : InputTestFixture
         }
         Assert.AreEqual(2, Tim.comboIndex, "in the heavy swing");
         int heavyStart = Tim.LastAttackStartFrame;
-        yield return Frames(2);
-        yield return Tap(_pad.buttonWest);                  // ~67 ms into the 603 ms heavy swing
+        yield return Frames(18);
+        yield return Tap(_pad.buttonWest);                  // ~0.33 s into the heavy swing: fresh when the string can go on
         for (int i = 0; i < 60 && Tim.LastAttackStartFrame == heavyStart; i++) yield return null;
         Assert.AreNotEqual(heavyStart, Tim.LastAttackStartFrame, "the early press started the next swing");
         Assert.AreEqual(0, Tim.comboIndex, "the string looped to swing 1");
     }
 
-    /// <summary>Feel round 1: an extra X came out by itself 0.3-0.4 s later, at the air.</summary>
+    /// <summary>Feel rounds 1-2: an extra X came out by itself 0.3-0.4 s later. A press lives a third of a second.</summary>
     [UnityTest]
-    public IEnumerator Attack_StalePressAtNobodyBurns()
+    public IEnumerator Attack_EarlyPressInTheHeavySwingBurns()
     {
         yield return Boot();
         yield return Frames(5);
@@ -131,7 +131,7 @@ public class CombatTests : InputTestFixture
         yield return Frames(2);
         yield return Tap(_pad.buttonWest);                  // ~67 ms into the 603 ms heavy swing, with no enemy (a miss)
         for (int i = 0; i < 60 && Tim.LastAttackStartFrame == heavyStart; i++) yield return null;
-        Assert.AreEqual(heavyStart, Tim.LastAttackStartFrame, "a press that waited 0.3 s for a swing at nobody burned (feel round 1)");
+        Assert.AreEqual(heavyStart, Tim.LastAttackStartFrame, "a press that waited longer than its life burned (feel rounds 1-2)");
     }
 
     /// <summary>Playtest round 1: a short tilt toward an enemy, released just before X, was forgotten when the queued
@@ -761,16 +761,13 @@ public class CombatTests : InputTestFixture
     }
 
     [UnityTest]
-    public IEnumerator RollReady_TooEarlyPressGetsACueWhenTheRollIsBack()
+    public IEnumerator Roll_PressDuringARollRollsAgainAsSoonAsItCan()
     {
         yield return Boot();
-        string seen = null;
-        Tim.OnEvent += ev => { if (ev == "roll_ready") seen = ev; };
         yield return Tap(_pad.rightTrigger);
-        yield return Tap(_pad.rightTrigger, 1);                 // ~0.1 s into the roll: 0.65 s before it can roll again, too early for the buffer
-        for (int i = 0; i < 60 && seen == null; i++) yield return null;
-        Assert.AreEqual(1, Tim.RollCount, "no roll from a press that early");
-        Assert.AreEqual("roll_ready", seen, "the roll's return is shown and heard");
+        yield return Tap(_pad.rightTrigger, 1);                 // ~0.1 s into the roll: held by the buffer, never lost (feel round 2)
+        for (int i = 0; i < 60 && Tim.RollCount < 2; i++) yield return null;
+        Assert.AreEqual(2, Tim.RollCount, "the press during the roll rolls again");
     }
 
     [UnityTest]
@@ -890,7 +887,7 @@ public class CombatTests : InputTestFixture
             Down(_pad.rightTrigger); yield return null; Up(_pad.rightTrigger); yield return null;
             if (Tim.RollCount > rolls) second = Tim.RollStartGameTime - rollEnd;
         }
-        Assert.AreEqual(0.12f, second, 2 * F, $"next roll after {second:0.000} s");
+        Assert.AreEqual(0.06f, second, 2 * F, $"next roll after {second:0.000} s");
     }
 
     [UnityTest]

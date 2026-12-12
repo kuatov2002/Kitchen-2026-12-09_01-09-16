@@ -76,7 +76,7 @@ label(266, FLOOR + 1.6, "3")
 
 # 6. the arena: a dummy, open air above for whatever flies, boards on the far side to dive from
 zone("arena", 284.5, FLOOR)
-g[FLOOR][278] = "M"
+# the dummy is a beast set by the stand (Polygon.Enter): a thing would not stop the swing's step
 fill(306, 313, FLOOR + 2, FLOOR + 2, "-")
 fill(310, 317, FLOOR + 4, FLOOR + 4, "-")
 

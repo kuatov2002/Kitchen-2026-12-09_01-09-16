@@ -27,23 +27,24 @@ MonoBehaviour:
   jumpBuffer: 0.15
   hurry: 0.25
   swingCommit: 0.05
+  swingPressLife: 0.35
   ledgeAssistHeight: 1.25
   ledgeReach: 1.7
   shelfAssistHeight: 0.55
   pullUpHeight: 1.25
   dropThroughTime: 0.25
   attackBuffer: 0.25
-  rollBuffer: 0.4
+  rollBuffer: 0.5
   rollInvuln: 0.35
   rollDuration: 0.36
   rollDistance: 3.6
-  rollCooldown: 0.12
+  rollCooldown: 0.06
   rollAttackCancelFrom: 0.16
   rollFrontLoad: 0.45
   airControlInAttack: 5
   missComboDelay: 0.034
   freezeCutMinFrames: 3
-  rollReadyGlint: 0.08
+  rollReadyGlint: 0
   invulnAfterHit: 1
   hurtDuration: 0.15
   hurtKnockDistance: 1.2
@@ -76,8 +77,8 @@ MonoBehaviour:
   mercySpacing: 0.8
   stunnedMagnetRange: 3.4
   stunnedLunge: 1.9
-  runMagnetRange: 2.7
-  runLunge: 0.8
+  runMagnetRange: 3.6
+  runLunge: 1.3
   airHitHang: 1.5
   airHitboxDrop: 0.35
   plopCancelFrom: 0.12
@@ -85,9 +86,9 @@ MonoBehaviour:
   impactFlashFrames: 2
   killExtraHitstopFrames: 5
   killExtraHitstopFramesBusy: 2
-  heavyKillMinHitstopFrames: 10
-  lastEnemySlowScale: 0.25
-  lastEnemySlowTime: 0.45
+  heavyKillMinHitstopFrames: 7
+  lastEnemySlowScale: 0.4
+  lastEnemySlowTime: 0.25
   sparkScale: 0.6
   sparkScaleJitter: 0.15
   sparkRotJitter: 25

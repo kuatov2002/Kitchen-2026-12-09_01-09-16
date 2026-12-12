@@ -130,6 +130,7 @@ namespace Kitchen
             body.vel.x = 0f;
             float w = WindupTime;
             BeginWindup(w);
+            ClearStripe();      // a new windup never leaves the last one's mark behind on the floor (feel round 2: orphaned stripes)
             _stripe = Telegraphs.I?.Stripe(body.pos.x - 0.75f, body.pos.x + 0.75f, FloorTop, _floor);
             if (_stripe != null) Telegraphs.I.Place(_stripe, new Rect(body.pos.x - 0.75f, FloorTop - 0.03f, 1.5f, 0.32f), 26);   // no body above ground: a taller footprint
         }

@@ -244,9 +244,9 @@ namespace Kitchen
             // a boss that has rushed by is answered when Tim gets to it, not while it is still running away
             if (_counterTarget && _counterTarget.IsBoss && !_counterTarget.dead && GameTime.Now - _defendedT < 3.2f && Mathf.Abs(_counterTarget.Hurtbox.center.x - body.pos.x) - _counterTarget.Hurtbox.width * 0.5f > 1.6f) _counterUntil = Mathf.Max(_counterUntil, GameTime.Now + 0.6f);
             if (GameTime.Now < _nextTwinkle) return;
-            _nextTwinkle = GameTime.Now + 0.16f;
+            _nextTwinkle = GameTime.Now + 0.24f;
             // only a spark on the pan: a flash of the whole body reads as a hit taken
-            var s = Fx.I?.Spawn("vfx_impact", Center + new Vector2(facing * 0.35f, 0.75f), Random.Range(0f, 360f), 0.85f, 1, 46);      // both players of feel round 0 never saw the 0.6 one
+            var s = Fx.I?.Spawn("vfx_impact", Center + new Vector2(facing * 0.35f, 0.75f), Random.Range(0f, 360f), 0.65f, 1, 46);      // seen, but no cloud over Tim (feel rounds 0-2)
             if (s != null) s.follow = transform;
             if (s != null) s.followOffset = new Vector2(facing * 0.35f, 1.55f);
         }
@@ -273,7 +273,7 @@ namespace Kitchen
             if (input == null || (TimeManager.I && TimeManager.I.Paused)) return;
             ReadInput();
             // no freeze adds to the wait for a defensive move: a roll/jump/Bong press cuts it after 3 frames
-            if (TimeManager.I && DefensivePressed()) TimeManager.I.EndSlowMo();   // the last kill's slow motion gives way to whoever wants to move on
+            if (TimeManager.I && (DefensivePressed() || input.attack.WasPressedThisFrame())) TimeManager.I.EndSlowMo();   // the last kill's slow motion gives way to whoever wants to move on, a blow too
             if (GameTime.Frozen && TimeManager.I && DefensivePressed() && TimeManager.I.CutHitStop(F.freezeCutMinFrames)) Log("freeze_cut");
             RollReadyCue();
             CurseCue();
@@ -486,7 +486,7 @@ namespace Kitchen
             {
                 _pulled = _jumpCut = true;
                 body.vel.y = Mathf.Sqrt(4f * F.jumpHeight / (F.jumpRiseTime * F.jumpRiseTime) * (rise + 0.15f));
-                fx.Squash(0.88f, 1.14f); Sfx.I?.Play("step", 0.6f, 0.8f); Log("pull_up");
+                fx.Squash(0.88f, 1.14f); Sfx.I?.Play("jump", 0.35f, 1.15f); Log("pull_up");      // a hop up, not a step that sounds like a second landing
             }
             else if (pushDir != 0 && !body.grounded && !DownHeld && body.vel.y < 1.5f)
             {
@@ -505,7 +505,7 @@ namespace Kitchen
             {
                 _pulled = _jumpCut = true; body.pos.x = Mathf.Clamp(body.pos.x, board.rect.xMin + 0.05f, board.rect.xMax - 0.05f);
                 body.vel.y = Mathf.Sqrt(4f * F.jumpHeight / (F.jumpRiseTime * F.jumpRiseTime) * (board.Top - body.pos.y + 0.15f));
-                fx.Squash(0.88f, 1.14f); Sfx.I?.Play("step", 0.6f, 0.8f); Log("pull_up");
+                fx.Squash(0.88f, 1.14f); Sfx.I?.Play("jump", 0.35f, 1.15f); Log("pull_up");      // a hop up, not a step that sounds like a second landing
             }
             // the roll passes through enemies; the swing step may press into a body instead of stopping dead at it
             if (state != State.Roll && !(state == State.Attack && stateT <= _lungeEnd)) Separate();
@@ -603,8 +603,6 @@ namespace Kitchen
             Log(answer ? "attack_counter" : up ? "attack_toss" : "attack" + (i + 1));
         }
 
-        bool BeastNear(float r) { foreach (var e in Combat.Enemies) if (e.Targetable && Mathf.Abs(e.Center.x - body.pos.x) < r + e.Hurtbox.width * 0.5f && Mathf.Abs(e.Center.y - Center.y) < 2f) return true; return false; }
-
         float _atkMagnet(int i) => combo[i] ? combo[i].magnetRange : 1.8f;
 
         bool Overhead() { foreach (var e in Combat.Enemies) if (e.Targetable && !e.body.grounded && Mathf.Abs(e.Center.x - body.pos.x) < 1.5f && e.Center.y - Center.y is > 1.3f and < 3f) return true; return false; }
@@ -670,9 +668,9 @@ namespace Kitchen
             if (afterContact && x != 0 && _tiltStartT > LastAttackPressGameTime + 0.1f) { _nextSwingQueued = false; _attackT = -99f; }
             // the room is clear and the slow-motion has stretched the wait: a swing at nobody a second later only feels like lag
             if (Combat.Near == 0 && GameTime.RealNow - _attackPressReal > GameTime.Now - LastAttackPressGameTime + 0.25f) { _nextSwingQueued = false; _attackT = -99f; }
-            // a press that has waited 0.3 s of real time (a whiff, a slow-motion) for a swing at nobody burns: a blow that starts by itself
-            // that late, at the air, reads as lag (feel round 1). Against a beast in reach it still chains.
-            if (_nextSwingQueued && GameTime.RealNow - _attackPressReal > 0.3f && !BeastNear(3f)) { _nextSwingQueued = false; _attackT = -99f; }
+            // a press lives a third of a second of real time: a blow that starts by itself later (the heavy's recovery, a freeze, a slow-motion)
+            // reads as lag (feel rounds 1-2). Mashing still chains: the latest press is always fresh.
+            if (_nextSwingQueued && GameTime.RealNow - _attackPressReal > F.swingPressLife) { _nextSwingQueued = false; _attackT = -99f; }
             if ((_nextSwingQueued || Buffered(_attackT, F.attackBuffer)) && stateT >= comboFrom) { StartAttack(NextSwing()); return; }
             // outside the active window a snack takes over at once, like a roll: after the last kill the slow-motion outlives its buffer,
             // and a snack pressed in a heavy windup would outlive it too
@@ -687,7 +685,8 @@ namespace Kitchen
                 return;
             }
             float lastFrame = anim.Anim ? (anim.Anim.Duration - anim.Anim.frameMs[anim.Anim.frameMs.Length - 1] / 1000f) / Tempo : 0.4f;
-            bool walkOut = x != 0 && stateT >= lastFrame;
+            // the stick ends the follow-through 0.15 s after the active window (feel round 2: half a second of heavy recovery held him in place)
+            bool walkOut = x != 0 && stateT >= Mathf.Min(lastFrame, activeEnd + 0.15f);
             bool landedInRecovery = _attackFromAir && body.grounded && stateT >= activeEnd;
             if (anim.Finished || walkOut || landedInRecovery) { state = State.Move; stateT = 0f; PlayAnim(x != 0 && body.grounded ? "tim_run" : "tim_idle"); }
         }
@@ -697,7 +696,8 @@ namespace Kitchen
         /// <summary>Defence and movement escapes, in priority order: roll, Bong, jump. Returns true when one fired.</summary>
         bool TryDefend()
         {
-            if (Buffered(_rollT, F.rollBuffer) && CanRoll()) { _bongToggleOn = false; StartRoll(); return true; }
+            bool jumpFirst = Buffered(_jumpT, F.jumpBuffer) && _jumpT < _rollT && !_jumpDown && CanJumpNow;      // A then RT in one freeze: a jump, then the air roll
+            if (Buffered(_rollT, F.rollBuffer) && CanRoll() && !jumpFirst) { _bongToggleOn = false; StartRoll(); return true; }
             if (TryThrow()) return true;
             // X with Y still held is a swing out of the guard: only a new press of Y cancels it back
             _bongHeldIntoSwing &= state == State.Attack && BongWanted;
@@ -781,11 +781,13 @@ namespace Kitchen
             return s != null ? body.pos.y - s.Top : body.pos.y;
         }
 
+        float _plopVx;
         void StartPlop()
         {
             bool fromSwing = state == State.Attack;      // an air swing turned into a plop has already whooshed
             _attackT = -99f;
             state = State.PlopDive; stateT = 0f;
+            _plopVx = body.vel.x * 0.5f;      // half of the run or jump goes on: a plop at a moving beast lands on it
             body.vel = new Vector2(0f, F.plopStartHop);
             fx.hold = new Vector2(0.8f, 1.3f);
             PlayAnim("tim_plop-dive");
@@ -796,7 +798,7 @@ namespace Kitchen
         void TickPlopDive(float dt)
         {
             if (stateT > 0.06f) body.vel.y = -F.plopDiveSpeed;
-            body.vel.x = 0f;
+            body.vel.x = _plopVx;
             Step(dt, 0);
             // a light enemy hanging in the air beside him goes down with the plop: the end of an air string
             foreach (var e in Combat.Enemies) if (e.Targetable && !e.body.grounded && Mathf.Abs(e.Center.x - body.pos.x) < 1.3f && Mathf.Abs(e.Center.y - Center.y) < 1.5f) e.Spike(F.plopDiveSpeed);
@@ -1182,6 +1184,8 @@ namespace Kitchen
         void TickRoll(float dt)
         {
             // front-loaded push-off: fast start easing out, same total distance
+            // RT read a frame or two before the stick: the first 3 frames of the roll still turn it (feel round 2: rolled into the crocodile)
+            if (stateT < 0.05f && InputX() != 0 && InputX() != (int)_rollDir) { _rollDir = InputX(); facing = (int)_rollDir; }
             float k = Mathf.Clamp01(stateT / F.rollDuration);
             body.vel.x = _rollDir * F.rollDistance / F.rollDuration * (1f + F.rollFrontLoad * (1f - 2f * k));
             DishEffects.RollTick(this);

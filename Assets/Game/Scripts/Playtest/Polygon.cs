@@ -27,6 +27,9 @@ namespace Kitchen
             Game.Run.route.Add("polygon");
             Game.I.EnterPlace(false); Game.I.fader.FadeIn(0.01f);
             Dress(text);
+            // a dummy in the arena that is a beast to the blows (stops the swing's step, takes its sparks), but stands and never dies
+            var d = EnemyPool.I.Take(Content.Enemy("truffle-slime")); d.zone = Level.I.Current.inner; d.spawnId = -1;
+            d.Init(Level.I.rooms[0].rect.min + new Vector2(278.5f, 2.2f)); d.dummy = true; d.hp = 1e6f;
             return "ok";
         }
 

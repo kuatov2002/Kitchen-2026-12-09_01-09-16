@@ -63,7 +63,8 @@ namespace Kitchen
         {
             if (!tim) return;
             float dt = GameTime.RealDelta;
-            _ahead = Mathf.Lerp(_ahead, tim.facing * lookAhead, 1f - Mathf.Exp(-lookAheadDamping * dt));
+            // the lead is for running: standing, he only looks a little where he faces (feel round 2: the frame drifted 2.5 units off a Tim who stood)
+            _ahead = Mathf.Lerp(_ahead, tim.facing * lookAhead * (Mathf.Abs(tim.body.vel.x) > 1f ? 1f : 0.3f), 1f - Mathf.Exp(-lookAheadDamping * dt));
             // the stick held down (or up) by a Tim who stands still: what is below?
             float stick = tim.input != null && tim.state == Player.State.Move && tim.Grounded && Mathf.Abs(tim.input.Move.x) < 0.3f ? tim.input.Move.y : 0f;
             _lookT = Mathf.Abs(stick) > 0.7f ? _lookT + dt : 0f;
@@ -83,15 +84,17 @@ namespace Kitchen
             else
             {
                 var was = _pos;
-                _pos = Vector2.Lerp(_pos, Target(), 1f - Mathf.Exp(-(closeUp ? 5f : 8f) * dt));      // the faster run left the frame lagging at 6.5
+                var goal = Vector2.Lerp(_pos, Target(), 1f - Mathf.Exp(-(closeUp ? 5f : 8f) * dt));      // the faster run left the frame lagging at 6.5
                 if (!closeUp && !still)
                 {
-                    // never a lurch: the frame moves at most twice the run's speed... (feel round 1: a catch-up four times the run)
-                    _pos = Vector2.MoveTowards(was, _pos, 2f * (FeelSettings.I ? FeelSettings.I.runSpeed : 6.3f) * dt);
-                    // ...and never lets Tim out of the middle of the screen, whatever the room's edge (a ladder down, a long fall)
+                    // the frame keeps Tim in the middle of the screen whatever the room's edge (a ladder down, a long fall)...
                     float bx = 0.55f * _size * Aspect, ty = tim.body.pos.y + 0.8f;
-                    _pos = Clamp(new Vector2(Mathf.Clamp(_pos.x, tim.body.pos.x - bx, tim.body.pos.x + bx), Mathf.Clamp(_pos.y, ty - 0.4f * _size, ty + 0.45f * _size)));
+                    goal = Clamp(new Vector2(Mathf.Clamp(goal.x, tim.body.pos.x - bx, tim.body.pos.x + bx), Mathf.Clamp(goal.y, ty - 0.4f * _size, ty + 0.45f * _size)));
+                    // ...but never lurches: at most twice the run, or Tim's own speed and a little (feel round 1: a catch-up four times the run)
+                    float cap = Mathf.Max(2f * (FeelSettings.I ? FeelSettings.I.runSpeed : 6.3f), tim.body.vel.magnitude + 4f);
+                    _pos = Vector2.MoveTowards(was, goal, cap * dt);
                 }
+                else _pos = goal;
             }
             Apply();
         }

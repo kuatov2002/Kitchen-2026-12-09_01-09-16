@@ -29,6 +29,7 @@ namespace Kitchen
         public float jumpBuffer = 0.15f;
         [Tooltip("How much faster the run gets with no beast about")] public float hurry = 0.25f;
         [Tooltip("How long after its contact a swing holds back a jump, roll or Bong")] public float swingCommit = 0.05f;
+        [Tooltip("Real seconds a press waits for the next swing of the string before it burns")] public float swingPressLife = 0.35f;
         public float ledgeAssistHeight = 1.25f;
         [Tooltip("In the air, a ledge whose top is this far above the feet is reached with the hands: he pulls himself up")] public float ledgeReach = 1.7f;
         [Tooltip("A shelf or a belt missed by this much is caught by its edge")] public float shelfAssistHeight = 0.55f;
@@ -37,19 +38,19 @@ namespace Kitchen
 
         [Header("Buffers")]
         public float attackBuffer = 0.25f;
-        public float rollBuffer = 0.4f;    // holds a press from the last 0.18 s of a roll through the cooldown: a roll pressed during the roll's end is never lost
+        public float rollBuffer = 0.5f;    // longer than a roll and its rest: any press during a roll rolls again as soon as it can
 
         [Header("Roll")]
         public float rollInvuln = 0.35f;
         public float rollDuration = 0.36f;
         public float rollDistance = 3.6f;
-        public float rollCooldown = 0.12f;
+        public float rollCooldown = 0.06f;
         public float rollAttackCancelFrom = 0.16f;
         public float rollFrontLoad = 0.45f;
         public float airControlInAttack = 5f;       // air drift while swinging (~half of free air control)
         public float missComboDelay = 0.034f;       // after a whiff the next swing opens 2 frames after the active window
         public int freezeCutMinFrames = 3;          // a roll/jump/Bong press cuts a running freeze after this many frames
-        public float rollReadyGlint = 0.08f;        // glint + click when the roll comes back after a press that was too early        // roll speed starts 45% above average and ends 45% below
+        public float rollReadyGlint = 0f;      // no white flash: on Tim it reads as a hit taken (feel round 2); the click stays        // glint + click when the roll comes back after a press that was too early        // roll speed starts 45% above average and ends 45% below
 
         [Header("Getting hit")]
         public float invulnAfterHit = 1.0f;
@@ -94,8 +95,8 @@ namespace Kitchen
         [Header("Stunned target")]
         public float stunnedMagnetRange = 3.4f;   // soft pull toward a stunned enemy
         public float stunnedLunge = 1.9f;
-        public float runMagnetRange = 2.7f;       // stick held toward an enemy just out of reach
-        public float runLunge = 0.8f;
+        public float runMagnetRange = 3.6f;       // stick held toward an enemy just out of reach
+        public float runLunge = 1.3f;
         public float airHitHang = 1.5f;
         public float airHitboxDrop = 0.35f;      // air swings reach further down (the drawn arc does)          // upward speed kept after an air hit (units/s)        // below this a down + attack is a normal swing
         public float plopCancelFrom = 0.12f;       // plop landing recovery cancels into a swing or a roll
@@ -105,9 +106,9 @@ namespace Kitchen
         public int impactFlashFrames = 2;
         public int killExtraHitstopFrames = 5;       // wave-ending kill
         public int killExtraHitstopFramesBusy = 2;   // kill while other enemies are still up: keep the rhythm
-        public int heavyKillMinHitstopFrames = 10;   // popping a heavy always gets a long pause
-        public float lastEnemySlowScale = 0.25f;
-        public float lastEnemySlowTime = 0.45f;
+        public int heavyKillMinHitstopFrames = 7;   // popping a heavy always gets a long pause
+        public float lastEnemySlowScale = 0.4f;
+        public float lastEnemySlowTime = 0.25f;
         public float sparkScale = 0.6f;
         public float sparkScaleJitter = 0.15f;
         public float sparkRotJitter = 25f;
