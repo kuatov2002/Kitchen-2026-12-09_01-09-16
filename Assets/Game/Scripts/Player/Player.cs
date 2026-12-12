@@ -1245,7 +1245,9 @@ namespace Kitchen
             float ax = hit.source is Enemy en ? en.body.pos.x : hit.point.x - hit.dir;
             // the raised pan covers a blow from straight above too, as its pose promises (feel round 6)
             bool fromAbove = state == State.Bong && hit.source is Enemy over && over.Center.y > Center.y + 0.5f && Mathf.Abs(over.Center.x - body.pos.x) < 1.2f;
-            if (hit.blockable && (BlocksFrom(ax) || fromAbove)) { Blocked(hit, ax); Defended(hit.source, false); return HitResult.Blocked; }
+            // a beast that starts its rush already on top of him is in front of the pan, not behind it (feel round 8: a rabbit's dash went through the guard)
+            bool onTop = state == State.Bong && Mathf.Abs(ax - body.pos.x) < 0.6f;
+            if (hit.blockable && (BlocksFrom(ax) || fromAbove || onTop)) { Blocked(hit, ax); Defended(hit.source, false); return HitResult.Blocked; }
             if (GameTime.Now < _trailSafe && (hit.source is "fire" or "frost" || hit.attack && hit.attack == _dodgedAtk && ReferenceEquals(hit.source, _dodged))) return HitResult.Ignored;      // the trail of the beast he has just gone through
             if (Invulnerable)
             {

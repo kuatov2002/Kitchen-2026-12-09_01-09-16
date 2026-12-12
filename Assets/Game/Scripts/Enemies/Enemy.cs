@@ -294,7 +294,7 @@ namespace Kitchen
         {
             if (dead || !Targetable) return HitResult.Ignored;
             // the string bounces off a boiling enemy: waiting the attack out is faster than hammering through it
-            float dealt = h.damage * (FedUp && InWindup && h.power < 2 ? 0.4f : 1f) * status.Shatter();
+            float dealt = h.damage * (FedUp && InWindup && h.power < 2 ? 0.25f : 1f) * status.Shatter();      // the quicker pan (feel rounds) must not make hammering through the steam pay
             if (h.attack && h.attack.cuts > 0) { dealt *= 1f + 0.08f * status.Cuts; status.Cut(h.attack.cuts); }
             if (h.team == Team.Player) dealt = DishEffects.DamageTo(this, dealt);
             hp -= dealt;

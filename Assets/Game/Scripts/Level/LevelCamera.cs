@@ -73,8 +73,9 @@ namespace Kitchen
             float climb = tim.Climbing && tim.input != null && Mathf.Abs(tim.input.Move.y) > 0.5f ? Mathf.Sign(tim.input.Move.y) * 2.6f : 0f;
             float lead = climb != 0f ? climb : !tim.Grounded && tim.body.vel.y < -9f ? -2f : 0f;
             // a beast winding up above the frame lifts it until it is seen (feel round 7: a slime hung 2.5 s above the screen, then fell on him)
-            foreach (var e in Combat.Enemies) if (e.InWindup && e.body.pos.y > tim.body.pos.y + 3f && Mathf.Abs(e.body.pos.x - tim.body.pos.x) < 7f) lead = Mathf.Max(lead, Mathf.Min(3f, e.body.pos.y - tim.body.pos.y - 3f));
-            _look = Mathf.Lerp(_look, _lookT > 0.3f ? Mathf.Sign(stick) * 3.6f : lead, 1f - Mathf.Exp(-6f * dt));
+            bool lifted = false;
+            foreach (var e in Combat.Enemies) if (e.InWindup && e.body.pos.y > tim.body.pos.y + 3f && Mathf.Abs(e.body.pos.x - tim.body.pos.x) < 7f) { lead = Mathf.Max(lead, Mathf.Min(2.5f, e.body.pos.y - tim.body.pos.y - 3f)); lifted = true; }
+            _look = Mathf.Lerp(_look, _lookT > 0.3f ? Mathf.Sign(stick) * 3.6f : lead, 1f - Mathf.Exp(-(lifted ? 2.5f : 6f) * dt));      // the lift toward a beast above is slow (feel round 8: a jump of the frame)
             float y = tim.body.pos.y;
             if (tim.Grounded || tim.Climbing || y < _groundY) _groundY = Mathf.Lerp(_groundY, y, 1f - Mathf.Exp((y < _groundY ? -9f : -6f) * dt));
             float want = closeUp ? wantSize * 0.72f : still ? Mathf.Max(frame.height * 0.5f, frame.width * 0.5f / Aspect) : wantSize;

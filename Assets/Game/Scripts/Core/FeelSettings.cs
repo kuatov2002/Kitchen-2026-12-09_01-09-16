@@ -83,8 +83,8 @@ namespace Kitchen
         [Header("The answer (X after a defended attack)")]
         public float counterWindow = 0.9f;
         public float rollCounterMult = 1.75f;     // rolling through an attack is riskier than blocking it, and pays accordingly
-        public float counterRange = 4.2f;
-        public float counterLunge = 2.4f;
+        public float counterRange = 4.8f;
+        public float counterLunge = 3.2f;
         [Header("Provision")]
         public int snackMax = 3;
         public int portionsPerSnack = 5;
