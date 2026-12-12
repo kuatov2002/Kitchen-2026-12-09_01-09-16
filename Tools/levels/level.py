@@ -25,6 +25,8 @@ class Level:
                 if o['side'] != 'Bottom': continue
                 x, low = int(o['rect'][0]) - self.x, int(o['rect'][1]) - self.y; y = low
                 while self.c.at(x - 1, y + 1) == '#' and self.c.at(x + 3, y + 1) == '#' and self.c.at(x + 1, y + 1) in '.-': y += 1
+                # and down through the ceiling of the room below, as far as the shaft goes
+                while self.c.at(x - 1, low - 1) == '#' and self.c.at(x + 3, low - 1) == '#' and self.c.at(x + 1, low - 1) == '.': low -= 1
                 for k in range(y, low - 1, -2): self.lay(x, k)
         self.by = {r['id']: r for r in self.rooms}
         self.main = [r for r in self.rooms if r['main']]

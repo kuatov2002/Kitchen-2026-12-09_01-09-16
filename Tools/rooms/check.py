@@ -116,6 +116,11 @@ def check(name, rows):
             ys = range(h - 1, -1, -1) if side == 'T' else range(h)
             thick = next((i for i, y in enumerate(ys) if not all(solid(p + k, y) for k in range(3))), h)
             if thick > 9: bad.append(f'{side}{p}: {thick} cells of stone to cut')
+    def ceil(p):                              # under a door in the ceiling the ladder ends where the stone it is cut through begins
+        y = h - 1
+        while y > 1 and all(solid(p + k, y) for k in range(3)): y -= 1
+        return y + 1
+
     def floor(p):                             # above a door in the floor Tim stands on its hatch, on top of the stone it is cut through
         y = 0
         while y < h - 1 and all(solid(p + k, y) for k in range(3)): y += 1
@@ -127,22 +132,51 @@ def check(name, rows):
         for m, to, s, p in starts:
             if m == n: continue
             r = grid(own | ({p} if s == 'T' else set())).reach(*st)
-            ok = to in r if s in 'LR' else any(p <= cx <= p + 2 and cy >= h - 3 for cx, cy in r) if s == 'T' else any(p <= cx <= p + 2 and cy == to[1] for cx, cy in r)
+            ok = to in r if s in 'LR' else any(p <= cx <= p + 2 and cy >= ceil(p) - 2 for cx, cy in r) if s == 'T' else any(p <= cx <= p + 2 and cy == to[1] for cx, cy in r)
             if not ok: bad.append(f'{n} -> {m}')
         r = grid(own).reach(*st)
         for c, x, y in things:
             if not any(abs(cx - x) <= 1 and abs(cy - y) <= 1 for cx, cy in r): bad.append(f"{n} -> '{c}' at {x},{y}")
+    # a pit one can drop into and never leave: from every place reached there is a way back to some door
+    if starts and not bad:
+        c = grid({p for s, p in doors if s == 'T'})
+        seen = set().union(*(c.reach(*st) for _, st, _, _ in starts))
+        back = {}
+        for p in seen:
+            for to, _ in c.moves(*p):
+                if to: back.setdefault(to, []).append(p)
+        # a door in a floor or a ceiling that is not used is stone: the way out of a pit must be a side door, if the room has one
+        goal = {to for _, to, s, p in starts if s in 'LR'}
+        if not goal: goal = {cl for cl in seen for _, _, s, p in starts if s == 'T' and p <= cl[0] <= p + 2 and cl[1] >= ceil(p) - 2} \
+            | {cl for cl in seen for _, to, s, p in starts if s == 'B' and p <= cl[0] <= p + 2 and cl[1] == to[1]}
+        ok, q = set(goal & seen), list(goal & seen)
+        while q:
+            for p in back.get(q.pop(), []):
+                if p not in ok: ok.add(p); q.append(p)
+        stuck = sorted(seen - ok)
+        if stuck: bad.append(f'stuck at {len(stuck)} cells, e.g. {stuck[0]}')
     return doors, bad
 
 
 def mend(head, rows, times=6):
+    """hang three-cell shelves where they help most; only where Tim already gets to can a new step be of use"""
     for _ in range(times):
         _, bad = check(head, rows)
         if not bad: break
+        h, w = len(rows), len(rows[0])
+        c = Cells(rows); seen = set()
+        for y in range(h):
+            for x in range(w):
+                if rows[h - 1 - y][x] in 'D[]' and (x in (0, w - 1) or y in (0, h - 1)):
+                    sx, sy = min(max(x, 1), w - 2), min(max(y, 1), h - 2)
+                    seen |= c.reach(sx, sy if y != 0 else 2)
         best = (len(bad), None)
-        for y in range(1, len(rows) - 3):
-            for x in range(1, len(rows[0]) - 4):
+        for y in range(1, h - 3):
+            row = h - 1 - y
+            for x in range(1, w - 4):
                 if rows[y][x:x + 3] != '...' or rows[y - 1][x:x + 3].strip('.') or rows[y + 1][x:x + 3].strip('.'): continue
+                # a step one can jump onto from somewhere Tim already stands, or drop onto
+                if seen and not any((cx, cy) in seen for cx in range(x - 2, x + 5) for cy in range(row - 1, row + 6)): continue
                 r = list(rows); r[y] = r[y][:x] + '---' + r[y][x + 3:]
                 n = len(check(head, r)[1])
                 if n < best[0]: best = (n, r)

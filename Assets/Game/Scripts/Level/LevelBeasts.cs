@@ -87,7 +87,7 @@ namespace Kitchen
                     r.spawns.Add(new Spawn { id = m.id + i * PackId, pos = new Vector2(x, m.at.y), data = data, elite = (m.c == 'E' || Biome.garnished.Contains(data)) && i == 0, wave = wave });
                 }
             }
-            if (arena) { foreach (var m in marks) Take(m); return; }
+            if (arena) { var holes = n.doors.Select(d => DoorWorld(n, d.door).center).ToList(); foreach (var m in marks) if (!holes.Any(h => (h - m.at).sqrMagnitude < 30f)) Take(m); return; }      // nobody waits on the lip of an arena's doorway either
             // places are taken one by one, each as far from the taken ones as it goes, give or take: no empty half of a room, and no two seeds alike
             while (marks.Count > 0 && spent < budget - 0.35f)
             {
