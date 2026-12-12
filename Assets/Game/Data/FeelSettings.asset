@@ -27,7 +27,7 @@ MonoBehaviour:
   jumpBuffer: 0.15
   hurry: 0.25
   swingCommit: 0.05
-  swingPressLife: 0.35
+  swingPressLife: 0.5
   ledgeAssistHeight: 1.25
   ledgeReach: 1.7
   shelfAssistHeight: 0.55
@@ -81,7 +81,7 @@ MonoBehaviour:
   runLunge: 1.3
   airHitHang: 1.5
   airHitboxDrop: 0.35
-  plopCancelFrom: 0.12
+  plopCancelFrom: 0.08
   plopLandingGrace: 0.034
   impactFlashFrames: 2
   killExtraHitstopFrames: 5

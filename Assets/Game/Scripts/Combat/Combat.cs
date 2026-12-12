@@ -126,6 +126,7 @@ namespace Kitchen
                 bool heavyTarget = target && target.data.weight == Weight.Heavy;
                 Fx.I.Shake(atk.shake * (r == HitResult.Killed ? 1.3f : 1f) * (heavyTarget ? 1.15f : 1f), new Vector2(dir * 0.8f, -0.2f) * (bounced ? 0.3f : 1f));
                 if (!bounced) Fx.I.Rumble(atk.rumbleLow, atk.rumbleHigh, atk.rumbleTime);
+                else Fx.I.Rumble(0.08f, 0.3f, 0.05f);      // armour: a short dry buzz, so the blow reads as landed on something (feel round 3)
             }
             if (Sfx.I)
             {

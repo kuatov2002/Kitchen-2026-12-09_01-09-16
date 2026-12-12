@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Kitchen.Game::Kitchen.AttackData
   anim: tim_pan-attack-3
   activeMs: 100
-  comboFromMs: 470
+  comboFromMs: 330
   windup: 0
   elite: 0
   punishWindow: 0

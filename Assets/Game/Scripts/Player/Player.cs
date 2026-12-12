@@ -239,6 +239,7 @@ namespace Kitchen
         void CounterCue()
         {
             if (!CounterReady) return;
+            if (!body.grounded) _counterUntil = Mathf.Max(_counterUntil, GameTime.Now + 0.3f);      // tossed by a blocked blow: the answer waits for the landing (feel round 3)
             // a mole rolled through is still flying overhead: the answer waits for it to come down
             if (_counterTarget && !_counterTarget.dead && _counterTarget.body.pos.y > body.pos.y + 0.9f) _counterUntil = Mathf.Max(_counterUntil, GameTime.Now + 0.6f);
             // a boss that has rushed by is answered when Tim gets to it, not while it is still running away
@@ -472,7 +473,7 @@ namespace Kitchen
             float rise = wall != null ? wall.Top - body.pos.y : 0f;
             // only where he fits on top: under a low ceiling the snap was undone the next frame, every other frame
             bool room = wall != null && rise > 0f && Arena.I.Fits(new Rect(body.pos.x + pushDir * 0.2f - body.size.x * 0.5f, wall.Top + 0.02f, body.size.x, body.size.y));
-            if (room && rise <= F.ledgeAssistHeight + (_water != null ? 0.6f : 0f))      // out of the water it is a longer reach
+            if (room && rise <= 0.4f)      // a small step: he just steps up
             {
                 body.pos.y = wall.Top + 0.001f;
                 body.pos.x += pushDir * 0.2f;
@@ -481,7 +482,8 @@ namespace Kitchen
                 Log("ledge_grab");
             }
             // further up, as far as his hands reach: he pulls himself up over the edge (a jump that will not clear it on its own)
-            else if (room && !body.grounded && !_pulled && state == State.Move && rise <= F.ledgeReach
+            // taller, up to the snap's reach on foot and the hands' reach in the air: a quick hop over the edge, not a teleport (feel round 3)
+            else if (room && !_pulled && state is State.Move or State.Roll && rise <= (body.grounded ? F.ledgeAssistHeight : F.ledgeReach) + (_water != null ? 0.6f : 0f)
                      && (body.vel.y <= 0f || body.pos.y + body.vel.y * body.vel.y / (4f * F.jumpHeight / (F.jumpRiseTime * F.jumpRiseTime)) < wall.Top + 0.05f))
             {
                 _pulled = _jumpCut = true;
@@ -602,6 +604,8 @@ namespace Kitchen
             LastAttackStartGameTime = GameTime.Now;
             Log(answer ? "attack_counter" : up ? "attack_toss" : "attack" + (i + 1));
         }
+
+        bool BeastAbout(float r) { foreach (var e in Combat.Enemies) if (e.Targetable && Mathf.Abs(e.Center.x - body.pos.x) < r + e.Hurtbox.width * 0.5f && Mathf.Abs(e.Center.y - Center.y) < 2.2f) return true; return false; }
 
         float _atkMagnet(int i) => combo[i] ? combo[i].magnetRange : 1.8f;
 
@@ -900,6 +904,8 @@ namespace Kitchen
         /// <summary>The fillet cleaver's string goes round its first two cuts once more before the heavy one.</summary>
         int NextSwing()
         {
+            // the heavy finisher at nobody is 0.4 s at the air: with no beast about the string starts over with the quick first blow (feel round 3)
+            if (comboIndex == combo.Length - 2 && Rule != "long" && !BeastAbout(3.2f)) return 0;
             if (Rule == "long" && comboIndex == combo.Length - 2 && _long == 0) { _long = 1; return 0; }
             if (comboIndex >= combo.Length - 2) _long = 0;
             return comboIndex < combo.Length - 1 ? comboIndex + 1 : 0;
@@ -1057,7 +1063,7 @@ namespace Kitchen
             BlockCount++;
             if (state == State.Bong) PlayAnim("tim_bong-hit");
             var p = new Vector2(body.pos.x + facing * 0.55f, body.pos.y + 1.0f);
-            var sp = Fx.I?.Spawn("vfx_impact", p, facing > 0 ? 180f : 0f, 0.75f, 1, 45);
+            var sp = Fx.I?.Spawn("vfx_impact", p, facing > 0 ? 180f : 0f, 1.1f, 1, 45);      // a block taken is seen, not only heard (feel round 3)
             if (sp != null) sp.unscaled = true;
             Fx.I?.Shake(F.bongShake, new Vector2(-facing, 0));
             Fx.I?.Rumble(0.2f, 0.6f, 0.1f);
@@ -1084,8 +1090,10 @@ namespace Kitchen
             _invulnUntil = _noBlinkUntil = GameTime.Now + 0.6f;
             var sp = Fx.I?.Spawn("vfx_impact", body.pos + new Vector2(0f, 0.25f), 90f, 0.9f, 1, 45);   // the blow lands on the pan under his feet
             if (sp != null) sp.unscaled = true;
-            _knockDir = -facing; _knockDist = 0.6f; _knockTime = F.hurtKnockTime; _knockT = 0f;
-            body.vel = new Vector2(0f, 13f); body.grounded = false; _jumpCut = true;   // thrown, not jumped: no early cut
+            // a blow from under his feet throws him up; one from the side only slides him back on the ground, the answer stays in reach (feel round 3)
+            bool below = hit.source is Mole || hit.source is Boss;      // the mole comes up under the pan; a boss keeps its big throw
+            _knockDir = -facing; _knockDist = below ? 0.6f : 1.1f; _knockTime = F.hurtKnockTime; _knockT = 0f;
+            body.vel = new Vector2(0f, below ? 13f : 2.5f); body.grounded = false; _jumpCut = true;   // thrown, not jumped: no early cut
             state = State.Hurt; stateT = 0f;
             PlayAnim("tim_bong-hit");
             fx.Squash(0.75f, 1.3f);

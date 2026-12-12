@@ -115,11 +115,12 @@ public class CombatTests : InputTestFixture
         Assert.AreEqual(0, Tim.comboIndex, "the string looped to swing 1");
     }
 
-    /// <summary>Feel rounds 1-2: an extra X came out by itself 0.3-0.4 s later. A press lives a third of a second.</summary>
+    /// <summary>Feel rounds 1-3: a press during the heavy goes on to the next swing (its recovery is short now).</summary>
     [UnityTest]
-    public IEnumerator Attack_EarlyPressInTheHeavySwingBurns()
+    public IEnumerator Attack_PressEarlyInTheHeavySwingChains()
     {
         yield return Boot();
+        Dummy("truffle-slime", -3f + 1.7f);
         yield return Frames(5);
         for (int k = 0; k < 3; k++)
         {
@@ -129,9 +130,26 @@ public class CombatTests : InputTestFixture
         Assert.AreEqual(2, Tim.comboIndex, "in the heavy swing");
         int heavyStart = Tim.LastAttackStartFrame;
         yield return Frames(2);
-        yield return Tap(_pad.buttonWest);                  // ~67 ms into the 603 ms heavy swing, with no enemy (a miss)
+        yield return Tap(_pad.buttonWest);                  // ~67 ms into the heavy swing (feel round 3: a press here must not vanish)
         for (int i = 0; i < 60 && Tim.LastAttackStartFrame == heavyStart; i++) yield return null;
-        Assert.AreEqual(heavyStart, Tim.LastAttackStartFrame, "a press that waited longer than its life burned (feel rounds 1-2)");
+        Assert.AreNotEqual(heavyStart, Tim.LastAttackStartFrame, "the early press started the next swing");
+    }
+
+    /// <summary>Feel round 3: the heavy finisher swung at nobody held Tim 0.4 s; with no beast about the string starts over.</summary>
+    [UnityTest]
+    public IEnumerator Attack_TheHeavyAtNobodyIsTheFirstBlowAgain()
+    {
+        yield return Boot();
+        yield return Frames(5);
+        for (int k = 0; k < 2; k++)
+        {
+            yield return Tap(_pad.buttonWest);
+            for (int i = 0; i < 60 && Tim.comboIndex != k; i++) yield return null;
+        }
+        int second = Tim.LastAttackStartFrame;
+        yield return Tap(_pad.buttonWest);
+        for (int i = 0; i < 60 && Tim.LastAttackStartFrame == second; i++) yield return null;
+        Assert.AreEqual(0, Tim.comboIndex, "no beast about: the third press is the quick first blow");
     }
 
     /// <summary>Playtest round 1: a short tilt toward an enemy, released just before X, was forgotten when the queued

@@ -29,7 +29,7 @@ namespace Kitchen
         public float jumpBuffer = 0.15f;
         [Tooltip("How much faster the run gets with no beast about")] public float hurry = 0.25f;
         [Tooltip("How long after its contact a swing holds back a jump, roll or Bong")] public float swingCommit = 0.05f;
-        [Tooltip("Real seconds a press waits for the next swing of the string before it burns")] public float swingPressLife = 0.35f;
+        [Tooltip("Real seconds a press waits for the next swing of the string before it burns")] public float swingPressLife = 0.5f;
         public float ledgeAssistHeight = 1.25f;
         [Tooltip("In the air, a ledge whose top is this far above the feet is reached with the hands: he pulls himself up")] public float ledgeReach = 1.7f;
         [Tooltip("A shelf or a belt missed by this much is caught by its edge")] public float shelfAssistHeight = 0.55f;
@@ -99,7 +99,7 @@ namespace Kitchen
         public float runLunge = 1.3f;
         public float airHitHang = 1.5f;
         public float airHitboxDrop = 0.35f;      // air swings reach further down (the drawn arc does)          // upward speed kept after an air hit (units/s)        // below this a down + attack is a normal swing
-        public float plopCancelFrom = 0.12f;       // plop landing recovery cancels into a swing or a roll
+        public float plopCancelFrom = 0.08f;       // plop landing recovery cancels into a swing or a roll
         public float plopLandingGrace = 0.034f;   // 2 frames
 
         [Header("Impact feel")]

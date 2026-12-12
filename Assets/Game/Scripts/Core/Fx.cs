@@ -70,7 +70,7 @@ namespace Kitchen
             return new Effect { go = go, sr = sr, player = new FramePlayer(sr), fx = new SpriteFx(sr) };
         }
 
-        int _rumbleFrame = -1; float _rumbleLow, _rumbleHigh;
+        float _rumbleT = -99f, _rumbleLow, _rumbleHigh;
         int _burstFrame = -1, _sparks, _pops;
         public Effect Spawn(string anim, Vector2 pos, float rotDeg = 0f, float scale = 1f, int facing = 1, int order = 40)
         {
@@ -156,8 +156,9 @@ namespace Kitchen
         {
             if (!GameSettings.Vibration) return;
             // several hits in one frame are one buzz, the strongest of them
-            if (Time.frameCount == _rumbleFrame && low <= _rumbleLow && high <= _rumbleHigh) return;
-            if (Time.frameCount != _rumbleFrame) { _rumbleFrame = Time.frameCount; _rumbleLow = _rumbleHigh = 0f; }
+            bool recent = GameTime.RealNow - _rumbleT < 0.05f;      // a plop's floor and the beast under it, a frame apart: one buzz (feel round 3)
+            if (recent && low <= _rumbleLow && high <= _rumbleHigh) return;
+            if (!recent) { _rumbleT = GameTime.RealNow; _rumbleLow = _rumbleHigh = 0f; }
             _rumbleLow = Mathf.Max(_rumbleLow, low); _rumbleHigh = Mathf.Max(_rumbleHigh, high);
             float g = FeelSettings.I ? FeelSettings.I.rumbleGain : 1f;
             Rumbled?.Invoke(Mathf.Clamp01(low * g), Mathf.Clamp01(high * g), time);

@@ -22,7 +22,7 @@ MonoBehaviour:
   warnSfx: 
   blockable: 1
   damage: 16
-  hitstopFrames: 8
+  hitstopFrames: 6
   knockDistance: 0.9
   knockTime: 0.22
   stun: 1

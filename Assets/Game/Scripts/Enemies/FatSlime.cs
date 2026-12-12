@@ -45,6 +45,9 @@ namespace Kitchen
                         float x = _x + s * _wave; if ((int)(_wave * 1.4f) != (int)(was * 1.4f)) Fx.I?.Spawn("vfx_dust", new Vector2(x, _top), 0f, 1.2f, s, 18);
                         if (!_waveHit && !_hit && HitTim(new Rect(x - 0.35f, _top, 0.7f, 0.55f), data.attack) != HitResult.Ignored) _waveHit = true;
                     }
+                    // the marks shrink with the wave: what it has run over is safe again, the front is where the danger is (feel round 3)
+                    if (_l != null) { float x0 = _x - WaveReach - 0.35f, x1 = _x - _wave + 0.35f; Telegraphs.Clip(ref x0, ref x1, _surf); if (x1 > x0) Telegraphs.I.Place(_l, new Rect(x0, _top - 0.03f, x1 - x0, Telegraphs.I.stripeHeight), 26); }
+                    if (_r != null) { float x0 = _x + _wave - 0.35f, x1 = _x + WaveReach + 0.35f; Telegraphs.Clip(ref x0, ref x1, _surf); if (x1 > x0) Telegraphs.I.Place(_r, new Rect(x0, _top - 0.03f, x1 - x0, Telegraphs.I.stripeHeight), 26); }
                     if (_wave < WaveReach) return;
                     DropSides(); Punish(data.id + "_pancake"); return;
             }
