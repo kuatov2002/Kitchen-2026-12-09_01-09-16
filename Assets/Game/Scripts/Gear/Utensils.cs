@@ -222,7 +222,7 @@ namespace Kitchen
                 if (_t >= _next) { _next = _t + 0.12f; Fx.I?.Spawn("vfx_dust", _pos + new Vector2(Random.Range(-0.2f, 0.2f), 0.9f), 0, 0.5f, 1, 42); }
                 if (_t < _u.time) return;
                 done = true; _fx.hold = Vector2.one; _fx.offset = Vector2.zero;
-                Fx.I?.Spawn("vfx_pop-cloud", Mid, 0, 1.9f, 1, 42);
+                Fx.I?.Spawn("vfx_pop-cloud", Mid, 0, 1.9f, 1, Fx.CloudOrder);
                 for (int i = 0; i < 5; i++) Fx.I?.Spawn("vfx_impact", Mid + Random.insideUnitCircle * 1.3f, Random.Range(0f, 360f), 0.9f, 1, 45);
                 Fx.I?.Shake(0.8f, Vector2.up); Fx.I?.Rumble(0.6f, 0.9f, 0.2f);
                 Sfx.I?.Play("cooker_boom", 1f, x: _pos.x);
@@ -237,7 +237,7 @@ namespace Kitchen
                 _fx.offset = new Vector2(Mathf.Sin(_t * 60f) * 0.06f, 0f);
                 foreach (var e in Combat.Enemies) if (!e.dead && e.Targetable && !e.IsBoss && Mathf.Abs(e.Center.x - _pos.x) < 4.5f && Mathf.Abs(e.Center.y - Mid.y) < 2f) e.body.pos.x = Mathf.MoveTowards(e.body.pos.x, _pos.x, (e.data.weight == Weight.Heavy ? 1.2f : 3.4f) * GameTime.Delta);
                 if (_t >= _next) { _next = _t + 0.3f; Blast(Mid, 1.3f, _u.damage, 0.2f, 0, null, 0.1f); var f = Fx.I?.Spawn("vfx_dust", _pos + new Vector2(Random.Range(-1.6f, 1.6f), 0.4f), 0f, 1f, Random.value < 0.5f ? 1 : -1, 42); if (f != null) f.velocity = new Vector2((_pos.x - f.go.transform.position.x) * 3f, 1f); }
-                if (_t >= _u.time) { done = true; _fx.offset = Vector2.zero; Fx.I?.Spawn("vfx_pop-cloud", Mid, 0f, 0.7f, 1, 42); }
+                if (_t >= _u.time) { done = true; _fx.offset = Vector2.zero; Fx.I?.Spawn("vfx_pop-cloud", Mid, 0f, 0.7f, 1, Fx.CloudOrder); }
             }
 
             void FreezerBox()
@@ -251,7 +251,7 @@ namespace Kitchen
             void Skewers()
             {
                 if (_t >= _next) { _next = _t + 0.45f; foreach (var e in Combat.Enemies.ToArray()) if (!e.dead && e.Targetable && new Rect(_pos.x - 1.1f, _pos.y, 2.2f, 1f).Overlaps(e.Hurtbox)) { e.TakeHit(new HitInfo { team = Team.Player, damage = _u.damage, point = e.Center, dir = e.Center.x >= _pos.x ? 1 : -1, knockDistance = 0.35f, knockTime = 0.1f, stun = 0.2f, hitstopFrames = 1, source = "utensil" }); _fx.Squash(1.1f, 0.9f); Sfx.I?.Play("cleaver_hit", 0.4f, 1.3f, x: _pos.x); } }
-                if (_t >= _u.time) { done = true; Fx.I?.Spawn("vfx_pop-cloud", Mid, 0f, 0.7f, 1, 42); }
+                if (_t >= _u.time) { done = true; Fx.I?.Spawn("vfx_pop-cloud", Mid, 0f, 0.7f, 1, Fx.CloudOrder); }
             }
 
             void MustardJar()
@@ -265,7 +265,7 @@ namespace Kitchen
             {
                 if ((int)(_t * 4f) != (int)((_t - GameTime.Delta) * 4f)) { Sfx.I?.Play("ui_move", 0.4f, (int)(_t * 4f) % 2 == 0 ? 1f : 1.2f); _fx.Squash(1.06f, 0.95f); }
                 foreach (var e in Combat.Enemies) if (!e.dead && Mathf.Abs(e.Center.x - _pos.x) < 4f && Mathf.Abs(e.Center.y - Mid.y) < 2.6f) e.status.Slow(0.2f, 0.45f);
-                if (_t >= _u.time) { done = true; Sfx.I?.Play("counter_ready", 0.8f, 1.2f); Fx.I?.Spawn("vfx_pop-cloud", Mid, 0f, 0.6f, 1, 42); }
+                if (_t >= _u.time) { done = true; Sfx.I?.Play("counter_ready", 0.8f, 1.2f); Fx.I?.Spawn("vfx_pop-cloud", Mid, 0f, 0.6f, 1, Fx.CloudOrder); }
             }
 
             void JamBomb()
@@ -316,7 +316,7 @@ namespace Kitchen
             // a tureen of soup: whoever stands by it mends
             void Tureen()
             {
-                var tim = Combat.Player; if (_t >= _next) { _next = _t + 0.5f; Fx.I?.Spawn("vfx_steam", Mid + new Vector2(0f, 0.4f), 0f, 1f, 1, 24); if (tim && tim.state != Player.State.Dead && Mathf.Abs(tim.body.pos.x - _pos.x) < 3.2f && Mathf.Abs(tim.body.pos.y - _pos.y) < 1.5f && tim.hp < tim.MaxHp) { tim.hp = Mathf.Min(tim.MaxHp, tim.hp + _u.damage); Sfx.I?.Play("snack_done", 0.4f, 1.3f); } }
+                var tim = Combat.Player; if (_t >= _next) { _next = _t + 0.5f; Fx.I?.Spawn("vfx_steam", Mid + new Vector2(0f, 0.4f), 0f, 1f, 1, Fx.CloudOrder); if (tim && tim.state != Player.State.Dead && Mathf.Abs(tim.body.pos.x - _pos.x) < 3.2f && Mathf.Abs(tim.body.pos.y - _pos.y) < 1.5f && tim.hp < tim.MaxHp) { tim.hp = Mathf.Min(tim.MaxHp, tim.hp + _u.damage); Sfx.I?.Play("snack_done", 0.4f, 1.3f); } }
                 if (_t >= _u.time) Vanish();
             }
 
@@ -333,13 +333,13 @@ namespace Kitchen
                 if (_t >= _u.time) { Arena.I.Remove(_wall); _wall = null; Vanish(); }
             }
             Solid _wall; readonly HashSet<Enemy> _hit = new();
-            void Vanish() { done = true; _fx.offset = Vector2.zero; Fx.I?.Spawn("vfx_pop-cloud", Mid, 0f, 0.7f, 1, 42); Sfx.I?.Play("pop", 0.5f, x: _pos.x); }
+            void Vanish() { done = true; _fx.offset = Vector2.zero; Fx.I?.Spawn("vfx_pop-cloud", Mid, 0f, 0.7f, 1, Fx.CloudOrder); Sfx.I?.Play("pop", 0.5f, x: _pos.x); }
 
             void FlourBag()
             {
                 done = true;
                 Patch.Put(Patch.Kind.Flour, _pos, 4.4f, _u.time);
-                Fx.I?.Spawn("vfx_pop-cloud", Mid, 0, 1.4f, 1, 42);
+                Fx.I?.Spawn("vfx_pop-cloud", Mid, 0, 1.4f, 1, Fx.CloudOrder);
                 Sfx.I?.Play("flour_poof", 0.9f, x: _pos.x); Fx.I?.Shake(0.15f, Vector2.up);
                 Blast(Mid, 2.2f, 0f, 0f, 0, e => e.Lose());
             }
@@ -354,12 +354,12 @@ namespace Kitchen
                     Blast(Mid, 3f, _u.damage, _u.time, 2, e => e.StunFor(_u.time), 0.3f);
                 }
                 _fx.offset = new Vector2(Mathf.Sin(_t * 80f) * 0.07f * Mathf.Max(0f, 1f - _t * 1.4f), 0f);
-                if (_t > 0.9f) { done = true; _fx.offset = Vector2.zero; Fx.I?.Spawn("vfx_pop-cloud", Mid, 0, 0.6f, 1, 42); }
+                if (_t > 0.9f) { done = true; _fx.offset = Vector2.zero; Fx.I?.Spawn("vfx_pop-cloud", Mid, 0, 0.6f, 1, Fx.CloudOrder); }
             }
 
             void Toaster()
             {
-                if (_t >= _u.time) { done = true; Fx.I?.Spawn("vfx_pop-cloud", Mid, 0, 0.6f, 1, 42); Sfx.I?.Play("pop", 0.5f, x: _pos.x); return; }
+                if (_t >= _u.time) { done = true; Fx.I?.Spawn("vfx_pop-cloud", Mid, 0, 0.6f, 1, Fx.CloudOrder); Sfx.I?.Play("pop", 0.5f, x: _pos.x); return; }
                 if (_t < _next) return;
                 Enemy best = null; float bd = 9f;
                 foreach (var e in Combat.Enemies) { if (e.dead || !e.Targetable) continue; float d = Vector2.Distance(e.Center, Mid); if (d < bd && Mathf.Abs(e.Center.y - Mid.y) < 3.2f) { bd = d; best = e; } }

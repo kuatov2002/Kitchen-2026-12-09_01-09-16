@@ -29,18 +29,19 @@ namespace Kitchen
         public float jumpBuffer = 0.15f;
         [Tooltip("How much faster the run gets with no beast about")] public float hurry = 0.4f;
         public float ledgeAssistHeight = 1.25f;
+        [Tooltip("In the air, a ledge whose top is this far above the feet is reached with the hands: he pulls himself up")] public float ledgeReach = 1.7f;
         [Tooltip("A shelf or a belt missed by this much is caught by its edge")] public float shelfAssistHeight = 0.55f;
         [Tooltip("A full jump that ends this far under a board is finished with the hands")] public float pullUpHeight = 1.25f;
         public float dropThroughTime = 0.25f;
 
         [Header("Buffers")]
         public float attackBuffer = 0.25f;
-        public float rollBuffer = 0.25f;   // a little longer than the cooldown: a press after the roll is never lost
+        public float rollBuffer = 0.4f;    // holds a press from the last 0.18 s of a roll through the cooldown: a roll pressed during the roll's end is never lost
 
         [Header("Roll")]
         public float rollInvuln = 0.35f;
         public float rollDuration = 0.36f;
-        public float rollDistance = 2.7f;
+        public float rollDistance = 3.6f;
         public float rollCooldown = 0.22f;
         public float rollAttackCancelFrom = 0.24f;
         public float rollFrontLoad = 0.45f;
@@ -51,9 +52,9 @@ namespace Kitchen
 
         [Header("Getting hit")]
         public float invulnAfterHit = 1.0f;
-        public float hurtDuration = 0.22f;          // control returns when the knockback ends
+        public float hurtDuration = 0.15f;          // control returns when the knockback ends
         public float hurtKnockDistance = 1.2f;
-        public float hurtKnockTime = 0.22f;
+        public float hurtKnockTime = 0.15f;
         public int hurtHitstopFrames = 8;
         public float hurtShake = 1.0f;
         public float blinkHz = 15f;
@@ -96,7 +97,7 @@ namespace Kitchen
         public float runLunge = 0.8f;
         public float airHitHang = 1.5f;
         public float airHitboxDrop = 0.35f;      // air swings reach further down (the drawn arc does)          // upward speed kept after an air hit (units/s)        // below this a down + attack is a normal swing
-        public float plopCancelFrom = 0.2f;       // plop landing recovery cancels into a swing or a roll
+        public float plopCancelFrom = 0.12f;       // plop landing recovery cancels into a swing or a roll
         public float plopLandingGrace = 0.034f;   // 2 frames
 
         [Header("Impact feel")]

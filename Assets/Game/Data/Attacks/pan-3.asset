@@ -30,9 +30,9 @@ MonoBehaviour:
   bowls: 1
   hitboxOffset: {x: 1.05, y: 0.8}
   hitboxSize: {x: 2.1, y: 1.9}
-  lungeDistance: 0.55
+  lungeDistance: 0.6
   lungeMs: 150
-  magnetRange: 2
+  magnetRange: 2.6
   shake: 0.6
   rumbleLow: 0.5
   rumbleHigh: 0.8

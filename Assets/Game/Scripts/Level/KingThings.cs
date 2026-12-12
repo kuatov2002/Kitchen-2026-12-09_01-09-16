@@ -52,7 +52,7 @@ namespace Kitchen
             float k = Mathf.Clamp01((c - Rest) / warn); if (_stripe != null) Telegraphs.I.Pulse(_stripe, k); if (_column != null) Telegraphs.I.Pulse(_column, k);
             fx.offset = new Vector2(Mathf.Sin(t * 60f) * 0.04f, 0f); if (c < Rest + warn || dt <= 0f) return;
             if (!_blew) { _blew = true; Sfx.I?.Play("steam_blast", 0.9f, x: pos.x); Fx.I?.Shake(0.2f, Vector2.up); }
-            if ((_puff -= dt) <= 0f) { _puff = 0.08f; var e = Fx.I?.Spawn("vfx_steam", pos + new Vector2(Random.Range(-0.5f, 0.5f), 1.7f), 0f, 1.6f, 1, 24); if (e != null) { e.velocity = new Vector2(0f, 9f); e.life = 0.45f; e.fadeFrom = 0.25f; } }
+            if ((_puff -= dt) <= 0f) { _puff = 0.08f; var e = Fx.I?.Spawn("vfx_steam", pos + new Vector2(Random.Range(-0.5f, 0.5f), 1.7f), 0f, 1.6f, 1, Fx.CloudOrder); if (e != null) { e.velocity = new Vector2(0f, 9f); e.life = 0.45f; e.fadeFrom = 0.25f; } }
             _bite -= dt;
             if (Pillar.Overlaps(Tim.Hurtbox) && Tim.body.pos.y > pos.y + 1.2f && _bite <= 0f) { _bite = 0.8f; if (Tim.TakeHit(new HitInfo { team = Team.Enemy, damage = 12f * Stars.Trap, point = Tim.Center, dir = -Tim.facing, knockDistance = 0.4f, knockTime = 0.1f, hitstopFrames = 4, blockable = false, source = "fire" }) != HitResult.Ignored) Tim.Bounce(19f); }
             foreach (var e in Combat.Enemies.ToArray()) if (!e.dead && !e.IsBoss && Pillar.Overlaps(e.Hurtbox) && e.body.pos.y > pos.y + 1.2f && !e.InPunish && e.body.vel.y < 6f) { e.Scald(4f); e.body.vel.y = 12f; e.body.grounded = false; }

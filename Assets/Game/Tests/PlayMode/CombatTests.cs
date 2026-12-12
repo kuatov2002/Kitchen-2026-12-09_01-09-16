@@ -419,6 +419,38 @@ public class CombatTests : InputTestFixture
         Assert.IsTrue(Tim.Grounded && Mathf.Abs(Tim.body.pos.y - shelf.yMax) < 0.01f, $"Tim is still on the board: x {Tim.body.pos.x:0.00} y {Tim.body.pos.y:0.00}, edge {shelf.xMax}");
     }
 
+    /// <summary>Feel round 0: a short hop at a step within reach slid down its face. He reached the wall a frame after its top had been in reach.</summary>
+    [UnityTest]
+    public IEnumerator Ledge_ShortHopAtAStepGetsOnIt()
+    {
+        yield return Boot();
+        var ledge = RoomLayout.Ledge;
+        Tim.Relocate(new Vector2(ledge.xMin - 1.4f, 0.05f));
+        for (int i = 0; i < 30 && !Tim.Grounded; i++) yield return null;
+        Set(_pad.leftStick, Vector2.right, queueEventOnly: true);
+        Down(_pad.buttonSouth); yield return Frames(3); Up(_pad.buttonSouth);
+        yield return Frames(50);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+        yield return Frames(2);
+        Assert.IsTrue(Tim.Grounded && Mathf.Abs(Tim.body.pos.y - ledge.yMax) < 0.01f, $"Tim stands on the step: x {Tim.body.pos.x:0.00} y {Tim.body.pos.y:0.00}");
+    }
+
+    /// <summary>Feel round 0: a full jump at a wall whose top was a hand's reach above the jump's top slid down it.</summary>
+    [UnityTest]
+    public IEnumerator Ledge_FullJumpPullsUpOverAHigherWall()
+    {
+        yield return Boot();
+        yield return Frames(5);
+        float x = Tim.body.pos.x, y = Tim.body.pos.y, top = y + 4.5f;
+        Arena.I.Add(new Rect(x + 1.4f, y, 9f, 4.5f), false);
+        Set(_pad.leftStick, Vector2.right, queueEventOnly: true);
+        Down(_pad.buttonSouth); yield return Frames(20); Up(_pad.buttonSouth);
+        yield return Frames(60);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+        yield return Frames(2);
+        Assert.IsTrue(Tim.Grounded && Mathf.Abs(Tim.body.pos.y - top) < 0.01f, $"Tim is on top of the wall: x {Tim.body.pos.x:0.00} y {Tim.body.pos.y:0.00}, top {top:0.00}");
+    }
+
     /// <summary>Feel round 0: pushing into a step under a low ceiling, Tim was snapped onto it and pushed off again every other frame.</summary>
     [UnityTest]
     public IEnumerator Ledge_NoGrabWithoutRoomOnTop()
@@ -728,10 +760,9 @@ public class CombatTests : InputTestFixture
         bool cue = false;
         Tim.OnEvent += ev => { if (ev == "roll_ready") cue = true; };
         yield return Tap(_pad.rightTrigger);
+        yield return Tap(_pad.rightTrigger, 1);                 // early in the roll: too early, denied
         for (int i = 0; i < 40 && Tim.state == Player.State.Roll; i++) yield return null;
-        yield return Tap(_pad.rightTrigger, 1);                 // too early: denied
-        yield return Frames(12);
-        yield return Tap(_pad.rightTrigger, 1);                 // inside the buffer: queued
+        yield return Tap(_pad.rightTrigger, 1);                 // in the cooldown, inside the buffer: queued
         for (int i = 0; i < 30 && Tim.state != Player.State.Roll; i++) yield return null;
         Assert.AreEqual(2, Tim.RollCount, "the queued press rolls");
         Assert.IsFalse(cue, "no ready click on top of the roll itself");
@@ -765,7 +796,7 @@ public class CombatTests : InputTestFixture
         Tim.TakeHit(Hit(5f));
         float t0 = GameTime.Now;
         for (int i = 0; i < 60 && Tim.state == Player.State.Hurt; i++) yield return null;
-        Assert.AreEqual(0.22f, GameTime.Now - t0, F + 0.0005f);
+        Assert.AreEqual(0.15f, GameTime.Now - t0, F + 0.0005f);
     }
 
     [UnityTest]

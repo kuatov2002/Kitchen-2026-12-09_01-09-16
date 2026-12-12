@@ -21,7 +21,7 @@ namespace Kitchen
             return HitResult.Hit;
         }
         public override void Scald(float dmg) { if (_on) { Off(); return; } base.Scald(dmg); }
-        void Off() { if (!_on) return; _on = false; if (_pan) _pan.enabled = false; var e = Fx.I?.Spawn("vfx_pop-cloud", body.pos + new Vector2(0f, 0.6f), 0f, 0.4f, 1, 25); if (e != null) e.velocity = new Vector2(-facing * 2f, 4f); }
+        void Off() { if (!_on) return; _on = false; if (_pan) _pan.enabled = false; var e = Fx.I?.Spawn("vfx_pop-cloud", body.pos + new Vector2(0f, 0.6f), 0f, 0.4f, 1, Fx.CloudOrder); if (e != null) e.velocity = new Vector2(-facing * 2f, 4f); }
         protected override void OnDespawn() { base.OnDespawn(); if (_pan) _pan.enabled = false; }
     }
 }

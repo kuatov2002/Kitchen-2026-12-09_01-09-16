@@ -118,7 +118,7 @@ namespace Kitchen
             if (Vector2.Distance(Tim.Center, pos + new Vector2(0f, 0.4f)) > 1.35f) return;
             Done = true; Remove();
             for (int i = 0; i < _n; i++) Provision.Spawn(pos + new Vector2(0f, 0.4f));
-            if (_n > 1) { Sfx.I?.Play("pop", 0.6f); Fx.I?.Spawn("vfx_pop-cloud", pos + new Vector2(0f, 0.4f), 0, 0.6f, 1, 42); }
+            if (_n > 1) { Sfx.I?.Play("pop", 0.6f); Fx.I?.Spawn("vfx_pop-cloud", pos + new Vector2(0f, 0.4f), 0, 0.6f, 1, Fx.CloudOrder); }
         }
     }
 
@@ -176,7 +176,7 @@ namespace Kitchen
             Done = true;
             Arena.I.Remove(_solid);
             for (int i = 0; i < 4; i++) Fx.I?.Spawn("vfx_dirt", _hole.center + Random.insideUnitCircle, 0, 1.2f, i % 2 == 0 ? 1 : -1, 24);
-            Fx.I?.Spawn("vfx_pop-cloud", _hole.center, 0, 1.4f, 1, 25);
+            Fx.I?.Spawn("vfx_pop-cloud", _hole.center, 0, 1.4f, 1, Fx.CloudOrder);
             Sfx.I?.Play("wall_fall", 1f, x: pos.x); Fx.I?.Shake(0.5f, Vector2.down);
             Telemetry.Log("secret", "found");
             Remove();
@@ -313,7 +313,7 @@ namespace Kitchen
             sr.sprite = Content.Rim(Name);
             fx.Squash(0.7f, 1.5f);
             Sfx.I?.Play("chest_open", 0.9f); Fx.I?.Shake(0.12f, Vector2.up);
-            Fx.I?.Spawn("vfx_pop-cloud", pos + new Vector2(0f, 0.8f), 0, 0.8f, 1, 25);
+            Fx.I?.Spawn("vfx_pop-cloud", pos + new Vector2(0f, 0.8f), 0, 0.8f, 1, Fx.CloudOrder);
             Loot.Chest(level, _kind, pos + new Vector2(0f, 0.9f));
             Telemetry.Log("chest", _kind.ToString());
             level.SaveRun();
@@ -385,7 +385,7 @@ namespace Kitchen
         public override void Tick(float dt) { base.Tick(dt); Beckon(Mathf.Abs(Tim.body.pos.x - pos.x) < 3f && Mathf.Abs(Tim.body.pos.y - pos.y) < 2f, Content.Spr("icon_exit"), 2.5f, dt); }
         public override bool Usable => true;
         public override void Use(Player p) => Game.I.OpenStops(this);
-        public void fxPop() { fx.Squash(1.2f, 0.85f); Fx.I?.Spawn("vfx_pop-cloud", pos + new Vector2(0f, 1f), 0f, 1f, 1, 25); }
+        public void fxPop() { fx.Squash(1.2f, 0.85f); Fx.I?.Spawn("vfx_pop-cloud", pos + new Vector2(0f, 1f), 0f, 1f, 1, Fx.CloudOrder); }
     }
 
     /// <summary>A dumbwaiter at the far end of a branch: in it goes, and out it comes back on the way, a room ahead of where the branch began.</summary>
@@ -504,7 +504,7 @@ namespace Kitchen
             if (shut == _hidden) return;
             Hide(shut);
             if (shut) return;
-            fx.Squash(1.3f, 0.6f); Fx.I?.Spawn("vfx_pop-cloud", pos + new Vector2(0f, 1.4f), 0f, 2f, 1, 25); Sfx.I?.Play("gate_close", 0.7f, 1.3f, x: pos.x);
+            fx.Squash(1.3f, 0.6f); Fx.I?.Spawn("vfx_pop-cloud", pos + new Vector2(0f, 1.4f), 0f, 2f, 1, Fx.CloudOrder); Sfx.I?.Play("gate_close", 0.7f, 1.3f, x: pos.x);
         }
         public override void Use(Player p)
         {

@@ -250,7 +250,7 @@ namespace Kitchen
         public static float FrozenTime => Has("crushed_ice") ? 1f + A("crushed_ice") / 100f : 1f;
         public static void Shattered(Enemy e) { if (!Has("iceberg")) return; var at = e.Center; Proc("iceberg"); foreach (var o in Combat.Enemies.ToArray()) if (o != e && !o.dead && o.Targetable && (o.Center - at).sqrMagnitude < 9f) o.TakeHit(new HitInfo { team = Team.Player, damage = A("iceberg"), point = o.Center, dir = o.Center.x >= at.x ? 1 : -1, knockDistance = 0.4f, knockTime = 0.12f, stun = 0.3f, power = 1, hitstopFrames = 2, source = "ice" }); }
         /// <summary>Steam: fire meets water on one body.</summary>
-        public static void Steam(Enemy e) { if (!Has("fire_ukha") || !Ready("ukha" + e.GetInstanceID(), 1f)) return; var at = e.Center; Proc("fire_ukha"); Fx.I?.Spawn("vfx_steam", at, 0f, 2.4f, 1, 42); Sfx.I?.Play("sizzle", 0.8f, 1.3f, x: at.x); Utensils.Blast(at, 2.4f, A("fire_ukha"), 0.4f, 1, null, 0.8f); }
+        public static void Steam(Enemy e) { if (!Has("fire_ukha") || !Ready("ukha" + e.GetInstanceID(), 1f)) return; var at = e.Center; Proc("fire_ukha"); Fx.I?.Spawn("vfx_steam", at, 0f, 2.4f, 1, Fx.CloudOrder); Sfx.I?.Play("sizzle", 0.8f, 1.3f, x: at.x); Utensils.Blast(at, 2.4f, A("fire_ukha"), 0.4f, 1, null, 0.8f); }
         public static void Popped(Vector2 at)
         {
             if (Has("blue_cheese") && Random.value < 0.35f) { Provision.Spawn(at); Proc("blue_cheese"); }

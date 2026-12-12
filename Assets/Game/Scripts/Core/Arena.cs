@@ -178,6 +178,15 @@ namespace Kitchen
             return best;
         }
 
+        /// <summary>The stone a body would touch within this gap ahead of it (the highest of it, for a wall made of several blocks).</summary>
+        public Solid WallAhead(Body b, int dir, float gap)
+        {
+            var r = new Rect(dir > 0 ? b.pos.x + b.size.x * 0.5f : b.pos.x - b.size.x * 0.5f - gap, b.pos.y + 0.02f, gap, b.size.y - 0.04f);
+            Solid best = null;
+            foreach (var o in Near(r.xMin, r.xMax, _far)) if (!o.oneWay && !o.homeOnly && r.Overlaps(o.rect) && (best == null || o.Top > best.Top)) best = o;
+            return best;
+        }
+
         /// <summary>Nothing of stone inside this rectangle (boards do not count).</summary>
         public bool Fits(Rect r)
         {

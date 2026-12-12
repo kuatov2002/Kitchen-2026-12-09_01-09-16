@@ -38,7 +38,7 @@ namespace Kitchen
             for (int i = 0; i < 2 && Crew() < 2; i++)
             {
                 int slot = _crew[0] && !_crew[0].dead && _crew[0].gameObject.activeSelf ? 1 : 0; var e = EnemyPool.I.Take(helper); if (!e) return;
-                e.zone = Field; e.beyond = 2.5f; e.elite = false; e.spawnId = -2; e.facing = 1; e.Init(new Vector2(slot == 0 ? Field.xMin + 3f : Field.xMax - 3f, FloorY + 0.1f)); e.Alert(); _crew[slot] = e; Fx.I?.Spawn("vfx_pop-cloud", e.Center, 0f, 0.8f, 1, 42);      // on their feet at once: under the roof at the edges they would wait for ever
+                e.zone = Field; e.beyond = 2.5f; e.elite = false; e.spawnId = -2; e.facing = 1; e.Init(new Vector2(slot == 0 ? Field.xMin + 3f : Field.xMax - 3f, FloorY + 0.1f)); e.Alert(); _crew[slot] = e; Fx.I?.Spawn("vfx_pop-cloud", e.Center, 0f, 0.8f, 1, Fx.CloudOrder);      // on their feet at once: under the roof at the edges they would wait for ever
             }
         }
 

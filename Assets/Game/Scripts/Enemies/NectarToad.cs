@@ -24,7 +24,7 @@ namespace Kitchen
             body.vel.x = 0f; if (stateT < WindupTime - 0.0005f) return;
             EndWindup(); fx.outline = 0f; float w = elite ? 6f : 3.6f;
             foreach (var e in Combat.Enemies) if (e != this && !e.dead && !e.IsBoss && Mathf.Abs(e.body.pos.x - body.pos.x) < w && Mathf.Abs(e.body.pos.y - body.pos.y) < 2.5f) e.Sweeten(5f);
-            for (int s = -1; s <= 1; s += 2) { var c = Fx.I?.Spawn("vfx_spore-cloud", body.pos + new Vector2(s * 0.4f, 0.05f), 0f, elite ? 1.2f : 0.8f, s, 23); if (c != null) { c.life = 1.2f; c.fadeFrom = 0.5f; c.fx.tint = new Color(1f, 0.85f, 0.4f); } }
+            for (int s = -1; s <= 1; s += 2) { var c = Fx.I?.Spawn("vfx_spore-cloud", body.pos + new Vector2(s * 0.4f, 0.05f), 0f, elite ? 1.2f : 0.8f, s, Fx.CloudOrder); if (c != null) { c.life = 1.2f; c.fadeFrom = 0.5f; c.fx.tint = new Color(1f, 0.85f, 0.4f); } }
             Sfx.I?.Play("toad_exhale", 0.7f, 1.3f, x: body.pos.x); Punish(data.id + "_deflate");
         }
     }

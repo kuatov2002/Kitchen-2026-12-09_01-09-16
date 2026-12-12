@@ -179,7 +179,7 @@ namespace Kitchen
             float k = stateT / LastPlanned;
             foreach (var m in _marks) Telegraphs.I.Pulse(m, k);
             fx.hold = new Vector2(1f + 0.03f * Mathf.Sin(stateT * 40f) * k, 1f + 0.04f * k);
-            if ((int)(stateT * 8f) != (int)((stateT - GameTime.Delta) * 8f)) Fx.I?.Spawn("vfx_steam", body.pos + new Vector2(-facing * 1.2f, 4.6f), 0f, 1.2f, 1, 13);
+            if ((int)(stateT * 8f) != (int)((stateT - GameTime.Delta) * 8f)) Fx.I?.Spawn("vfx_steam", body.pos + new Vector2(-facing * 1.2f, 4.6f), 0f, 1.2f, 1, Fx.CloudOrder);
             if (stateT < LastPlanned - 0.0005f) return;
             EndWindup(); fx.outline = 0f; fx.hold = Vector2.one;
             var hot = new List<(float a, float b)>(Hot());

@@ -440,6 +440,19 @@ namespace Kitchen
             if (save) SaveRun();
         }
 
+        /// <summary>How far past the side of this room the camera may look: through an open doorway Tim is heading for, into the next room.</summary>
+        public float Peek(int dir)
+        {
+            if (Current == null || !Tim) return 0f;
+            foreach (var (d, to) in Current.node.doors)
+            {
+                if (d.side != (dir > 0 ? Side.Right : Side.Left) || to.hidden && !Run.seen.Contains(to.id)) continue;
+                var w = DoorWorld(Current.node, d);
+                if (Mathf.Abs(w.center.x - Tim.body.pos.x) < 10f && Tim.body.pos.y > w.yMin - 2.5f && Tim.body.pos.y < w.yMax + 0.5f) return 4f;
+            }
+            return 0f;
+        }
+
         bool Close(Room r) => r == Current || r.node.parent == Current.node || Current.node.parent == r.node;
 
         public void SaveRun()
@@ -497,7 +510,7 @@ namespace Kitchen
             Run.kills++; if (e.elite) Run.elites++;
             Game.I?.OnKill(e);
             if (e.spawnId >= 0) Run.done.Add(e.spawnId);
-            if (Run.curse > 0 && --Run.curse == 0) { Sfx.I?.Play("snack_done", 0.8f, 0.9f); Fx.I?.Spawn("vfx_pop-cloud", Tim.Center, 0, 0.8f, 1, 42); }
+            if (Run.curse > 0 && --Run.curse == 0) { Sfx.I?.Play("snack_done", 0.8f, 0.9f); Fx.I?.Spawn("vfx_pop-cloud", Tim.Center, 0, 0.8f, 1, Fx.CloudOrder); }
             Coins.Drop(e.Center, e.IsBoss ? 30 : e.elite ? 5 : 1);
             if (e.IsBoss) Loot.BossReward(this, e);
             if (e.elite) Loot.EliteBonus(this, e);
@@ -622,7 +635,7 @@ namespace Kitchen
             {
                 Run.time += dt; Run.biomeTime += dt;
                 // "while it is hot": after seven minutes the soup goes cold by two a time, never to the last drop
-                if (Stars.On("while_hot") && Biome.tier > 0 && Run.biomeTime > HotTime && (int)(Run.biomeTime / 10f) != (int)((Run.biomeTime - dt) / 10f)) { Tim.hp = Mathf.Max(1f, Tim.hp - 2f); Fx.I?.Spawn("vfx_steam", Tim.Center, 0f, 0.8f, 1, 42); Sfx.I?.Play("freeze", 0.35f, 1.4f); }
+                if (Stars.On("while_hot") && Biome.tier > 0 && Run.biomeTime > HotTime && (int)(Run.biomeTime / 10f) != (int)((Run.biomeTime - dt) / 10f)) { Tim.hp = Mathf.Max(1f, Tim.hp - 2f); Fx.I?.Spawn("vfx_steam", Tim.Center, 0f, 0.8f, 1, Fx.CloudOrder); Sfx.I?.Play("freeze", 0.35f, 1.4f); }
             }
             var c = Tim.Center;
             if (Current == null || !Current.rect.Contains(c))
@@ -654,7 +667,7 @@ namespace Kitchen
 
         public void BackToSafety()
         {
-            Fx.I?.Spawn("vfx_pop-cloud", Tim.Center, 0, 0.7f, 1, 42);
+            Fx.I?.Spawn("vfx_pop-cloud", Tim.Center, 0, 0.7f, 1, Fx.CloudOrder);
             Tim.Relocate(_safe); Tim.Steady(0.4f);
             Fx.I?.Spawn("vfx_dust", _safe, 0, 1f, 1, 18);
         }

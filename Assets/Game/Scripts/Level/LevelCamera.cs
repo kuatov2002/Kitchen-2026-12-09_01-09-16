@@ -46,7 +46,9 @@ namespace Kitchen
             if (still) return frame.center;
             var p = new Vector2(tim.body.pos.x + _ahead, _groundY + heightOffset + _look);
             // a frame smaller than the screen is centred, a larger one scrolls to its edges
-            p.x = frame.width <= hx * 2f ? frame.center.x : Mathf.Clamp(p.x, frame.xMin + hx, frame.xMax - hx);
+            // running at an open doorway, the frame looks through it into the next room instead of stopping at this one's wall
+            float peekL = Level.I && tim.facing < 0 ? Level.I.Peek(-1) : 0f, peekR = Level.I && tim.facing > 0 ? Level.I.Peek(1) : 0f;
+            p.x = frame.width <= hx * 2f ? frame.center.x : Mathf.Clamp(p.x, frame.xMin + hx - peekL, frame.xMax - hx + peekR);
             p.y = frame.height <= hy * 2f ? frame.center.y : Mathf.Clamp(p.y, frame.yMin + hy, frame.yMax - hy);
             return p;
         }
@@ -59,7 +61,10 @@ namespace Kitchen
             // the stick held down (or up) by a Tim who stands still: what is below?
             float stick = tim.input != null && tim.state == Player.State.Move && tim.Grounded && Mathf.Abs(tim.input.Move.x) < 0.3f ? tim.input.Move.y : 0f;
             _lookT = Mathf.Abs(stick) > 0.7f ? _lookT + dt : 0f;
-            _look = Mathf.Lerp(_look, _lookT > 0.3f ? Mathf.Sign(stick) * 3.6f : 0f, 1f - Mathf.Exp(-6f * dt));
+            // on a ladder the frame leads the way he climbs; in a long fall it looks down at where he will land
+            float climb = tim.Climbing && tim.input != null && Mathf.Abs(tim.input.Move.y) > 0.5f ? Mathf.Sign(tim.input.Move.y) * 2.6f : 0f;
+            float lead = climb != 0f ? climb : !tim.Grounded && tim.body.vel.y < -9f ? -2f : 0f;
+            _look = Mathf.Lerp(_look, _lookT > 0.3f ? Mathf.Sign(stick) * 3.6f : lead, 1f - Mathf.Exp(-6f * dt));
             float y = tim.body.pos.y;
             if (tim.Grounded || tim.Climbing || y < _groundY) _groundY = Mathf.Lerp(_groundY, y, 1f - Mathf.Exp((y < _groundY ? -9f : -6f) * dt));
             float want = closeUp ? wantSize * 0.72f : still ? Mathf.Max(frame.height * 0.5f, frame.width * 0.5f / Aspect) : wantSize;

@@ -217,7 +217,7 @@ namespace Kitchen
             PlayFit(data.id + "_inflate", w);
             BeginWindup(w);
             fx.outlineRect = new Vector4(-100, -100, 100, 100);   // the whole swollen body: half an outline read as a cut-off picture
-            _puff = Fx.I?.Spawn("vfx_spore-puff", body.pos + new Vector2(-facing * 0.2f, 1.9f), 0, 0.8f, facing, 22);
+            _puff = Fx.I?.Spawn("vfx_spore-puff", body.pos + new Vector2(-facing * 0.2f, 1.9f), 0, 0.8f, facing, Fx.CloudOrder);
             if (_puff != null) { _puff.life = w; _puff.follow = transform; _puff.followOffset = new Vector2(-facing * 0.2f, 1.9f); }
             CloudSpan(out _cloudX0, out _cloudX1);
             var surf = body.ground ?? Arena.I.SurfaceBelow(body.pos.x, body.pos.y + 0.1f);
@@ -231,7 +231,7 @@ namespace Kitchen
 
         Effect Cloud(int dir)
         {
-            var c = Fx.I?.Spawn("vfx_spore-cloud", new Vector2(body.pos.x + dir * 0.6f, body.pos.y + 0.05f), 0, 0.92f, dir, 41);
+            var c = Fx.I?.Spawn("vfx_spore-cloud", new Vector2(body.pos.x + dir * 0.6f, body.pos.y + 0.05f), 0, 0.92f, dir, Fx.CloudOrder);
             if (c != null) { c.life = DamageWindow + CloudFade; c.fadeFrom = DamageWindow; c.fadeStartAlpha = 0.45f; c.fx.outline = 1f; c.fx.outlineWidth = 10f; }
             return c;
         }

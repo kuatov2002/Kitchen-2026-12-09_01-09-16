@@ -28,6 +28,8 @@ namespace Kitchen
     /// effects come from a pre-warmed pool.</summary>
     public class Fx : MonoBehaviour
     {
+        /// <summary>Clouds, puffs and steam lie under the beasts (11-14), Tim (20) and the danger shapes (26+): a cloud never hides who is fighting.</summary>
+        public const int CloudOrder = 10;
         public static Fx I { get; private set; }
 
         public AnimLibrary library;

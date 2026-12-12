@@ -27,14 +27,15 @@ MonoBehaviour:
   jumpBuffer: 0.15
   hurry: 0.4
   ledgeAssistHeight: 1.25
+  ledgeReach: 1.7
   shelfAssistHeight: 0.55
   pullUpHeight: 1.25
   dropThroughTime: 0.25
   attackBuffer: 0.25
-  rollBuffer: 0.25
+  rollBuffer: 0.4
   rollInvuln: 0.35
   rollDuration: 0.36
-  rollDistance: 2.7
+  rollDistance: 3.6
   rollCooldown: 0.22
   rollAttackCancelFrom: 0.24
   rollFrontLoad: 0.45
@@ -43,9 +44,9 @@ MonoBehaviour:
   freezeCutMinFrames: 3
   rollReadyGlint: 0.08
   invulnAfterHit: 1
-  hurtDuration: 0.22
+  hurtDuration: 0.15
   hurtKnockDistance: 1.2
-  hurtKnockTime: 0.22
+  hurtKnockTime: 0.15
   hurtHitstopFrames: 8
   hurtShake: 1
   blinkHz: 15
@@ -78,7 +79,7 @@ MonoBehaviour:
   runLunge: 0.8
   airHitHang: 1.5
   airHitboxDrop: 0.35
-  plopCancelFrom: 0.2
+  plopCancelFrom: 0.12
   plopLandingGrace: 0.034
   impactFlashFrames: 2
   killExtraHitstopFrames: 5

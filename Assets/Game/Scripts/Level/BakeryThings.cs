@@ -148,7 +148,7 @@ namespace Kitchen
         public void Scorch()
         {
             _left--; fx.Squash(0.95f, 1.05f); fx.Flash(2);
-            for (int i = -1; i <= 1; i++) Fx.I?.Spawn("vfx_steam", pos + new Vector2(i * 0.6f, 1.4f), 0f, 0.9f, 1, 22);
+            for (int i = -1; i <= 1; i++) Fx.I?.Spawn("vfx_steam", pos + new Vector2(i * 0.6f, 1.4f), 0f, 0.9f, 1, Fx.CloudOrder);
             if (_left > 0) { fx.tint = new Color(0.72f, 0.6f, 0.56f); return; }
             Arena.I.Remove(_solid); _solid = null;
             sr.sprite = Content.Spr("cart_burnt"); fx.tint = Color.white; t = 0f; Sfx.I?.Play("wall_fall", 0.7f, 1.2f, x: pos.x);
@@ -164,7 +164,7 @@ namespace Kitchen
                 _solid = Arena.I.Add(Box, true, false, "cart");      // one can stand on it and jump up through it; what matters is the fire
                 return;
             }
-            if (_left <= 0 && t > 1.2f) { Fx.I?.Spawn("vfx_pop-cloud", pos + new Vector2(0f, 0.5f), 0f, 1.2f, 1, 24); Remove(); }
+            if (_left <= 0 && t > 1.2f) { Fx.I?.Spawn("vfx_pop-cloud", pos + new Vector2(0f, 0.5f), 0f, 1.2f, 1, Fx.CloudOrder); Remove(); }
         }
     }
 }

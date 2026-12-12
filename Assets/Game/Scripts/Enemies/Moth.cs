@@ -64,7 +64,7 @@ namespace Kitchen
                 case "flee":
                     _fly -= dt; body.vel = new Vector2((TimDx > 0f ? -1f : 1f) * 3.2f, Mathf.Sin(stateT * 3f) * 1.5f + (body.pos.y < _top + 3f ? 1.5f : 0f)); facing = body.vel.x > 0f ? 1 : -1; Play(RunAnim, false); ShowLoot();
                     if (_fly > 0f) return;
-                    if (_loot) _loot.enabled = false; Fx.I?.Spawn("vfx_pop-cloud", Center, 0f, 0.6f, 1, 42); _basket = false; Die(new HitInfo { team = Team.Enemy, dir = 1f }); return;      // gone with the basket
+                    if (_loot) _loot.enabled = false; Fx.I?.Spawn("vfx_pop-cloud", Center, 0f, 0.6f, 1, Fx.CloudOrder); _basket = false; Die(new HitInfo { team = Team.Enemy, dir = 1f }); return;      // gone with the basket
             }
         }
         void ShowLoot() { if (!_loot) { var go = new GameObject("basket"); go.transform.SetParent(transform, false); _loot = go.AddComponent<SpriteRenderer>(); _loot.sprite = Content.Spr("basket"); _loot.sharedMaterial = spriteRenderer.sharedMaterial; _loot.sortingOrder = spriteRenderer.sortingOrder + 1; go.transform.localScale = Vector3.one * 0.7f; } _loot.enabled = true; _loot.transform.localPosition = new Vector3(0f, -0.45f, 0f); }

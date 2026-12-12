@@ -306,7 +306,7 @@ namespace Kitchen
             // invulnerability blink after a hit (not during the roll's own i-frames)
             // no blink when the pan took the mole's blow: blinking means "hurt"
             bool blink = GameTime.Now < _invulnUntil && GameTime.Now >= _noBlinkUntil && state != State.Dead;
-            fx.alpha = blink || GameTime.Now < _steadyT ? (Mathf.Repeat(GameTime.Now * F.blinkHz, 1f) < 0.5f ? 0.55f : 1f) : 1f;
+            fx.alpha = blink || GameTime.Now < _steadyT ? (Mathf.Repeat(GameTime.Now * F.blinkHz, 1f) < 0.5f ? 0.25f : 1f) : 1f;
             if (Hidden) fx.alpha = 0f;
             fx.facing = facing;
             transform.position = body.pos;
@@ -445,7 +445,7 @@ namespace Kitchen
         {
             _jumpT = -99f;
             body.ignore = body.ground; body.ignoreTimer = F.dropThroughTime;
-            body.grounded = false; body.pos.y -= 0.05f; body.vel.y = -1f;
+            body.grounded = false; body.pos.y -= 0.05f; body.vel.y = -5f;      // he goes down on the next frame, not after a slow start
             Log("drop");
         }
 
@@ -465,20 +465,27 @@ namespace Kitchen
             body.grip = Mathf.Clamp01((GameTime.Now - _landT - 0.1f) / 0.25f);      // a belt takes hold a moment after the landing
             Arena.I.Move(body, body.vel * dt);
             if (body.grounded && body.vel.y <= 0f) _lastGroundedT = GameTime.Now;
-            // auto-grab: pushing into a ledge whose top is within reach snaps Tim onto it
-            if (pushDir != 0 && body.wallDir == pushDir && body.wallSolid != null)
+            // auto-grab: pushing into a ledge whose top is within reach snaps Tim onto it. In the air the wall is looked for a little
+            // ahead too: a jump that arrives a frame later has already slid past the reach
+            var wall = pushDir == 0 ? null : body.wallDir == pushDir ? body.wallSolid : body.grounded ? null : Arena.I.WallAhead(body, pushDir, 0.12f);
+            float rise = wall != null ? wall.Top - body.pos.y : 0f;
+            // only where he fits on top: under a low ceiling the snap was undone the next frame, every other frame
+            bool room = wall != null && rise > 0f && Arena.I.Fits(new Rect(body.pos.x + pushDir * 0.2f - body.size.x * 0.5f, wall.Top + 0.02f, body.size.x, body.size.y));
+            if (room && rise <= F.ledgeAssistHeight + (_water != null ? 0.6f : 0f))      // out of the water it is a longer reach
             {
-                float rise = body.wallSolid.Top - body.pos.y;
-                // only where he fits on top: under a low ceiling the snap was undone the next frame, every other frame
-                if (rise > 0f && rise <= F.ledgeAssistHeight + (_water != null ? 0.6f : 0f)
-                    && Arena.I.Fits(new Rect(body.pos.x + pushDir * 0.2f - body.size.x * 0.5f, body.wallSolid.Top + 0.02f, body.size.x, body.size.y)))      // out of the water it is a longer reach
-                {
-                    body.pos.y = body.wallSolid.Top + 0.001f;
-                    body.pos.x += pushDir * 0.2f;
-                    body.vel.y = 0f;
-                    Arena.I.Move(body, new Vector2(0f, -0.01f));
-                    Log("ledge_grab");
-                }
+                body.pos.y = wall.Top + 0.001f;
+                body.pos.x += pushDir * 0.2f;
+                body.vel.y = 0f;
+                Arena.I.Move(body, new Vector2(0f, -0.01f));
+                Log("ledge_grab");
+            }
+            // further up, as far as his hands reach: he pulls himself up over the edge (a jump that will not clear it on its own)
+            else if (room && !body.grounded && !_pulled && state == State.Move && rise <= F.ledgeReach
+                     && (body.vel.y <= 0f || body.pos.y + body.vel.y * body.vel.y / (4f * F.jumpHeight / (F.jumpRiseTime * F.jumpRiseTime)) < wall.Top + 0.05f))
+            {
+                _pulled = _jumpCut = true;
+                body.vel.y = Mathf.Sqrt(4f * F.jumpHeight / (F.jumpRiseTime * F.jumpRiseTime) * (rise + 0.15f));
+                fx.Squash(0.88f, 1.14f); Sfx.I?.Play("step", 0.6f, 0.8f); Log("pull_up");
             }
             else if (pushDir != 0 && !body.grounded && !DownHeld && body.vel.y < 1.5f)
             {
@@ -526,7 +533,8 @@ namespace Kitchen
                 if (!me.Overlaps(r)) continue;
                 float push = body.pos.x < e.body.pos.x ? r.xMin - me.xMax : r.xMax - me.xMin;
                 if (Mathf.Abs(push) < 0.4f) body.pos.x += push * 0.5f;
-                else if (e.IsBoss) body.pos.x += Mathf.Sign(push) * 5f * GameTime.Delta;      // nobody fights from inside a boss
+                // a beast that lands on him does not hide him: he is eased out from under it toward the nearer side
+                else body.pos.x += Mathf.Sign(push) * (e.IsBoss ? 5f : 3f) * GameTime.Delta;
             }
         }
 
@@ -638,7 +646,8 @@ namespace Kitchen
                 body.vel.x = vx;
             }
             else body.vel.x = Mathf.Lerp(body.vel.x, x * F.runSpeed, 1f - Mathf.Exp(-F.airControlInAttack * dt));
-            Gravity(dt, body.grounded ? 1f : 0.35f);
+            // a swing in the air holds him up near what it hits; a swing at nothing lets him fall once its window is over
+            Gravity(dt, body.grounded ? 1f : _anyHit || stateT < activeEnd ? 0.35f : 1f);
             Step(dt, 0);
             // contact on the frame closest to the hit time
             if (_atk.shot > 0f) { if (!_shot && stateT + dt * 0.5f >= hitT) { _shot = true; Shoot(); } }
@@ -767,12 +776,13 @@ namespace Kitchen
 
         void StartPlop()
         {
+            bool fromSwing = state == State.Attack;      // an air swing turned into a plop has already whooshed
             _attackT = -99f;
             state = State.PlopDive; stateT = 0f;
             body.vel = new Vector2(0f, F.plopStartHop);
             fx.hold = new Vector2(0.8f, 1.3f);
             PlayAnim("tim_plop-dive");
-            Sfx.I?.Play("swing_heavy", 0.7f, 0.85f);
+            if (!fromSwing) Sfx.I?.Play("swing_heavy", 0.7f, 0.85f);
             Log("plop");
         }
 

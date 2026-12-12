@@ -496,7 +496,7 @@ namespace Kitchen
             else
             {
                 spriteRenderer.enabled = false;
-                Fx.I?.Spawn("vfx_pop-cloud", c, 0, 0.9f * data.scale, 1, 42);
+                Fx.I?.Spawn("vfx_pop-cloud", c, 0, 0.9f * data.scale, 1, Fx.CloudOrder);
             }
             if (Bursts) Sfx.I?.Play("pop", 1f, x: body.pos.x);
             if (_garnish) _garnish.enabled = false;
