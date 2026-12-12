@@ -425,11 +425,11 @@ def tsec(frame):
     return f"{frame / FPS:.2f}".replace(".", ",") + " с"
 
 
-DENSE_MAX = 30
+DENSE_MAX = 20      # strip images are the costliest part of a feel session: 20 small frames at most
 DENSE_SHOWN = 4      # more shots than the usual strip has: the turn was shot densely
 
 
-def compose_dense(shots, out_dir, turn, cell=(300, 169), cols=5):
+def compose_dense(shots, out_dir, turn, cell=(256, 144), cols=5):
     """The feel tester's strip: every frame that was shot, small, in reading order, each with its time. The frames themselves are
     deleted by compose_images once the strip is made (a session would otherwise take gigabytes); the last one stays for `look`."""
     earlier = shots[:-1]

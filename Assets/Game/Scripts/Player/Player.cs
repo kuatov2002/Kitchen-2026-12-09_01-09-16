@@ -179,7 +179,7 @@ namespace Kitchen
             bool g1 = input.utensil1.WasPressedThisFrame(), g2 = input.utensil2.WasPressedThisFrame();
             if (g1 && Utensils.In(0) != null) { _gadgetT = now; _gadget = 0; } else if (g1) { if (food) _snackT = now; else Sfx.I?.Play("ui_refuse", 0.5f, 1.2f, 0f); }
             if (g2 && Utensils.In(1) != null) { _gadgetT = now; _gadget = 1; } else if (g2) { if (food) _snackT = now; else Sfx.I?.Play("ui_refuse", 0.5f, 1.2f, 0f); }
-            if (input.snack.WasPressedThisFrame()) _snackT = now;
+            if (input.snack.WasPressedThisFrame()) { _snackT = now; _attackT = -99f; _nextSwingQueued = false; }      // the last press is the one he means
             if (input.special.WasPressedThisFrame()) { _specialT = now; if (GameSettings.BongToggle) _bongToggleOn = !_bongToggleOn; _attackT = -99f; _nextSwingQueued = false; }      // the last press is the one he means
         }
 
@@ -469,7 +469,9 @@ namespace Kitchen
             if (pushDir != 0 && body.wallDir == pushDir && body.wallSolid != null)
             {
                 float rise = body.wallSolid.Top - body.pos.y;
-                if (rise > 0f && rise <= F.ledgeAssistHeight + (_water != null ? 0.6f : 0f))      // out of the water it is a longer reach
+                // only where he fits on top: under a low ceiling the snap was undone the next frame, every other frame
+                if (rise > 0f && rise <= F.ledgeAssistHeight + (_water != null ? 0.6f : 0f)
+                    && Arena.I.Fits(new Rect(body.pos.x + pushDir * 0.2f - body.size.x * 0.5f, body.wallSolid.Top + 0.02f, body.size.x, body.size.y)))      // out of the water it is a longer reach
                 {
                     body.pos.y = body.wallSolid.Top + 0.001f;
                     body.pos.x += pushDir * 0.2f;
@@ -628,7 +630,13 @@ namespace Kitchen
             if (_attackFromAir && !body.grounded && DownHeld && stateT <= F.plopLateDown && HeightAboveGround() >= F.plopMinHeight) { StartPlop(); return; }
             // the non-stick pan carries him on after the heavy blow: out of reach or on to the next one
             bool slides = Rule == "slide" && _atk.stunsHeavy && stateT > activeEnd && stateT < activeEnd + 0.3f;
-            if (body.grounded) body.vel.x = stateT <= _lungeEnd ? facing * _lungeSpeed : slides ? facing * 8f : 0f;
+            if (body.grounded)
+            {
+                float vx = stateT <= _lungeEnd ? facing * _lungeSpeed : slides ? facing * 8f : 0f;
+                // the step of a blow never carries him off the board or ledge he swings on
+                if (vx != 0f && !Arena.I.GroundAt(body.pos.x + vx * dt, body.pos.y)) vx = 0f;
+                body.vel.x = vx;
+            }
             else body.vel.x = Mathf.Lerp(body.vel.x, x * F.runSpeed, 1f - Mathf.Exp(-F.airControlInAttack * dt));
             Gravity(dt, body.grounded ? 1f : 0.35f);
             Step(dt, 0);
@@ -650,8 +658,9 @@ namespace Kitchen
             // the room is clear and the slow-motion has stretched the wait: a swing at nobody a second later only feels like lag
             if (Combat.Near == 0 && GameTime.RealNow - _attackPressReal > GameTime.Now - LastAttackPressGameTime + 0.25f) { _nextSwingQueued = false; _attackT = -99f; }
             if ((_nextSwingQueued || Buffered(_attackT, F.attackBuffer)) && stateT >= comboFrom) { StartAttack(NextSwing()); return; }
-            // the recovery gives way to a snack too: after the last kill the slow-motion outlives the snack's buffer
-            if (afterContact && !_nextSwingQueued && TrySnack()) return;
+            // outside the active window a snack takes over at once, like a roll: after the last kill the slow-motion outlives its buffer,
+            // and a snack pressed in a heavy windup would outlive it too
+            if (!active && !_nextSwingQueued && TrySnack()) return;
             // stick against the swing after the active window: turn and run at once (holding forward keeps the follow-through)
             if (afterContact && x != 0 && x != facing)
             {

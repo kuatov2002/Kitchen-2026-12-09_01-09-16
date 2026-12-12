@@ -178,6 +178,21 @@ namespace Kitchen
             return best;
         }
 
+        /// <summary>Nothing of stone inside this rectangle (boards do not count).</summary>
+        public bool Fits(Rect r)
+        {
+            foreach (var o in Near(r.xMin, r.xMax, _far)) if (!o.oneWay && !o.homeOnly && r.Overlaps(o.rect)) return false;
+            return true;
+        }
+
+        /// <summary>A body standing at height y would still have something under its feet at x (the same surface or one level with it).</summary>
+        public bool GroundAt(float x, float y)
+        {
+            foreach (var s in Near(x - Body.FootHalf, x + Body.FootHalf, _far))
+                if (!s.homeOnly && s.Top - y > -0.05f && s.Top - y < 0.13f && x + Body.FootHalf > s.rect.xMin && x - Body.FootHalf < s.rect.xMax) return true;
+            return false;
+        }
+
         static bool Stands(Body b, Solid s) => b.pos.x + Body.FootHalf > s.rect.xMin && b.pos.x - Body.FootHalf < s.rect.xMax;
 
         bool Free(float x, Body b, Solid except)

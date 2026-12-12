@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using Kitchen;
 using NUnit.Framework;
 using UnityEngine;
@@ -382,6 +383,59 @@ public class CombatTests : InputTestFixture
         yield return Frames(4);
         Assert.AreEqual(Player.State.Snack, Tim.state);
         TimeManager.I.ClearAll();
+    }
+
+    /// <summary>Feel round 0: a snack pressed after the next blow of the string was queued was lost; the last press is the one he means.</summary>
+    [UnityTest]
+    public IEnumerator Snack_PressedAfterAQueuedSwingWins()
+    {
+        yield return Boot();
+        yield return Frames(5);
+        Tim.hp = 40f;
+        yield return Tap(_pad.buttonWest);
+        yield return Tap(_pad.buttonWest);                     // the second blow is queued
+        yield return Tap(_pad.leftTrigger);                    // then the snack
+        for (int i = 0; i < 30 && Tim.state != Player.State.Snack; i++) yield return null;
+        Assert.AreEqual(Player.State.Snack, Tim.state, "the snack comes instead of the queued blow; blow " + Tim.comboIndex);
+    }
+
+    /// <summary>Feel round 0: the blows of a string swung at the edge of a board stepped Tim off it.</summary>
+    [UnityTest]
+    public IEnumerator Attack_StepStopsAtTheEdgeOfTheBoard()
+    {
+        yield return Boot();
+        var shelf = RoomLayout.ShelfLow;
+        Tim.Relocate(new Vector2(shelf.xMax - 0.35f, shelf.yMax + 0.05f));
+        for (int i = 0; i < 60 && !Tim.Grounded; i++) yield return null;
+        Tim.facing = 1;
+        bool fell = false;
+        for (int i = 0; i < 3; i++)
+        {
+            Down(_pad.buttonWest);
+            for (int f = 0; f < 16; f++) { yield return null; if (f == 1) Up(_pad.buttonWest); fell |= Tim.state == Player.State.Attack && !Tim.Grounded; }
+        }
+        yield return Frames(30);
+        Assert.IsFalse(fell, "a blow left the board");
+        Assert.IsTrue(Tim.Grounded && Mathf.Abs(Tim.body.pos.y - shelf.yMax) < 0.01f, $"Tim is still on the board: x {Tim.body.pos.x:0.00} y {Tim.body.pos.y:0.00}, edge {shelf.xMax}");
+    }
+
+    /// <summary>Feel round 0: pushing into a step under a low ceiling, Tim was snapped onto it and pushed off again every other frame.</summary>
+    [UnityTest]
+    public IEnumerator Ledge_NoGrabWithoutRoomOnTop()
+    {
+        yield return Boot();
+        yield return Frames(5);
+        float x = Tim.body.pos.x, y = Tim.body.pos.y;
+        Arena.I.Add(new Rect(x + 1.2f, y, 2f, 0.8f), false);                                   // a step within the grab's reach
+        Arena.I.Add(new Rect(x + 0.9f, y + 0.8f + Tim.body.size.y - 0.4f, 4f, 1f), false);     // over it a ceiling lower than Tim
+        int from = CombatLog.Entries.Count;
+        Set(_pad.leftStick, Vector2.right, queueEventOnly: true);
+        yield return Frames(60);
+        Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
+        yield return Frames(2);
+        int grabs = CombatLog.Entries.Skip(from).Count(e => e.type == "tim" && e.detail == "ledge_grab");
+        Assert.AreEqual(0, grabs, "no room to stand on the step, no grab");
+        Assert.IsTrue(Tim.Grounded && Mathf.Abs(Tim.body.pos.y - y) < 0.01f, $"Tim stands at the step: y {Tim.body.pos.y:0.00}");
     }
 
     /// <summary>Playtest rounds 1-3: X on the run toward an enemy a step away stopped Tim and hit air.</summary>
