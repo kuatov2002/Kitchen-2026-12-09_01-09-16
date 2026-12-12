@@ -228,9 +228,57 @@ def test_no_hidden_state():
     check("session: video with sound muxed", os.path.exists(os.path.join(d, "session.mp4")))
 
 
+def test_feel():
+    """The feel tester's session: the testing ground, the dense strip, the bench and the reviewer's video with the input bar."""
+    cmd, _, _ = stand.plan_to_step({"look_in_ms": 400}, 150, 100, [], dense=True)
+    check("feel: a short turn is shot every second frame", cmd["shots"] == list(range(0, 23, 2)), str(cmd["shots"]))
+    cmd, _, _ = stand.plan_to_step({"look_in_ms": 5000}, 150, 100, [], dense=True)
+    check("feel: a long turn stays within the strip's size", len(cmd["shots"]) <= stand.DENSE_MAX, str(len(cmd["shots"])))
+    d, p = new_copy("feel", 9306, 13, play=False)
+    reg = stand.registry()
+    reg["test-feel"] = {"dir": d, "port": 9306, "seed": 13, "persona": "feel", "reaction_ms": 150, "min_turn_ms": 100, "max_turns": 50,
+                        "dense": True, "bench": True}
+    reg["test-plain"] = dict(reg["test-feel"], bench=False)
+    stand.save_registry(reg)
+    r = stand.send(9306, {"cmd": "dev", "arg": "polygon " + stand.POLYGON})
+    check("feel: the testing ground builds", r.get("ok") == "ok", str(r))
+    stand.send(9306, {"cmd": "step", "frames": 30, "effective": 30, "events": [], "shots": []})
+    no = mcp_server.tool_bench({"session": "test-plain", "command": "zone arena"})
+    check("feel: no bench in a session that was not given one", "нет" in no[0]["text"] and len(no) == 1, no[0]["text"])
+    got = mcp_server.tool_play({"session": "test-feel", "plan": {"stick": {"x": 1, "y": 0}, "press": [{"button": "A", "at_ms": 200, "hold_ms": 100}], "look_in_ms": 500}})
+    got += mcp_server.tool_bench({"session": "test-feel", "command": "zone arena"})
+    got += mcp_server.tool_bench({"session": "test-feel", "command": "dummy truffle-slime 2"})
+    bad = mcp_server.tool_bench({"session": "test-feel", "command": "beast no-such-beast"})
+    got += mcp_server.tool_bench({"session": "test-feel", "command": "help"})[:0] + bad
+    check("feel: a wrong bench command is refused in words", len(bad) == 1 and "Не вышло" in bad[0]["text"], bad[0]["text"])
+    imgs = [c["mimeType"] for c in got[:3] if c["type"] == "image"]
+    check("feel: the observation is the strip and the last frame", imgs == ["image/jpeg", "image/png"], str(imgs))
+    check("feel: the strip's frames are not kept", len(os.listdir(os.path.join(d, "frames"))) == 1, str(len(os.listdir(os.path.join(d, "frames")))))
+    texts = "\n".join(c["text"] for c in got if c["type"] == "text")
+    stripped = texts
+    for a in [r"через \d+ мс", r"около \d+ мс", r"Ход \d+", r"\d+,\d\d с", r"×\d+", r"Осталось ходов: \d+", r"каждый \d+-й кадр", r"шаг \d+ мс"]:
+        stripped = re.sub(a, "", stripped)
+    check("feel: no numbers besides the turn, game time and the strip's step", not re.findall(r"\d+", stripped), str(re.findall(r"\d+", stripped)[:10]))
+    mcp_server.tool_finish({"session": "test-feel", "report": {}})
+    p.wait(120)
+    reg = stand.registry()
+    reg.pop("test-feel", None), reg.pop("test-plain", None)
+    stand.save_registry(reg)
+    with open(os.path.join(d, "end_frame.txt")) as f:
+        frames = int(f.read())
+    sx, sy, mask = stand.input_frames(d, frames)
+    a_down = [i for i in range(frames) if int(mask[i]) >> stand.PAD_BITS["A"] & 1]
+    check("feel: the input bar reads the press from the input log", len(a_down) == stand.ms2f(100) and sx[a_down[0]] == 1.0, f"{a_down[:3]} {len(a_down)}")
+    v = stand.review_video(d)
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries", "stream=width,height,nb_read_packets",
+                          "-of", "csv=p=0", v], capture_output=True, text=True).stdout.strip()
+    check("feel: the review video is the picture plus the bar, a frame per game frame", out == f"1280,{720 + stand.BAR_H},{frames}", f"{out} vs {frames}")
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     test_plan_units()
+    test_feel()
     test_reaction()
     test_sync()
     test_no_hidden_state()

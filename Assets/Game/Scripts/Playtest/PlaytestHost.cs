@@ -60,7 +60,7 @@ namespace Kitchen
         int _turn;
         readonly List<Ev> _pending = new();
         readonly HashSet<int> _shotFrames = new();
-        readonly List<(int f, string path)> _shots = new();
+        readonly List<(int f, string path, Vector2 at)> _shots = new();
         readonly List<string> _sounds = new(), _rumbles = new();
         string _lastObs = "";
         Player.State _timState = (Player.State)(-1);
@@ -211,7 +211,9 @@ namespace Kitchen
                 string p = Path.Combine(Cfg.outDir, "frames", $"f{f:000000}.png");
                 Directory.CreateDirectory(Path.GetDirectoryName(p));
                 File.WriteAllBytes(p, _tex.EncodeToPNG());
-                _shots.Add((f, Path.GetFullPath(p)));
+                // where Tim is on the screen: the server crops the feel tester's strip around him (what the eye would follow), the number itself never reaches the player
+                var at = Combat.Player && Camera.main ? (Vector2)Camera.main.WorldToViewportPoint(Combat.Player.body.pos + Vector2.up * 0.8f) : new Vector2(0.5f, 0.5f);
+                _shots.Add((f, Path.GetFullPath(p), at));
             }
         }
 
@@ -383,10 +385,12 @@ namespace Kitchen
             }
         }
 
-        /// <summary>The organiser's shortcuts during development (Tools/playtest/drive.py). The players' server never sends them.</summary>
+        /// <summary>The organiser's shortcuts during development (Tools/playtest/drive.py). The players' server sends only the feel tester's
+        /// bench commands (weapon, spawn, clear, tp, reset: Tools/playtest/mcp_server.py), and only in a session started on the testing ground.</summary>
         static string Dev(string arg)
         {
             var p = (arg ?? "").Split(' '); var tim = Combat.Player; var run = Game.Run;
+            if (Polygon.Dev(p, tim) is { } done) return done;
             switch (p[0])
             {
                 case "rooms": return Level.I ? string.Join(" ", Level.I.rooms.ConvertAll(r => r.node.id + ":" + r.node.template.name + (r.node.main ? "" : "*") + (r.cleared ? "+" : ""))) : "no level";
@@ -413,7 +417,7 @@ namespace Kitchen
                 case "gadget": run.utensils[int.Parse(p[2])] = p[1]; return "ok";
                 case "hp": tim.hp = float.Parse(p[1], CultureInfo.InvariantCulture); return "ok";
                 case "kill": for (int i = Combat.Enemies.Count - 1; i >= 0; i--) if (!Combat.Enemies[i].asleep) Combat.Enemies[i].Scald(9999f); return "ok";
-                case "spawn": { var e = EnemyPool.I.Take(Content.Enemy(p[1])); e.zone = Level.I.Current.inner; e.elite = p.Length > 3; e.Init(tim.body.pos + new Vector2(float.Parse(p[2], CultureInfo.InvariantCulture), 0.2f)); return e.name; }
+                case "spawn": { var e = EnemyPool.I.Take(Content.Enemy(p[1])); e.zone = Level.I.Current.inner; e.elite = p.Length > 3 && p[3] == "elite"; e.spawnId = -1; e.Init(tim.body.pos + new Vector2(float.Parse(p[2], CultureInfo.InvariantCulture), 0.2f)); if (p.Length > 3 && p[3] == "dummy") { e.dummy = true; e.hp = 1e6f; } return e.name; }
                 case "state": return $"hp {tim.hp} prov {run?.provision} coins {run?.coins} spice {run?.spice} room {run?.room} near {Combat.Near} state {tim.state} pos {tim.body.pos} focus {Place.I?.Focus?.GetType().Name} missing [{string.Join(",", Loc.Missing)}]";
                 case "die": tim.hp = 1f; tim.SetInvulnUntil(-99f); tim.TakeHit(new HitInfo { team = Team.Enemy, damage = 99f, dir = 1, source = "spikes" }); return "ok";
             }
@@ -430,7 +434,8 @@ namespace Kitchen
             sb.Append("{\"turn\":").Append(_turn).Append(",\"frame\":").Append(_frame - 1).Append(",\"time\":")
               .Append(((_frame - 1) / 60f).ToString("0.000", inv));
             sb.Append(",\"shots\":[");
-            for (int i = 0; i < _shots.Count; i++) sb.Append(i > 0 ? "," : "").Append("{\"f\":").Append(_shots[i].f).Append(",\"path\":\"").Append(Esc(_shots[i].path)).Append("\"}");
+            for (int i = 0; i < _shots.Count; i++) sb.Append(i > 0 ? "," : "").Append("{\"f\":").Append(_shots[i].f).Append(",\"path\":\"").Append(Esc(_shots[i].path))
+                .Append("\",\"x\":").Append(_shots[i].at.x.ToString("0.###", inv)).Append(",\"y\":").Append(_shots[i].at.y.ToString("0.###", inv)).Append('}');
             sb.Append("],\"sounds\":[");
             for (int i = 0; i < _sounds.Count; i++) sb.Append(i > 0 ? "," : "").Append('"').Append(Esc(_sounds[i])).Append('"');
             sb.Append("],\"rumble\":[");

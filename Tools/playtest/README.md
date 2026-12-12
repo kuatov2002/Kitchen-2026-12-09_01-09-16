@@ -23,3 +23,13 @@ Claude Code показывает субагентам темы последни�
 ту же сессию. Игра всё это время стоит, ничего не теряется.
 
 Тесты стенда: `python Tools/playtest/test_stand.py`.
+
+## Раунд ощущения (основы управления)
+
+Играют двое: `playtest-feel` (тестировщик ощущения, полигон) и `playtest-master` (настоящие бои со срезов). Раунды лежат в `Recordings/feel/round-N`.
+
+1. Билд — релизный: `bash AgentScripts/pb.sh` (отклик оцениваем в том коде, который получит игрок).
+2. План `Recordings/feel/round-N/plan.json`, например `{"feel": {"turns": 1200, "polygon": true}, "master": {"turns": 900, "save": "Recordings/game/saves/<срез>", "weapon": "cleaver"}}`.
+   `polygon` сажает игрока на полигон (`Tools/playtest/polygon.txt`, пересобирается `python Tools/playtest/polygon.py`), даёт ему инструмент `bench` и плотную полосу кадров; `weapon` — подсказка ревьюеру, что в руках.
+3. Старт: `python Tools/playtest/launch.py start --root feel --round round-N`; номера сессий — `feel-round-N-<имя>`. Закрытие: то же с `close`.
+4. Оценка глазами: `python Tools/playtest/review.py --root feel --round round-N --feel` — собирает `review.mp4` (кадр и под ним строка ввода: стик, лампы кнопок, лента последних двух секунд, часы), три независимых ревью Gemini на видео, в зачёт идёт медиана. Таблица основ руками и глазами: тот же вызов с `--summary`.

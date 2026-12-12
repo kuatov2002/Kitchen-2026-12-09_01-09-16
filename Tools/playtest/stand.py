@@ -18,6 +18,7 @@ REC = os.path.join(ROOT, "Recordings", "playtest")
 REGISTRY = os.path.join(REC, "sessions.json")
 EXE = os.path.join(ROOT, "Builds", "Playtest", "Kitchen.exe")
 SYNTH = os.path.join(ROOT, "Assets", "Game", "Audio", "Synth")
+POLYGON = os.path.join(ROOT, "Tools", "playtest", "polygon.txt")
 FPS = 60
 
 BUTTONS = ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "VIEW", "MENU", "LS", "RS", "UP", "DOWN", "LEFT", "RIGHT"]
@@ -307,7 +308,7 @@ def _num(v):
         return 0.0
 
 
-def plan_to_step(plan, reaction_ms, min_turn_ms, held):
+def plan_to_step(plan, reaction_ms, min_turn_ms, held, dense=False):
     """Turns a player's plan into a game step. All times in the plan count from the last picture the player saw;
     nothing can happen before the reaction time (earlier presses move to it). Returns (cmd, new_held, notes)."""
     notes = []
@@ -395,7 +396,11 @@ def plan_to_step(plan, reaction_ms, min_turn_ms, held):
     if len(early) > 1:
         notes.append(f"Часть плана была раньше, чем успевают руки (около {int(reaction_ms)} мс): она сработала в этот момент, по порядку.")
     ev.sort(key=lambda e: (e["f"], 0 if e["kind"] == "up" else 1))
-    shots = sorted({max(0, int(frames * k / 4)) for k in (1, 2, 3)} - {frames - 1})
+    if dense:      # the feel tester sees every second frame of the turn (a longer turn: evenly, DENSE_MAX of them)
+        every = max(2, -(-frames // DENSE_MAX))
+        shots = [f for f in range(0, frames - 1, every)]
+    else:
+        shots = sorted({max(0, int(frames * k / 4)) for k in (1, 2, 3)} - {frames - 1})
     return {"cmd": "step", "frames": frames, "effective": eff, "events": ev, "shots": shots}, sorted(held), notes
 
 
@@ -420,11 +425,52 @@ def tsec(frame):
     return f"{frame / FPS:.2f}".replace(".", ",") + " с"
 
 
-def compose_images(shots, out_dir, turn, big=(960, 540), small=(320, 180)):
+DENSE_MAX = 30
+DENSE_SHOWN = 4      # more shots than the usual strip has: the turn was shot densely
+
+
+def compose_dense(shots, out_dir, turn, cell=(300, 169), cols=5):
+    """The feel tester's strip: every frame that was shot, small, in reading order, each with its time. The frames themselves are
+    deleted by compose_images once the strip is made (a session would otherwise take gigabytes); the last one stays for `look`."""
+    earlier = shots[:-1]
+    # one window for the whole turn, around where the hero was during it (the eye follows him): at least half the screen
+    # wide, wider when he travelled further, so his motion is read against a still frame
+    w0, h0 = Image.open(shots[0]["path"]).size
+    xs = [s.get("x", 0.5) * w0 for s in shots]; ys = [(1 - s.get("y", 0.5)) * h0 for s in shots]
+    cw = min(w0, max(w0 // 2, max(xs) - min(xs) + w0 // 4, (max(ys) - min(ys) + h0 // 4) * w0 / h0))
+    ch = cw * h0 / w0
+    cx = min(max((max(xs) + min(xs)) / 2, cw / 2), w0 - cw / 2); cy = min(max((max(ys) + min(ys)) / 2, ch / 2), h0 - ch / 2)
+    box = (int(cx - cw / 2), int(cy - ch / 2), int(cx + cw / 2), int(cy + ch / 2))
+    rows = -(-len(earlier) // cols)
+    strip = Image.new("RGB", (cell[0] * cols + 4 * (cols - 1), cell[1] * rows + 4 * (rows - 1)), (0, 0, 0))
+    for i, s in enumerate(earlier):
+        im = Image.open(s["path"]).convert("RGB").crop(box).resize(cell, Image.LANCZOS)
+        _stamp(im, tsec(s["f"]), 15)
+        strip.paste(im, ((i % cols) * (cell[0] + 4), (i // cols) * (cell[1] + 4)))
+    p = os.path.join(out_dir, "obs", f"t{turn:04d}_strip.jpg")
+    strip.save(p, quality=85)
+    return p
+
+
+def compose_images(shots, out_dir, turn, big=(960, 540), small=(320, 180), dense=False):
     """Last frame big (telegraphs must read), the three earlier frames of the turn small in one strip; each with its time."""
     shots = sorted(shots, key=lambda s: s["f"])
     if not shots:
         return []
+    if dense:
+        os.makedirs(os.path.join(out_dir, "obs"), exist_ok=True)
+        strip = [compose_dense(shots, out_dir, turn)] if len(shots) > 1 else []
+        img = Image.open(shots[-1]["path"]).convert("RGB").resize(big, Image.LANCZOS)
+        _stamp(img, tsec(shots[-1]["f"]), 22)
+        p = os.path.join(out_dir, "obs", f"t{turn:04d}_last.png")
+        img.save(p)
+        # nothing of the earlier turns is kept: the video has every frame, and a long session would take gigabytes
+        keep = {shots[-1]["path"], p, *strip}
+        for fd in (os.path.dirname(shots[-1]["path"]), os.path.join(out_dir, "obs")):
+            for f in os.listdir(fd):
+                if os.path.join(fd, f) not in keep:
+                    os.remove(os.path.join(fd, f))
+        return strip + [p]
     last = shots[-1]
     img = Image.open(last["path"]).convert("RGB").resize(big, Image.LANCZOS)
     _stamp(img, tsec(last["f"]), 22)
@@ -491,7 +537,12 @@ def describe_rumble(lines):
 def observation_text(obs, turns_left, extra=()):
     lines = [f"Ход {obs['turn']}. Время игры {tsec(obs['frame'])}."]
     shots = sorted(obs.get("shots", []), key=lambda s: s["f"])
-    if len(shots) > 1:
+    if len(shots) > DENSE_SHOWN:
+        step = shots[1]["f"] - shots[0]["f"]
+        lines.append(f"Картинки: сначала полоса кадров этого хода по порядку, слева направо и сверху вниз: каждый {step}-й кадр игры "
+                     f"(шаг {step * 1000 // FPS} мс, с {tsec(shots[0]['f'])}), на каждом его время, кадры приближены к герою; затем последний кадр крупно ("
+                     + tsec(shots[-1]["f"]) + ").")
+    elif len(shots) > 1:
         lines.append("Картинки: сначала полоска из более ранних кадров этого хода ("
                      + ", ".join(tsec(s["f"]) for s in shots[:-1][-3:]) + "), затем последний кадр крупно ("
                      + tsec(shots[-1]["f"]) + ").")
@@ -563,6 +614,99 @@ def build_audio(session_dir, frames, out_wav, sr=48000, ambient=0.55):
         w.setsampwidth(2)
         w.setframerate(sr)
         w.writeframes((mix * 32767).astype(np.int16).tobytes())
+
+
+# GamepadButton bits in input.tsv
+PAD_BITS = {"UP": 0, "DOWN": 1, "LEFT": 2, "RIGHT": 3, "Y": 4, "B": 5, "A": 6, "X": 7, "LB": 10, "RB": 11, "MENU": 12, "VIEW": 13, "LT": 32, "RT": 33}
+LAMPS = [("A", (70, 190, 90)), ("B", (220, 70, 60)), ("X", (70, 130, 230)), ("Y", (235, 200, 60)), ("LB", (200, 200, 200)), ("RB", (200, 200, 200)),
+         ("LT", (200, 200, 200)), ("RT", (200, 200, 200)), ("UP", (200, 200, 200)), ("MENU", (200, 200, 200))]
+ROLL = [("stick", None), ("A", (70, 190, 90)), ("X", (70, 130, 230)), ("Y", (235, 200, 60)), ("B", (220, 70, 60)), ("RT", (220, 70, 60)), ("LB", (200, 200, 200)), ("RB", (200, 200, 200)), ("LT", (200, 200, 200))]
+BAR_H, ROLL_FRAMES, ROLL_PX = 120, 120, 4
+
+
+def input_frames(session_dir, frames):
+    """input.tsv (changes only) -> per frame: stick x, y and the button mask."""
+    sx = np.zeros(frames, np.float32); sy = np.zeros(frames, np.float32); mask = np.zeros(frames, np.uint64)
+    with open(os.path.join(session_dir, "input.tsv"), encoding="utf-8") as f:
+        next(f)
+        rows = [ln.split("\t") for ln in f if ln.strip()]
+    for i, r in enumerate(rows):
+        a = int(r[0]); b = int(rows[i + 1][0]) if i + 1 < len(rows) else frames
+        if a >= frames:
+            break
+        sx[a:b] = float(r[1]); sy[a:b] = float(r[2]); mask[a:b] = np.uint64(int(r[3]))
+    return sx, sy, mask
+
+
+def input_bar(session_dir, frames, write, width=1280):
+    """The reviewer's strip under the picture, as in fighting-game breakdowns: the stick, a lamp per button, the last two seconds
+    of input as a piano roll (now is its right edge) and the game clock. Only the review video has it; the player never sees it.
+    Calls write(bytes) with one RGBA frame of width x BAR_H per game frame."""
+    sx, sy, mask = input_frames(session_dir, frames)
+    bg = Image.new("RGBA", (width, BAR_H), (16, 14, 20, 255))
+    d = ImageDraw.Draw(bg); f = _font(15); small = _font(11)
+    cx, cy, R = 52, 60, 40
+    d.ellipse([cx - R, cy - R, cx + R, cy + R], outline=(150, 150, 160), width=2)
+    d.line([cx - R, cy, cx + R, cy], fill=(60, 60, 70)); d.line([cx, cy - R, cx, cy + R], fill=(60, 60, 70))
+    lamp_at = {}
+    for i, (name, col) in enumerate(LAMPS):
+        x = 110 + (i % 5) * 62; y = 16 + (i // 5) * 50
+        d.rounded_rectangle([x, y, x + 54, y + 36], 8, outline=(110, 110, 120), width=2)
+        tw = d.textlength(name, font=f)
+        d.text((x + 27 - tw / 2, y + 9), name, font=f, fill=(150, 150, 160))
+        lamp_at[name] = (x, y, col)
+    rx, rw, rh = 470, ROLL_FRAMES * ROLL_PX, 11
+    for i, (name, _) in enumerate(ROLL):
+        d.text((rx - 40, 5 + i * (rh + 1) - 1), name, font=small, fill=(150, 150, 160))
+    d.rectangle([rx - 1, 4, rx + rw, 5 + len(ROLL) * (rh + 1)], outline=(70, 70, 80))
+    d.text((rx + rw + 8, 4), "now", font=small, fill=(150, 150, 160))
+    base = np.array(bg)
+    digits = {}
+    big = _font(30)
+    for ch in "0123456789,":
+        im = Image.new("RGBA", (20, 36), (16, 14, 20, 255)); ImageDraw.Draw(im).text((1, 0), ch, font=big, fill=(240, 235, 220)); digits[ch] = np.array(im)
+    held = {n: ((mask >> np.uint64(b)) & np.uint64(1)).astype(bool) for n, b in PAD_BITS.items()}
+    # the roll, one column per frame: the stick's row is blue-green for right, orange for left, brighter with up or down
+    roll = np.zeros((len(ROLL) * (rh + 1), frames + ROLL_FRAMES, 4), np.uint8); roll[..., 3] = 255; roll[..., :3] = (16, 14, 20)
+    for i, (name, col) in enumerate(ROLL):
+        y0 = i * (rh + 1)
+        if name == "stick":
+            roll[y0:y0 + rh, ROLL_FRAMES:][:, sx > 0.3, :3] = (60, 200, 190)
+            roll[y0:y0 + rh, ROLL_FRAMES:][:, sx < -0.3, :3] = (240, 150, 50)
+            roll[y0:y0 + 3, ROLL_FRAMES:][:, sy > 0.5, :3] = (255, 255, 255)
+            roll[y0 + rh - 3:y0 + rh, ROLL_FRAMES:][:, sy < -0.5, :3] = (255, 255, 255)
+        else:
+            roll[y0:y0 + rh, ROLL_FRAMES:][:, held[name], :3] = col
+    for n in range(frames):
+        img = base.copy()
+        for name, (x, y, col) in lamp_at.items():
+            if held[name][n]:
+                img[y + 2:y + 35, x + 2:x + 53, :3] = col
+        px, py = int(cx + sx[n] * (R - 6)), int(cy - sy[n] * (R - 6))
+        img[py - 6:py + 7, px - 6:px + 7, :3] = (255, 240, 200) if abs(sx[n]) + abs(sy[n]) > 0.3 else (120, 120, 130)
+        img[5:5 + roll.shape[0], rx:rx + rw] = np.repeat(roll[:, n + 1:n + 1 + ROLL_FRAMES], ROLL_PX, axis=1)
+        for i, ch in enumerate(f"{n / FPS:7.2f}".replace(".", ",")):
+            if ch != " ":
+                img[60:96, rx + rw + 8 + i * 20:rx + rw + 28 + i * 20] = digits[ch]
+        write(img.tobytes())
+
+
+def review_video(session_dir):
+    """session.mp4 with the input bar under the picture -> review.mp4 (1280x816). What the video reviewer watches."""
+    v = os.path.join(session_dir, "video_only.mp4")
+    a = os.path.join(session_dir, "audio.wav")
+    with open(os.path.join(session_dir, "end_frame.txt")) as f:
+        frames = int(f.read().strip())
+    o = os.path.join(session_dir, "review.mp4")
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-i", v, "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"1280x{BAR_H}", "-r", str(FPS),
+                          "-i", "-", "-i", a, "-filter_complex", "[1:v]format=yuv420p[b];[0:v][b]vstack=inputs=2[v]", "-map", "[v]", "-map", "2:a",
+                          "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", o],
+                         stdin=subprocess.PIPE)
+    input_bar(session_dir, frames, p.stdin.write)
+    p.stdin.close()
+    if p.wait() != 0:
+        raise RuntimeError("ffmpeg failed on the review video")
+    return o
 
 
 def mux(session_dir):
