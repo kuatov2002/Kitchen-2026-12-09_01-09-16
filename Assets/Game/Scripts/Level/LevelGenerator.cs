@@ -100,7 +100,7 @@ namespace Kitchen
             bool two = rng.Next(7) > 0, shopAside = rng.Next(10) < 3, arenaAside = rng.Next(10) < 3;
             if (arenaAside && shopAside) shopAside = false;
             if (arenaAside || shopAside) board = true;      // no more than four branches: the order hangs on the start then
-            int c1 = Pick(3, 5, Free); slot[c1] = "campfire";
+            int c1 = two ? Pick(3, 5, Free) : Pick(n / 2 - 1, n / 2 + 1, Free); slot[c1] = "campfire";      // a single campfire stands in the middle
             int c2 = two ? Pick(Math.Max(c1 + 3, n - 4), n - 2, Free) : -1; if (c2 > 0) slot[c2] = "campfire";
             if (!shopAside) { int s = c2 > 0 && rng.Next(2) == 0 ? c2 : c1; slot[s] += "/shop"; }
             if (c2 > 0 && rng.Next(3) == 0) slot[slot[c2] == "campfire" ? c2 : c1] += "/lift";
@@ -120,7 +120,9 @@ namespace Kitchen
                 }
             int u = Pick(2, n - 3, i => slot[i] == "combat"); if (u > 0) slot[u] += "/utensil";
             // the branches hang off fights and climbs, never off a room that goes up or down
-            bool Host(int i) => i > 0 && i < n - 1 && (slot[i].StartsWith("combat") || slot[i].StartsWith("climb") || slot[i] == "arena") && !slot[i].Contains('^') && !slot[i].Contains('v') && aside[i].Count == 0;
+            bool Rises(int i) => slot[i].Contains('^') || slot[i].Contains('v');
+            // nor off the room right after one: it is entered through its floor or ceiling, and few rooms have a side door to spare then
+            bool Host(int i) => i > 0 && i < n - 1 && (slot[i].StartsWith("combat") || slot[i].StartsWith("climb") || slot[i] == "arena") && !Rises(i) && !Rises(i - 1) && aside[i].Count == 0;
             void Hang(string what, int lo, int hi, bool fight = true) { int h = Pick(Math.Max(1, lo), Math.Min(n - 2, hi), i => Host(i) && (fight || slot[i] != "arena")); if (h < 0) h = Pick(1, n - 2, i => Host(i) && (fight || slot[i] != "arena")); if (h > 0) aside[h].Add(what); }
             // what must hang first; then, while there are fewer than four branches, what may. The early half gets the hidden room and the order,
             // the late half the long branch and the curse: the way never runs dry of choices
@@ -154,6 +156,7 @@ namespace Kitchen
                 var nodes = Graph(patterns[(int)(((uint)seed * 2654435761u >> 13) + (uint)(attempt / 6)) % patterns.Length], rng);      // seeds next to each other get unlike graphs
                 if (nodes.Count == 1) { nodes[0].template = templates.First(t => t.type == nodes[0].type); nodes[0].pos = Vector2Int.zero; }   // the tavern, the field kitchen
                 else if (Place(nodes, templates, rng) == null) continue;
+                if (nodes.GroupBy(k => Base(k.template)).Any(g => g.Count() > 1)) continue;      // Edgar chose the same room for two places: never shown twice
                 var level = new LevelLayout { biome = biome, seed = seed, rooms = nodes };
                 int x0 = nodes.Min(n => n.pos.x), y0 = nodes.Min(n => n.pos.y), x1 = nodes.Max(n => n.Rect.xMax), y1 = nodes.Max(n => n.Rect.yMax);
                 level.bounds = new RectInt(x0, y0, x1 - x0, y1 - y0);

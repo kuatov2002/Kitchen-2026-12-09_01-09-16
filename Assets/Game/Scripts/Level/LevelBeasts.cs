@@ -58,6 +58,7 @@ namespace Kitchen
             float budget = way / Mathf.Lerp(StepFirst, StepLast, progress);
             // a hall with floors above its way has room for more
             budget *= 1f + 0.5f * Mathf.Clamp01(far.Count / Mathf.Max(1f, way * 7f) - 1f);
+            budget *= 1f + 0.12f * Mathf.Max(0, Biome.tier - 1);      // the deeper the floor, the thicker the game, as in Dead Cells
             if (Game.Meta != null && Game.Meta.runs < 3) budget *= 0.7f;      // a newcomer meets fewer of them
             budget = Mathf.Max(1f, budget);
 
@@ -100,14 +101,6 @@ namespace Kitchen
                 }
             }
             int Off(Vector2 p) => near.Count == 0 ? 0 : near.TryGetValue(new Vector2Int(Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.y + 0.1f)), out int d) ? d : 99;
-            // a wing the way does not pass through has something for whoever goes there anyway
-            if (near.Count > 0 && !Run.done.Contains(n.id * 100 + 95))
-            {
-                Vector2Int best = default; int most = 13;
-                foreach (var (c, d) in near)
-                    if (d > most && (Solid(c.x, c.y - 1) || ShelfAt(c.x, c.y - 1)) && Cell(c.x, c.y) == '.' && Cell(c.x, c.y + 1) == '.' && !things.Exists(o => o.room == r && (o.pos - new Vector2(c.x + 0.5f, c.y)).sqrMagnitude < 9f)) { most = d; best = c; }
-                if (most > 13) things.Add(new Morsel(this, r, n.id * 100 + 95, new Vector2(best.x + 0.5f, best.y), most > 20 ? 5 : 2));
-            }
             for (int i = marks.Count - 1; i >= 0 && marks.Count > 1; i--) if (Off(marks[i].at) > 11) marks.RemoveAt(i);
             // nor on the top of a ladder inside the room: whoever climbs it comes up with his hands full
             for (int i = marks.Count - 1; i >= 0 && marks.Count > 1; i--)
@@ -134,6 +127,16 @@ namespace Kitchen
                     r.spawns.Add(new Spawn { id = m.id + i * PackId, pos = new Vector2(x, m.at.y), data = data, elite = (m.c == 'E' || Biome.garnished.Contains(data)) && i == 0, wave = wave });
                 }
             }
+            // a wing the way does not pass through has something for whoever goes there anyway: at a beast's place nobody took, which the room check
+            // has proved one can get to
+            var wing = marks.ToList();
+            void Wing()
+            {
+                if (near.Count == 0 || Run.done.Contains(n.id * 100 + 95)) return;
+                var spot = wing.Where(m => Off(m.at) > 13 && !things.Exists(o => o.room == r && (o.pos - m.at).sqrMagnitude < 9f)).OrderByDescending(m => Off(m.at)).FirstOrDefault();
+                if (spot.c != 0) things.Add(new Morsel(this, r, n.id * 100 + 95, spot.at, Off(spot.at) > 20 ? 5 : 2));
+            }
+            wing = marks.ToList();
             if (arena) { var holes = n.doors.Select(d => DoorWorld(n, d.door).center).ToList(); foreach (var m in marks) if (!holes.Any(h => (h - m.at).sqrMagnitude < 30f)) Take(m); return; }      // nobody waits on the lip of an arena's doorway either
             // places are taken one by one, each as far from the taken ones as it goes, give or take: no empty half of a room, and no two seeds alike
             while (marks.Count > 0 && spent < budget - 0.35f)
@@ -141,6 +144,7 @@ namespace Kitchen
                 var m = marks.OrderByDescending(m => (here.Count == 0 ? 0f : Mathf.Min(11f, here.Min(h => Mathf.Abs(h.at.x - m.at.x) + 1.5f * Mathf.Abs(h.at.y - m.at.y)))) + (float)rng.NextDouble() * 6f - 0.8f * Mathf.Max(0, Off(m.at) - 4)).First();
                 marks.Remove(m); Take(m);
             }
+            wing.RemoveAll(m => here.Any(h => h.at == m.at)); Wing();
         }
 
         EnemyData Pick(char mark, float progress, System.Random rng, List<(Vector2 at, EnemyData data)> here, bool board)
