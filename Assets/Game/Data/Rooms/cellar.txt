@@ -4,15 +4,15 @@
 // Мест для зверей больше, чем их придёт: сколько - решает длина пути (Level.Settle).
 first start intro/toad combat campfire:*secret intro/climb combat/utensil combat:treasure climb campfire/lift combat:arena shop combat exit
 graph start/board combat climb^ combat:*secret campfire combat:{combat>treasure|climb>treasure} arena combat/utensil:{timed|cursed} campfire/shop combat exit/fork
-graph start combat:event combat/utensil:combat>treasure climbv campfire/shop combat:*secret arena:treasure combat campfire/lift combat exit/fork
-graph start/board climbv combat:*secret campfire combat:arena climb^ combat/utensil:{treasure|cursed} campfire/shop combat climb exit/fork
-graph start/board combat:timed climb^ combat campfire/shop combat:climb>combat>treasure combat/utensil:*secret arena campfire/lift combat exit/fork
-graph start combat:event arena climbv combat:*secret campfire/shop combat:combat>cursed climb combat/utensil:treasure combat exit/fork
-graph start/board climb combat/utensil:*secret campfire/shop combat:combat>treasure climb^ combat:timed arena campfire/lift combat:key exit/fork
+graph start combat:event combat/utensil climbv campfire/shop combat:*secret arena combat:{timed|treasure} combat:combat>treasure campfire/lift combat exit/fork
+graph start/board climbv combat:*secret campfire combat:arena climb^ combat/utensil:{treasure|cursed} campfire/shop combat:timed climb exit/fork
+graph start/board combat combat:*secret climb^ campfire/shop combat:climb>combat>treasure combat/utensil:timed arena combat campfire/lift exit/fork
+graph start combat:event arena climbv combat:*secret campfire/shop combat:combat>cursed climb combat/utensil:{timed|treasure} combat exit/fork
+graph start/board climb combat/utensil:*secret campfire/shop combat:combat>treasure climb^ combat:timed arena combat:key combat exit/fork
 graph start/board combat:*secret combatv campfire combat:arena climb combat/utensil:{timed|cursed} climb^ combat:combat>treasure campfire/shop exit/fork
 graph start combat:event climb^ combat campfire/shop combat:combat>combat>treasure climbv combat:*secret arena combat/utensil:timed campfire/lift exit/fork
-graph start/board combat combat/utensil:{climb>treasure|combat>treasure} campfire arena climb^ combat:timed campfire/shop combatv combat exit/fork
-graph start climb:event combat:*secret combat campfire/lift combat/utensil:arena climbv combat:{treasure|cursed} campfire/shop combat exit/fork
+graph start/board combat combat/utensil:{climb>treasure|combat>treasure} arena climb^ combat:timed campfire/shop combatv combat:*secret exit/fork
+graph start climb combat:*secret combat campfire/lift combat/utensil:arena climbv combat:{treasure|cursed} combat:timed campfire/shop combat exit/fork
 
 == rack_alley Combat
 ##############################################
@@ -867,6 +867,64 @@ D......................---##############
 ###########......X........##############
 ########################################
 ########################################
+
+== jar_drop Climb
+############################
+#..........................#
+#..........................#
+[..........................#
+[..........................#
+[.j...s....................#
+###########................#
+###########................#
+###########...y............#
+###########-----...........#
+###########................#
+###########.....-----......#
+###########..........----..#
+#...................s...t.j#
+#.............##############
+#.............##############
+#.........e...##############
+#.......-----.##############
+#.....y....j...............#
+#############..e...........#
+#############-----.........#
+#############..............#
+#############.....-----....#
+#..........................D
+#...-----..............----D
+#...............m.......e..D
+############################
+####################]]]#####
+
+== root_chute Climb
+####[[[#########################
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............-----...........#
+#.j.....s......................#
+###############................#
+###############................#
+###############................#
+#............-----..e...s...y.j#
+#.................##########---#
+#.................##########---#
+#.................##########...#
+#.........-----.............---#
+#..................-----.......#
+#....y......t..j............---#
+#################..............#
+#################........---...#
+#################-----.........#
+#...........................---#
+#..............................D
+#.......................-------D
+#.......e.....m.............e..D
+################################
+######################]]]#######
 
 == cellar_slope Combat
 ############################################DDD#######

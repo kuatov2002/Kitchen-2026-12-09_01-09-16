@@ -72,6 +72,49 @@ namespace Kitchen
                 var holes = n.doors.Select(d => DoorWorld(n, d.door).center).ToList();
                 for (int i = marks.Count - 1; i >= 0 && marks.Count > 1; i--) if (holes.Any(h => (h - marks[i].at).sqrMagnitude < 30f)) marks.RemoveAt(i);
             }
+            // a beast stands by the way the player really takes through the room, not in a wing he never sees: the shortest way from the door in
+            // to the door on, and every place is as far from it as the air between them says
+            var near = new Dictionary<Vector2Int, int>();
+            if (n.main && !arena)
+            {
+                var on = n.doors.Where(d => d.to.parent == n && d.to.main).Select(d => DoorWorld(n, d.door).center).ToList();
+                if (on.Count > 0)
+                {
+                    var goal = far.Keys.OrderBy(c => (c + new Vector2(0.5f, 0.5f) - on[0]).sqrMagnitude).First();
+                    var path = new Queue<Vector2Int>(); var c0 = goal; int guard = 0;
+                    while (far.TryGetValue(c0, out int dc) && dc > 0 && guard++ < 4000)
+                    {
+                        near[c0] = 0; path.Enqueue(c0);
+                        var step = new[] { Vector2Int.left, Vector2Int.right, Vector2Int.up, Vector2Int.down }.Select(d => c0 + d).Where(x => far.TryGetValue(x, out int dx) && dx == dc - 1).FirstOrDefault();
+                        if (step == default) break; c0 = step;
+                    }
+                    while (path.Count > 0)
+                    {
+                        var p = path.Dequeue();
+                        foreach (var d in new[] { Vector2Int.left, Vector2Int.right, Vector2Int.up, Vector2Int.down })
+                        {
+                            var q = p + d; if (near.ContainsKey(q) || !far.ContainsKey(q)) continue;
+                            near[q] = near[p] + 1; path.Enqueue(q);
+                        }
+                    }
+                }
+            }
+            int Off(Vector2 p) => near.Count == 0 ? 0 : near.TryGetValue(new Vector2Int(Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.y + 0.1f)), out int d) ? d : 99;
+            // a wing the way does not pass through has something for whoever goes there anyway
+            if (near.Count > 0 && !Run.done.Contains(n.id * 100 + 95))
+            {
+                Vector2Int best = default; int most = 13;
+                foreach (var (c, d) in near)
+                    if (d > most && (Solid(c.x, c.y - 1) || ShelfAt(c.x, c.y - 1)) && Cell(c.x, c.y) == '.' && Cell(c.x, c.y + 1) == '.' && !things.Exists(o => o.room == r && (o.pos - new Vector2(c.x + 0.5f, c.y)).sqrMagnitude < 9f)) { most = d; best = c; }
+                if (most > 13) things.Add(new Morsel(this, r, n.id * 100 + 95, new Vector2(best.x + 0.5f, best.y), most > 20 ? 5 : 2));
+            }
+            for (int i = marks.Count - 1; i >= 0 && marks.Count > 1; i--) if (Off(marks[i].at) > 11) marks.RemoveAt(i);
+            // nor on the top of a ladder inside the room: whoever climbs it comes up with his hands full
+            for (int i = marks.Count - 1; i >= 0 && marks.Count > 1; i--)
+            {
+                int x = Mathf.FloorToInt(marks[i].at.x), y = Mathf.FloorToInt(marks[i].at.y + 0.1f);
+                for (int dx = -2; dx <= 2; dx++) if (ShelfAt(x + dx, y - 1) && ShelfAt(x + dx, y - 3) && ShelfAt(x + dx, y - 5)) { marks.RemoveAt(i); break; }
+            }
             var here = new List<(Vector2 at, EnemyData data)>(); int k = 0; float spent = 0f;
             void Take((char c, Vector2 at, int id) m)
             {
@@ -91,7 +134,7 @@ namespace Kitchen
             // places are taken one by one, each as far from the taken ones as it goes, give or take: no empty half of a room, and no two seeds alike
             while (marks.Count > 0 && spent < budget - 0.35f)
             {
-                var m = marks.OrderByDescending(m => (here.Count == 0 ? 0f : Mathf.Min(11f, here.Min(h => Mathf.Abs(h.at.x - m.at.x) + 1.5f * Mathf.Abs(h.at.y - m.at.y)))) + (float)rng.NextDouble() * 6f).First();
+                var m = marks.OrderByDescending(m => (here.Count == 0 ? 0f : Mathf.Min(11f, here.Min(h => Mathf.Abs(h.at.x - m.at.x) + 1.5f * Mathf.Abs(h.at.y - m.at.y)))) + (float)rng.NextDouble() * 6f - 0.8f * Mathf.Max(0, Off(m.at) - 4)).First();
                 marks.Remove(m); Take(m);
             }
         }
