@@ -30,6 +30,26 @@ namespace Kitchen
                     if (dist[n] > d) { dist[n] = d; q.Enqueue(n); }
                 }
             }
+            // a skin with a drawn tileset: the fill everywhere, the rim of stones from the tiles (dual grid: a tile on every corner between four cells)
+            if (Content.Tex(biome.Skin + "_tiles") is { } tiles && !LevelLook.Variant.Contains('o'))
+            {
+                var whole = new Quads(); var sets = new List<Quads> { new Quads() }; var mats = new List<Material> { Mat(shader, biome.Skin + "_tiles", Color.clear) };
+                if (Content.Tex(biome.Skin + "_tiles1")) { sets.Add(new Quads()); mats.Add(Mat(shader, biome.Skin + "_tiles1", Color.clear)); }
+                float fu = U("_fill"); const float In = 0.5f / 800f;      // half a texel in from the tile's border: no bleeding from the next tile
+                for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
+                    if (Stone(x, y)) { float X = x + origin.x, Y = y + origin.y; whole.Add(X, Y, X + 1, Y + 1, X / fu, Y / fu, (X + 1) / fu, (Y + 1) / fu); }
+                for (int cy = 0; cy <= h; cy++)
+                for (int cx = 0; cx <= w; cx++)
+                {
+                    int i = (Stone(cx - 1, cy) ? 8 : 0) + (Stone(cx, cy) ? 4 : 0) + (Stone(cx - 1, cy - 1) ? 2 : 0) + (Stone(cx, cy - 1) ? 1 : 0);
+                    if (i == 0 || i == 15) continue;
+                    float X = cx + origin.x, Y = cy + origin.y, u0 = (i % 4) * 0.25f + In, v1 = 1f - (i / 4) * 0.25f - In;
+                    sets[(int)((uint)((cx + origin.x) * 73856093 ^ (cy + origin.y) * 19349663) % (uint)sets.Count)].Add(X - 0.5f, Y - 0.5f, X + 0.5f, Y + 0.5f, u0, v1 - 0.25f + 2f * In, u0 + 0.25f - 2f * In, v1);
+                }
+                whole.Make(root, "stone", Mat(shader, biome.Skin + "_fill", biome.dark), -2);
+                for (int k = 0; k < sets.Count; k++) sets[k].Make(root, "stone_rim" + k, mats[k], 0);
+                return;
+            }
             // a skin drawn with its own outline (the new art direction) brings its corners, and the strips are as tall as they are drawn
             bool drawn = Content.Spr(biome.Skin + "_corner_t") is { } ct && ct.name == biome.Skin + "_corner_t";
             float U(string n) { var t = Content.Tex(biome.Skin + n); return t ? t.width / 200f : TexUnits; }

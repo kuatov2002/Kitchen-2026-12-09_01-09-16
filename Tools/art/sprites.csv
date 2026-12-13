@@ -562,3 +562,5 @@ cellar_fg_high11;cellar_fg;1.22;2.8;200;t;;a hanging bucket on a chain with a fe
 cellar_glow3;cellar;1.51;1.3;200;b;;two glowing honey-amber mushrooms leaning apart, one with a chewed cap, on a mossy root
 cellar_glow4;cellar;1.49;1.4;200;b;;a ring of four glowing honey-amber mushrooms of different heights on a mossy stone
 cellar_glow5;cellar;1.73;1.1;200;b;;a low clump of six tiny glowing honey-amber mushrooms and a fern leaf
+cellar_tiles1;tex;4;4;200;c;;stone tileset, dual grid, 4x4 atlas
+cellar_tiles;tex;4;4;200;c;;stone tileset, dual grid, 4x4 atlas

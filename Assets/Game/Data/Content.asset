@@ -1968,4 +1968,6 @@ MonoBehaviour:
   - {fileID: 2800000, guid: d551d242eeeb1704ca73c9d67a39005f, type: 3}
   - {fileID: 2800000, guid: cab1a2e9c4428c64d904e9f40155ad32, type: 3}
   - {fileID: 2800000, guid: 962e42d37b58f7245a5e84cd2587d10d, type: 3}
+  - {fileID: 2800000, guid: f8618174d4f1c674690ca5cd922da5ec, type: 3}
+  - {fileID: 2800000, guid: a78c05d6642939e4eb4596d0816243c9, type: 3}
   font: {fileID: 0}
