@@ -206,6 +206,28 @@ SHEETS = {
         ('cellar_fg_high7', 'h=3.0', 't', 'cellar_fg', 'a thick hanging root that curls into a loop'),
     ], head=SIL, extra=('These are FOREGROUND SILHOUETTES like the almost black shapes framing the corners of image 1: each object is ONE flat almost-black '
               'violet shape #1d1729, NO OUTLINE, no colours, no light: a flat cut-out silhouette. Rising ones are cut flat at the bottom; hanging ones are cut flat at the top.')),
+    'glowlit': dict(kind='grid', cols=3, rows=2, soft=True, items=[
+        ('cellar_glow0', 'h=1.5', 'b', 'cellar', 'a cluster of three glowing honey-amber mushrooms on a small mossy stone'),
+        ('cellar_glow1', 'h=1.2', 'b', 'cellar', 'a cluster of five small glowing honey-amber mushrooms growing from a crack in a flat stone'),
+        ('cellar_glow2', 'h=1.7', 'b', 'cellar', 'one tall glowing honey-amber mushroom with two small ones at its foot and a tuft of olive moss'),
+        ('cellar_glow3', 'h=1.3', 'b', 'cellar', 'two glowing honey-amber mushrooms leaning apart, one with a chewed cap, on a mossy root'),
+        ('cellar_glow4', 'h=1.4', 'b', 'cellar', 'a ring of four glowing honey-amber mushrooms of different heights on a mossy stone'),
+        ('cellar_glow5', 'h=1.1', 'b', 'cellar', 'a low clump of six tiny glowing honey-amber mushrooms and a fern leaf'),
+    ], extra=('Exactly like the glowing mushrooms in the bottom corners of image 1: each cluster has thick dark outlines, bright pale-yellow caps with a light core, '
+              'and BEHIND its caps a soft warm amber glow that is part of the drawing: a rounded halo that fades out into the transparent background '
+              'through a fine halftone of small dots. The glow is centred on the caps, is about twice as wide as the cluster and does not reach below the stone the cluster grows from; '
+              'its bottom edge is the flat bottom of that stone.')),
+    'front3': dict(kind='grid', cols=4, rows=2, items=[
+        ('cellar_fg_low6', 'h=2.6', 'b', 'cellar_fg', 'the corner of a cellar shelf with three jars and a hanging cloth'),
+        ('cellar_fg_low7', 'h=2.2', 'b', 'cellar_fg', 'a fat round cauldron with a ladle and steam curls'),
+        ('cellar_fg_low8', 'h=2.4', 'b', 'cellar_fg', 'a pile of three sacks and a broom leaning on them'),
+        ('cellar_fg_low9', 'h=2.0', 'b', 'cellar_fg', 'a cluster of short fat mushrooms with round caps of different sizes'),
+        ('cellar_fg_high8', 'h=2.6', 't', 'cellar_fg', 'a hanging iron pot rack with two pans and a ladle'),
+        ('cellar_fg_high9', 'h=3.0', 't', 'cellar_fg', 'a long braid of garlic bulbs hanging on a string'),
+        ('cellar_fg_high10', 'h=2.4', 't', 'cellar_fg', 'a thick stone arch corner with drips hanging from it'),
+        ('cellar_fg_high11', 'h=2.8', 't', 'cellar_fg', 'a hanging bucket on a chain with a few drips'),
+    ], head=SIL, extra=('These are FOREGROUND SILHOUETTES like the almost black shapes framing the corners of image 1: each object is ONE flat almost-black '
+              'violet shape #1d1729, NO OUTLINE, no colours, no light: a flat cut-out silhouette. Rising ones are cut flat at the bottom; hanging ones are cut flat at the top.')),
     'glowpool': dict(kind='grid', cols=2, rows=1, items=[
         ('cellar_glowpool0', 1.8, 'c', 'cellar_light', 'a glow of exactly two flat concentric discs with crisp clean edges: a pale honey core disc and a larger disc of a deeper honey tone around it; no dots, no gradient'),
         ('cellar_glowpool1', 1.4, 'c', 'cellar_light', 'a glow of two flat concentric slightly lopsided ovals with crisp clean edges, pale honey, no dots, no gradient'),
@@ -494,7 +516,7 @@ def grid(sheet, s, recut=None):
     text = '\n'.join(f'{i + 1}. {t}' for i, (_, _, _, _, t) in enumerate(items))
     prompt = gen.job_text(s.get('head', HEAD) + SHEET.format(n=len(items), cols=s['cols'], rows=s['rows'], items=text, extra=s.get('extra', ''), palette='{palette}'))
     p = raw(sheet, recut) or draw_raw(sheet, prompt, s.get('size', '3840x2160'), True, STYLE_REFS)[0]
-    im = ai.make.clean(Image.open(p).convert('RGBA'))
+    im = ai.make.clean(Image.open(p).convert('RGBA'), soft=s.get('soft', False))      # soft: a drawn glow keeps its see-through edge
     cut = ai.make.cut(im, [n for n, *_ in items], s['cols'], s['rows'])
     bad = {k: v for k, v in cut.items() if isinstance(v, str)}
     for name, spec, pivot, group, t in items:

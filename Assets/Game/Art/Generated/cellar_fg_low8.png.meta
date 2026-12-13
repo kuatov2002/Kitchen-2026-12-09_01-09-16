@@ -1,10 +1,16 @@
 fileFormatVersion: 2
-guid: dc511aff5708c4740b1435e01f3b6f27
+guid: f713ce4d969d9b741bfcc28506074441
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -3754694630456225543
-    second: cellar_shelf_0
+      213: 5204528260891070414
+    second: cellar_fg_low8_0
+  - first:
+      213: 920199829106589835
+    second: cellar_fg_low8_1
+  - first:
+      213: -2838735934967810473
+    second: cellar_fg_low8_2
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -50,9 +56,9 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
-  spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 200
-  spriteBorder: {x: 120, y: 0, z: 120, w: 0}
+  spritePivot: {x: 0.5, y: 0}
+  spritePixelsToUnits: 200.36363
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
   alphaIsTransparency: 1
@@ -126,13 +132,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: cellar_shelf_0
+      name: cellar_fg_low8_0
       rect:
         serializedVersion: 2
         x: 0
-        y: 0
-        width: 800
-        height: 90
+        y: 13
+        width: 209
+        height: 257
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +147,52 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 9f017977025a4ebc0800000000000000
-      internalID: -3754694630456225543
+      spriteID: ecfc4e5e0e23a3840800000000000000
+      internalID: 5204528260891070414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cellar_fg_low8_1
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 2
+        width: 244
+        height: 389
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8006408ed435cc00800000000000000
+      internalID: 920199829106589835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cellar_fg_low8_2
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 0
+        width: 235
+        height: 480
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7567b1915b8ca98d0800000000000000
+      internalID: -2838735934967810473
       vertices: []
       indices: 
       edges: []
@@ -161,9 +211,11 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      cellar_shelf_0: -3754694630456225543
+      cellar_fg_low8_0: 5204528260891070414
+      cellar_fg_low8_1: 920199829106589835
+      cellar_fg_low8_2: -2838735934967810473
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData: 200|(0.50, 0.50)|(120.00, 0.00, 120.00, 0.00)|False|(800, 90)
+  userData: 200,364|(0.50, 0.00)|(0.00, 0.00, 0.00, 0.00)|False|(551, 480)
   assetBundleName: 
   assetBundleVariant: 

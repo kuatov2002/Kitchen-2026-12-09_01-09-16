@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 0bfef1809f833304d81543635d8d6908
+guid: 210002b0d79c68d48985e31efa948829
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1692929256673962290
-    second: cellar_plank_0
+      213: -3313476457659712996
+    second: cellar_glow4_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -50,9 +50,9 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
-  spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 200
-  spriteBorder: {x: 120, y: 0, z: 120, w: 0}
+  spritePivot: {x: 0.5, y: 0}
+  spritePixelsToUnits: 199.32886
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
   alphaIsTransparency: 1
@@ -126,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: cellar_plank_0
+      name: cellar_glow4_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 800
-        height: 80
+        width: 297
+        height: 280
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ec615128fc18188e0800000000000000
-      internalID: -1692929256673962290
+      spriteID: c1ab291a7ba2402d0800000000000000
+      internalID: -3313476457659712996
       vertices: []
       indices: 
       edges: []
@@ -161,9 +161,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      cellar_plank_0: -1692929256673962290
+      cellar_glow4_0: -3313476457659712996
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData: 200|(0.50, 0.50)|(120.00, 0.00, 120.00, 0.00)|False|(800, 80)
+  userData: 199,329|(0.50, 0.00)|(0.00, 0.00, 0.00, 0.00)|False|(297, 280)
   assetBundleName: 
   assetBundleVariant: 

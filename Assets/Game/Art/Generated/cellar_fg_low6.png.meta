@@ -1,10 +1,13 @@
 fileFormatVersion: 2
-guid: 7bbffcdab7abbe04090ce5a0a3113682
+guid: b8a5c5968c4507847a22c8331c8b2e80
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 5629771516068913508
-    second: cellar_hang_hams_0
+      213: -4325911391478748559
+    second: cellar_fg_low6_0
+  - first:
+      213: -3457347031283032913
+    second: cellar_fg_low6_1
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -50,7 +53,7 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
-  spritePivot: {x: 0.5, y: 1}
+  spritePivot: {x: 0.5, y: 0}
   spritePixelsToUnits: 200
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 0
@@ -126,13 +129,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: cellar_hang_hams_0
+      name: cellar_fg_low6_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 440
-        height: 352
+        width: 538
+        height: 520
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +144,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 46166e5bd57f02e40800000000000000
-      internalID: 5629771516068913508
+      spriteID: 17ae715528647f3c0800000000000000
+      internalID: -4325911391478748559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cellar_fg_low6_1
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 196
+        width: 75
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fac9f1f51390500d0800000000000000
+      internalID: -3457347031283032913
       vertices: []
       indices: 
       edges: []
@@ -161,9 +186,10 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      cellar_hang_hams_0: 5629771516068913508
+      cellar_fg_low6_0: -4325911391478748559
+      cellar_fg_low6_1: -3457347031283032913
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData: 200|(0.50, 1.00)|(0.00, 0.00, 0.00, 0.00)|False|(440, 352)
+  userData: 200|(0.50, 0.00)|(0.00, 0.00, 0.00, 0.00)|False|(580, 520)
   assetBundleName: 
   assetBundleVariant: 

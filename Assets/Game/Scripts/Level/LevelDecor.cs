@@ -61,7 +61,8 @@ namespace Kitchen
                 if (hanging)
                 {
                     int top = y; while (top < y + 30 && !level.Solid(cx, top) && (drawn ? !(level.ShelfAt(cx, top) && top - y <= 6) : !level.ShelfAt(cx, top))) top++;      // a drawn rope ties to the board above when one is near, else to the stone
-                    Tile(root, b.Skin + "_rope", x, r.yMax - 0.1f, level.Solid(cx, top) ? top + 0.1f : top + 0.95f, -3, !drawn);      // to a board above: up behind it to its top
+                    bool chain = drawn && ((Mathf.FloorToInt(r.x) * 31) & 1) == 0 && Content.Spr(b.Skin + "_chain") is { } chs && chs.name == b.Skin + "_chain";      // every other column of planks hangs on chains: a stack keeps one kind
+                    Tile(root, b.Skin + (chain ? "_chain" : "_rope"), x, r.yMax - 0.1f, level.Solid(cx, top) ? top + 0.1f : top + 0.75f, -3, !drawn);      // to a board above: tucked behind it, past its underside
                     if (drawn && level.Solid(cx, top) && Content.Spr(b.Skin + "_hook") is { } hk && hk.name == b.Skin + "_hook") Put(root, hk.name, new Vector2(x, top), 1);      // the rope is tied to a ring in the stone
                 }
                 else
@@ -148,21 +149,21 @@ namespace Kitchen
             if (floor.Count > 0)
             {
                 float x = p.x + 2f + (float)rng.NextDouble() * 3f;
-                string last = "";
+                string last = ""; var used = new HashSet<string>();
                 while (x < p.x + t.w - 2)
                 {
                     string name = floor[rng.Next(floor.Count)];
                     if (!name.Contains("_bg_hero") && rng.NextDouble() < 0.15) { var heroes = floor.FindAll(f => f.Contains("_bg_hero")); if (heroes.Count > 0) name = heroes[rng.Next(heroes.Count)]; }      // the big ones of the reference frame come often
-                    for (int k = 0; k < 4 && name == last; k++) name = floor[rng.Next(floor.Count)];
-                    last = name;
+                    for (int k = 0; k < 8 && (name == last || used.Contains(name)); k++) name = floor[rng.Next(floor.Count)];      // no thing twice in a room
+                    last = name; used.Add(name);
                     var s = Content.Spr(name);
                     float half = s.bounds.size.x * 0.5f;
                     int y = Ground(t, Mathf.Clamp(Mathf.RoundToInt(x + half - p.x), 1, t.w - 2));
                     if (x + half * 2f < p.x + t.w - 0.8f && Clear(level, x, x + half * 2f, p.y + y, p.y + y + s.bounds.size.y * 0.92f))
                     {
-                        var bg = Put(root, name, new Vector2(x + half, p.y + y - 0.05f), -10, 1f, rng.Next(2) == 0);
+                        var bg = Put(root, name, new Vector2(x + half, p.y + y - 0.05f), name.Contains("_bg_hero") ? -5 : -10, 1f, rng.Next(2) == 0);      // the outlined big ones stand in front of the light on the wall, which would wash out their lines
                         if (bg && name.StartsWith(b.Skin + "_bg_")) bg.transform.rotation = Quaternion.Euler(0f, 0f, (float)rng.NextDouble() * 5f - 2.5f);
-                        if (bg && name.Contains("_bg_hero")) bg.color = new Color(0.85f, 0.82f, 0.92f);      // the big coloured ones step back behind the play
+                        if (bg && name.Contains("_bg_hero")) bg.color = new Color(0.75f, 0.72f, 0.84f);      // the big coloured ones step back behind the play
                     }
                     x += half * 2f + 0.6f + (float)rng.NextDouble() * 3.5f;
                 }

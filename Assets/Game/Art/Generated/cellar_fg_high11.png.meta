@@ -1,10 +1,16 @@
 fileFormatVersion: 2
-guid: 1565a864341229b4b9df184b90074f03
+guid: 1e47bb4f4aa1aac4ba17135c5fcf6c6b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1995164191439416990
-    second: cellar_far_0
+      213: 5072227436133049899
+    second: cellar_fg_high11_0
+  - first:
+      213: -9128087586772427369
+    second: cellar_fg_high11_1
+  - first:
+      213: -51216361396201693
+    second: cellar_fg_high11_2
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -40,9 +46,9 @@ TextureImporter:
     filterMode: 2
     aniso: 1
     mipBias: 0
-    wrapU: 0
-    wrapV: 0
-    wrapW: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
@@ -50,8 +56,8 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
-  spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 128
+  spritePivot: {x: 0.5, y: 1}
+  spritePixelsToUnits: 200
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
@@ -126,13 +132,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: cellar_far_0
+      name: cellar_fg_high11_0
       rect:
         serializedVersion: 2
         x: 0
-        y: 0
-        width: 2048
-        height: 1536
+        y: 45
+        width: 244
+        height: 516
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +147,52 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2619cac1db0cf44e0800000000000000
-      internalID: -1995164191439416990
+      spriteID: b2663b6bafb246640800000000000000
+      internalID: 5072227436133049899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cellar_fg_high11_1
+      rect:
+        serializedVersion: 2
+        x: 113
+        y: 0
+        width: 28
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79dd6c7d3b4825180800000000000000
+      internalID: -9128087586772427369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cellar_fg_high11_2
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 31
+        width: 29
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3279a4c9dfa0a4ff0800000000000000
+      internalID: -51216361396201693
       vertices: []
       indices: 
       edges: []
@@ -161,9 +211,11 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      cellar_far_0: -1995164191439416990
+      cellar_fg_high11_0: 5072227436133049899
+      cellar_fg_high11_1: -9128087586772427369
+      cellar_fg_high11_2: -51216361396201693
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData: 128|(0.50, 0.50)|(0.00, 0.00, 0.00, 0.00)|True|(2048, 1536)
+  userData: 200|(0.50, 1.00)|(0.00, 0.00, 0.00, 0.00)|False|(244, 561)
   assetBundleName: 
   assetBundleVariant: 

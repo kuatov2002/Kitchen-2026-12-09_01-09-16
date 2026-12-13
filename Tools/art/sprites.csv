@@ -37,8 +37,6 @@ honey_gob;common;0.5;0.5;200;c;;a round glossy blob of amber honey
 puddle_jam;common;2.6;0.28;200;b;;a flat wide puddle of dark plum jam seen from the side, glossy, very low
 puddle_honey;common;2.4;0.28;200;b;;a flat wide puddle of amber honey seen from the side, glossy, very low
 puddle_caramel;common;3;0.28;200;b;;a flat wide puddle of light brown caramel seen from the side, glossy, very low
-cellar_shelf;cellar;4;0.45;200;c;120,0,120,0;a horizontal thick wooden shelf plank with iron bolts at both ends, seen strictly from the side
-cellar_plank;cellar;4;0.4;200;c;120,0,120,0;a horizontal hanging wooden plank with rope knots at both ends, a little green moss dripping, seen strictly from the side
 cellar_rope;cellar;0.36;6.74;200;c;;a vertical twisted hemp rope, repeats top to bottom
 cellar_post;cellar;0.42;4.9;200;c;;Draw ONE vertical square wooden post of a pantry rack running from the very top edge to the very bottom edge of the pict
 lantern;common;0.55;0.9;200;c;;a small unlit iron lantern on a hook, dim
@@ -50,8 +48,6 @@ cellar_bg_rack2;cellar_bg;3.4;2.05;200;b;;a low crooked pantry rack with barrels
 cellar_bg_barrels;cellar_bg;3.4;1.89;200;b;;a pile of old barrels and sacks
 cellar_bg_arch;cellar_bg;6.3;5.2;200;b;;a lopsided bricked-up archway niche with small mushrooms at its foot
 cellar_hang_roots;cellar_bg;2.4;1.27;200;t;;roots and moss hanging down from a ceiling
-cellar_hang_hams;cellar_bg;2.2;2.0;100;t;;strings of dried mushrooms and garlic hanging from a ceiling, background, flat dark desaturated, no outline
-cellar_far;far;16;12;64;c;;a seamless tileable backdrop of very dark violet cellar vault arches receding, flat silhouettes, two or three tones only, no objects in front, no light rays
 cellar_fill;tex;20.5;20.5;200;c;;Draw a square TEXTURE that repeats seamlessly in both directions: the deep inside of the cellar stone mass behind the pl
 cellar_top;tex;10.2;0.77;200;c;;Draw ONE horizontal band that repeats seamlessly left to right, on a transparent background, filling the full width, abo
 cellar_side;tex;10.2;0.81;200;c;;Draw ONE horizontal band that repeats seamlessly left to right, on a transparent background, filling the full width, abo
@@ -418,9 +414,9 @@ cellar_prop4;cellar;0.965;1;200;b;;a dented copper pot with a wooden ladle stick
 cellar_prop5;cellar;0.928;0.75;200;b;;a cluster of five small plain cellar mushrooms with dusty violet caps, not glowing
 cellar_prop6;cellar;0.863;0.6;200;b;;a small stack of firewood logs
 cellar_prop7;cellar;1.34;1.1;200;b;;a wooden bucket with a coil of rope leaning on it
-cellar_glow0;cellar;0.919;0.9;200;b;;a cluster of three glowing honey-amber cellar mushrooms on a mossy stone, caps bright pale yellow with a light core, thick outline
-cellar_glow1;cellar;1.02;0.7;200;b;;a cluster of five small glowing honey-amber mushrooms growing from a crack, bright caps, thick outline
-cellar_glow2;cellar;0.863;1.2;200;b;;one tall glowing honey-amber mushroom with two small ones at its foot, thick outline
+cellar_glow0;cellar;1.43;1.5;200;b;;a cluster of three glowing honey-amber mushrooms on a small mossy stone
+cellar_glow1;cellar;1.49;1.2;200;b;;a cluster of five small glowing honey-amber mushrooms growing from a crack in a flat stone
+cellar_glow2;cellar;1.45;1.7;200;b;;one tall glowing honey-amber mushroom with two small ones at its foot and a tuft of olive moss
 cellar_lamp;cellar;0.555;1.3;200;t;;an iron lantern hanging from a short chain with a ring at the top, lit with a warm flame, thick outline; the chain ring is the top of the picture
 cellar_halo;cellar_light;1.8;1.79;200;c;;one round glow filling the picture: a flat pale honey disc in the middle whose outer third dissolves into a VERY FINE halftone screen of hundreds of tiny dots that get smaller toward the edge; no blobs, no splatter, no airbrush, no ring
 cellar_light;cellar_light;3.41;5;200;t;;one vertical wedge of lantern light filling the picture top to bottom: a tall clean triangle that widens downward, one flat pale honey tone with crisp straight sides; only near its bottom the flat tone dissolves into a VERY FINE halftone screen of hundreds of tiny dots, each dot smaller than a hundredth of the picture, getting smaller toward the bottom edge; no blobs, no splatter, no airbrush
@@ -505,12 +501,12 @@ cellar_halo1;cellar_light;1.2;1.22;200;c;;a smaller glow of two flat concentric 
 cellar_back2_1;cellar_back;32;18;200;b;;This is the NEAREST background layer on a transparent background: dark silhouettes in #3d3459 with details in #554a77 of
 cellar_cap2;cellar;2.36;1.22;200;c;;a broad flat-topped CAP of a giant cellar mushroom seen from the side, tilted a little, pale cream-violet with dark violet spots, chewed edge on one side, gills underneath, thick outline
 cellar_cap3;cellar;2.34;1.22;200;c;;a broad flat-topped CAP of a giant cellar mushroom seen from the side, honey-brown with cream spots and a tuft of olive moss on top, gills underneath, thick outline
-cellar_shelfset0;cellar;1.5;0.826;200;b;;three glass jars of amber, plum and cherry jam with cloth lids standing in a row
-cellar_shelfset1;cellar;1.7;1.27;200;b;;two tall jam jars, a small clay pot and a folded red-and-white checkered cloth hanging down over the front edge
-cellar_shelfset2;cellar;1.3;0.484;200;b;;a stack of three plates, a mug and a small jar of honey
-cellar_shelfset3;cellar;1.6;0.528;200;b;;a row of four small spice jars and a wooden spoon
-cellar_shelfset4;cellar;1.4;0.845;200;b;;a basket of eggs and a jar of pickled mushrooms
-cellar_shelfset5;cellar;1.6;0.846;200;b;;two round cheese wheels and a jam jar with a ribbon
+cellar_shelfset0;cellar;2.03;1.11;200;b;;three glass jars of amber, plum and cherry jam with cloth lids standing in a row
+cellar_shelfset1;cellar;2.29;1.71;200;b;;two tall jam jars, a small clay pot and a folded red-and-white checkered cloth hanging down over the front edge
+cellar_shelfset2;cellar;1.76;0.655;200;b;;a stack of three plates, a mug and a small jar of honey
+cellar_shelfset3;cellar;2.16;0.716;200;b;;a row of four small spice jars and a wooden spoon
+cellar_shelfset4;cellar;1.89;1.14;200;b;;a basket of eggs and a jar of pickled mushrooms
+cellar_shelfset5;cellar;2.16;1.14;200;b;;two round cheese wheels and a jam jar with a ribbon
 cellar_bg_hero0;cellar_mid;6.12;6.5;200;b;;a GIANT spotted cellar mushroom with a lopsided domed cap (round on top, not flat), a thick crooked stem and two small mushrooms at its foot
 cellar_shelfhero;cellar_mid;3.86;5;200;b;;a TALL crooked pantry shelving unit full of jam jars of many sizes, a checkered cloth hanging from one shelf, a ladle on a hook
 cellar_bg_hero2;cellar_mid;3.45;3.4;200;b;;an ENORMOUS wooden wine cask lying on its side on a cradle, with a little tap
@@ -555,3 +551,14 @@ cellar_deep2;cellar;2.6;2.14;200;c;;one roundish irregular flat blob shape with 
 cellar_lightsoft;cellar_light;2.76;5;200;t;;a wedge of light whose sides dissolve into fine halftone
 cellar_bg_hero3;cellar_mid;3.88;6;200;b;;a GIANT cellar mushroom leaning to one side, with a tall bell-shaped cap with a few pale warts, a crooked stem and a ring, small mushrooms at its foot
 cellar_bg_hero4;cellar_mid;5.16;5;200;b;;a group of two GIANT cellar mushrooms of different heights, their round caps touching, muted ochre-brown with cream spots, thick stems
+cellar_fg_low6;cellar_fg;2.9;2.6;200;b;;the corner of a cellar shelf with three jars and a hanging cloth
+cellar_fg_low7;cellar_fg;1.75;2.2;200;b;;a fat round cauldron with a ladle and steam curls
+cellar_fg_low8;cellar_fg;2.75;2.4;200;b;;a pile of three sacks and a broom leaning on them
+cellar_fg_low9;cellar_fg;2.84;2;200;b;;a cluster of short fat mushrooms with round caps of different sizes
+cellar_fg_high8;cellar_fg;3.62;2.6;200;t;;a hanging iron pot rack with two pans and a ladle
+cellar_fg_high9;cellar_fg;1.15;3;200;t;;a long braid of garlic bulbs hanging on a string
+cellar_fg_high10;cellar_fg;2.28;2.4;200;t;;a thick stone arch corner with drips hanging from it
+cellar_fg_high11;cellar_fg;1.22;2.8;200;t;;a hanging bucket on a chain with a few drips
+cellar_glow3;cellar;1.51;1.3;200;b;;two glowing honey-amber mushrooms leaning apart, one with a chewed cap, on a mossy root
+cellar_glow4;cellar;1.49;1.4;200;b;;a ring of four glowing honey-amber mushrooms of different heights on a mossy stone
+cellar_glow5;cellar;1.73;1.1;200;b;;a low clump of six tiny glowing honey-amber mushrooms and a fern leaf

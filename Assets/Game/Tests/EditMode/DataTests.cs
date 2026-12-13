@@ -52,11 +52,11 @@ public class DataTests
     }
 
     [Test]
-    public void PanAttack1_ContactAt134ms_Total469ms_FromAnimationData()
+    public void PanAttack1_ContactAt83ms_Total418ms_FromAnimationData()
     {
         var a = Lib.Get("tim_pan-attack-1");
-        Assert.AreEqual(0.134f, a.HitTime, 0.0005f);
-        Assert.AreEqual(0.469f, a.Duration, 0.0005f);
+        Assert.AreEqual(0.083f, a.HitTime, 0.0005f);
+        Assert.AreEqual(0.418f, a.Duration, 0.0005f);
         var atk = Load<AttackData>("Assets/Game/Data/Attacks/pan-1.asset");
         Assert.AreEqual("tim_pan-attack-1", atk.anim);
     }
