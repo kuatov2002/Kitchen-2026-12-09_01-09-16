@@ -62,14 +62,14 @@ SHEETS = {
         ('cellar_web1', 1.2, 't', 'cellar_bg', 'a small torn cobweb for an upper left corner, thin pale lavender threads, flat, no outline'),
     ], extra='Draw the light shapes as solid flat shapes: the game makes them see-through.'),
     'boards': dict(kind='grid', cols=2, rows=4, items=[
-        ('cellar_shelf_cap', 'th=0.38', 'm', 'cellar', 'the LEFT END of a thick wooden shelf board: the board end is rounded, a black iron bracket under it'),
-        ('cellar_shelf_m0', 'th=0.38', 'm', 'cellar', 'a straight middle piece of the same thick wooden shelf board, wood grain, a black iron bracket under its left end'),
-        ('cellar_shelf_m1', 'th=0.38', 'm', 'cellar', 'another middle piece of the same shelf board with a knot and a little olive moss dripping from its front edge, a black iron bracket under its left end'),
-        ('cellar_shelf_m2', 'th=0.38', 'm', 'cellar', 'another middle piece of the same shelf board, slightly sagging in the middle, a black iron bracket under its left end'),
-        ('cellar_shelf_cloth0', 'th=0.38', 'm', 'cellar', 'a middle piece of the same shelf board with a red-and-white checkered cloth draped over its front edge, a black iron bracket under its left end'),
-        ('cellar_plank_cap', 'th=0.34', 'm', 'cellar', 'the LEFT END of a CHUNKY hanging wooden plank, almost as thick as the shelf: a big thick rope knot tied around the end, a round iron bolt'),
-        ('cellar_plank_m0', 'th=0.34', 'm', 'cellar', 'a chunky middle piece of the same hanging plank, two boards side by side with a crooked gap, wood grain, an iron bolt at its left end'),
-        ('cellar_plank_m1', 'th=0.34', 'm', 'cellar', 'another middle piece of the same hanging plank with olive moss dripping from its underside, an iron bolt at its left end'),
+        ('cellar_shelf_cap', 'th=0.5', 'm', 'cellar', 'the LEFT END of a thick wooden shelf board: the board end is rounded, a black iron bracket under it'),
+        ('cellar_shelf_m0', 'th=0.5', 'm', 'cellar', 'a straight middle piece of the same thick wooden shelf board, wood grain, a black iron bracket under its left end'),
+        ('cellar_shelf_m1', 'th=0.5', 'm', 'cellar', 'another middle piece of the same shelf board with a knot and a little olive moss dripping from its front edge, a black iron bracket under its left end'),
+        ('cellar_shelf_m2', 'th=0.5', 'm', 'cellar', 'another middle piece of the same shelf board, slightly sagging in the middle, a black iron bracket under its left end'),
+        ('cellar_shelf_cloth0', 'th=0.5', 'm', 'cellar', 'a middle piece of the same shelf board with a red-and-white checkered cloth draped over its front edge, a black iron bracket under its left end'),
+        ('cellar_plank_cap', 'th=0.44', 'm', 'cellar', 'the LEFT END of a CHUNKY hanging wooden plank, almost as thick as the shelf: a big thick rope knot tied around the end, a round iron bolt'),
+        ('cellar_plank_m0', 'th=0.44', 'm', 'cellar', 'a chunky middle piece of the same hanging plank, two boards side by side with a crooked gap, wood grain, an iron bolt at its left end'),
+        ('cellar_plank_m1', 'th=0.44', 'm', 'cellar', 'another middle piece of the same hanging plank with olive moss dripping from its underside, an iron bolt at its left end'),
     ], extra=('All shelf pieces are the SAME board thickness and all plank pieces the same thickness, so they can be joined end to end. The top edge '
               'of every board is perfectly straight and horizontal and is the very top of the object: nothing sticks up above it (the cloth hangs over the '
               'FRONT edge only). The boards are warm ochre wood, thick outline.')),
@@ -142,11 +142,11 @@ SHEETS = {
         ('cellar_hook1', 'h=0.45', 't', 'cellar', 'a small black iron hook with a rope knot, thick outline; its top is the top of the picture'),
     ], extra='Thick even outline.'),
     'boards_long': dict(kind='grid', cols=1, rows=5, items=[
-        ('cellar_shelf_m0', 'th=0.38', 'm', 'cellar', 'a LONG thick wooden shelf board, five times longer than the end pieces, wood grain and a knot, two black iron brackets under it near its ends'),
-        ('cellar_shelf_m1', 'th=0.38', 'm', 'cellar', 'another long thick wooden shelf board, slightly sagging, a little olive moss dripping from its front edge, two black iron brackets under it'),
-        ('cellar_shelf_m2', 'th=0.38', 'm', 'cellar', 'a shorter thick wooden shelf board with a crack, one black iron bracket under its middle'),
-        ('cellar_plank_m0', 'th=0.34', 'm', 'cellar', 'a LONG chunky hanging plank made of two boards side by side with a crooked gap, wood grain, round iron bolts near both ends'),
-        ('cellar_plank_m1', 'th=0.34', 'm', 'cellar', 'a shorter chunky hanging plank with olive moss dripping from its underside, iron bolts near both ends'),
+        ('cellar_shelf_m0', 'th=0.5', 'm', 'cellar', 'a LONG thick wooden shelf board, five times longer than the end pieces, wood grain and a knot, two black iron brackets under it near its ends'),
+        ('cellar_shelf_m1', 'th=0.5', 'm', 'cellar', 'another long thick wooden shelf board, slightly sagging, with a knot hole, NO moss, two black iron brackets under it'),
+        ('cellar_shelf_m2', 'th=0.5', 'm', 'cellar', 'a shorter thick wooden shelf board with a crack, one black iron bracket under its middle'),
+        ('cellar_plank_m0', 'th=0.44', 'm', 'cellar', 'a LONG chunky hanging plank made of two boards side by side with a crooked gap, wood grain, round iron bolts near both ends'),
+        ('cellar_plank_m1', 'th=0.44', 'm', 'cellar', 'a shorter chunky hanging plank of three boards with a crooked gap, NO moss, iron bolts near both ends'),
     ], extra=('Every board fills most of the width of its row and has the same thickness as the others of its kind; the top edge of every board is perfectly '
               'straight and horizontal and is the very top of the object; warm ochre wood, thick outline.')),
     'halo': dict(kind='grid', cols=2, rows=1, items=[
@@ -157,6 +157,55 @@ SHEETS = {
         ('cellar_cap2', 'th=0.6', 'm', 'cellar', 'a broad flat-topped CAP of a giant cellar mushroom seen from the side, tilted a little, pale cream-violet with dark violet spots, chewed edge on one side, gills underneath, thick outline'),
         ('cellar_cap3', 'th=0.6', 'm', 'cellar', 'a broad flat-topped CAP of a giant cellar mushroom seen from the side, honey-brown with cream spots and a tuft of olive moss on top, gills underneath, thick outline'),
     ], extra='Each cap fills most of the width of its row and is flat and level on top.'),
+    'halo2': dict(kind='grid', cols=1, rows=1, size='2048x2048', items=[
+        ('cellar_halo', 1.8, 'c', 'cellar_light', 'one round glow filling the picture: a flat pale honey disc in the middle whose outer third dissolves into a VERY FINE halftone screen of hundreds of tiny dots that get smaller toward the edge; no blobs, no splatter, no airbrush, no ring'),
+    ], extra='One object only.'),
+    'shelfsets': dict(kind='grid', cols=3, rows=2, items=[
+        ('cellar_shelfset0', 1.5, 'b', 'cellar', 'three glass jars of amber, plum and cherry jam with cloth lids standing in a row'),
+        ('cellar_shelfset1', 1.7, 'b', 'cellar', 'two tall jam jars, a small clay pot and a folded red-and-white checkered cloth hanging down over the front edge'),
+        ('cellar_shelfset2', 1.3, 'b', 'cellar', 'a stack of three plates, a mug and a small jar of honey'),
+        ('cellar_shelfset3', 1.6, 'b', 'cellar', 'a row of four small spice jars and a wooden spoon'),
+        ('cellar_shelfset4', 1.4, 'b', 'cellar', 'a basket of eggs and a jar of pickled mushrooms'),
+        ('cellar_shelfset5', 1.6, 'b', 'cellar', 'two round cheese wheels and a jam jar with a ribbon'),
+    ], extra='Each group stands on an invisible flat shelf line at its own bottom; the cloth may hang below that line. Thick even outline, appetising.'),
+    'heroes': dict(kind='grid', cols=4, rows=1, items=[
+        ('cellar_bg_hero0', 'h=6.5', 'b', 'cellar_mid', 'a GIANT spotted cellar mushroom with a lopsided domed cap (round on top, not flat), a thick crooked stem and two small mushrooms at its foot'),
+        ('cellar_bg_hero1', 'h=5', 'b', 'cellar_mid', 'a TALL crooked pantry shelving unit full of jam jars of many sizes, a checkered cloth hanging from one shelf, a ladle on a hook'),
+        ('cellar_bg_hero2', 'h=3.4', 'b', 'cellar_mid', 'an ENORMOUS wooden wine cask lying on its side on a cradle, with a little tap'),
+        ('cellar_bg_hero3', 'h=5.5', 'b', 'cellar_mid', 'a crooked arch of thick old roots growing out of the wall with small glowing honey mushrooms in it'),
+    ], head=SIL, extra=('These are BIG BACKGROUND objects right behind the play field, like the copper pots and domes in the background of image 4 and the shelves behind the play in image 1: '
+              'in COLOUR but muted and a little darker than the play field (dusty violet, muted ochre wood, muted amber jam, the honey mushrooms the only bright touch), flat fills, '
+              'one flat shadow patch, fine grain, NO OUTLINE AT ALL, no dark contour lines.')),
+    'wall2': dict(kind='grid', cols=3, rows=2, items=[
+        ('cellar_bg_wine', 3.6, 'b', 'cellar_bg', 'a wine rack of crossed planks full of round bottle ends'),
+        ('cellar_bg_rootwall', 3.0, 'b', 'cellar_bg', 'a curtain of thick roots growing down a wall to the floor'),
+        ('cellar_bg_casks', 3.2, 'b', 'cellar_bg', 'three small casks stacked in a pyramid'),
+        ('cellar_bg_vault', 'h=4.6', 'b', 'cellar_bg', 'a collapsed brick vault with a heap of fallen bricks'),
+        ('cellar_bg_stairs', 3.6, 'b', 'cellar_bg', 'a few crooked stone stairs going up to a small closed door'),
+        ('cellar_bg_crates', 3.0, 'b', 'cellar_bg', 'a heap of crates and a sack with a cat sleeping on top'),
+    ], head=SIL, extra=('These are BACK WALL SILHOUETTES like the dark shapes of shelves, jars and barrels right behind the play field in image 1: '
+              'each object is ONE flat deep violet shape #3d3459 with a few flat inner shapes in #554a77, NO OUTLINE AT ALL, NO LINES of any kind, no colours: a flat cut-out silhouette made of two flat tones only.')),
+    'brace': dict(kind='grid', cols=2, rows=1, items=[
+        ('cellar_brace', 1.0, 'c', 'cellar', 'a short diagonal wooden brace: a plank going from the lower left up to the upper right at 45 degrees, nailed, dark muted wood in shadow, thick outline'),
+        ('cellar_brace1', 1.0, 'c', 'cellar', 'another short diagonal wooden brace at 45 degrees, rougher, dark muted wood, thick outline'),
+    ], extra='Thick even outline.'),
+    'boards_more': dict(kind='grid', cols=1, rows=4, items=[
+        ('cellar_shelf_m3', 'th=0.5', 'm', 'cellar', 'a long thick wooden shelf board of two planks with a crooked join, NO moss, two black iron brackets under it'),
+        ('cellar_shelf_m4', 'th=0.5', 'm', 'cellar', 'a medium thick wooden shelf board, slightly bowed, NO moss, one black iron bracket under it'),
+        ('cellar_plank_m2', 'th=0.44', 'm', 'cellar', 'a long chunky hanging plank, lopsided, its two ends of slightly different thickness, iron bolts near both ends, NO moss'),
+        ('cellar_plank_m3', 'th=0.44', 'm', 'cellar', 'a medium chunky hanging plank of two boards, iron bolts, NO moss'),
+    ], extra='Every board fills most of the width of its row; the top edge of every board is perfectly straight and horizontal and is the very top of the object; warm ochre wood, thick outline.'),
+    'front2': dict(kind='grid', cols=4, rows=2, items=[
+        ('cellar_fg_low4', 'h=2.6', 'b', 'cellar_fg', 'a tall thin crooked mushroom with a drooping cap and a fern'),
+        ('cellar_fg_low5', 'h=2.2', 'b', 'cellar_fg', 'a broken barrel with roots growing out of it'),
+        ('cellar_fg_low6', 'h=2.8', 'b', 'cellar_fg', 'a clump of tall grass blades and a curled root'),
+        ('cellar_fg_low7', 'h=2.0', 'b', 'cellar_fg', 'a pile of round stones with a ladle stuck in it'),
+        ('cellar_fg_high4', 'h=2.8', 't', 'cellar_fg', 'a string of hanging bunting flags and a dangling rope'),
+        ('cellar_fg_high5', 'h=3.2', 't', 'cellar_fg', 'long thin hanging roots with a few leaves'),
+        ('cellar_fg_high6', 'h=2.4', 't', 'cellar_fg', 'a hanging cluster of dried herbs on a string'),
+        ('cellar_fg_high7', 'h=3.0', 't', 'cellar_fg', 'a thick hanging root that curls into a loop'),
+    ], head=SIL, extra=('These are FOREGROUND SILHOUETTES like the almost black shapes framing the corners of image 1: each object is ONE flat almost-black '
+              'violet shape #1d1729, NO OUTLINE, no colours, no light: a flat cut-out silhouette. Rising ones are cut flat at the bottom; hanging ones are cut flat at the top.')),
     'jars': dict(kind='grid', cols=3, rows=1, items=[
         ('jam_jar0', 0.7, 'b', 'cellar', 'a glass jar of dark plum jam with a cloth lid tied by a string, glossy'),
         ('jam_jar1', 0.7, 'b', 'cellar', 'a glass jar of orange apricot jam with a cloth lid tied by a string, glossy'),

@@ -40,8 +40,13 @@ namespace Kitchen
             // a drawn shelf with no wall at either end hangs on ropes like a plank: brackets need a wall
             int row = Mathf.FloorToInt(r.y);
             bool free = drawn && !hanging && !level.Solid(Mathf.FloorToInt(r.xMin) - 1, row) && !level.Solid(Mathf.FloorToInt(r.xMax), row);
-            bool posts = free && Content.Spr(b.Skin + "_post") is { } ps && ps.name == b.Skin + "_post";      // a free shelf stands on posts, like a pantry rack
-            if (free && Content.Family(b.Skin + "_plank_m").Count > 0) { name = b.Skin + "_plank"; mids = Content.Family(name + "_m"); if (!posts) hanging = true; }      // with no wall there are no brackets
+            // with no wall there are no brackets: a low free shelf stands on legs, a high one hangs on ropes from a near vault, else it simply is a plank
+            int Down(float x) { int cx = Mathf.FloorToInt(x), d = 0; while (d < 9 && !level.Solid(cx, row - 1 - d) && !level.ShelfAt(cx, row - 1 - d)) d++; return d; }
+            int Up(float x) { int cx = Mathf.FloorToInt(x), u = 0; while (u < 12 && !level.Solid(cx, row + 1 + u)) u++; return u; }
+            bool posts = free && Content.Spr(b.Skin + "_post") is { } ps && ps.name == b.Skin + "_post" && Mathf.Max(Down(r.xMin + 0.3f), Down(r.xMax - 0.3f)) <= 4;
+            bool ropes = free && !posts && Mathf.Max(Up(r.xMin + 0.3f), Up(r.xMax - 0.3f)) <= 10;
+            if (free && Content.Family(b.Skin + "_plank_m").Count > 0) { name = b.Skin + "_plank"; mids = Content.Family(name + "_m"); if (ropes) hanging = true; }
+            if (free && !posts && !ropes) { Pieces(root, r, name, mids, level, false); return; }      // nothing holds it: no knots either
             if (drawn) Pieces(root, r, name, mids, level);
             else
             {
@@ -60,7 +65,14 @@ namespace Kitchen
                     Tile(root, b.Skin + "_rope", x, r.yMax - 0.1f, top + 0.1f, -3, !drawn);
                     if (drawn && level.Solid(cx, top) && Content.Spr(b.Skin + "_hook") is { } hk && hk.name == b.Skin + "_hook") Put(root, hk.name, new Vector2(x, top), 1);      // the rope is tied to a ring in the stone
                 }
-                else { int bottom = y - 2; while (bottom > y - 30 && !level.Solid(cx, bottom) && !level.ShelfAt(cx, bottom)) bottom--; Tile(root, b.Skin + "_post", x, bottom + 0.95f, r.yMax - 0.1f, -3, true); }
+                else
+                {
+                    int bottom = y - 2; while (bottom > y - 30 && !level.Solid(cx, bottom) && !level.ShelfAt(cx, bottom)) bottom--;
+                    Tile(root, b.Skin + "_post", x, bottom + 0.95f, r.yMax - 0.1f, -3, true);
+                    // a diagonal brace from the leg up under the board, toward the middle
+                    if (drawn && r.width > 2.5f && Content.Spr(b.Skin + "_brace") is { } br && br.name == b.Skin + "_brace" && Put(root, br.name, new Vector2(x + (x < r.center.x ? 0.45f : -0.45f), r.yMax - 0.75f), -3, 1f, x > r.center.x) is { } bs)
+                        bs.color = new Color(0.62f, 0.58f, 0.7f);
+                }
             }
         }
 
@@ -69,16 +81,16 @@ namespace Kitchen
 
         /// <summary>A drawn board: an end cap, middle pieces whose joints hide where they meet, the cap turned over; now and then a piece under a checkered cloth.
         /// Pictures hang from their top edge, which is the surface Tim stands on.</summary>
-        static void Pieces(Transform root, Rect r, string name, List<Sprite> mids, Level level)
+        static void Pieces(Transform root, Rect r, string name, List<Sprite> mids, Level level, bool caps = true)
         {
             var rng = new System.Random(level.Layout.seed ^ Mathf.RoundToInt(r.x * 7919 + r.yMax * 104729));
             var cloth = Content.Family(name + "_cloth");
-            var cap = Content.Spr(name + "_cap");
+            var cap = caps ? Content.Spr(name + "_cap") : null;
             float W = r.width + 0.12f, cw = cap ? Mathf.Min(cap.bounds.size.x, W * 0.3f) : 0f, top = r.yMax + 0.05f;
             var picked = new List<Sprite>(); float sum = 0f; int last = -1;
             // one long piece if one fits (stretched or squeezed by at most a third): fewer joints
             Sprite best = null; float fit = 9f;
-            foreach (var m in mids) { float k = W / m.bounds.size.x; if (k > 0.7f && k < 1.35f && Mathf.Abs(Mathf.Log(k)) < fit) { fit = Mathf.Abs(Mathf.Log(k)); best = m; } }
+            foreach (var m in mids) { float k = W / m.bounds.size.x; if (k > 0.7f && k < 1.6f && Mathf.Abs(Mathf.Log(k)) < fit) { fit = Mathf.Abs(Mathf.Log(k)); best = m; } }
             bool clothed = cloth.Count > 0 && W > 3f && rng.Next(4) == 0;      // the cloth lies on a few boards, not on every one
             if (best && !clothed) { picked.Add(best); sum = best.bounds.size.x; } else best = null;
             while (picked.Count == 0 || best == null && sum < W - 2f * cw - 0.2f)
@@ -111,7 +123,7 @@ namespace Kitchen
             var sr = Put(root, sprite, new Vector2(x, (y0 + y1) * 0.5f), order);
             if (dim) sr.color = sprite.EndsWith("_post") && sr.sprite.name == sprite ? new Color(0.62f, 0.58f, 0.7f) : new Color(0.34f, 0.32f, 0.36f);      // supports belong to the back wall: only the board itself is a foothold (drawn ones are drawn dim)
             sr.drawMode = SpriteDrawMode.Tiled; sr.size = new Vector2(s.bounds.size.x, y1 - y0);
-            if (sprite.EndsWith("_post")) sr.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Sin(x * 12.9898f) * 2f);      // posts lean a little
+            if (sprite.EndsWith("_post")) sr.transform.rotation = Quaternion.Euler(0f, 0f, (Mathf.Sin(x * 12.9898f) > 0f ? 1f : -1f) * (2f + Mathf.Abs(Mathf.Sin(x * 78.233f)) * 2f));      // legs lean a little, one way or the other
         }
 
         public static GameObject Gate(Transform root, Rect hole, Side side, BiomeData b)
@@ -150,6 +162,7 @@ namespace Kitchen
                     {
                         var bg = Put(root, name, new Vector2(x + half, p.y + y - 0.05f), -10, 1f, rng.Next(2) == 0);
                         if (bg && name.StartsWith(b.Skin + "_bg_")) bg.transform.rotation = Quaternion.Euler(0f, 0f, (float)rng.NextDouble() * 5f - 2.5f);
+                        if (bg && name.Contains("_bg_hero")) bg.color = new Color(0.74f, 0.71f, 0.84f);      // the big coloured ones step back behind the play
                     }
                     x += half * 2f + 0.6f + (float)rng.NextDouble() * 3.5f;
                 }

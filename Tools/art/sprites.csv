@@ -422,7 +422,7 @@ cellar_glow0;cellar;0.919;0.9;200;b;;a cluster of three glowing honey-amber cell
 cellar_glow1;cellar;1.02;0.7;200;b;;a cluster of five small glowing honey-amber mushrooms growing from a crack, bright caps, thick outline
 cellar_glow2;cellar;0.863;1.2;200;b;;one tall glowing honey-amber mushroom with two small ones at its foot, thick outline
 cellar_lamp;cellar;0.555;1.3;200;t;;an iron lantern hanging from a short chain with a ring at the top, lit with a warm flame, thick outline; the chain ring is the top of the picture
-cellar_halo;cellar_light;1.8;1.83;200;c;;a glow made of exactly two flat concentric discs with crisp clean edges: a small pale honey core disc and a larger disc of a slightly deeper honey tone around it; no dots, no gradient, no ragged edge
+cellar_halo;cellar_light;1.8;1.79;200;c;;one round glow filling the picture: a flat pale honey disc in the middle whose outer third dissolves into a VERY FINE halftone screen of hundreds of tiny dots that get smaller toward the edge; no blobs, no splatter, no airbrush, no ring
 cellar_light;cellar_light;3.41;5;200;t;;one vertical wedge of lantern light filling the picture top to bottom: a tall clean triangle that widens downward, one flat pale honey tone with crisp straight sides; only near its bottom the flat tone dissolves into a VERY FINE halftone screen of hundreds of tiny dots, each dot smaller than a hundredth of the picture, getting smaller toward the bottom edge; no blobs, no splatter, no airbrush
 cellar_pool;cellar_light;2.2;0.0398;200;c;;a long thin flat strip of pale honey light, like the lit top edge of a wooden plank, ten times longer than thick, its two ends tapering into a few tiny dots
 cellar_mote0;cellar_light;0.12;0.12;200;c;;a tiny round spore, flat pale honey dot, no outline
@@ -431,13 +431,13 @@ cellar_mote2;cellar_light;0.14;0.251;200;c;;a tiny water drop, flat pale lavende
 cellar_web0;cellar_bg;1.6;1.39;200;t;;a cobweb filling an upper left corner: thin pale lavender threads, flat, no outline, the corner is the top left of the picture
 cellar_web1;cellar_bg;1.2;1.07;200;t;;a small torn cobweb for an upper left corner, thin pale lavender threads, flat, no outline
 cellar_shelf_cap;cellar;2.39;1.77;200;c;;the LEFT END of a thick wooden shelf board: the board end is rounded, a black iron bracket under it
-cellar_shelf_m0;cellar;8.36;1.7;200;c;;a LONG thick wooden shelf board, five times longer than the end pieces, wood grain and a knot, two black iron brackets under it near its ends
-cellar_shelf_m1;cellar;8.14;1.58;200;c;;another long thick wooden shelf board, slightly sagging, a little olive moss dripping from its front edge, two black iron brackets under it
-cellar_shelf_m2;cellar;3.65;1.74;200;c;;a shorter thick wooden shelf board with a crack, one black iron bracket under its middle
+cellar_shelf_m0;cellar;8.33;1.71;200;c;;a LONG thick wooden shelf board, five times longer than the end pieces, wood grain and a knot, two black iron brackets under it near its ends
+cellar_shelf_m1;cellar;7.97;1.65;200;c;;another long thick wooden shelf board, slightly sagging, with a knot hole, NO moss, two black iron brackets under it
+cellar_shelf_m2;cellar;4.07;1.75;200;c;;a shorter thick wooden shelf board with a crack, one black iron bracket under its middle
 cellar_shelf_cloth0;cellar;3.58;1.8;200;c;;a middle piece of the same shelf board with a red-and-white checkered cloth draped over its front edge, a black iron bracket under its left end
 cellar_plank_cap;cellar;2.42;1.01;200;c;;the LEFT END of a CHUNKY hanging wooden plank, almost as thick as the shelf: a big thick rope knot tied around the end, a round iron bolt
-cellar_plank_m0;cellar;5.02;0.91;200;c;;a LONG chunky hanging plank made of two boards side by side with a crooked gap, wood grain, round iron bolts near both ends
-cellar_plank_m1;cellar;2.86;1.51;200;c;;a shorter chunky hanging plank with olive moss dripping from its underside, iron bolts near both ends
+cellar_plank_m0;cellar;4.24;0.89;200;c;;a LONG chunky hanging plank made of two boards side by side with a crooked gap, wood grain, round iron bolts near both ends
+cellar_plank_m1;cellar;1.56;0.884;200;c;;a shorter chunky hanging plank of three boards with a crooked gap, NO moss, iron bolts near both ends
 cellar_gate;cellar;0.867;3;200;c;;a VERY NARROW tall portcullis: three dark iron bars shaped like long forks in a thin wooden frame, the whole thing four times taller than wide
 cellar_exit_arch;cellar;2.6;2.98;200;b+;;a crooked mossy stone archway doorway, pitch dark passage inside with a few stairs going on, a flat pale rim light on its stones
 cellar_lantern_way;cellar;0.78;1.15;200;c;;a brightly lit brass wall lantern with a warm yellow flame hanging from a small hook
@@ -476,10 +476,10 @@ cellar_stem;cellar;1.11;2;200;c;;a SEGMENT of the thick pale stem of a giant mus
 cellar_cap0;cellar;6;2.62;200;c;;the broad CAP of a giant cellar mushroom seen from the side, wide and flat on top like a table, dusty violet with pale spots, a little olive moss dripping from its rim, its gills showing underneath, thick outline
 cellar_cap1;cellar;6;2.53;200;c;;another broad flat-topped CAP of a giant cellar mushroom seen from the side, slightly lopsided, warm brown-violet with pale spots, gills underneath, thick outline
 cellar_prop8;cellar;1.98;1.6;200;b;;a heap of flour sacks with a broom leaning on them
-cellar_prop9;cellar;2.15;2.5;200;b;;a crooked kitchen cupboard with plates, a jar and a ladle, a checkered cloth on top
-cellar_prop10;cellar;2.79;3;200;b;;a pantry rack with rows of jam jars and a checkered cloth
-cellar_prop11;cellar;2.7;1.6;200;b;;a low crooked pantry rack with barrels and jars
-cellar_prop12;cellar;2.45;1.6;200;b;;a pile of barrels, jars and a sack
+cellar_cupboard;cellar;2.15;2.5;200;b;;a crooked kitchen cupboard with plates, a jar and a ladle, a checkered cloth on top
+cellar_jamrack;cellar;2.79;3;200;b;;a pantry rack with rows of jam jars and a checkered cloth
+cellar_lowrack;cellar;2.7;1.6;200;b;;a low crooked pantry rack with barrels and jars
+cellar_prop9;cellar;2.45;1.6;200;b;;a pile of barrels, jars and a sack
 cellar_drip0;cellar;0.739;0.55;200;t;;ONLY a clump of olive moss with three uneven drips hanging down, NO stone, thick outline; its flat top is the top of the picture
 cellar_drip1;cellar;1.41;0.4;200;t;;ONLY a thin strip of olive moss with one tiny drip hanging down, NO stone, thick outline
 cellar_drip2;cellar;0.524;0.6;200;t;;ONLY a clump of olive moss with two tiny pale mushrooms growing from its top and a drip hanging down, NO stone, thick outline
@@ -504,6 +504,35 @@ cellar_hook;cellar;0.29;0.45;200;t;;a small black iron ring on a short spike dri
 cellar_hook1;cellar;0.162;0.45;200;t;;a small black iron hook with a rope knot, thick outline; its top is the top of the picture
 cellar_halo1;cellar_light;1.2;1.22;200;c;;a smaller glow of two flat concentric discs with crisp clean edges, pale honey, no dots, no gradient
 cellar_back2_1;cellar_back;32;18;200;b;;This is the NEAREST background layer on a transparent background: dark silhouettes in #3d3459 with details in #554a77 of
-cellar_back2_2;cellar_back;32;18;200;b;;This is the NEAREST background layer on a transparent background: dark silhouettes in #3d3459 with details in #554a77 of
 cellar_cap2;cellar;2.36;1.22;200;c;;a broad flat-topped CAP of a giant cellar mushroom seen from the side, tilted a little, pale cream-violet with dark violet spots, chewed edge on one side, gills underneath, thick outline
 cellar_cap3;cellar;2.34;1.22;200;c;;a broad flat-topped CAP of a giant cellar mushroom seen from the side, honey-brown with cream spots and a tuft of olive moss on top, gills underneath, thick outline
+cellar_shelfset0;cellar;1.5;0.826;200;b;;three glass jars of amber, plum and cherry jam with cloth lids standing in a row
+cellar_shelfset1;cellar;1.7;1.27;200;b;;two tall jam jars, a small clay pot and a folded red-and-white checkered cloth hanging down over the front edge
+cellar_shelfset2;cellar;1.3;0.484;200;b;;a stack of three plates, a mug and a small jar of honey
+cellar_shelfset3;cellar;1.6;0.528;200;b;;a row of four small spice jars and a wooden spoon
+cellar_shelfset4;cellar;1.4;0.845;200;b;;a basket of eggs and a jar of pickled mushrooms
+cellar_shelfset5;cellar;1.6;0.846;200;b;;two round cheese wheels and a jam jar with a ribbon
+cellar_bg_hero0;cellar_mid;6.12;6.5;200;b;;a GIANT spotted cellar mushroom with a lopsided domed cap (round on top, not flat), a thick crooked stem and two small mushrooms at its foot
+cellar_shelfhero;cellar_mid;3.86;5;200;b;;a TALL crooked pantry shelving unit full of jam jars of many sizes, a checkered cloth hanging from one shelf, a ladle on a hook
+cellar_bg_hero2;cellar_mid;3.45;3.4;200;b;;an ENORMOUS wooden wine cask lying on its side on a cradle, with a little tap
+cellar_bg_hero3;cellar_mid;4.91;5.5;200;b;;a crooked arch of thick old roots growing out of the wall with small glowing honey mushrooms in it
+cellar_bg_wine;cellar_bg;3.6;3.67;200;b;;a wine rack of crossed planks full of round bottle ends
+cellar_bg_rootwall;cellar_bg;3;2.87;200;b;;a curtain of thick roots growing down a wall to the floor
+cellar_bg_casks;cellar_bg;3.2;2.77;200;b;;three small casks stacked in a pyramid
+cellar_bg_vault;cellar_bg;5.73;4.6;200;b;;a collapsed brick vault with a heap of fallen bricks
+cellar_bg_stairs;cellar_bg;3.6;3.21;200;b;;a few crooked stone stairs going up to a small closed door
+cellar_bg_crates;cellar_bg;3;2.59;200;b;;a heap of crates and a sack with a cat sleeping on top
+cellar_brace;cellar;1;0.969;200;c;;a short diagonal wooden brace: a plank going from the lower left up to the upper right at 45 degrees, nailed, dark muted wood in shadow, thick outline
+cellar_brace1;cellar;1;0.969;200;c;;another short diagonal wooden brace at 45 degrees, rougher, dark muted wood, thick outline
+cellar_shelf_m3;cellar;5.77;1.79;200;c;;a long thick wooden shelf board of two planks with a crooked join, NO moss, two black iron brackets under it
+cellar_shelf_m4;cellar;3.53;1.67;200;c;;a medium thick wooden shelf board, slightly bowed, NO moss, one black iron bracket under it
+cellar_plankknots;cellar;4.26;1.14;200;c;;a long chunky hanging plank, lopsided, its two ends of slightly different thickness, iron bolts near both ends, NO moss
+cellar_plank_m2;cellar;2.24;0.924;200;c;;a medium chunky hanging plank of two boards, iron bolts, NO moss
+cellar_fg_low4;cellar_fg;2.21;2.6;200;b;;a tall thin crooked mushroom with a drooping cap and a fern
+cellar_fg_low5;cellar_fg;2.81;2.2;200;b;;a broken barrel with roots growing out of it
+cellar_fg_low6;cellar_fg;2.52;2.8;200;b;;a clump of tall grass blades and a curled root
+cellar_fg_low7;cellar_fg;2.18;2;200;b;;a pile of round stones with a ladle stuck in it
+cellar_fg_high4;cellar_fg;3.8;2.8;200;t;;a string of hanging bunting flags and a dangling rope
+cellar_fg_high5;cellar_fg;1.99;3.2;200;t;;long thin hanging roots with a few leaves
+cellar_fg_high6;cellar_fg;3.19;2.4;200;t;;a hanging cluster of dried herbs on a string
+cellar_fg_high7;cellar_fg;2.48;3;200;t;;a thick hanging root that curls into a loop
