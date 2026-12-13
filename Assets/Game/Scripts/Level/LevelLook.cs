@@ -507,7 +507,7 @@ namespace Kitchen
     public class Frame : MonoBehaviour
     {
         const int Order = 25;          // telegraphs are 26 and up
-        const float Off = 0.3f, Fade = 5f;      // the share of a silhouette beyond the edge; how fast one dissolves (per second)
+        const float Off = 0.4f, Fade = 5f;      // the share of a silhouette beyond the edge; how fast one dissolves (per second)
         const float Drift = 0.4f, Range = 6f;      // how much faster than the world they slide (parallax), over how far before the next takes over
         float _off; readonly float[] _offWas = new float[4];
         readonly SpriteRenderer[] _sr = new SpriteRenderer[8];      // two per corner: the one shown and the one leaving
@@ -553,7 +553,7 @@ namespace Kitchen
                 var sr = _sr[i]; if (!sr.enabled || !sr.sprite) continue;
                 int k = i % 4; bool top = k >= 2, right = (k & 1) == 1;
                 var sz = sr.sprite.bounds.size;
-                float scale = Mathf.Min(view * (top ? 0.24f : 0.22f) / sz.y, halfW * 0.42f / sz.x), w = sz.x * scale;
+                float scale = Mathf.Min(view * (top ? 0.2f : 0.18f) / sz.y, halfW * 0.36f / sz.x), w = sz.x * scale;      // small enough to keep off the fight
                 float x = (right ? c.x + halfW - w * (0.5f - Off) : c.x - halfW + w * (0.5f - Off)) + (i < 4 ? _off : _offWas[k]);
                 float y = top ? c.y + s + 0.02f * view : c.y - s - 0.02f * view;
                 sr.transform.position = new Vector3(x, y, 0f);

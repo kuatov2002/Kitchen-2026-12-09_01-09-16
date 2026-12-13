@@ -35,9 +35,9 @@ namespace Kitchen
             {
                 var whole = new Quads(); var sets = new List<Quads> { new Quads() }; var mats = new List<Material> { Mat(shader, biome.Skin + "_tiles", Color.clear) };
                 if (Content.Tex(biome.Skin + "_tiles1")) { sets.Add(new Quads()); mats.Add(Mat(shader, biome.Skin + "_tiles1", Color.clear)); }
-                float fu = U("_fill"); const float In = 0.5f / 800f;      // half a texel in from the tile's border: no bleeding from the next tile
+                float fu = U("_fill"); const float In = 0.5f / 800f; var deep = new Color(0.8f, 0.78f, 0.84f);      // the cut through the stone a step darker than the near backdrop: play and backdrop part; In: half a texel in from a tile border, no bleeding
                 for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
-                    if (Stone(x, y)) { float X = x + origin.x, Y = y + origin.y; whole.Add(X, Y, X + 1, Y + 1, X / fu, Y / fu, (X + 1) / fu, (Y + 1) / fu); }
+                    if (Stone(x, y)) { float X = x + origin.x, Y = y + origin.y; whole.Add(X, Y, X + 1, Y + 1, X / fu, Y / fu, (X + 1) / fu, (Y + 1) / fu, deep, deep, deep, deep); }
                 for (int cy = 0; cy <= h; cy++)
                 for (int cx = 0; cx <= w; cx++)
                 {

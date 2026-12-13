@@ -372,6 +372,14 @@ PANELS = {
                          'low brick vaults, a big wooden cask on its side, a barrel rack and hanging roots, standing on a ground band that runs off the bottom edge, rising to about half of the height; transparent above.')),
     'cellar_back2_v2': dict(out='cellar_back2_2', transparent=True, what=('This is the NEAREST background layer on a transparent background: dark silhouettes in #3d3459 with details in #554a77 of '
                          'a grove of crooked giant mushrooms of different heights, a heap of sacks and a broken cart wheel, standing on a ground band that runs off the bottom edge, rising to about half of the height; transparent above.')),
+    'cellar_back1_v1': dict(out='cellar_back1_1', transparent=True, what=('This is a MIDDLE layer on a transparent background: silhouettes in #6e6390 with a few details in #7d72a0 of '
+                         'a hall of enormous copper jam vats with ladders leaning on them, pipes and a big wooden ladle, standing on a flat ground band that runs off the bottom edge, '
+                         'rising to about sixty percent of the height; transparent above. No arches, no sky.')),
+    'cellar_back1_v2': dict(out='cellar_back1_2', transparent=True, what=('This is a MIDDLE layer on a transparent background: silhouettes in #6e6390 with a few details in #7d72a0 of '
+                         'an earthen burrow wall with round tunnel mouths, tangled thick roots hanging and crossing, and small mushroom clumps, standing on a flat ground band that runs off '
+                         'the bottom edge, rising to about sixty percent of the height; transparent above. No arches, no sky.')),
+    'cellar_back2_v3': dict(out='cellar_back2_2', transparent=True, what=('This is the NEAREST background layer on a transparent background: dark silhouettes in #3d3459 with details in #554a77 of '
+                         'tall racks of casks lying on their sides, a big wooden jam press with a screw, and crates, standing on a ground band that runs off the bottom edge, rising to about half of the height; transparent above.')),
     'cellar_back0': dict(transparent=False, what=('This is the FARTHEST layer and it fills the whole picture: a light dusty lavender wall (#a59bbd) with soft silhouettes '
                          'of huge lopsided vaulted brick arches and of a few giant distant mushrooms, all in #8c80a8 and #9a8fb5, almost one tone, very low contrast. '
                          'Nothing near, no shelves, no barrels, nothing dark.')),

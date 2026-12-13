@@ -564,3 +564,4 @@ cellar_glow4;cellar;1.49;1.4;200;b;;a ring of four glowing honey-amber mushrooms
 cellar_glow5;cellar;1.73;1.1;200;b;;a low clump of six tiny glowing honey-amber mushrooms and a fern leaf
 cellar_tiles1;tex;4;4;200;c;;stone tileset, dual grid, 4x4 atlas
 cellar_tiles;tex;4;4;200;c;;stone tileset, dual grid, 4x4 atlas
+cellar_back1_1;cellar_back;32;18;200;b;;This is a MIDDLE layer on a transparent background: silhouettes in #6e6390 with a few details in #7d72a0 of an earthen b

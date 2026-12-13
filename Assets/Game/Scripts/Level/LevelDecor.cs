@@ -194,11 +194,11 @@ namespace Kitchen
             }
         }
 
-        /// <summary>No stone anywhere in the box: a thing against the back wall does not run into a vault or a ledge.</summary>
+        /// <summary>No stone and no ladder anywhere in the box: a thing against the back wall does not run into a vault, a ledge or the rungs.</summary>
         static bool Clear(Level level, float x0, float x1, float y0, float y1)
         {
             for (int x = Mathf.FloorToInt(x0); x <= Mathf.FloorToInt(x1 - 0.01f); x++)
-                for (int y = Mathf.FloorToInt(y0); y <= Mathf.FloorToInt(y1 - 0.01f); y++) if (level.Solid(x, y)) return false;
+                for (int y = Mathf.FloorToInt(y0); y <= Mathf.FloorToInt(y1 - 0.01f); y++) if (level.Solid(x, y) || level.Rung(x, y)) return false;      // nor a ladder: a shelf over the rungs reads as a step
             return true;
         }
 
