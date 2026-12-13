@@ -269,6 +269,11 @@ SHEETS = {
         'Draw ONE horizontal band that repeats seamlessly left to right, on a transparent background, filling the full width, about one tenth of the picture '
         'width tall: the FACE of a cellar stone wall turned on its side: a row of CHUNKY irregular rounded stones of different sizes whose TOP edge has one thick '
         'even dark outline and one flat pale lavender rim; below them smaller darker stones. No moss. Above the stones: empty transparency. The left and right ends join seamlessly.')),
+    'stone3_fill': dict(kind='tile', size='2048x2048', name='cellar_fill', units=20.48, axes='xy', prompt=(
+        'Draw a square TEXTURE that repeats seamlessly in both directions: the inside of the cellar stone wall behind the play, like the coursed stone under '
+        'the floor of image 1: horizontal COURSES of long, slightly crooked blocks of different lengths, flat soft violet #3d3459 with a few blocks a step '
+        'lighter #463d63, joints thin and only a step darker #2f2846, NO outline, VERY LOW contrast, fine print grain; calm, no block stands out, '
+        'so that the pattern does not show when it repeats. The left edge continues into the right edge and the top into the bottom.')),
     'stone2_fill': dict(kind='tile', size='2048x2048', name='cellar_fill', units=20.48, axes='xy', prompt=(
         'Draw a square TEXTURE that repeats seamlessly in both directions: the deep inside of the cellar stone mass behind the play: big soft irregular stones '
         'of many sizes in flat dark violet #3d3459 and #352d4f with very few slightly lighter ones #463d63, thin dark joints, NO outline, VERY LOW contrast, '

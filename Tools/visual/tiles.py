@@ -78,10 +78,10 @@ PROMPT = ('{style}\n\nImage 1 is a GUIDE. Image 2 is the approved reference fram
           'lavender-grey stones with a thick even dark outline, flat fills with one flat shadow patch, fine print grain, crooked playful shapes. '
           'Images 3, 4 and 5 are the style references of the game, style only.\n\n'
           'Paint over the guide, keeping its layout EXACTLY, pixel for pixel: the grey area is solid cellar stone, the white area is open air. '
-          'Draw ONLY a rim of stones along every edge where the grey meets the white: ONE single course of BIG CHUNKY stones, each stone about a '
-          'THIRD of a grey square tall and between HALF and a WHOLE grey square long, crooked, of different lengths, each with a thick dark outline; '
+          'Draw ONLY a rim of stones along every edge where the grey meets the white: ONE single course of BIG CHUNKY stones, each stone about '
+          '0.4 of a grey square tall and between HALF and a WHOLE grey square long, crooked, of different lengths, each with a thick dark outline; '
           'on the TOP of the stone the stones are slabs with a lighter flat top, like the floor of the reference frame. Outer corners get one big rounded '
-          'corner stone, inner corners one stone that turns the corner. The rim is never deeper than a third of a grey square and lies on the grey side '
+          'corner stone, inner corners one stone that turns the corner. The rim is close to HALF a grey square deep but never deeper and lies on the grey side '
           'of the edge; the stones bulge a little over the edge into the air, never more than a tenth of a square. NOT small pebbles: few, big stones. '
           'EVERYTHING ELSE inside the grey area, deeper than that rim, is painted ONE flat pure magenta #FF00FF with no texture, no grain and no '
           'shading (it is cut away later), and the gaps between the rim stones are magenta too. The white air becomes fully transparent. '
@@ -130,12 +130,12 @@ def cut(im, g, base=None):
     a[..., 3] = np.where(keyed, 0, a[..., 3] * (1 - soft))
     a = align(a, stone)
     a[binary_erosion(air, iterations=int(CELL * 0.08)), 3] = 0          # the stones bulge into the air a little, no more
-    a[distance_transform_edt(stone) > CELL * 0.4, 3] = 0               # deeper than the rim is the fill; the centres of the cells stay empty
+    a[distance_transform_edt(stone) > CELL * 0.45, 3] = 0               # deeper than the rim is the fill; the centres of the cells stay empty
     pic = assets.press(Image.fromarray(a.clip(0, 255).astype(np.uint8)))
     return assemble(pic, g, base)
 
 
-T, W = 200, 20      # px per tile in the atlas; width of the band at a tile's border where it is stitched to its neighbours
+T, W = 200, 10      # px per tile in the atlas; width of the band at a tile's border where it is stitched to its neighbours
 
 
 def cheapest(E):

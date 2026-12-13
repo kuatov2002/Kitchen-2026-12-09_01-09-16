@@ -194,32 +194,47 @@ namespace Kitchen
                 }
         }
 
-        /// <summary>A wedge of light as one picture with its own outline: a fan of rays from the lamp, each ending on the first top (stone or a board)
-        /// it meets, so a board under the lamp throws a shadow that widens away from it. The geometry is the drawn wedge's own pixels (no seams).</summary>
-        static SpriteRenderer Cone(Transform root, Level level, Sprite wedge, Vector2 apex, float sx, float sy)
+        static readonly Dictionary<Texture, Material> _coneMats = new();
+
+        /// <summary>A wedge of light: a fan of rays from the lamp, each ending on the first top (stone or a board) it meets, so a board under the lamp
+        /// throws a shadow that widens away from it. Every ray carries the whole drawn wedge from the lamp to its end, so wherever it ends it ends in
+        /// the drawing's own halftone fall-off, as in the references; nothing is cut off hard.</summary>
+        static Renderer Cone(Transform root, Level level, Sprite wedge, Vector2 apex, float sx, float sy)
         {
-            var tex = wedge.texture; var rect = wedge.textureRect; float ppu = wedge.pixelsPerUnit;
+            var tex = wedge.texture; var rect = wedge.textureRect;
             float w = wedge.bounds.size.x * sx, h = wedge.bounds.size.y * sy;
             const int Rays = 28;
-            // every ray falls to its own surface, past the floor under the lamp (over a drop it goes on): the picture is stretched to the longest one
-            float Hit(float k, float max) { for (float d = 0.6f; d < max; d += 0.1f) { float x = apex.x + k * d, y = apex.y - d; int cx = Mathf.FloorToInt(x), cy = Mathf.FloorToInt(y); if (level.Solid(cx, cy) || level.ShelfAt(cx, cy) && !level.Rung(cx, cy)) return Mathf.Min(max, apex.y - (cy + 1)); } return max; }
-            float far = 0f; for (int i = 0; i <= Rays; i++) far = Mathf.Max(far, Hit(Mathf.Lerp(-0.5f, 0.5f, i / (float)Rays) * w / h, h * 1.8f));
-            if (far > h) { float g = far / h; sx *= g; sy *= g; w *= g; h = far; }
-            var pts = new Vector2[Rays + 2]; var tri = new ushort[Rays * 3];
-            Vector2 Px(float dx, float dy) => new Vector2(Mathf.Clamp(rect.width * 0.5f + dx / w * rect.width, 0f, rect.width), Mathf.Clamp(rect.height + dy / h * rect.height, 0f, rect.height));
-            pts[0] = Px(0f, 0f);
+            // a ray landing on a top stops on its surface; one running into a wall from the side stops where it enters it; over a drop it goes on
+            float Hit(float k, float max)
+            {
+                for (float d = 0.6f; d < max; d += 0.1f)
+                {
+                    float x = apex.x + k * d, y = apex.y - d; int cx = Mathf.FloorToInt(x), cy = Mathf.FloorToInt(y);
+                    bool board = level.ShelfAt(cx, cy) && !level.Rung(cx, cy);
+                    if (!board && !level.Solid(cx, cy)) continue;
+                    bool top = board || !level.Solid(cx, cy + 1);
+                    return Mathf.Clamp(top ? apex.y - (cy + 1) : d, 0.3f, max);
+                }
+                return max;
+            }
+            var len = new float[Rays + 1];
+            for (int i = 0; i <= Rays; i++) len[i] = Hit(Mathf.Lerp(-0.5f, 0.5f, i / (float)Rays) * w / h, h * 1.6f);
+            for (int i = 1; i < Rays; i++) len[i] = Mathf.Min(len[i], Mathf.Max(len[i - 1], len[i + 1]));      // no lone ray slips past the end of a board
+            float u0 = rect.xMin / tex.width, u1 = rect.xMax / tex.width, v0 = rect.yMin / tex.height, v1 = rect.yMax / tex.height;
+            var v = new List<Vector3> { Vector3.zero }; var uv = new List<Vector2> { new Vector2((u0 + u1) * 0.5f, v1) }; var tri = new List<int>();
             for (int i = 0; i <= Rays; i++)
             {
-                float k = Mathf.Lerp(-0.5f, 0.5f, i / (float)Rays) * w / h;      // the ray's run per unit of drop
-                float t = Hit(k, h);
-                pts[i + 1] = Px(k * t, -t);
-                if (i < Rays) { tri[i * 3] = 0; tri[i * 3 + 1] = (ushort)(i + 1); tri[i * 3 + 2] = (ushort)(i + 2); }
+                float f = i / (float)Rays, k = Mathf.Lerp(-0.5f, 0.5f, f) * w / h, t = len[i];
+                v.Add(new Vector3(k * t, -t)); uv.Add(new Vector2(Mathf.Lerp(u0, u1, f), v0));      // the end of every ray is the bottom of the drawing
+                if (i < Rays) { tri.Add(0); tri.Add(i + 2); tri.Add(i + 1); }
             }
-            var sp = Sprite.Create(tex, rect, new Vector2(0.5f, 1f), ppu, 0, SpriteMeshType.FullRect);
-            sp.OverrideGeometry(pts, tri);
-            var go = new GameObject("light"); go.transform.SetParent(root, false); go.transform.position = apex; go.transform.localScale = new Vector3(sx, sy, 1f);
-            var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = sp; sr.sharedMaterial = CombatWorld.I.spriteMaterial; sr.sortingOrder = -6; sr.color = new Color(1f, 1f, 1f, Light);
-            return sr;
+            var m = new Mesh { name = "light" }; m.SetVertices(v); m.SetUVs(0, uv); m.SetTriangles(tri, 0);
+            var col = new Color(1f, 1f, 1f, Light); var cols = new Color[v.Count]; for (int i = 0; i < cols.Length; i++) cols[i] = col; m.colors = cols; m.RecalculateBounds();
+            if (!_coneMats.TryGetValue(tex, out var mat) || !mat) _coneMats[tex] = mat = new Material(Shader.Find("Kitchen/Level")) { name = "light", mainTexture = tex };
+            var go = new GameObject("light", typeof(MeshFilter), typeof(MeshRenderer)); go.transform.SetParent(root, false); go.transform.position = apex;
+            go.GetComponent<MeshFilter>().sharedMesh = m;
+            var r = go.GetComponent<MeshRenderer>(); r.sharedMaterial = mat; r.sortingOrder = -6;
+            return r;
         }
 
         // ------------------------------------------------------------------ dressing
@@ -404,8 +419,8 @@ namespace Kitchen
     [DefaultExecutionOrder(220)]
     public class Follow : MonoBehaviour
     {
-        public SpriteRenderer lamp; SpriteRenderer _sr;
-        void Awake() => _sr = GetComponent<SpriteRenderer>();
+        public SpriteRenderer lamp; Renderer _sr;
+        void Awake() => _sr = GetComponent<Renderer>();
         void LateUpdate() { if (_sr) _sr.enabled = lamp && lamp.enabled && lamp.gameObject.activeInHierarchy && lamp.color.r > 0.6f; }
     }
 
@@ -488,11 +503,13 @@ namespace Kitchen
     /// open air, where anyone can fight, it fades away.</summary>
     [DefaultExecutionOrder(210)]
     /// <summary>Dark silhouettes in the four corners of the frame, cut by its edges as in the references: they belong to the camera, not to the
-    /// level. A new room brings new ones; the old ones dissolve.</summary>
+    /// level. They slide a little faster than the world against the camera's travel; after a slide the next ones come and the old ones dissolve.</summary>
     public class Frame : MonoBehaviour
     {
         const int Order = 25;          // telegraphs are 26 and up
-        const float Off = 0.3f, Fade = 2.5f;      // the share of a silhouette beyond the edge; how fast one dissolves (per second)
+        const float Off = 0.3f, Fade = 5f;      // the share of a silhouette beyond the edge; how fast one dissolves (per second)
+        const float Drift = 0.4f, Range = 6f;      // how much faster than the world they slide (parallax), over how far before the next takes over
+        float _off; readonly float[] _offWas = new float[4];
         readonly SpriteRenderer[] _sr = new SpriteRenderer[8];      // two per corner: the one shown and the one leaving
         readonly int[] _pick = { -1, -1, -1, -1 };
         List<Sprite> _low, _high; Level _level; int _room = int.MinValue;
@@ -514,20 +531,21 @@ namespace Kitchen
             var cam = Camera.main; if (!cam || _low == null) return;
             float s = cam.orthographicSize, view = 2f * s, halfW = s * cam.aspect, dt = Time.unscaledDeltaTime;
             Vector2 c = cam.transform.position;
-            int room = _level && _level.Current != null ? _level.Current.node.id : 0;
-            if (room != _room)
+            // the corner pieces are nearer than the play: they slide against the camera's travel; at the end of a slide the next one takes over
+            float prev = _off, slide = -c.x * Drift / Range; int step = Mathf.FloorToInt(slide); _off = (slide - step - 0.5f) * Range;
+            if (step != _room)
             {
-                _room = room;
+                _room = step;
                 for (int k = 0; k < 4; k++)
                 {
                     var set = k < 2 ? _low : _high; if (set.Count == 0) continue;
-                    int pick = Hash(room * 4 + k) % set.Count;
+                    int pick = Hash(step * 4 + k) % set.Count;
                     if (set.Count > 1) { int other = _pick[k ^ 1]; if (pick == other) pick = (pick + 1) % set.Count; }      // the two corners of a band differ
                     if (pick == _pick[k]) continue;
                     _pick[k] = pick;
-                    (_sr[k], _sr[k + 4]) = (_sr[k + 4], _sr[k]);      // the shown one leaves, the spare one comes
+                    (_sr[k], _sr[k + 4]) = (_sr[k + 4], _sr[k]); _offWas[k] = prev;      // the shown one leaves where it was, the spare one comes
                     var sr = _sr[k]; sr.sprite = set[pick]; sr.enabled = true; sr.color = new Color(1f, 1f, 1f, 0f);
-                    sr.transform.localScale = new Vector3(Hash(room * 8 + k) % 2 == 0 ? 1f : -1f, 1f, 1f);
+                    sr.transform.localScale = new Vector3(Hash(step * 8 + k) % 2 == 0 ? 1f : -1f, 1f, 1f);
                 }
             }
             for (int i = 0; i < 8; i++)
@@ -536,7 +554,7 @@ namespace Kitchen
                 int k = i % 4; bool top = k >= 2, right = (k & 1) == 1;
                 var sz = sr.sprite.bounds.size;
                 float scale = Mathf.Min(view * (top ? 0.24f : 0.22f) / sz.y, halfW * 0.42f / sz.x), w = sz.x * scale;
-                float x = right ? c.x + halfW - w * (0.5f - Off) : c.x - halfW + w * (0.5f - Off);
+                float x = (right ? c.x + halfW - w * (0.5f - Off) : c.x - halfW + w * (0.5f - Off)) + (i < 4 ? _off : _offWas[k]);
                 float y = top ? c.y + s + 0.02f * view : c.y - s - 0.02f * view;
                 sr.transform.position = new Vector3(x, y, 0f);
                 sr.transform.localScale = new Vector3(Mathf.Sign(sr.transform.localScale.x) * scale, scale, 1f);
