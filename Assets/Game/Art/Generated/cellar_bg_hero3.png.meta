@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 7241c28640dfc4146a19324123c6bf64
+guid: 79ecc5dbc63c50d4385a0ef6c6c93159
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -51,7 +51,7 @@ TextureImporter:
   spriteMeshType: 0
   alignment: 9
   spritePivot: {x: 0.5, y: 0}
-  spritePixelsToUnits: 183.91039
+  spritePixelsToUnits: 200.25772
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
@@ -131,8 +131,8 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 903
-        height: 1012
+        width: 777
+        height: 1200
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -164,6 +164,6 @@ TextureImporter:
       cellar_bg_hero3_0: 8234208098505714648
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData: 183,91|(0.50, 0.00)|(0.00, 0.00, 0.00, 0.00)|False|(903, 1012)
+  userData: 200,258|(0.50, 0.00)|(0.00, 0.00, 0.00, 0.00)|False|(777, 1200)
   assetBundleName: 
   assetBundleVariant: 

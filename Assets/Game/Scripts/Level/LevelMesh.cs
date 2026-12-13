@@ -36,7 +36,7 @@ namespace Kitchen
             float H(string n, float old) { var t = Content.Tex(biome.Skin + n); return drawn && t ? t.height / 200f : old; }
             float fillU = U("_fill"), topU = U("_top"), sideU = U("_side"), underU = U("_under");
             float topH = H("_top", 0.64f), sideH = H("_side", 0.5f), underH = H("_under", 0.64f);
-            float topUp = drawn ? topH * 0.22f : Trim * 0.5f;     // how far the top strip stands over the stone into the air
+            float topUp = drawn ? Mathf.Min(topH * 0.22f, 0.18f) : Trim * 0.5f;     // how far the top strip stands over the walking line: its outline and rim, no more
             // one even tone, a step darker than the trims and the footholds: any shading toward the dark reads as a vignette
             var stone = drawn ? Color.white : new Color(0.78f, 0.76f, 0.8f);
             var fill = new Quads();
@@ -104,8 +104,10 @@ namespace Kitchen
                 if (!stone(x, y)) continue;
                 bool up = !stone(x, y + 1), down = !stone(x, y - 1), left = !stone(x - 1, y), right = !stone(x + 1, y);
                 float X = x + origin.x, Y = y + origin.y;
+                string Pick(string name) { var alt = Content.Spr(skin + name + "1"); return alt && alt.name == skin + name + "1" && ((x * 7 + y * 13) & 1) == 1 ? name + "1" : name; }      // two drawings of every corner, by the cell
                 void Put(string name, float cx, float cy, bool flip, bool top)
                 {
+                    name = Pick(name);
                     var s = Content.Spr(skin + name); if (!s) return;
                     var sz = s.bounds.size;
                     var at = new Vector2(cx + (flip ? -1f : 1f) * sz.x * 0.25f, cy + (top ? -1f : 1f) * sz.y * 0.25f);      // centre pivot: the corner sits a quarter in
@@ -116,7 +118,7 @@ namespace Kitchen
                 if (down && left) Put("_corner_b", X, Y, false, false);
                 if (down && right) Put("_corner_b", X + 1, Y, true, false);
                 // inside corners: a floor running into a wall, a vault running into a wall; the picture's middle is the corner (drawn with the wall on the right)
-                void In(string name, float cx, float cy, bool flip) { if (Content.Spr(skin + name) is { } s && s.name == skin + name) LevelDecor.Put(parent, s.name, new Vector2(cx, cy), 1, 1f, flip); }
+                void In(string name, float cx, float cy, bool flip) { name = Pick(name); if (Content.Spr(skin + name) is { } s && s.name == skin + name) LevelDecor.Put(parent, s.name, new Vector2(cx, cy), 1, 1f, flip); }
                 if (up && stone(x + 1, y + 1)) In("_corner_in_t", X + 1, Y + 1, false);
                 if (up && stone(x - 1, y + 1)) In("_corner_in_t", X, Y + 1, true);
                 if (down && stone(x + 1, y - 1)) In("_corner_in_b", X + 1, Y, false);

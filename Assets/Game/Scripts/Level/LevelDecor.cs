@@ -42,9 +42,8 @@ namespace Kitchen
             bool free = drawn && !hanging && !level.Solid(Mathf.FloorToInt(r.xMin) - 1, row) && !level.Solid(Mathf.FloorToInt(r.xMax), row);
             // with no wall there are no brackets: a low free shelf stands on legs, a high one hangs on ropes from a near vault, else it simply is a plank
             int Down(float x) { int cx = Mathf.FloorToInt(x), d = 0; while (d < 9 && !level.Solid(cx, row - 1 - d)) { if (level.ShelfAt(cx, row - 1 - d)) return 99; d++; } return d; }      // legs only right above the floor; a shelf over a shelf gets none
-            int Up(float x) { int cx = Mathf.FloorToInt(x), u = 0; while (u < 12 && !level.Solid(cx, row + 1 + u)) u++; return u; }
             bool posts = free && Content.Spr(b.Skin + "_post") is { } ps && ps.name == b.Skin + "_post" && Mathf.Max(Down(r.xMin + 0.3f), Down(r.xMax - 0.3f)) <= 4;
-            bool ropes = free && !posts && Mathf.Max(Up(r.xMin + 0.3f), Up(r.xMax - 0.3f)) <= 10;
+            bool ropes = free && !posts;      // nothing floats: whatever is not on legs hangs on ropes
             if (free && Content.Family(b.Skin + "_plank_m").Count > 0) { name = b.Skin + "_plank"; mids = Content.Family(name + "_m"); if (ropes) hanging = true; }
             if (free && !posts && !ropes) { Pieces(root, r, name, mids, level, false); return; }      // nothing holds it: no knots either
             if (drawn) Pieces(root, r, name, mids, level);
@@ -61,8 +60,8 @@ namespace Kitchen
                 int cx = Mathf.FloorToInt(x), y = Mathf.FloorToInt(r.yMax);
                 if (hanging)
                 {
-                    int top = y; while (top < y + 30 && !level.Solid(cx, top) && (drawn || !level.ShelfAt(cx, top))) top++;
-                    Tile(root, b.Skin + "_rope", x, r.yMax - 0.1f, top + 0.1f, -3, !drawn);
+                    int top = y; while (top < y + 30 && !level.Solid(cx, top) && (drawn ? !(level.ShelfAt(cx, top) && top - y <= 6) : !level.ShelfAt(cx, top))) top++;      // a drawn rope ties to the board above when one is near, else to the stone
+                    Tile(root, b.Skin + "_rope", x, r.yMax - 0.1f, level.Solid(cx, top) ? top + 0.1f : top + 0.95f, -3, !drawn);      // to a board above: up behind it to its top
                     if (drawn && level.Solid(cx, top) && Content.Spr(b.Skin + "_hook") is { } hk && hk.name == b.Skin + "_hook") Put(root, hk.name, new Vector2(x, top), 1);      // the rope is tied to a ring in the stone
                 }
                 else
@@ -105,7 +104,7 @@ namespace Kitchen
             {
                 float mw = m.bounds.size.x * f;
                 var sr = Put(root, m.name, new Vector2(x + mw * 0.5f, top), 2);
-                if (sr) { sr.transform.localScale = new Vector3(f, 1f, 1f); sr.transform.rotation = Quaternion.Euler(0f, 0f, (float)rng.NextDouble() * 2.4f - 1.2f); }      // pieces lie a little crooked; the surface stays where it is
+                if (sr) { sr.transform.localScale = new Vector3(f, 1f, 1f); sr.transform.rotation = Quaternion.Euler(0f, 0f, ((float)rng.NextDouble() * 2f - 1f) * (name.EndsWith("_plank") ? 2f : 1.2f)); }      // pieces lie a little crooked (hanging planks more); the surface stays where it is
                 x += mw;
             }
             if (cap && cw > 0f)
@@ -153,6 +152,7 @@ namespace Kitchen
                 while (x < p.x + t.w - 2)
                 {
                     string name = floor[rng.Next(floor.Count)];
+                    if (!name.Contains("_bg_hero") && rng.NextDouble() < 0.15) { var heroes = floor.FindAll(f => f.Contains("_bg_hero")); if (heroes.Count > 0) name = heroes[rng.Next(heroes.Count)]; }      // the big ones of the reference frame come often
                     for (int k = 0; k < 4 && name == last; k++) name = floor[rng.Next(floor.Count)];
                     last = name;
                     var s = Content.Spr(name);
@@ -162,7 +162,7 @@ namespace Kitchen
                     {
                         var bg = Put(root, name, new Vector2(x + half, p.y + y - 0.05f), -10, 1f, rng.Next(2) == 0);
                         if (bg && name.StartsWith(b.Skin + "_bg_")) bg.transform.rotation = Quaternion.Euler(0f, 0f, (float)rng.NextDouble() * 5f - 2.5f);
-                        if (bg && name.Contains("_bg_hero")) bg.color = new Color(0.74f, 0.71f, 0.84f);      // the big coloured ones step back behind the play
+                        if (bg && name.Contains("_bg_hero")) bg.color = new Color(0.85f, 0.82f, 0.92f);      // the big coloured ones step back behind the play
                     }
                     x += half * 2f + 0.6f + (float)rng.NextDouble() * 3.5f;
                 }

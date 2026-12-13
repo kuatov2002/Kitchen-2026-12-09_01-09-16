@@ -222,6 +222,55 @@ SHEETS = {
         ('cellar_plank_m2', 'th=0.44', 'm', 'cellar', 'a VERY LONG chunky plank of two boards side by side with a crooked gap, wood grain, round iron bolts near both ends, NO rope, NO knots, nothing on top'),
         ('cellar_plank_m3', 'th=0.44', 'm', 'cellar', 'a LONG chunky plank, slightly lopsided, a knot hole, round iron bolts near both ends, NO rope, NO knots, nothing on top'),
     ], extra='Every board fills most of the width of its row; the top edge is perfectly straight and horizontal and is the very top of the object; warm ochre wood, thick outline.'),
+    'planks_xl': dict(kind='grid', cols=1, rows=2, items=[
+        ('cellar_plank_m4', 'th=0.44', 'm', 'cellar', 'ONE VERY LONG continuous chunky plank, twenty times longer than thick, slightly wavy, wood grain, one iron bolt near each end only, NO rope, NO knots'),
+        ('cellar_plank_m5', 'th=0.44', 'm', 'cellar', 'ONE VERY LONG continuous chunky plank of two boards side by side, twenty five times longer than thick, a knot hole, one iron bolt near each end only, NO rope, NO knots'),
+    ], extra='Each plank fills the whole width of its row; the top edge is perfectly straight and horizontal and is the very top of the object; warm ochre wood, thick outline.'),
+    'corners2': dict(kind='grid', cols=4, rows=1, items=[
+        ('cellar_corner_t1', 1.4, 'c', 'cellar', 'another TOP LEFT outer corner of the cellar stone floor: two rounded capstones turning the corner, thick dark outline on top and left, flat pale lavender rim on top, no moss'),
+        ('cellar_corner_b1', 1.2, 'c', 'cellar', 'another BOTTOM LEFT outer corner of the cellar stone vault: one lumpy stone turning the corner, thick dark outline on its bottom and left, a flat darker shadow underneath'),
+        ('cellar_corner_in_t1', 1.4, 'c', 'cellar', 'another SQUARE tile: the INSIDE corner where the stone floor (bottom half) meets a stone wall rising on the RIGHT (right half), the upper-left quarter empty; thick outline on the floor top and the wall face, a few rounded stones, no moss'),
+        ('cellar_corner_in_b1', 1.4, 'c', 'cellar', 'another SQUARE tile: the INSIDE corner where the stone vault (top half) meets a stone wall going down on the RIGHT (right half), the lower-left quarter empty; thick outline on the vault underside and the wall face, rounded stones'),
+    ], extra='The corner point is exactly in the middle of each square for the inside corners and a quarter in from the outlined sides for the outer ones.'),
+    'stone2_top': dict(kind='strip', size='3840x2160', name='cellar_top', units=10.24, height=1.5, axes='x', prompt=(
+        'Draw ONE horizontal band that repeats seamlessly left to right, on a transparent background, filling the full width, about one seventh of the picture '
+        'width tall: the TOP of the cellar stone floor seen from the side, as in image 1: a top row of CHUNKY irregular rounded capstones of very different lengths, '
+        'a few tilted, one cracked, with one thick even dark outline and one flat pale lavender rim light along their top edges; under them a second, '
+        'lower row of smaller stones in a darker flat violet, the band ending in their dark joints. No moss. Above the capstones: empty transparency. '
+        'The left and right ends join seamlessly.')),
+    'stone2_under': dict(kind='strip', size='3840x2160', name='cellar_under', units=10.24, height=1.3, axes='x', prompt=(
+        'Draw ONE horizontal band that repeats seamlessly left to right, on a transparent background, filling the full width, about one eighth of the picture '
+        'width tall: the UNDERSIDE of a cellar stone vault seen from the side: a bottom row of CHUNKY irregular rounded stones of very different lengths, a few '
+        'hanging a little lower than others, with one thick even dark outline along their bottom edges and one flat darker shadow on their lower half; above them '
+        'smaller darker stones. Below the stones: empty transparency. No moss, no roots. The left and right ends join seamlessly.')),
+    'stone2_side': dict(kind='strip', size='3840x2160', name='cellar_side', units=10.24, height=1.0, axes='x', prompt=(
+        'Draw ONE horizontal band that repeats seamlessly left to right, on a transparent background, filling the full width, about one tenth of the picture '
+        'width tall: the FACE of a cellar stone wall turned on its side: a row of CHUNKY irregular rounded stones of different sizes whose TOP edge has one thick '
+        'even dark outline and one flat pale lavender rim; below them smaller darker stones. No moss. Above the stones: empty transparency. The left and right ends join seamlessly.')),
+    'stone2_fill': dict(kind='tile', size='2048x2048', name='cellar_fill', units=20.48, axes='xy', prompt=(
+        'Draw a square TEXTURE that repeats seamlessly in both directions: the deep inside of the cellar stone mass behind the play: big soft irregular stones '
+        'of many sizes in flat dark violet #3d3459 and #352d4f with very few slightly lighter ones #463d63, thin dark joints, NO outline, VERY LOW contrast, '
+        'fine print grain; no stone stands out, so that the pattern does not show when it repeats. The left edge continues into the right edge and the top into the bottom.')),
+    'stone2_corners': dict(kind='grid', cols=4, rows=2, items=[
+        ('cellar_corner_t', 1.1, 'c', 'cellar', 'the TOP LEFT outer corner of the cellar stone floor: one chunky rounded capstone that turns the corner, thick even dark outline on its top and left, flat pale lavender rim on top'),
+        ('cellar_corner_t1', 1.1, 'c', 'cellar', 'another TOP LEFT outer corner: two small chunky stones turning the corner, one a little tilted, thick outline on top and left, flat pale rim on top'),
+        ('cellar_corner_b', 1.0, 'c', 'cellar', 'the BOTTOM LEFT outer corner of the cellar stone vault: one chunky rounded stone turning the corner, thick outline on its bottom and left, a flat darker shadow under it'),
+        ('cellar_corner_b1', 1.0, 'c', 'cellar', 'another BOTTOM LEFT outer corner of the vault: a lumpy cracked stone turning the corner, thick outline on its bottom and left'),
+        ('cellar_corner_in_t', 1.2, 'c', 'cellar', 'a SQUARE tile: the INSIDE corner where the stone floor (bottom half) meets a stone wall rising on the RIGHT (right half); the upper-left quarter empty; chunky stones, thick outline along the floor top and the wall face'),
+        ('cellar_corner_in_t1', 1.2, 'c', 'cellar', 'another SQUARE tile of that inside corner (floor bottom half, wall on the right half, upper-left quarter empty), different stones'),
+        ('cellar_corner_in_b', 1.2, 'c', 'cellar', 'a SQUARE tile: the INSIDE corner where the stone vault (top half) meets a stone wall going down on the RIGHT (right half); the lower-left quarter empty; chunky stones, thick outline along the vault underside and the wall face'),
+        ('cellar_corner_in_b1', 1.2, 'c', 'cellar', 'another SQUARE tile of that inside corner (vault top half, wall on the right half, lower-left quarter empty), different stones'),
+    ], extra='The stones are the same size, violet tones and outline as the floor capstones of image 1; the outer corners are a quarter in from their outlined sides, the inside corners exactly in the middle of the square.'),
+    'deep': dict(kind='grid', cols=3, rows=1, items=[
+        ('cellar_deep0', 3.5, 'c', 'cellar_deepin', 'one big irregular flat blob shape, like a puddle of shadow with a lobed edge'),
+        ('cellar_deep1', 3.0, 'c', 'cellar_deepin', 'one long irregular flat blob shape with a few rounded lobes'),
+        ('cellar_deep2', 2.6, 'c', 'cellar_deepin', 'one roundish irregular flat blob shape with a notch'),
+    ], head=SIL, extra='Each shape is ONE flat very dark violet #241d36, NO outline, no inner details, crisp edge, nothing else.'),
+    'heroes2': dict(kind='grid', cols=2, rows=1, items=[
+        ('cellar_bg_hero3', 'h=6', 'b', 'cellar_mid', 'a GIANT cellar mushroom leaning to one side, with a tall bell-shaped cap with a few pale warts, a crooked stem and a ring, small mushrooms at its foot'),
+        ('cellar_bg_hero4', 'h=5', 'b', 'cellar_mid', 'a group of two GIANT cellar mushrooms of different heights, their round caps touching, muted ochre-brown with cream spots, thick stems'),
+    ], head=SIL, extra=('BIG BACKGROUND objects right behind the play field, like the copper pots and domes in the background of image 4: in COLOUR but muted, '
+              'a little darker than the play field, flat fills, one flat shadow patch, fine grain, NO OUTLINE AT ALL.')),
     'jars': dict(kind='grid', cols=3, rows=1, items=[
         ('jam_jar0', 0.7, 'b', 'cellar', 'a glass jar of dark plum jam with a cloth lid tied by a string, glossy'),
         ('jam_jar1', 0.7, 'b', 'cellar', 'a glass jar of orange apricot jam with a cloth lid tied by a string, glossy'),
@@ -263,9 +312,9 @@ SHEETS = {
         'band ends in a second row of smaller stones, fading to nothing but still flat. The left and right ends join seamlessly.')),
     'stone_under': dict(kind='strip', size='3840x2160', name='cellar_under', units=10.24, height=0.9, axes='x', prompt=(
         'Draw ONE horizontal band that repeats seamlessly left to right, on a transparent background, filling the full width: the UNDERSIDE of the '
-        'cellar stone vault as in image 1, seen from the side: a row of rounded stones whose BOTTOM edge has a thick dark outline facing down into the '
-        'room, a few small roots and moss hanging down, a darker flat shadow on their lower part. Below the stones is empty transparency. The band is '
-        'stones only at the top. The left and right ends join seamlessly.')),
+        'cellar stone vault: a row of rounded stones of the SAME size, shape and violet tone as the floor capstones of image 1 (not bigger, not lighter), '
+        'stones of different lengths, whose BOTTOM edge has a thick dark outline facing down into the room, one flat darker shadow on their lower half, no roots, no moss. '
+        'Below the stones is empty transparency. The left and right ends join seamlessly.')),
     'stone_side': dict(kind='strip', size='3840x2160', name='cellar_side', units=10.24, height=0.75, axes='x', prompt=(
         'Draw ONE horizontal band that repeats seamlessly left to right, on a transparent background, filling the full width: the EDGE of a cellar stone '
         'wall turned on its side: a row of rounded stones laid end to end whose TOP edge has a thick dark outline and one flat pale lavender rim, no moss. '
@@ -349,7 +398,7 @@ def press_to(im, cols):
     return Image.fromarray(a.astype(np.uint8))
 
 
-LAYER_TONES = {'cellar_bg': [(0x3d, 0x34, 0x59), (0x55, 0x4a, 0x77)], 'cellar_fg': [(0x1d, 0x17, 0x29)]}
+LAYER_TONES = {'cellar_bg': [(0x3d, 0x34, 0x59), (0x55, 0x4a, 0x77)], 'cellar_fg': [(0x1d, 0x17, 0x29)], 'cellar_deepin': [(0x24, 0x1d, 0x36)]}
 INSERT = 'cellar_in'      # inserts in the stone: pressed to the stone fill's own colours
 
 

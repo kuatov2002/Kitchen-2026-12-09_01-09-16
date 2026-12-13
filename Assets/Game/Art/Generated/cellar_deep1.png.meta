@@ -1,22 +1,10 @@
 fileFormatVersion: 2
-guid: daed0b483f64ac4479b9891b58556e56
+guid: 69a0e62f2333a4f4fbf5cf3fbac3f132
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8821185278410601118
-    second: cellar_fg_low7_0
-  - first:
-      213: 3980063935567627997
-    second: cellar_fg_low7_1
-  - first:
-      213: 8165189928543458908
-    second: cellar_fg_low7_2
-  - first:
-      213: -3602681767546627415
-    second: cellar_fg_low7_3
-  - first:
-      213: 8864582770109409124
-    second: cellar_fg_low7_4
+      213: -2466159091426275852
+    second: cellar_deep1_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -62,8 +50,8 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
-  spritePivot: {x: 0.5, y: 0}
-  spritePixelsToUnits: 199.54128
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
@@ -138,57 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: cellar_fg_low7_0
+      name: cellar_deep1_0
       rect:
         serializedVersion: 2
         x: 0
-        y: 15
-        width: 86
-        height: 54
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 26d4e66d9bad49580800000000000000
-      internalID: -8821185278410601118
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: cellar_fg_low7_1
-      rect:
-        serializedVersion: 2
-        x: 37
-        y: 35
-        width: 347
-        height: 365
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: dd60ad6ef070c3730800000000000000
-      internalID: 3980063935567627997
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: cellar_fg_low7_2
-      rect:
-        serializedVersion: 2
-        x: 135
         y: 0
-        width: 261
-        height: 164
+        width: 600
+        height: 137
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -197,52 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c561e6e9af4905170800000000000000
-      internalID: 8165189928543458908
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: cellar_fg_low7_3
-      rect:
-        serializedVersion: 2
-        x: 353
-        y: 10
-        width: 82
-        height: 48
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 9aa5b9e2504b00ec0800000000000000
-      internalID: -3602681767546627415
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: cellar_fg_low7_4
-      rect:
-        serializedVersion: 2
-        x: 76
-        y: 0
-        width: 56
-        height: 33
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 4676b661013550b70800000000000000
-      internalID: 8864582770109409124
+      spriteID: 4fdcfe36f5176cdd0800000000000000
+      internalID: -2466159091426275852
       vertices: []
       indices: 
       edges: []
@@ -261,13 +161,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      cellar_fg_low7_0: -8821185278410601118
-      cellar_fg_low7_1: 3980063935567627997
-      cellar_fg_low7_2: 8165189928543458908
-      cellar_fg_low7_3: -3602681767546627415
-      cellar_fg_low7_4: 8864582770109409124
+      cellar_deep1_0: -2466159091426275852
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData: 199,541|(0.50, 0.00)|(0.00, 0.00, 0.00, 0.00)|False|(435, 400)
+  userData: 200|(0.50, 0.50)|(0.00, 0.00, 0.00, 0.00)|False|(600, 137)
   assetBundleName: 
   assetBundleVariant: 
