@@ -175,6 +175,7 @@ namespace Kitchen
         const int Deep = 9;      // the thickest floor a doorway is cut through
         public const float HotTime = 420f;
         readonly HashSet<(int, int)> _rungs = new();      // boards that are only steps of a ladder: they are drawn as one
+        public bool Rung(int x, int y) => _rungs.Contains((x, y));
         List<Rect> _ladders; readonly List<Rect> _shafts = new();
         /// <summary>The top of this ladder is an open hole in a floor: he hops out of it.</summary>
         public override bool OpenTop(Rect ladder) => _shafts.Contains(ladder);

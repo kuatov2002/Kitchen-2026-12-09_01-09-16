@@ -51,7 +51,7 @@ TextureImporter:
   spriteMeshType: 0
   alignment: 9
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 199.99998
+  spritePixelsToUnits: 285.7143
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
@@ -164,6 +164,6 @@ TextureImporter:
       cellar_post_0: 5456256071473245635
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData: 200|(0.50, 0.50)|(0.00, 0.00, 0.00, 0.00)|True|(72, 400)
+  userData: 285,714|(0.50, 0.50)|(0.00, 0.00, 0.00, 0.00)|True|(120, 1400)
   assetBundleName: 
   assetBundleVariant: 

@@ -9,7 +9,8 @@ namespace Kitchen
     public static class LevelLook
     {
         static Material Mat => CombatWorld.I.spriteMaterial;
-        const float Light = 0.3f;      // light is drawn as a solid flat shape; on the wall it is see-through, like in the references
+        const float Light = 0.3f, MaxCone = 4.5f;
+        static readonly Color Dressing = new(0.86f, 0.83f, 0.95f);      // light is drawn as a solid flat shape; on the wall it is see-through, like in the references
 
         public static bool Build(Transform root, Level level, BiomeData b)
         {
@@ -25,27 +26,42 @@ namespace Kitchen
                 Lamps(root, level, r, k, rng, taken);
                 Floor(root, level, r, k, rng, taken);
                 Webs(root, level, r, k, rng);
-                Front(root, level, r, k, rng);
+                Caps(root, level, r, k, rng);
+                Drips(root, level, r, k, rng);
+                Inserts(root, level, r, k, rng);
+                OnShelves(root, level, r, k, rng, taken);
             }
             var air = new GameObject("air").AddComponent<Motes>(); air.transform.SetParent(root, false);
-            air.Make(Content.Family(k + "_mote"), level.Layout.seed);
+            air.Make(Content.Family(k + "_mote"), level.Layout.seed, level, 80, default);
+            // the lanterns over the way on glow too
+            if (Content.Spr(k + "_halo") is { } halo && halo.name == k + "_halo")
+                foreach (var (l, _) in level.lanterns)
+                {
+                    if (!l) continue;
+                    Vector2 at = l.transform.position;
+                    if (LevelDecor.Put(root, halo.name, at + new Vector2(0f, -0.15f), -6) is { } h) { h.color = new Color(1f, 1f, 1f, Light * 1.6f); h.transform.localScale = Vector3.one * 1.5f; }
+                }
+            var frame = new GameObject("frame").AddComponent<Frame>(); frame.transform.SetParent(root, false);
+            frame.Make(Content.Family(k + "_fg_low"), Content.Family(k + "_fg_high"), level);
             return true;
         }
 
         // ------------------------------------------------------------------ backdrop
 
-        /// <summary>Layers "&lt;skin&gt;_back&lt;n&gt;_&lt;v&gt;": n = 0 is the farthest, every panel v of a layer shares its left and right edges with the others,
-        /// so they follow each other in any order. Haze is a layer of its own.</summary>
+        /// <summary>Layers "&lt;skin&gt;_back&lt;n&gt;_&lt;v&gt;": n = 0 is the farthest; a panel repeats with itself (the variants v of a layer follow each other).
+        /// Between layer n and n + 1 lies the haze "&lt;skin&gt;_haze&lt;n&gt;_&lt;v&gt;": a flat band drawn solid, see-through here.</summary>
         static void Backdrop(Transform root, string k, int seed)
         {
             var go = new GameObject("backdrop"); go.transform.SetParent(root, false);
             var bd = go.AddComponent<Backdrop>();
             int n = 0; while (Content.Family(k + "_back" + n + "_").Count > 0) n++;
+            float Par(float i) { float t = n == 1 ? 0f : i / (n - 1f); return Mathf.Lerp(0.05f, 0.26f, t * t); }
             for (int i = 0; i < n; i++)
             {
-                var panels = Content.Family(k + "_back" + i + "_");
-                float t = n == 1 ? 0f : i / (n - 1f);
-                bd.Add(panels, Mathf.Lerp(0.05f, 0.38f, t * t), -40 + i, seed + i * 977);
+                bd.Add(Content.Family(k + "_back" + i + "_"), Par(i), -40 + i * 2, seed + i * 977, 1f, 0f);
+                // the haze lies over the feet of the layer behind which it is named: it fogs layer i + 1 against layer i
+                var haze = i > 0 ? Content.Family(k + "_haze" + (i - 1) + "_") : null;
+                if (haze != null && haze.Count > 0) bd.Add(haze, Par(i + 0.2f), -39 + i * 2, seed + i * 131, 0.62f, i == 1 ? 0.34f : 0.2f);      // a ribbon at mid height: the floors hide the bottom of the frame
             }
         }
 
@@ -65,19 +81,32 @@ namespace Kitchen
                 int y = p.y + 1; while (y < p.y + t.h && level.Solid(x, y)) y++;
                 int ceil = y; while (ceil < p.y + t.h && !level.Solid(x, ceil)) ceil++;
                 if (ceil >= p.y + t.h || ceil - y < 6 || level.Solid(x - 1, ceil - 1) || level.Solid(x + 1, ceil - 1)) continue;
-                for (int c = ceil - 1; c > ceil - 3; c--) if (level.ShelfAt(x, c)) goto skip;
+                for (int c = ceil - 1; c > ceil - 5; c--) if (level.ShelfAt(x, c) || level.Solid(x, c)) goto skip;      // the lamp and the top of its cone hang free
                 {
-                    var at = new Vector2(x + 0.5f, ceil);
-                    var l = LevelDecor.Put(root, lamp.name, at, 3); if (!l) continue;
-                    int floor = ceil - 2; while (floor > y && !level.Solid(x, floor - 1) && !level.ShelfAt(x, floor - 1)) floor--;
-                    float lampH = lamp.bounds.size.y, top = ceil - lampH * 0.8f, len = top - floor;
-                    if (wedge && len > 1.5f)
+                    // a short cone: it stops on the first top under its middle (stone or a board) or dissolves in the air on its own halftone
+                    bool Stop(int c, int f) => level.Solid(c, f) || level.ShelfAt(c, f) && !level.Rung(c, f);
+                    float lampH = lamp.bounds.size.y, top = ceil - lampH * 0.8f;
+                    int floor = ceil - 2; while (floor > y && top - floor < MaxCone && !Stop(x, floor - 1)) floor--;
+                    bool lands = Stop(x, floor - 1);
+                    float len = top - floor + (lands ? 0f : 0.6f);
+                    if (!wedge || len < 2.5f) goto skip;
+                    var l = LevelDecor.Put(root, lamp.name, new Vector2(x + 0.5f, ceil), 3); if (!l) goto skip;
+                    var w = LevelDecor.Put(root, wedge.name, new Vector2(x + 0.5f, top), -6);
+                    float s = len / wedge.bounds.size.y, sx = Mathf.Clamp(1.05f * len / wedge.bounds.size.x, 0.6f, 3f); w.transform.localScale = new Vector3(sx, s, 1f);      // about 55 degrees
+                    w.color = new Color(1f, 1f, 1f, Light);
+                    var motes = new GameObject("beam").AddComponent<Motes>(); motes.transform.SetParent(root, false);
+                    float bw = wedge.bounds.size.x * sx;
+                    motes.Make(Content.Family(k + "_mote"), x * 31 + ceil, level, 10, new Rect(x + 0.5f - bw * 0.25f, floor + 0.3f, bw * 0.5f, len - 0.6f));
+                    if (pool && lands)
                     {
-                        var w = LevelDecor.Put(root, wedge.name, new Vector2(x + 0.5f, top), -6);
-                        float s = len / wedge.bounds.size.y; w.transform.localScale = new Vector3(Mathf.Clamp(s, 0.7f, 1.3f), s, 1f);
-                        w.color = new Color(1f, 1f, 1f, Light);
+                        // the top it lands on gets a flat light rim, as wide as the cone there and the top allow
+                        bool Top(int c) => Stop(c, floor - 1) && !Stop(c, floor);
+                        float half = bw * 0.42f;
+                        int a = x, b = x; while (a - 1 >= x + 0.5f - half && Top(a - 1)) a--; while (b + 1 <= x + 0.5f + half && Top(b + 1)) b++;
+                        float x0 = Mathf.Max(a, x + 0.5f - half), x1 = Mathf.Min(b + 1, x + 0.5f + half), wide = x1 - x0;
+                        if (wide >= 0.8f && LevelDecor.Put(root, pool.name, new Vector2((x0 + x1) * 0.5f, floor + (level.Solid(x, floor - 1) ? 0.12f : 0.06f)), 3) is { } pl)
+                        { pl.color = new Color(1f, 1f, 1f, 0.85f); pl.transform.localScale = new Vector3(wide / pool.bounds.size.x, 3.5f, 1f); }
                     }
-                    if (pool && LevelDecor.Put(root, pool.name, new Vector2(x + 0.5f, floor), 3) is { } pl) pl.color = new Color(1f, 1f, 1f, Light * 1.3f);
                     taken.Add(new Rect(x - 1f, floor, 2f, ceil - floor));
                     next = x + 9f + (float)rng.NextDouble() * 6f;
                 }
@@ -93,32 +122,125 @@ namespace Kitchen
             var props = Content.Family(k + "_prop"); var glow = Content.Family(k + "_glow"); var halo = Content.Spr(k + "_halo");
             if (props.Count == 0 && glow.Count == 0) return;
             var p = r.node.pos; var t = r.node.template;
-            int glows = 0, last = -1;
+            int glows = 0, last = -1; var used = new HashSet<int>();
             for (int y = p.y + 1; y < p.y + t.h - 1; y++)
             for (int x = p.x + 1; x < p.x + t.w - 1; x++)
             {
                 if (level.Solid(x, y) || !level.Solid(x, y - 1)) continue;            // a floor cell: air on stone
-                if (rng.NextDouble() > 0.16) continue;
+                if (rng.NextDouble() > 0.26) continue;
                 bool lit = glow.Count > 0 && glows < 2 && rng.NextDouble() < 0.3;
                 var list = lit ? glow : props; if (list.Count == 0) continue;
-                int i = rng.Next(list.Count); if (!lit && i == last && list.Count > 1) i = (i + 1) % list.Count;
+                int i = rng.Next(list.Count);
+                if (!lit) { for (int tries = 0; tries < list.Count && used.Contains(i); tries++) i = (i + 1) % list.Count; if (used.Contains(i)) continue; }
                 var s = list[i]; var sz = s.bounds.size;
                 var box = new Rect(x + 0.5f - sz.x * 0.5f, y, sz.x, sz.y);
                 if (!Fits(level, box) || taken.Exists(o => o.Overlaps(box))) continue;
-                LevelDecor.Put(root, s.name, new Vector2(box.center.x, y - 0.04f), 3, 1f, rng.Next(2) == 0);
+                var put = LevelDecor.Put(root, s.name, new Vector2(box.center.x, y - 0.04f), 3, 1f, rng.Next(2) == 0);
+                if (put && !lit) { put.transform.rotation = Quaternion.Euler(0f, 0f, (float)rng.NextDouble() * 8f - 4f); put.color = Dressing; }      // nothing stands ruler-straight; a step toward the room's violet, so Tim keeps his colours
                 if (lit) { glows++; if (halo && LevelDecor.Put(root, halo.name, new Vector2(box.center.x, y + sz.y * 0.45f), -6) is { } hl) hl.color = new Color(1f, 1f, 1f, Light * 1.4f); }
-                else last = i;
+                else { last = i; used.Add(i); }
                 taken.Add(new Rect(box.x - 0.6f, box.y, box.width + 1.2f, box.height));
             }
         }
 
-        /// <summary>Air all over the box, and stone under both of its bottom corners.</summary>
+        /// <summary>Air all over the box, no board or ladder in it or right beside it, and stone under both of its bottom corners.</summary>
         static bool Fits(Level level, Rect b)
         {
-            for (int x = Mathf.FloorToInt(b.xMin); x <= Mathf.FloorToInt(b.xMax - 0.01f); x++)
-            for (int y = Mathf.FloorToInt(b.yMin); y <= Mathf.FloorToInt(b.yMax - 0.01f); y++)
-                if (level.Solid(x, y)) return false;
+            for (int x = Mathf.FloorToInt(b.xMin - 0.6f); x <= Mathf.FloorToInt(b.xMax + 0.6f); x++)
+            for (int y = Mathf.FloorToInt(b.yMin); y <= Mathf.FloorToInt(b.yMax + 0.4f); y++)
+                if (level.ShelfAt(x, y) || x >= Mathf.FloorToInt(b.xMin) && x <= Mathf.FloorToInt(b.xMax - 0.01f) && y <= Mathf.FloorToInt(b.yMax - 0.01f) && level.Solid(x, y)) return false;
             return level.Solid(Mathf.FloorToInt(b.xMin + 0.1f), Mathf.FloorToInt(b.yMin) - 1) && level.Solid(Mathf.FloorToInt(b.xMax - 0.1f), Mathf.FloorToInt(b.yMin) - 1);
+        }
+
+        /// <summary>A slab of stone on a narrow stem (the mushroom rooms) is dressed as a giant mushroom: a drawn cap over the slab, its middle on
+        /// the walking surface, and a drawn stem over the pillar.</summary>
+        static void Caps(Transform root, Level level, Level.Room r, string k, System.Random rng)
+        {
+            var caps = Content.Family(k + "_cap"); var stem = Content.Spr(k + "_stem");
+            if (caps.Count == 0) return;
+            var p = r.node.pos; var t = r.node.template;
+            for (int y = p.y + 2; y < p.y + t.h - 1; y++)
+            for (int x = p.x; x < p.x + t.w; x++)
+            {
+                if (!level.Solid(x, y) || level.Solid(x, y + 1) || level.Solid(x - 1, y)) continue;
+                int x1 = x; while (level.Solid(x1 + 1, y) && !level.Solid(x1 + 1, y + 1)) x1++;
+                int w = x1 - x + 1, s0 = -1, s1 = -1; bool ok = w >= 4 && !level.Solid(x1 + 1, y);
+                for (int c = x; c <= x1 && ok; c++)
+                    if (level.Solid(c, y - 1)) { if (s0 < 0) s0 = c; else if (s1 != c - 1) ok = false; s1 = c; }
+                ok &= s0 > x && s1 < x1 && s1 - s0 < 3;
+                if (ok)
+                {
+                    int bottom = y - 1; while (bottom > p.y && level.Solid(s0, bottom - 1) && !level.Solid(s0 - 1, bottom - 1) && !level.Solid(s1 + 1, bottom - 1)) bottom--;
+                    var cap = caps[rng.Next(caps.Count)];
+                    var c = LevelDecor.Put(root, cap.name, new Vector2(x + w * 0.5f, y + 1.04f), 2, 1f, rng.Next(2) == 0);
+                    if (c) c.transform.localScale = new Vector3((w + 0.7f) / cap.bounds.size.x * Mathf.Sign(c.transform.localScale.x), (w + 0.7f) / cap.bounds.size.x, 1f);
+                    if (stem && LevelDecor.Put(root, stem.name, new Vector2((s0 + s1 + 1) * 0.5f, (bottom + y) * 0.5f), 1) is { } st)
+                    {
+                        st.drawMode = SpriteDrawMode.Tiled; float sw = Mathf.Max(stem.bounds.size.x, s1 - s0 + 2.2f);      // wide enough to hide the pillar's own edges
+                        st.size = new Vector2(stem.bounds.size.x, y - bottom + 0.3f); st.transform.localScale = new Vector3(sw / stem.bounds.size.x, 1f, 1f);
+                        var tuft = Content.Spr(k + "_prop5");
+                        if (tuft && tuft.name == k + "_prop5") { LevelDecor.Put(root, tuft.name, new Vector2(s0 - 0.6f, bottom - 0.04f), 3); LevelDecor.Put(root, tuft.name, new Vector2(s1 + 1.6f, bottom - 0.04f), 3, 0.8f, true); }
+                    }
+                }
+                x = x1;
+            }
+        }
+
+        /// <summary>Moss and jam dripping over the edges of floors here and there, roots hanging from vaults: the repeating stone gets marks of its own.</summary>
+        static void Drips(Transform root, Level level, Level.Room r, string k, System.Random rng)
+        {
+            var drips = Content.Family(k + "_drip"); var roots = Content.Family(k + "_root");
+            var p = r.node.pos; var t = r.node.template;
+            for (int y = p.y; y < p.y + t.h; y++)
+            for (int x = p.x; x < p.x + t.w; x++)
+            {
+                if (!level.Solid(x, y)) continue;
+                if (drips.Count > 0 && !level.Solid(x, y + 1) && level.Solid(x - 1, y) && level.Solid(x + 1, y) && rng.NextDouble() < 0.16)
+                { var s = drips[rng.Next(drips.Count)]; LevelDecor.Put(root, s.name, new Vector2(x + 0.5f, y + 1.1f), 1, 1f, rng.Next(2) == 0); x += 2; continue; }
+                if (roots.Count > 0 && !level.Solid(x, y - 1) && level.Solid(x - 1, y) && level.Solid(x + 1, y) && rng.NextDouble() < 0.1)
+                { var s = roots[rng.Next(roots.Count)]; LevelDecor.Put(root, s.name, new Vector2(x + 0.5f, y + 0.15f), 1, 1f, rng.Next(2) == 0); x += 2; }
+            }
+        }
+
+        /// <summary>Odd stones, roots and a few kitchen tiles set into the thick of the stone: the repeating fill gets things of its own.</summary>
+        static void Inserts(Transform root, Level level, Level.Room r, string k, System.Random rng)
+        {
+            var rocks = Content.Family(k + "_rock"); if (rocks.Count == 0) return;
+            var p = r.node.pos; var t = r.node.template;
+            for (int y = p.y; y < p.y + t.h; y += 2)
+            for (int x = p.x; x < p.x + t.w; x += 2)
+            {
+                bool deep = true;
+                for (int dy = -2; dy <= 2 && deep; dy++) for (int dx = -2; dx <= 2 && deep; dx++) deep = level.Solid(x + dx, y + dy);
+                if (!deep || rng.NextDouble() > 0.12) continue;
+                var s = rocks[rng.Next(rocks.Count)];
+                var sr = LevelDecor.Put(root, s.name, new Vector2(x + 0.5f + (float)rng.NextDouble() - 0.5f, y + 0.5f), -1, 1f, rng.Next(2) == 0);
+                if (sr) { sr.transform.rotation = Quaternion.Euler(0f, 0f, rng.Next(4) * 90f + (float)rng.NextDouble() * 10f - 5f); sr.color = new Color(1f, 1f, 1f, 0.6f); }
+            }
+        }
+
+        /// <summary>A basket, a pot or a few mushrooms on a shelf by the wall, behind everyone: kitchen life on the boards too.</summary>
+        static void OnShelves(Transform root, Level level, Level.Room r, string k, System.Random rng, List<Rect> taken)
+        {
+            var small = new List<Sprite>(); foreach (int i in new[] { 3, 4, 5, 6 }) if (Content.Spr(k + "_prop" + i) is { } s && s.name == k + "_prop" + i) small.Add(s);
+            if (small.Count == 0) return;
+            var p = r.node.pos; var t = r.node.template;
+            for (int y = p.y + 1; y < p.y + t.h - 2; y++)
+            for (int x = p.x + 1; x < p.x + t.w - 1; x++)
+            {
+                if (!level.ShelfAt(x, y) || level.Rung(x, y) || level.ShelfAt(x - 1, y) || level.Solid(x, y + 1) || level.ShelfAt(x, y + 1)) continue;
+                int x1 = x; while (level.ShelfAt(x1 + 1, y)) x1++;
+                bool wall = level.Solid(x - 1, y) || level.Solid(x1 + 1, y);
+                if (wall && x1 - x >= 2 && rng.NextDouble() < 0.4)
+                {
+                    var s = small[rng.Next(small.Count)];
+                    float at = rng.Next(2) == 0 ? x + 0.3f + s.bounds.size.x * 0.5f : x1 + 0.7f - s.bounds.size.x * 0.5f;
+                    var box = new Rect(at - s.bounds.size.x * 0.5f, y + 1, s.bounds.size.x, s.bounds.size.y);
+                    if (!taken.Exists(o => o.Overlaps(box)) && !level.Solid(Mathf.FloorToInt(at), y + 1) && !level.Solid(Mathf.FloorToInt(at), y + 2))
+                    { if (LevelDecor.Put(root, s.name, new Vector2(at, y + 1.02f), 3, 1f, rng.Next(2) == 0) is { } put) put.color = Dressing; taken.Add(box); }
+                }
+                x = x1;
+            }
         }
 
         /// <summary>Cobwebs in the upper inside corners, on the back wall.</summary>
@@ -137,56 +259,6 @@ namespace Kitchen
             }
         }
 
-        // ------------------------------------------------------------------ foreground
-
-        /// <summary>Dark silhouettes in front of everything, but only over thick stone: rising from the floor's stone, hanging from the vault's.
-        /// They lag the other way (move faster than the play), never farther than keeps them over the stone.</summary>
-        static void Front(Transform root, Level level, Level.Room r, string k, System.Random rng)
-        {
-            var low = Content.Family(k + "_fg_low"); var high = Content.Family(k + "_fg_high");
-            if (low.Count == 0 && high.Count == 0) return;
-            var p = r.node.pos; var t = r.node.template;
-            float next = p.x + (float)rng.NextDouble() * 6f, nextH = p.x + (float)rng.NextDouble() * 8f;
-            for (int x = p.x + 1; x < p.x + t.w - 1; x++)
-            {
-                // the room's own floor: the first air above its bottom stone; the silhouette stands in that stone, its top half a unit under the surface
-                if (low.Count > 0 && x >= next)
-                {
-                    int y = p.y; while (y < p.y + t.h && level.Solid(x, y)) y++;
-                    var s = low[rng.Next(low.Count)]; var sz = s.bounds.size;
-                    if (Deep(level, x + 0.5f - sz.x * 0.5f, x + 0.5f + sz.x * 0.5f, y - 1, -1, Mathf.CeilToInt(sz.y + 0.6f)))
-                    {
-                        Fg(root, s, new Vector2(x + 0.5f, y - 0.55f - sz.y), rng.Next(2) == 0);      // bottom pivot
-                        next = x + 7f + (float)rng.NextDouble() * 9f;
-                    }
-                }
-                // the vault: the silhouette hangs in its stone, its lowest point half a unit over the underside
-                if (high.Count > 0 && x >= nextH)
-                {
-                    int y = p.y + t.h - 1; while (y > p.y && level.Solid(x, y)) y--;
-                    var s = high[rng.Next(high.Count)]; var sz = s.bounds.size;
-                    if (Deep(level, x + 0.5f - sz.x * 0.5f, x + 0.5f + sz.x * 0.5f, y + 1, 1, Mathf.CeilToInt(sz.y + 0.6f)))
-                    {
-                        Fg(root, s, new Vector2(x + 0.5f, y + 1.55f + sz.y), rng.Next(2) == 0);      // top pivot
-                        nextH = x + 8f + (float)rng.NextDouble() * 10f;
-                    }
-                }
-            }
-        }
-
-        /// <summary>Stone in every column of [x0, x1] for n cells from row y going by step.</summary>
-        static bool Deep(Level level, float x0, float x1, int y, int step, int n)
-        {
-            for (int x = Mathf.FloorToInt(x0) - 1; x <= Mathf.FloorToInt(x1) + 1; x++)
-                for (int i = 0; i < n; i++) if (!level.Solid(x, y + i * step)) return false;
-            return true;
-        }
-
-        static void Fg(Transform root, Sprite s, Vector2 at, bool flip)
-        {
-            var sr = LevelDecor.Put(root, s.name, at, 40, 1f, flip);
-            if (sr) sr.gameObject.AddComponent<Foreground>().anchor = at;
-        }
     }
 
     /// <summary>Backdrop panels kept around the camera: a layer moves by its share of the camera's travel and scales with the view, so a far
@@ -194,26 +266,37 @@ namespace Kitchen
     [DefaultExecutionOrder(200)]
     public class Backdrop : MonoBehaviour
     {
-        class Layer { public List<Sprite> panels; public float par; public int seed; public SpriteRenderer[] live; }
+        class Layer { public List<Sprite> panels; public float par, lift, alpha, fade = 1f; public int seed, pick, was; public SpriteRenderer[] live, old; }       // live: the panels kept around the camera
         readonly List<Layer> _layers = new();
         float _ySmooth; bool _started;
 
-        public void Add(List<Sprite> panels, float par, int order, int seed)
+        public void Add(List<Sprite> panels, float par, int order, int seed, float alpha, float lift)
         {
-            var l = new Layer { panels = panels, par = par, seed = seed, live = new SpriteRenderer[3] };
-            for (int i = 0; i < 3; i++)
+            var l = new Layer { panels = panels, par = par, lift = lift, seed = seed, alpha = alpha, live = new SpriteRenderer[3], old = new SpriteRenderer[3] };
+            for (int i = 0; i < 6; i++)
             {
                 var go = new GameObject("panel"); go.transform.SetParent(transform, false);
-                var sr = go.AddComponent<SpriteRenderer>(); sr.sharedMaterial = CombatWorld.I.spriteMaterial; sr.sortingOrder = order; l.live[i] = sr;
+                var sr = go.AddComponent<SpriteRenderer>(); sr.sharedMaterial = CombatWorld.I.spriteMaterial; sr.sortingOrder = order; sr.color = new Color(1f, 1f, 1f, alpha);
+                if (i < 3) l.live[i] = sr; else { l.old[i - 3] = sr; sr.enabled = false; }
             }
             _layers.Add(l);
         }
 
-        int Pick(Layer l, int i)
+        int _room = int.MinValue;
+
+        /// <summary>The panels of a layer are each made to repeat with themselves, not with each other: a room shows one of them, the next room may fade to another.</summary>
+        void Rooms()
         {
-            int n = l.panels.Count; if (n == 1) return 0;
-            int H(int j) { unchecked { uint h = (uint)(j * 73856093) ^ (uint)(l.seed * 19349663); h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15; return (int)(h % (uint)n); } }
-            int a = H(i); return a == H(i - 1) ? (a + 1) % n : a;
+            int room = Level.I && Level.I.Current != null ? Level.I.Current.node.id : 0;
+            if (room == _room) return;
+            bool first = _room == int.MinValue; _room = room;
+            foreach (var l in _layers)
+            {
+                int n = l.panels.Count; if (n < 2) continue;
+                int p; unchecked { uint h = (uint)(room * 73856093) ^ (uint)(l.seed * 19349663); h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15; p = (int)(h % (uint)n); }
+                if (p == l.pick) continue;
+                l.was = l.pick; l.pick = p; l.fade = first ? 1f : 0f;
+            }
         }
 
         void LateUpdate()
@@ -223,37 +306,102 @@ namespace Kitchen
             Vector2 c = cam.transform.position;
             if (!_started) { _ySmooth = c.y; _started = true; }
             _ySmooth = Mathf.Lerp(_ySmooth, c.y, 1f - Mathf.Exp(-Time.unscaledDeltaTime / 1.6f));
+            Rooms();
             foreach (var l in _layers)
             {
                 var first = l.panels[0];
                 float k = view * 1.25f / first.bounds.size.y, pw = first.bounds.size.x * k;
                 float ox = c.x * (1f - l.par);
                 float shift = Mathf.Clamp((_ySmooth - c.y) * l.par * 0.6f, -0.1f * view, 0.1f * view);
-                float bottom = c.y - s - 0.12f * view + shift;
+                float bottom = c.y - s - 0.12f * view + shift + l.lift * view;
                 int i0 = Mathf.FloorToInt((c.x - halfW - ox) / pw);
-                for (int j = 0; j < l.live.Length; j++)
+                l.fade = Mathf.Min(1f, l.fade + Time.unscaledDeltaTime / 0.8f);
+                for (int j = 0; j < 3; j++)
                 {
-                    int i = i0 + j; var sr = l.live[j];
-                    var sp = l.panels[Pick(l, i)];
-                    sr.sprite = sp;
-                    float kj = view * 1.25f / sp.bounds.size.y;
-                    sr.transform.localScale = new Vector3(kj, kj, 1f);
-                    // panels have a bottom pivot; their left edge sits at ox + i * pw
-                    sr.transform.position = new Vector3(ox + (i + 0.5f) * pw, bottom, 0f);
+                    int i = i0 + j;
+                    for (int set = 0; set < 2; set++)
+                    {
+                        var sr = set == 0 ? l.live[j] : l.old[j];
+                        if (set == 1 && l.fade >= 1f) { sr.enabled = false; continue; }
+                        var sp = l.panels[set == 0 ? l.pick : l.was];
+                        sr.enabled = true; sr.sprite = sp;
+                        float kj = view * 1.25f / sp.bounds.size.y;
+                        sr.transform.localScale = new Vector3(kj, kj, 1f);
+                        sr.transform.position = new Vector3(ox + (i + 0.5f) * pw, bottom, 0f);      // bottom pivot; the left edge sits at ox + i * pw
+                        sr.color = new Color(1f, 1f, 1f, l.alpha * (set == 0 ? l.fade : 1f - l.fade));
+                    }
                 }
             }
         }
     }
 
-    /// <summary>A silhouette in front of the play: it slides against the camera's travel, at most a unit, so it never leaves the stone it covers.</summary>
-    [DefaultExecutionOrder(200)]
-    public class Foreground : MonoBehaviour
+    /// <summary>Dark silhouettes in front of the play, under every danger: a band of them slides past faster than the world (rising ones along
+    /// the bottom of the frame, hanging ones along the top). One is seen only near the sides of the frame, and only where it covers stone: over
+    /// open air, where anyone can fight, it fades away.</summary>
+    [DefaultExecutionOrder(210)]
+    public class Frame : MonoBehaviour
     {
-        public Vector2 anchor;
+        const int Order = 25;          // telegraphs are 26 and up
+        const float Spacing = 8.5f, Speed = 1.4f;
+        readonly SpriteRenderer[] _sr = new SpriteRenderer[12];
+        readonly Dictionary<int, float> _alpha = new();
+        List<Sprite> _low, _high; Level _level;
+
+        public void Make(List<Sprite> low, List<Sprite> high, Level level)
+        {
+            _low = low; _high = high; _level = level;
+            for (int i = 0; i < _sr.Length; i++)
+            {
+                var go = new GameObject("edge"); go.transform.SetParent(transform, false);
+                var sr = go.AddComponent<SpriteRenderer>(); sr.sharedMaterial = CombatWorld.I.spriteMaterial; sr.sortingOrder = Order; _sr[i] = sr;
+            }
+        }
+
+        static int Hash(int i) { unchecked { uint h = (uint)i * 2654435761u; h ^= h >> 15; h *= 0x2c1b3c6du; h ^= h >> 12; return (int)(h & 0x7fffffff); } }
+
+        /// <summary>The share of open air under a box: 0 all stone, 1 all air.</summary>
+        float Air(float x0, float x1, float y0, float y1)
+        {
+            if (!_level) return 0f;
+            int n = 0, air = 0;
+            for (int a = 0; a < 6; a++) for (int b = 0; b < 4; b++)
+            {
+                float x = Mathf.Lerp(x0, x1, (a + 0.5f) / 6f), y = Mathf.Lerp(y0, y1, (b + 0.5f) / 4f);
+                n++; if (!_level.Solid(Mathf.FloorToInt(x), Mathf.FloorToInt(y))) air++;
+            }
+            return air / (float)n;
+        }
+
         void LateUpdate()
         {
-            var cam = Camera.main; if (!cam) return;
-            transform.position = new Vector3(anchor.x + Mathf.Clamp((anchor.x - cam.transform.position.x) * 0.12f, -1f, 1f), anchor.y, 0f);
+            var cam = Camera.main; if (!cam || _low == null) return;
+            float s = cam.orthographicSize, view = 2f * s, halfW = s * cam.aspect, dt = Time.unscaledDeltaTime;
+            Vector2 c = cam.transform.position;
+            for (int band = 0; band < 2; band++)
+            {
+                var set = band == 0 ? _low : _high; bool top = band == 1;
+                float track = c.x * Speed + band * Spacing * 0.5f;
+                int i0 = Mathf.FloorToInt((track - halfW * 1.3f) / Spacing);
+                for (int j = 0; j < 6; j++)
+                {
+                    var sr = _sr[band * 6 + j];
+                    if (set.Count == 0) { sr.enabled = false; continue; }
+                    int i = i0 + j, h = Hash(i * 2 + band);
+                    var sp = set[h % set.Count]; var sz = sp.bounds.size;
+                    float u = i * Spacing - track, x = c.x + u;      // its place against the middle of the frame
+                    float scale = Mathf.Min(view * (top ? 0.24f : 0.26f) / sz.y, halfW * 0.42f / sz.x), w = sz.x * scale, hgt = sz.y * scale;
+                    float y = top ? c.y + s + 0.02f * view : c.y - s - 0.02f * view;
+                    sr.sprite = sp; sr.enabled = true;
+                    sr.transform.position = new Vector3(x, y, 0f);
+                    sr.transform.localScale = new Vector3((h & 1) == 0 ? scale : -scale, scale, 1f);
+                    // whole or not at all: only near a side of the frame and only over stone (a half-seen one looks like a ghost)
+                    float air = top ? Air(x - w * 0.45f, x + w * 0.45f, y - hgt * 0.9f, y - 0.1f) : Air(x - w * 0.45f, x + w * 0.45f, y + 0.1f, y + hgt * 0.9f);
+                    float want = Mathf.Abs(u) > halfW * 0.55f && air < 0.25f ? 1f : 0f;
+                    _alpha.TryGetValue(i * 2 + band, out float a); a = Mathf.MoveTowards(a, want, dt * 6f); _alpha[i * 2 + band] = a;
+                    sr.color = new Color(1f, 1f, 1f, a);
+                }
+            }
+            if (_alpha.Count > 400) _alpha.Clear();
         }
     }
 
@@ -263,20 +411,22 @@ namespace Kitchen
     {
         struct Mote { public SpriteRenderer sr; public Vector2 at; public float phase, rise, size; }
         Mote[] _m = new Mote[0];
-        float _t;
+        float _t; Level _level; Rect _area;       // an area (a beam of light) keeps its motes; without one they wrap around the view
 
-        public void Make(List<Sprite> sprites, int seed)
+        public void Make(List<Sprite> sprites, int seed, Level level, int count, Rect area)
         {
             if (sprites.Count == 0) return;
-            var rng = new System.Random(seed);
-            _m = new Mote[46];
-            var cam = Camera.main; Vector2 c = cam ? (Vector2)cam.transform.position : Vector2.zero;
+            var rng = new System.Random(seed); _level = level; _area = area;
+            _m = new Mote[count];
+            var cam = Camera.main; Vector2 c = area.width > 0f ? area.center : cam ? (Vector2)cam.transform.position : Vector2.zero;
+            if (area.width > 0f) sprites = sprites.GetRange(0, 1);      // in a beam: spores only
             for (int i = 0; i < _m.Length; i++)
             {
                 var go = new GameObject("mote"); go.transform.SetParent(transform, false);
                 var sr = go.AddComponent<SpriteRenderer>(); sr.sharedMaterial = CombatWorld.I.spriteMaterial; sr.sortingOrder = 6;
                 sr.sprite = sprites[rng.Next(sprites.Count)];
-                _m[i] = new Mote { sr = sr, at = c + new Vector2((float)rng.NextDouble() * 30f - 15f, (float)rng.NextDouble() * 18f - 9f), phase = (float)rng.NextDouble() * 6.28f,
+                var span = area.width > 0f ? area.size : new Vector2(30f, 18f);
+                _m[i] = new Mote { sr = sr, at = c + new Vector2(((float)rng.NextDouble() - 0.5f) * span.x, ((float)rng.NextDouble() - 0.5f) * span.y), phase = (float)rng.NextDouble() * 6.28f,
                                    rise = 0.12f + (float)rng.NextDouble() * 0.25f, size = 0.6f + (float)rng.NextDouble() * 0.7f };
             }
         }
@@ -287,6 +437,7 @@ namespace Kitchen
             float dt = Time.unscaledDeltaTime; _t += dt;
             float s = cam.orthographicSize + 1f, hw = s * cam.aspect + 1f;
             Vector2 c = cam.transform.position;
+            if (_area.width > 0f) { c = _area.center; hw = _area.width * 0.5f; s = _area.height * 0.5f; if (Mathf.Abs(c.x - cam.transform.position.x) > cam.orthographicSize * cam.aspect + hw + 1f) return; }
             for (int i = 0; i < _m.Length; i++)
             {
                 ref var m = ref _m[i];
@@ -295,6 +446,7 @@ namespace Kitchen
                 if (m.at.y < c.y - s) m.at.y += 2f * s; else if (m.at.y > c.y + s) m.at.y -= 2f * s;
                 m.sr.transform.position = m.at;
                 float a = 0.55f + 0.45f * Mathf.Sin(_t * 1.3f + m.phase * 2f);
+                if (_level && _level.Solid(Mathf.FloorToInt(m.at.x), Mathf.FloorToInt(m.at.y))) a = 0f;      // nothing floats inside the stone
                 m.sr.color = new Color(1f, 1f, 1f, a);
                 m.sr.transform.localScale = Vector3.one * m.size;
             }

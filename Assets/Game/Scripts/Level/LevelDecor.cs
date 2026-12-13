@@ -37,6 +37,11 @@ namespace Kitchen
             string name = b.Skin + (hanging ? "_plank" : "_shelf");
             var mids = Content.Family(name + "_m");
             bool drawn = mids.Count > 0;
+            // a drawn shelf with no wall at either end hangs on ropes like a plank: brackets need a wall
+            int row = Mathf.FloorToInt(r.y);
+            bool free = drawn && !hanging && !level.Solid(Mathf.FloorToInt(r.xMin) - 1, row) && !level.Solid(Mathf.FloorToInt(r.xMax), row);
+            bool posts = free && Content.Spr(b.Skin + "_post") is { } ps && ps.name == b.Skin + "_post";      // a free shelf stands on posts, like a pantry rack
+            if (free && Content.Family(b.Skin + "_plank_m").Count > 0) { name = b.Skin + "_plank"; mids = Content.Family(name + "_m"); if (!posts) hanging = true; }      // with no wall there are no brackets
             if (drawn) Pieces(root, r, name, mids, level);
             else
             {
@@ -44,13 +49,18 @@ namespace Kitchen
                 float h = s ? s.bounds.size.y : 0.4f;
                 Stretch(root, name, new Rect(r.x - 0.06f, r.yMax + 0.05f - h, r.width + 0.12f, h), 2);
             }
-            // ropes go up to the ceiling, posts go down to the floor: a platform never floats
-            if (drawn && !hanging) return;      // a drawn shelf hangs on its own brackets
+            // ropes go up to the ceiling (a drawn rope up to the stone, past boards), posts go down to the floor: a platform never floats
+            if (drawn && !hanging && !posts) return;      // a drawn shelf by a wall hangs on its own brackets
             foreach (float x in new[] { r.xMin + 0.3f, r.xMax - 0.3f })
             {
                 int cx = Mathf.FloorToInt(x), y = Mathf.FloorToInt(r.yMax);
-                if (hanging) { int top = y; while (top < y + 30 && !level.Solid(cx, top) && !level.ShelfAt(cx, top)) top++; Tile(root, b.Skin + "_rope", x, r.yMax - 0.1f, top + 0.1f, -3, !drawn); }
-                else { int bottom = y - 2; while (bottom > y - 30 && !level.Solid(cx, bottom) && !level.ShelfAt(cx, bottom)) bottom--; Tile(root, b.Skin + "_post", x, bottom + 0.95f, r.yMax - 0.1f, -3, !drawn); }
+                if (hanging)
+                {
+                    int top = y; while (top < y + 30 && !level.Solid(cx, top) && (drawn || !level.ShelfAt(cx, top))) top++;
+                    Tile(root, b.Skin + "_rope", x, r.yMax - 0.1f, top + 0.1f, -3, !drawn);
+                    if (drawn && level.Solid(cx, top) && Content.Spr(b.Skin + "_hook") is { } hk && hk.name == b.Skin + "_hook") Put(root, hk.name, new Vector2(x, top), 1);      // the rope is tied to a ring in the stone
+                }
+                else { int bottom = y - 2; while (bottom > y - 30 && !level.Solid(cx, bottom) && !level.ShelfAt(cx, bottom)) bottom--; Tile(root, b.Skin + "_post", x, bottom + 0.95f, r.yMax - 0.1f, -3, true); }
             }
         }
 
@@ -66,22 +76,32 @@ namespace Kitchen
             var cap = Content.Spr(name + "_cap");
             float W = r.width + 0.12f, cw = cap ? Mathf.Min(cap.bounds.size.x, W * 0.3f) : 0f, top = r.yMax + 0.05f;
             var picked = new List<Sprite>(); float sum = 0f; int last = -1;
-            bool clothed = cloth.Count > 0 && W > 3f && rng.Next(7) == 0;      // the cloth lies on a few boards, not on every one
-            while (sum < W - 2f * cw - 0.2f || picked.Count == 0)
+            // one long piece if one fits (stretched or squeezed by at most a third): fewer joints
+            Sprite best = null; float fit = 9f;
+            foreach (var m in mids) { float k = W / m.bounds.size.x; if (k > 0.7f && k < 1.35f && Mathf.Abs(Mathf.Log(k)) < fit) { fit = Mathf.Abs(Mathf.Log(k)); best = m; } }
+            bool clothed = cloth.Count > 0 && W > 3f && rng.Next(4) == 0;      // the cloth lies on a few boards, not on every one
+            if (best && !clothed) { picked.Add(best); sum = best.bounds.size.x; } else best = null;
+            while (picked.Count == 0 || best == null && sum < W - 2f * cw - 0.2f)
             {
                 int k = rng.Next(mids.Count); if (k == last && mids.Count > 1) k = (k + 1) % mids.Count; last = k;
                 var m = clothed && picked.Count == 1 ? cloth[rng.Next(cloth.Count)] : mids[k];
                 picked.Add(m); sum += m.bounds.size.x;
             }
+            if (best) cw = 0f;      // one piece has its own ends: no caps, no joints
             float f = (W - 2f * cw) / sum, x = r.x - 0.06f + cw;
             foreach (var m in picked)
             {
                 float mw = m.bounds.size.x * f;
                 var sr = Put(root, m.name, new Vector2(x + mw * 0.5f, top), 2);
-                if (sr) sr.transform.localScale = new Vector3(f, 1f, 1f);
+                if (sr) { sr.transform.localScale = new Vector3(f, 1f, 1f); sr.transform.rotation = Quaternion.Euler(0f, 0f, (float)rng.NextDouble() * 2.4f - 1.2f); }      // pieces lie a little crooked; the surface stays where it is
                 x += mw;
             }
-            if (cap) { Put(root, cap.name, new Vector2(r.x - 0.06f + cw * 0.5f, top), 2, 1f); Put(root, cap.name, new Vector2(r.x - 0.06f + W - cw * 0.5f, top), 2, 1f, true); }
+            if (cap && cw > 0f)
+            {
+                float k = cw / cap.bounds.size.x;      // a short board gets a shorter end
+                if (Put(root, cap.name, new Vector2(r.x - 0.06f + cw * 0.5f, top), 2) is { } l) l.transform.localScale = new Vector3(k, 1f, 1f);
+                if (Put(root, cap.name, new Vector2(r.x - 0.06f + W - cw * 0.5f, top), 2) is { } rr) rr.transform.localScale = new Vector3(-k, 1f, 1f);
+            }
         }
 
         static void Tile(Transform root, string sprite, float x, float y0, float y1, int order, bool dim = true)
@@ -89,8 +109,9 @@ namespace Kitchen
             var s = Content.Spr(sprite);
             if (!s || y1 - y0 < 0.1f) return;
             var sr = Put(root, sprite, new Vector2(x, (y0 + y1) * 0.5f), order);
-            if (dim) sr.color = new Color(0.34f, 0.32f, 0.36f);      // supports belong to the back wall: only the board itself is a foothold (drawn ones are drawn dim)
+            if (dim) sr.color = sprite.EndsWith("_post") && sr.sprite.name == sprite ? new Color(0.62f, 0.58f, 0.7f) : new Color(0.34f, 0.32f, 0.36f);      // supports belong to the back wall: only the board itself is a foothold (drawn ones are drawn dim)
             sr.drawMode = SpriteDrawMode.Tiled; sr.size = new Vector2(s.bounds.size.x, y1 - y0);
+            if (sprite.EndsWith("_post")) sr.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Sin(x * 12.9898f) * 2f);      // posts lean a little
         }
 
         public static GameObject Gate(Transform root, Rect hole, Side side, BiomeData b)
@@ -125,12 +146,16 @@ namespace Kitchen
                     var s = Content.Spr(name);
                     float half = s.bounds.size.x * 0.5f;
                     int y = Ground(t, Mathf.Clamp(Mathf.RoundToInt(x + half - p.x), 1, t.w - 2));
-                    if (x + half * 2f < p.x + t.w - 0.8f && p.y + y + s.bounds.size.y < p.y + t.h + 1.5f) Put(root, name, new Vector2(x + half, p.y + y - 0.05f), -10, 1f, rng.Next(2) == 0);
+                    if (x + half * 2f < p.x + t.w - 0.8f && Clear(level, x, x + half * 2f, p.y + y, p.y + y + s.bounds.size.y * 0.92f))
+                    {
+                        var bg = Put(root, name, new Vector2(x + half, p.y + y - 0.05f), -10, 1f, rng.Next(2) == 0);
+                        if (bg && name.StartsWith(b.Skin + "_bg_")) bg.transform.rotation = Quaternion.Euler(0f, 0f, (float)rng.NextDouble() * 5f - 2.5f);
+                    }
                     x += half * 2f + 0.6f + (float)rng.NextDouble() * 3.5f;
                 }
             }
             if (wall.Count > 0)
-                for (float x = p.x + 3f + (float)rng.NextDouble() * 4f; x < p.x + t.w - 3; x += 6f + (float)rng.NextDouble() * 6f)
+                for (float x = p.x + 3f + (float)rng.NextDouble() * 4f; x < p.x + t.w - 3; x += 4.5f + (float)rng.NextDouble() * 4.5f)
                 {
                     int cx = Mathf.Clamp(Mathf.RoundToInt(x - p.x), 1, t.w - 2), y = t.h - 1;
                     while (y > 0 && RoomTemplate.IsSolid(t[cx, y])) y--;
@@ -153,6 +178,14 @@ namespace Kitchen
                 var l = Put(root, "lantern_way", new Vector2(lx, ly), 3); if (l) level.lanterns.Add((l, to.id));
                 if (l && d.side is Side.Right or Side.Left) l.transform.localScale = new Vector3(d.side == Side.Right ? 1f : -1f, 1f, 1f);
             }
+        }
+
+        /// <summary>No stone anywhere in the box: a thing against the back wall does not run into a vault or a ledge.</summary>
+        static bool Clear(Level level, float x0, float x1, float y0, float y1)
+        {
+            for (int x = Mathf.FloorToInt(x0); x <= Mathf.FloorToInt(x1 - 0.01f); x++)
+                for (int y = Mathf.FloorToInt(y0); y <= Mathf.FloorToInt(y1 - 0.01f); y++) if (level.Solid(x, y)) return false;
+            return true;
         }
 
         static int Ground(RoomTemplate t, int x) { int y = 1; while (y < t.h - 1 && RoomTemplate.IsSolid(t[x, y])) y++; return y; }

@@ -30,6 +30,7 @@ STYLE_REFS = [REF] + ai.STYLE
 HEAD = ('{style}\n\nImage 1 is the approved reference frame of the Mushroom Cellar: copy its finish exactly: the same thick even dark outline on '
         'play-field objects, the same flat fills with one flat shadow patch, the same fine print grain, the same colours, the same crooked playful shapes. '
         'Images 2, 3 and 4 are the style references of the game, style only. ')
+SIL = ('{style}\n\nImage 1 is the approved reference frame of the Mushroom Cellar. ')
 SHEET = ('Draw a SPRITE SHEET on a fully transparent background: {n} separate objects in a grid of {cols} columns and {rows} rows, every object '
          'centred in its own cell with wide empty transparent gaps between objects; nothing touches the edge of its cell or another object; '
          'strict side view; no ground, no cast shadow, no frame, no labels, no text. In reading order:\n{items}\n{extra}\n{palette}')
@@ -51,9 +52,9 @@ SHEETS = {
         ('cellar_glow1', 'h=0.7', 'b', 'cellar', 'a cluster of five small glowing honey-amber mushrooms growing from a crack, bright caps, thick outline'),
         ('cellar_glow2', 'h=1.2', 'b', 'cellar', 'one tall glowing honey-amber mushroom with two small ones at its foot, thick outline'),
         ('cellar_lamp', 'h=1.3', 't', 'cellar', 'an iron lantern hanging from a short chain with a ring at the top, lit with a warm flame, thick outline; the chain ring is the top of the picture'),
-        ('cellar_halo', 1.8, 'c', 'cellar_light', 'a flat round glow patch of pale honey colour, one flat tone, hard edge, no gradient'),
-        ('cellar_light', 'h=5', 't', 'cellar_light', 'a flat vertical wedge of lantern light: a tall narrow triangle that widens downward, one flat pale honey tone, hard straight edges, no gradient, nothing else'),
-        ('cellar_pool', 2.2, 'c', 'cellar_light', 'a flat wide low oval pool of pale honey light, one flat tone, hard edge, no gradient'),
+        ('cellar_halo', 1.8, 'c', 'cellar_light', 'a round glow of pale honey colour: a flat solid disc whose outer rim breaks up into halftone dots that get smaller toward the edge, no airbrush'),
+        ('cellar_light', 'h=5', 't', 'cellar_light', 'a vertical wedge of lantern light: a tall triangle that widens downward, one flat pale honey tone with straight sides; in its lowest third the flat tone breaks up into halftone dots that get smaller and sparser toward the bottom, no airbrush, nothing else'),
+        ('cellar_pool', 2.2, 'c', 'cellar_light', 'a wide low pool of pale honey light lying on a floor: a flat oval whose ends break up into halftone dots, no airbrush'),
         ('cellar_mote0', 0.12, 'c', 'cellar_light', 'a tiny round spore, flat pale honey dot, no outline'),
         ('cellar_mote1', 0.09, 'c', 'cellar_light', 'a tiny speck of dust, flat pale lavender dot, no outline'),
         ('cellar_mote2', 0.14, 'c', 'cellar_light', 'a tiny water drop, flat pale lavender, no outline'),
@@ -61,14 +62,14 @@ SHEETS = {
         ('cellar_web1', 1.2, 't', 'cellar_bg', 'a small torn cobweb for an upper left corner, thin pale lavender threads, flat, no outline'),
     ], extra='Draw the light shapes as solid flat shapes: the game makes them see-through.'),
     'boards': dict(kind='grid', cols=2, rows=4, items=[
-        ('cellar_shelf_cap', 0.9, 't', 'cellar', 'the LEFT END of a thick wooden shelf board: the board end is rounded, a black iron bracket under it'),
-        ('cellar_shelf_m0', 2.4, 't', 'cellar', 'a straight middle piece of the same thick wooden shelf board, wood grain, a black iron bracket under its left end'),
-        ('cellar_shelf_m1', 2.0, 't', 'cellar', 'another middle piece of the same shelf board with a knot and a little olive moss dripping from its front edge, a black iron bracket under its left end'),
-        ('cellar_shelf_m2', 2.8, 't', 'cellar', 'another middle piece of the same shelf board, slightly sagging in the middle, a black iron bracket under its left end'),
-        ('cellar_shelf_cloth0', 2.4, 't', 'cellar', 'a middle piece of the same shelf board with a red-and-white checkered cloth draped over its front edge, a black iron bracket under its left end'),
-        ('cellar_plank_cap', 0.8, 't', 'cellar', 'the LEFT END of a thinner hanging wooden plank: a thick rope knot tied around the end, a round iron bolt'),
-        ('cellar_plank_m0', 2.2, 't', 'cellar', 'a straight middle piece of the same hanging plank, wood grain, an iron bolt at its left end'),
-        ('cellar_plank_m1', 1.8, 't', 'cellar', 'another middle piece of the same hanging plank with olive moss dripping from its underside, an iron bolt at its left end'),
+        ('cellar_shelf_cap', 'th=0.38', 'm', 'cellar', 'the LEFT END of a thick wooden shelf board: the board end is rounded, a black iron bracket under it'),
+        ('cellar_shelf_m0', 'th=0.38', 'm', 'cellar', 'a straight middle piece of the same thick wooden shelf board, wood grain, a black iron bracket under its left end'),
+        ('cellar_shelf_m1', 'th=0.38', 'm', 'cellar', 'another middle piece of the same shelf board with a knot and a little olive moss dripping from its front edge, a black iron bracket under its left end'),
+        ('cellar_shelf_m2', 'th=0.38', 'm', 'cellar', 'another middle piece of the same shelf board, slightly sagging in the middle, a black iron bracket under its left end'),
+        ('cellar_shelf_cloth0', 'th=0.38', 'm', 'cellar', 'a middle piece of the same shelf board with a red-and-white checkered cloth draped over its front edge, a black iron bracket under its left end'),
+        ('cellar_plank_cap', 'th=0.34', 'm', 'cellar', 'the LEFT END of a CHUNKY hanging wooden plank, almost as thick as the shelf: a big thick rope knot tied around the end, a round iron bolt'),
+        ('cellar_plank_m0', 'th=0.34', 'm', 'cellar', 'a chunky middle piece of the same hanging plank, two boards side by side with a crooked gap, wood grain, an iron bolt at its left end'),
+        ('cellar_plank_m1', 'th=0.34', 'm', 'cellar', 'another middle piece of the same hanging plank with olive moss dripping from its underside, an iron bolt at its left end'),
     ], extra=('All shelf pieces are the SAME board thickness and all plank pieces the same thickness, so they can be joined end to end. The top edge '
               'of every board is perfectly straight and horizontal and is the very top of the object: nothing sticks up above it (the cloth hangs over the '
               'FRONT edge only). The boards are warm ochre wood, thick outline.')),
@@ -86,6 +87,76 @@ SHEETS = {
         ('cellar_lift', 2.0, 'b+', 'cellar', 'a wooden dumbwaiter kitchen lift in a crooked stone frame, ropes and a pulley on top, an open little cabin'),
         ('cellar_ladder', 3, 'c', 'cellar', 'a SEGMENT of a wide wooden ladder seen from the front: two side rails and exactly four rungs, empty gaps between rungs, the rails run off the top and bottom edges of the picture'),
     ], extra='Thick even outline on every object.'),
+    'fixes': dict(kind='grid', cols=3, rows=1, items=[
+        ('cellar_gate', 'h=3', 'c', 'cellar', 'a VERY NARROW tall portcullis: three dark iron bars shaped like long forks in a thin wooden frame, the whole thing four times taller than wide'),
+        ('cellar_cracked_wall', 2, 'b', 'cellar', 'a TALL rectangle (two units wide, three tall) of the cellar stone wall in big rounded violet-grey blocks with one huge dark crack running down through them and a few loose stones, filling its rectangle edge to edge, thick outline'),
+        ('cellar_cracked_floor', 3, 'b', 'cellar', 'a WIDE rectangle (three units wide, two tall) of the cellar stone floor in big rounded violet-grey blocks broken by big dark cracks, loose stones, filling its rectangle edge to edge, thick outline'),
+    ], extra='Thick even outline on every object.'),
+    'places2': dict(kind='grid', cols=3, rows=1, items=[
+        ('cellar_lift_stop', 1.6, 'b+', 'cellar', 'a small wooden dumbwaiter kitchen lift booth in a crooked stone niche, a rope and a pulley, a little brass bell and a green courier flag, an open little cabin'),
+        ('cellar_flour_sack', 'h=1.15', 'b', 'cellar', 'a plump burlap sack of flour tied with a string, a little flour leaking from a hole, a mushroom painted on it'),
+        ('cellar_stem', 'h=2', 'c', 'cellar', 'a SEGMENT of the thick pale stem of a giant mushroom, seen from the side, running off the top and bottom edges of the picture, thick outline on its sides'),
+    ], extra='Thick even outline on every object.'),
+    'caps': dict(kind='grid', cols=1, rows=2, items=[
+        ('cellar_cap0', 6, 'm', 'cellar', 'the broad CAP of a giant cellar mushroom seen from the side, wide and flat on top like a table, dusty violet with pale spots, a little olive moss dripping from its rim, its gills showing underneath, thick outline'),
+        ('cellar_cap1', 6, 'm', 'cellar', 'another broad flat-topped CAP of a giant cellar mushroom seen from the side, slightly lopsided, warm brown-violet with pale spots, gills underneath, thick outline'),
+    ], extra='Each cap fills most of the width of its row and is flat and level on top.'),
+    'beam': dict(kind='grid', cols=1, rows=1, size='2160x3840', items=[
+        ('cellar_light', 'h=5', 't', 'cellar_light', 'one vertical wedge of lantern light filling the picture top to bottom: a tall clean triangle that widens downward, one flat pale honey tone with crisp straight sides; only near its bottom the flat tone dissolves into a VERY FINE halftone screen of hundreds of tiny dots, each dot smaller than a hundredth of the picture, getting smaller toward the bottom edge; no blobs, no splatter, no airbrush'),
+    ], extra='One object only.'),
+    'rim': dict(kind='grid', cols=1, rows=3, items=[
+        ('cellar_pool', 2.2, 'c', 'cellar_light', 'a long thin flat strip of pale honey light, like the lit top edge of a wooden plank, ten times longer than thick, its two ends tapering into a few tiny dots'),
+        ('cellar_drip4', 'h=0.5', 't', 'cellar', 'ONLY a small blob of olive moss with two short drips hanging down, NO stone, thick outline'),
+        ('cellar_drip5', 'h=0.6', 't', 'cellar', 'ONLY a dribble of deep plum jam with one long drip and a round drop hanging down, NO stone, thick outline'),
+    ], extra='The light strip has no outline; the moss and jam have a thick outline.'),
+    'marks': dict(kind='grid', cols=4, rows=2, items=[
+        ('cellar_drip0', 'h=0.55', 't', 'cellar', 'ONLY a clump of olive moss with three uneven drips hanging down, NO stone, thick outline; its flat top is the top of the picture'),
+        ('cellar_drip1', 'h=0.4', 't', 'cellar', 'ONLY a thin strip of olive moss with one tiny drip hanging down, NO stone, thick outline'),
+        ('cellar_drip2', 'h=0.6', 't', 'cellar', 'ONLY a clump of olive moss with two tiny pale mushrooms growing from its top and a drip hanging down, NO stone, thick outline'),
+        ('cellar_drip3', 'h=0.5', 't', 'cellar', 'ONLY a little tuft of grass with a creeping root hanging down, NO stone, thick outline'),
+        ('cellar_root0', 'h=0.9', 't', 'cellar', 'ONLY a few thin brown roots hanging down with curly ends, NO stone, thick outline'),
+        ('cellar_root1', 'h=1.2', 't', 'cellar', 'ONLY one long root with a small side branch and a moss tuft, hanging down, NO stone, thick outline'),
+        ('cellar_root2', 'h=0.7', 't', 'cellar', 'ONLY a short tangle of roots with a cobweb thread, hanging down, NO stone, thick outline'),
+        ('cellar_root3', 'h=1.0', 't', 'cellar', 'ONLY a string of dried garlic bulbs hanging from a short cord, NO stone, thick outline'),
+    ], extra='Every object is cut flat at its top: it hangs from an edge that is NOT drawn.'),
+    'inner': dict(kind='grid', cols=2, rows=1, items=[
+        ('cellar_corner_in_t', 1.4, 'c', 'cellar', 'a SQUARE tile showing the INSIDE corner where the cellar stone floor (filling the bottom half of the square) meets a stone wall rising on the RIGHT (filling the right half): the upper-left quarter is empty transparent air; the floor top has the thick dark outline and a flat pale lavender rim, the wall face has the thick dark outline on its left side, a few big rounded stones turn the corner, a drip of olive moss'),
+        ('cellar_corner_in_b', 1.4, 'c', 'cellar', 'a SQUARE tile showing the INSIDE corner where the cellar stone vault (filling the top half of the square) meets a stone wall going down on the RIGHT (filling the right half): the lower-left quarter is empty transparent air; the vault underside has the thick dark outline and a flat darker shadow, the wall face has the thick dark outline on its left side, a few big rounded stones turn the corner'),
+    ], extra='The corner point is exactly in the middle of each square; everything is fully opaque except the empty quarter.'),
+    'post': dict(kind='vstrip', size='2160x3840', name='cellar_post', width=0.3, prompt=(
+        'Draw ONE vertical square wooden post of a pantry rack running from the very top edge to the very bottom edge of the picture, in the middle, on a '
+        'transparent background, dark muted brown wood in shadow (it stands behind the shelves), thick dark outline on both sides, wood grain, it repeats seamlessly top to bottom.')),
+    'inserts': dict(kind='grid', cols=4, rows=2, items=[
+        ('cellar_rock0', 1.6, 'c', 'cellar_in', 'one big lumpy round boulder set into a stone wall'),
+        ('cellar_rock1', 1.3, 'c', 'cellar_in', 'a cluster of three small rounded stones'),
+        ('cellar_rock2', 1.8, 'c', 'cellar_in', 'a thick old root winding through stones'),
+        ('cellar_rock3', 1.4, 'c', 'cellar_in', 'a patch of four old square kitchen wall tiles, one cracked, one missing'),
+        ('cellar_rock4', 1.2, 'c', 'cellar_in', 'a long flat slab stone with a crack'),
+        ('cellar_rock5', 1.0, 'c', 'cellar_in', 'a small burrow hole with a few pebbles around it'),
+        ('cellar_rock6', 1.5, 'c', 'cellar_in', 'a fossil of a big snail shell in a stone'),
+        ('cellar_rock7', 1.2, 'c', 'cellar_in', 'a patch of two old blue-grey kitchen tiles with a little flower pattern'),
+    ], head=SIL, extra=('These lie INSIDE the dark stone mass behind the play, like the deep stones of image 1: flat fills in dark violet only (#2a2340, #3d3459, #554a77), '
+              'a thin darker joint line, very low contrast, NO thick outline, no bright colours.')),
+    'hook': dict(kind='grid', cols=2, rows=1, items=[
+        ('cellar_hook', 'h=0.45', 't', 'cellar', 'a small black iron ring on a short spike driven into a ceiling, thick outline; the spike top is the top of the picture'),
+        ('cellar_hook1', 'h=0.45', 't', 'cellar', 'a small black iron hook with a rope knot, thick outline; its top is the top of the picture'),
+    ], extra='Thick even outline.'),
+    'boards_long': dict(kind='grid', cols=1, rows=5, items=[
+        ('cellar_shelf_m0', 'th=0.38', 'm', 'cellar', 'a LONG thick wooden shelf board, five times longer than the end pieces, wood grain and a knot, two black iron brackets under it near its ends'),
+        ('cellar_shelf_m1', 'th=0.38', 'm', 'cellar', 'another long thick wooden shelf board, slightly sagging, a little olive moss dripping from its front edge, two black iron brackets under it'),
+        ('cellar_shelf_m2', 'th=0.38', 'm', 'cellar', 'a shorter thick wooden shelf board with a crack, one black iron bracket under its middle'),
+        ('cellar_plank_m0', 'th=0.34', 'm', 'cellar', 'a LONG chunky hanging plank made of two boards side by side with a crooked gap, wood grain, round iron bolts near both ends'),
+        ('cellar_plank_m1', 'th=0.34', 'm', 'cellar', 'a shorter chunky hanging plank with olive moss dripping from its underside, iron bolts near both ends'),
+    ], extra=('Every board fills most of the width of its row and has the same thickness as the others of its kind; the top edge of every board is perfectly '
+              'straight and horizontal and is the very top of the object; warm ochre wood, thick outline.')),
+    'halo': dict(kind='grid', cols=2, rows=1, items=[
+        ('cellar_halo', 1.8, 'c', 'cellar_light', 'a glow made of exactly two flat concentric discs with crisp clean edges: a small pale honey core disc and a larger disc of a slightly deeper honey tone around it; no dots, no gradient, no ragged edge'),
+        ('cellar_halo1', 1.2, 'c', 'cellar_light', 'a smaller glow of two flat concentric discs with crisp clean edges, pale honey, no dots, no gradient'),
+    ], extra='Solid flat shapes: the game makes them see-through.'),
+    'caps2': dict(kind='grid', cols=1, rows=2, items=[
+        ('cellar_cap2', 'th=0.6', 'm', 'cellar', 'a broad flat-topped CAP of a giant cellar mushroom seen from the side, tilted a little, pale cream-violet with dark violet spots, chewed edge on one side, gills underneath, thick outline'),
+        ('cellar_cap3', 'th=0.6', 'm', 'cellar', 'a broad flat-topped CAP of a giant cellar mushroom seen from the side, honey-brown with cream spots and a tuft of olive moss on top, gills underneath, thick outline'),
+    ], extra='Each cap fills most of the width of its row and is flat and level on top.'),
     'jars': dict(kind='grid', cols=3, rows=1, items=[
         ('jam_jar0', 0.7, 'b', 'cellar', 'a glass jar of dark plum jam with a cloth lid tied by a string, glossy'),
         ('jam_jar1', 0.7, 'b', 'cellar', 'a glass jar of orange apricot jam with a cloth lid tied by a string, glossy'),
@@ -104,8 +175,9 @@ SHEETS = {
         ('cellar_hang_garlic', 2.0, 't', 'cellar_bg', 'strings of dried mushrooms and garlic hanging from a ceiling beam'),
         ('cellar_hang_bunting', 4.0, 't', 'cellar_bg', 'a string of little triangular bunting flags sagging between two hooks'),
         ('cellar_hang_ladles', 2.0, 't', 'cellar_bg', 'ladles, a sieve and a small pan hanging from hooks on a short rail'),
-    ], extra=('These are BACK WALL silhouettes: NO OUTLINE at all, flat fills in deep violet tones only (#3d3459 body with #554a77 details and '
-              'a little #2a2340), simplified to silhouettes like the darkest background layer of image 1.')),
+    ], head=SIL, extra=('These are BACK WALL SILHOUETTES like the dark shapes of shelves, jars and barrels right behind the play field in image 1: '
+              'each object is ONE flat deep violet shape #3d3459 with a few flat inner shapes in #554a77, NO OUTLINE AT ALL, NO LINES of any kind, no darker '
+              'contour around the shape or its parts, no colours, no wood, no yellow, no light, no shading: a flat cut-out silhouette made of two flat tones only, like a paper cut.')),
     'front': dict(kind='grid', cols=4, rows=2, items=[
         ('cellar_fg_low0', 'h=3', 'b', 'cellar_fg', 'a clump of giant mushroom stems and caps rising up'),
         ('cellar_fg_low1', 'h=2.4', 'b', 'cellar_fg', 'a tangle of thick roots and a broken jar rising up'),
@@ -115,13 +187,14 @@ SHEETS = {
         ('cellar_fg_high1', 'h=3.4', 't', 'cellar_fg', 'a heavy iron chain hanging down with a hook at its end'),
         ('cellar_fg_high2', 'h=2.6', 't', 'cellar_fg', 'a curtain of hanging roots and moss'),
         ('cellar_fg_high3', 'h=2.2', 't', 'cellar_fg', 'a hanging cluster of vines with small leaves'),
-    ], extra=('These are FOREGROUND silhouettes like the dark shapes framing the corners of image 1: one flat almost-black violet #1d1729, '
-              'a second flat tone #2a2340 for a few inner shapes, NO outline, no light. Rising ones are cut flat at the bottom; hanging ones are cut flat at the top.')),
+    ], head=SIL, extra=('These are FOREGROUND SILHOUETTES like the almost black shapes framing the corners of image 1: each object is ONE flat almost-black '
+              'violet shape #1d1729 with a few flat inner shapes in #2a2340, NO OUTLINE, no colours, no green, no light, no shading: a flat cut-out silhouette. '
+              'Rising ones are cut flat at the bottom; hanging ones are cut flat at the top.')),
     # textures of the stone: 200 px per unit
     'stone_top': dict(kind='strip', size='3840x2160', name='cellar_top', units=10.24, height=1.1, axes='x', prompt=(
         'Draw ONE horizontal band that repeats seamlessly left to right, on a transparent background, filling the full width: the TOP EDGE of the cellar '
         'stone floor as in image 1: a row of big rounded capstones with a thick dark outline, one flat pale lavender rim light along their top, '
-        'flat olive moss dripping over the edge here and there, the stones a little crooked. Above the stones is empty transparency. Below the row the '
+        'NO moss and no drips at all, the stones a little crooked and of different lengths. Above the stones is empty transparency. Below the row the '
         'band ends in a second row of smaller stones, fading to nothing but still flat. The left and right ends join seamlessly.')),
     'stone_under': dict(kind='strip', size='3840x2160', name='cellar_under', units=10.24, height=0.9, axes='x', prompt=(
         'Draw ONE horizontal band that repeats seamlessly left to right, on a transparent background, filling the full width: the UNDERSIDE of the '
@@ -135,8 +208,9 @@ SHEETS = {
     'rope': dict(kind='vstrip', size='2160x3840', name='cellar_rope', width=0.16, prompt=(
         'Draw ONE vertical twisted hemp rope running from the very top edge to the very bottom edge of the picture, in the middle, on a transparent '
         'background, thick dark outline on both sides, warm ochre, it repeats seamlessly top to bottom.')),
-    'stone_fill': dict(kind='tile', size='2048x2048', name='cellar_fill', units=10.24, axes='xy', prompt=(
-        'Draw a square TEXTURE that repeats seamlessly in both directions: the deep inside of the cellar stone mass, behind the play: big rounded '
+    'stone_fill': dict(kind='tile', size='2048x2048', name='cellar_fill', units=20.48, axes='xy', prompt=(
+        'Draw a square TEXTURE that repeats seamlessly in both directions: the deep inside of the cellar stone mass, behind the play: MANY (about '
+        'twenty across) irregular rounded '
         'stone blocks in flat dark violet #3d3459 and #2a2340 with a few slightly lighter blocks #554a77, thin dark joints, no outline, very low '
         'contrast, fine print grain. Calm and simple so that the play field in front stays the most contrasting. The left edge continues into the right '
         'edge and the top into the bottom.')),
@@ -146,19 +220,44 @@ SHEETS = {
     ], extra='Each corner stone is drawn so that the corner point of the stone mass is a quarter of the picture in from its two outlined sides.'),
 }
 
-PANEL = ('Draw a BACKDROP LAYER for a side-scrolling game, 16:9, that repeats seamlessly left to right: its left edge continues exactly into its '
-         'right edge. {what} No outline anywhere, flat tonal fills only, fine print grain, simplified silhouettes. {palette}')
+PANEL = ('Image 1 is the approved reference frame of the Mushroom Cellar: use its flat poster finish and fine print grain. Draw ONLY ONE LAYER of '
+         'its background, as a separate picture for a parallax backdrop, 16:9, repeating seamlessly left to right (the left edge continues into the right edge). '
+         '{what} No outline anywhere, flat fills only, simplified silhouettes, no characters, no platforms, no lights, no particles, no foreground, no text. {palette}')
 PANELS = {
-    'cellar_back0': dict(n=2, transparent=False, what=('The FARTHEST layer of the cellar: light dusty lavender (#a59bbd with shapes in #8c80a8), almost one tone: '
-                         'soft silhouettes of huge lopsided vaulted brick arches and of giant mushrooms in the distance, a flat pale haze over their feet. Fills the whole picture.')),
-    'cellar_back1': dict(n=2, transparent=True, what=('Only HAZE: two or three flat wavy translucent bands of pale lavender haze (#a59bbd) across the picture at different heights, '
-                         'mostly in its lower half, on a transparent background. Nothing else.')),
-    'cellar_back2': dict(n=3, transparent=True, what=('A MIDDLE layer of the cellar on a transparent background: silhouettes in #6e6390 and #554a77 of enormous crooked pantry shelving with rows of jars, '
-                         'stacked barrels and curtains of hanging roots, rising from the bottom edge to about two thirds of the height; transparent above.')),
-    'cellar_back3': dict(n=2, transparent=True, what=('Only HAZE: one or two flat wavy translucent bands of lavender haze (#8c80a8) low in the picture, on a transparent background. Nothing else.')),
-    'cellar_back4': dict(n=3, transparent=True, what=('The NEAREST background layer of the cellar on a transparent background: dark silhouettes in #3d3459 with details in #554a77 of giant mushrooms, '
-                         'thick roots, a jam rack and sacks, rising from the bottom edge to about half of the height; transparent above.')),
+    'cellar_back2_v1': dict(out='cellar_back2_1', transparent=True, what=('This is the NEAREST background layer on a transparent background: dark silhouettes in #3d3459 with details in #554a77 of '
+                         'low brick vaults, a big wooden cask on its side, a barrel rack and hanging roots, standing on a ground band that runs off the bottom edge, rising to about half of the height; transparent above.')),
+    'cellar_back2_v2': dict(out='cellar_back2_2', transparent=True, what=('This is the NEAREST background layer on a transparent background: dark silhouettes in #3d3459 with details in #554a77 of '
+                         'a grove of crooked giant mushrooms of different heights, a heap of sacks and a broken cart wheel, standing on a ground band that runs off the bottom edge, rising to about half of the height; transparent above.')),
+    'cellar_back0': dict(transparent=False, what=('This is the FARTHEST layer and it fills the whole picture: a light dusty lavender wall (#a59bbd) with soft silhouettes '
+                         'of huge lopsided vaulted brick arches and of a few giant distant mushrooms, all in #8c80a8 and #9a8fb5, almost one tone, very low contrast. '
+                         'Nothing near, no shelves, no barrels, nothing dark.')),
+    'cellar_haze0': dict(transparent=True, what=('This layer is ONLY a band of haze: one flat wavy horizontal band of solid pale lavender #b3a9c9 crossing the whole width in the '
+                         'lower third of the picture, with a gently waving top edge and a flat bottom running off the bottom edge. Everything above it is transparent. Nothing else.')),
+    'cellar_back1': dict(transparent=True, what=('This is a MIDDLE layer on a transparent background: silhouettes in #6e6390 with a few details in #7d72a0 of enormous crooked pantry '
+                         'shelving with rows of jars, stacked barrels and hanging roots, standing on a flat ground band that runs off the bottom edge, rising to about '
+                         'sixty percent of the height; transparent above. No arches, no sky.')),
+    'cellar_back2': dict(transparent=True, what=('This is the NEAREST background layer on a transparent background: dark silhouettes in #3d3459 with details in #554a77 of giant '
+                         'mushrooms, thick roots, a jam rack and sacks, standing on a ground band that runs off the bottom edge, rising to about half of the height; transparent above.')),
+    'cellar_haze1': dict(transparent=True, what=('This layer is ONLY a band of haze: one flat wavy horizontal band of solid lavender #8c80a8 crossing the whole width in the bottom '
+                         'quarter of the picture, with a waving top edge and a flat bottom running off the bottom edge. Everything above it is transparent. Nothing else.')),
 }
+
+
+def panels(name, s, recut=None):
+    """One panel per layer, made to repeat with itself (seams.py); it is 1.25 screens wide, a far layer repeats after many screens of travel."""
+    d = os.path.join(ai.REC, 'gen', name); os.makedirs(d, exist_ok=True)
+    prompt = gen.job_text(PANEL.format(what=s['what'], palette='{palette}'))
+    rawp = os.path.join(d, f'raw{recut}.png') if recut else None
+    if not rawp:
+        im = ai.draw(prompt, '3840x2160', s['transparent'], [REF]); rawp = os.path.join(d, f'raw{len(glob.glob(os.path.join(d, "raw*.png")))}.png'); im.save(rawp)
+    im = Image.open(rawp).convert('RGBA')
+    if s['transparent']: im = ai.make.clean(im, soft=True)
+    im, r = seams.fix(im, 'x', 'one layer of a parallax backdrop of a cellar', s['transparent'])
+    print(f'  {name} seams {r}')
+    pic = im if s['transparent'] else im.convert('RGB').convert('RGBA')
+    out = s.get('out', name + '_0')
+    pic.resize((im.width // 2, im.height // 2), Image.LANCZOS).save(os.path.join(OUT, out + '.png'))      # 1920 px per 1.25 screen heights: flat shapes need no more
+    set_row(out, 'cellar_back', 32.0, 18.0, 'b', s['what'][:120])
 
 
 # ---------------------------------------------------------------- palette
@@ -172,6 +271,24 @@ def palette():
     cols = np.array(q.getpalette()[:120], float).reshape(-1, 3)
     json.dump(cols.astype(int).tolist(), open(p, 'w'))
     return cols
+
+
+def press_to(im, cols):
+    """A silhouette is two flat tones of its layer: every pixel goes to the nearest of them (an outline the model added melts into the body)."""
+    a = np.array(im.convert('RGBA')).astype(float); pal = np.array(cols, float)
+    rgb = a[..., :3].reshape(-1, 3); k = ((rgb[:, None] - pal[None]) ** 2).sum(2).argmin(1)
+    a[..., :3] = pal[k].reshape(a.shape[:2] + (3,))
+    return Image.fromarray(a.astype(np.uint8))
+
+
+LAYER_TONES = {'cellar_bg': [(0x3d, 0x34, 0x59), (0x55, 0x4a, 0x77)], 'cellar_fg': [(0x1d, 0x17, 0x29)]}
+INSERT = 'cellar_in'      # inserts in the stone: pressed to the stone fill's own colours
+
+
+def fill_tones():
+    """The five most used colours of the stone fill texture."""
+    im = Image.open(os.path.join(OUT, 'cellar_fill.png')).convert('RGB').resize((256, 256)).quantize(5)
+    return [tuple(c) for c in np.array(im.getpalette()[:15]).reshape(-1, 3)]
 
 
 def press(im, limit=26.0):
@@ -218,6 +335,17 @@ def size_of(spec, im):
     return float(spec), float(spec) * ar
 
 
+def board(im):
+    """A board piece hangs from its walking surface: the first row as wide as half the widest. Transparent rows are added so that this row is
+    the middle of the picture, which is then its pivot (a knot or a cloth may stick out above or below)."""
+    a = np.array(im)[..., 3] > 24
+    cover = a.sum(1); top = int(np.where(cover >= cover.max() * 0.5)[0][0])
+    below = im.height - top
+    H = 2 * max(top, below); out = Image.new('RGBA', (im.width, H), (0, 0, 0, 0)); out.paste(im, (0, H // 2 - top))
+    rows = np.where(cover >= cover.max() * 0.5)[0]
+    return out, int(rows[-1] - rows[0] + 1)          # and the thickness of the board in pixels
+
+
 def save_sprite(name, im, spec, pivot, group, text):
     w, h = size_of(spec, im)
     px = min(4096, int(round(w * 200)))
@@ -247,14 +375,20 @@ def raw(sheet, recut):
 def grid(sheet, s, recut=None):
     items = s['items']
     text = '\n'.join(f'{i + 1}. {t}' for i, (_, _, _, _, t) in enumerate(items))
-    prompt = gen.job_text(HEAD + SHEET.format(n=len(items), cols=s['cols'], rows=s['rows'], items=text, extra=s.get('extra', ''), palette='{palette}'))
+    prompt = gen.job_text(s.get('head', HEAD) + SHEET.format(n=len(items), cols=s['cols'], rows=s['rows'], items=text, extra=s.get('extra', ''), palette='{palette}'))
     p = raw(sheet, recut) or draw_raw(sheet, prompt, s.get('size', '3840x2160'), True, STYLE_REFS)[0]
     im = ai.make.clean(Image.open(p).convert('RGBA'))
     cut = ai.make.cut(im, [n for n, *_ in items], s['cols'], s['rows'])
     bad = {k: v for k, v in cut.items() if isinstance(v, str)}
     for name, spec, pivot, group, t in items:
         if name in bad: print(f'  {name}: {bad[name]}'); continue
-        pic = cut[name] if group.endswith('_fg') or group.endswith('_light') else press(cut[name])
+        if group == INSERT: pic = press_to(cut[name], fill_tones()); group = 'cellar'
+        elif group in LAYER_TONES: pic = press_to(cut[name], LAYER_TONES[group])
+        else: pic = None
+        pic = pic if pic is not None else cut[name] if group.endswith('_light') else press(cut[name])
+        if pivot == 'm':
+            pic, tpx = board(pic); pivot = 'c'
+            if isinstance(spec, str) and spec.startswith('th='): spec = float(spec[3:]) * pic.width / tpx      # every piece of a board as thick as the others
         w, h = save_sprite(name, pic, spec, pivot, group, t)
         print(f'  {name}: {w:.2f} x {h:.2f}')
     return bad
@@ -299,36 +433,6 @@ def tile(sheet, s, recut=None):
     press(fixed).resize((W, W), Image.LANCZOS).save(os.path.join(OUT, s['name'] + '.png'))
     set_row(s['name'], 'tex', s['units'], s['units'], 'c', s['prompt'][:120])
     return r
-
-
-def panels(name, s, recut=None):
-    """The first panel is made to repeat with itself; every next one keeps its two outer edge strips and the model fills the middle."""
-    d = os.path.join(ai.REC, 'gen', name); os.makedirs(d, exist_ok=True)
-    prompt = gen.job_text(HEAD + PANEL.format(what=s['what'], palette='{palette}'))
-    first = os.path.join(d, 'p0.png')
-    if not os.path.exists(first):
-        im = ai.draw(prompt, '3840x2160', s['transparent'], STYLE_REFS); im.save(os.path.join(d, 'raw0.png'))
-        im, r = seams.fix(im, 'x', 'a backdrop layer of a cellar', s['transparent']); im.save(first); print(f'  {name} p0 seams {r}')
-    base = Image.open(first).convert('RGBA'); W, H = base.size; e = int(W * 0.14)
-    out = [base]
-    for k in range(1, s['n']):
-        p = os.path.join(d, f'p{k}.png')
-        if not os.path.exists(p):
-            canvas = Image.new('RGBA', (W, H), (0, 0, 0, 0)); canvas.paste(base.crop((0, 0, e, H)), (0, 0)); canvas.paste(base.crop((W - e, 0, W, H)), (W - e, 0))
-            mask = np.full((H, W, 4), 255, np.uint8); mask[:, e:W - e, 3] = 0
-            cp = os.path.join(d, f'canvas{k}.png'); canvas.save(cp)
-            var = ('Image 1 shows only the two outer edges of this backdrop layer. Fill the empty middle with a DIFFERENT arrangement of the same kind of '
-                   'shapes, continuing smoothly from both edges, so that it is another panel of the same layer. Keep the edges as they are. ' + prompt)
-            new = ai.draw(var, f'{W}x{H}', s['transparent'], [cp] + STYLE_REFS, mask=Image.fromarray(mask)).resize((W, H), Image.LANCZOS)
-            comp = np.where(mask[..., 3:] > 0, np.array(canvas), np.array(new)); Image.fromarray(comp).save(p)
-            print(f'  {name} p{k} inner joints', [round(seams.line(Image.open(p), 1, x), 2) for x in (e, W - e)])
-        out.append(Image.open(p).convert('RGBA'))
-    for k, im in enumerate(out):
-        nm = f'{name}_{k}'
-        pic = im if s['transparent'] else im.convert('RGB').convert('RGBA')
-        pic.resize((W // 2, H // 2), Image.LANCZOS).save(os.path.join(OUT, nm + '.png'))      # the far layers need less than 2x: 1920 px per 1.25 screen heights
-        set_row(nm, 'cellar_back', 32.0, 18.0, 'b', s['what'][:120])
-    print(f'  {name}: {len(out)} panels, wrap {seams.check(out[0], "x")}')
 
 
 def main():

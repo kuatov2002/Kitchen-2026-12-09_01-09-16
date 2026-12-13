@@ -1,7 +1,7 @@
 # name;group;w;h;ppu;pivot;border;description (w, h - world units, for ui - hundreds of pixels; pivot: b bottom centre, c centre, + also a copy with a margin for an outline; border: nine-slice px l,b,r,t)
-jam_jar0;cellar;0.7;0.95;200;b;;a glass jar of dark plum jam with a cloth lid tied by a string, glossy
-jam_jar1;cellar;0.7;0.95;200;b;;a glass jar of orange apricot jam with a cloth lid tied by a string, glossy
-jam_jar2;cellar;0.65;0.8;200;b;;a small squat glass jar of red cherry jam with a checkered cloth lid, glossy
+jam_jar0;cellar;0.7;1.02;200;b;;a glass jar of dark plum jam with a cloth lid tied by a string, glossy
+jam_jar1;cellar;0.7;1.03;200;b;;a glass jar of orange apricot jam with a cloth lid tied by a string, glossy
+jam_jar2;cellar;0.65;0.628;200;b;;a small squat glass jar of deep red cherry jam with a checkered cloth lid, glossy
 bundle;common;1.0;0.9;200;b+;;a plump cloth bundle tied with a knot, food provisions peeking out (bread, cheese), warm golden
 cracked_wall;common;2;3;200;b;;a patch of old olive-grey masonry wall covered with big dark cracks, a few stones loose, rectangle filling the whole image edge to edge
 cracked_floor;common;3;2;200;b;;a patch of old olive-grey masonry covered with big dark cracks, loose stones, rectangle filling the whole image edge to edge
@@ -39,23 +39,23 @@ puddle_honey;common;2.4;0.28;200;b;;a flat wide puddle of amber honey seen from 
 puddle_caramel;common;3;0.28;200;b;;a flat wide puddle of light brown caramel seen from the side, glossy, very low
 cellar_shelf;cellar;4;0.45;200;c;120,0,120,0;a horizontal thick wooden shelf plank with iron bolts at both ends, seen strictly from the side
 cellar_plank;cellar;4;0.4;200;c;120,0,120,0;a horizontal hanging wooden plank with rope knots at both ends, a little green moss dripping, seen strictly from the side
-cellar_rope;cellar;0.16;1;200;c;;a vertical piece of twisted hemp rope, tileable vertically
-cellar_post;cellar;0.36;2;200;c;;a vertical wooden post with grain, tileable vertically
+cellar_rope;cellar;0.36;6.74;200;c;;a vertical twisted hemp rope, repeats top to bottom
+cellar_post;cellar;0.42;4.9;200;c;;Draw ONE vertical square wooden post of a pantry rack running from the very top edge to the very bottom edge of the pict
 lantern;common;0.55;0.9;200;c;;a small unlit iron lantern on a hook, dim
 lantern_way;common;0.8;1.15;200;c;;a brightly lit brass lantern with a warm yellow flame hanging from a small hook, glowing
-cellar_bg_mushroom1;cellar_bg;5;6.5;100;b;;a giant cellar mushroom with a wide cap and thick stem, background object, flat dull purple, no outline
-cellar_bg_mushroom2;cellar_bg;3.6;4.2;100;b;;a cluster of three tall background mushrooms, flat dull purple, no outline
-cellar_bg_rack1;cellar_bg;4.6;4.6;100;b;;a big pantry rack with jam jars of different size, background object, flat dark desaturated violet-brown, no outline
-cellar_bg_rack2;cellar_bg;3.4;3.4;100;b;;a low pantry rack with barrels and jars, background object, flat dark desaturated, no outline
-cellar_bg_barrels;cellar_bg;3.4;2.6;100;b;;a pile of old barrels and sacks, background object, flat dark desaturated, no outline
-cellar_bg_arch;cellar_bg;4.2;5.6;100;b;;a bricked-up cellar archway niche with small mushrooms, background object, flat dark violet, no outline
-cellar_hang_roots;cellar_bg;2.4;2.2;100;t;;hanging roots and moss from a ceiling, background, flat dark olive, no outline
+cellar_bg_mushroom1;cellar_bg;6.78;6;200;b;;a giant cellar mushroom with a wide spotted cap and a thick stem
+cellar_bg_mushroom2;cellar_bg;3.58;4;200;b;;a cluster of three tall thin mushrooms
+cellar_bg_rack1;cellar_bg;4.6;3.9;200;b;;a big pantry rack with rows of jars of different sizes
+cellar_bg_rack2;cellar_bg;3.4;2.05;200;b;;a low crooked pantry rack with barrels and jars
+cellar_bg_barrels;cellar_bg;3.4;1.89;200;b;;a pile of old barrels and sacks
+cellar_bg_arch;cellar_bg;6.3;5.2;200;b;;a lopsided bricked-up archway niche with small mushrooms at its foot
+cellar_hang_roots;cellar_bg;2.4;1.27;200;t;;roots and moss hanging down from a ceiling
 cellar_hang_hams;cellar_bg;2.2;2.0;100;t;;strings of dried mushrooms and garlic hanging from a ceiling, background, flat dark desaturated, no outline
 cellar_far;far;16;12;64;c;;a seamless tileable backdrop of very dark violet cellar vault arches receding, flat silhouettes, two or three tones only, no objects in front, no light rays
-cellar_fill;tex;5.12;5.12;200;c;;seamless tileable texture of olive-grey cellar masonry blocks, flat cartoon shading, low contrast, no moss
-cellar_top;tex;5.12;0.64;200;c;;a horizontally tileable strip: the top edge of a stone floor, flat paving stones with light rim and green moss dripping over the edge here and there
-cellar_side;tex;5.12;0.5;200;c;;a horizontally tileable strip: the edge of rough stones, a light rim on the upper side
-cellar_under;tex;5.12;0.64;200;c;;a horizontally tileable strip: the underside of stone masonry with small roots and moss hanging down, stones at the top
+cellar_fill;tex;20.5;20.5;200;c;;Draw a square TEXTURE that repeats seamlessly in both directions: the deep inside of the cellar stone mass, behind the p
+cellar_top;tex;10.2;0.78;200;c;;Draw ONE horizontal band that repeats seamlessly left to right, on a transparent background, filling the full width: the
+cellar_side;tex;10.2;0.59;200;c;;Draw ONE horizontal band that repeats seamlessly left to right, on a transparent background, filling the full width: the
+cellar_under;tex;10.2;0.84;200;c;;Draw ONE horizontal band that repeats seamlessly left to right, on a transparent background, filling the full width: the
 ui_row;ui;4;0.7;100;c;30,24,30,24;a plain rounded dark wood menu plate, very simple, light grey neutral so it can be tinted
 ui_paper;ui;4;4;100;c;60,60,60,60;a sheet of cream parchment with a thin brown ornamental inner line and notched corners
 ui_card;ui;4;6;100;c;70,70,70,70;a thick rounded card frame, plain white so it can be tinted, dark brown outline, empty cream middle
@@ -410,3 +410,100 @@ cure_1;screen;19.2;10.8;100;c;;Over a plain clay bowl of golden soup with one ch
 cure_2;screen;19.2;10.8;100;c;;The gigantic Glutton King from the attached line-up, almost all mouth, holds the tiny clay
 cure_3;screen;19.2;10.8;100;c;;In the middle of a huge empty royal kitchen hall sits a short round elderly man with a big
 cure_4;screen;19.2;10.8;100;c;;A cosy tavern in the evening: at one long table, among friendly monsters (a wooden chest m
+cellar_prop0;cellar;1.04;1.2;200;b;;a plump burlap sack of flour tied at the top with a string, a patch sewn on
+cellar_prop1;cellar;1.08;1.3;200;b;;a small round wooden barrel with two iron hoops, slightly lopsided
+cellar_prop2;cellar;1.36;1.7;200;b;;two wooden crates stacked a little crooked, the top one smaller
+cellar_prop3;cellar;0.886;0.85;200;b;;a wicker basket full of brown truffles and small mushrooms
+cellar_prop4;cellar;0.965;1;200;b;;a dented copper pot with a wooden ladle sticking out
+cellar_prop5;cellar;0.928;0.75;200;b;;a cluster of five small plain cellar mushrooms with dusty violet caps, not glowing
+cellar_prop6;cellar;0.863;0.6;200;b;;a small stack of firewood logs
+cellar_prop7;cellar;1.34;1.1;200;b;;a wooden bucket with a coil of rope leaning on it
+cellar_glow0;cellar;0.919;0.9;200;b;;a cluster of three glowing honey-amber cellar mushrooms on a mossy stone, caps bright pale yellow with a light core, thick outline
+cellar_glow1;cellar;1.02;0.7;200;b;;a cluster of five small glowing honey-amber mushrooms growing from a crack, bright caps, thick outline
+cellar_glow2;cellar;0.863;1.2;200;b;;one tall glowing honey-amber mushroom with two small ones at its foot, thick outline
+cellar_lamp;cellar;0.555;1.3;200;t;;an iron lantern hanging from a short chain with a ring at the top, lit with a warm flame, thick outline; the chain ring is the top of the picture
+cellar_halo;cellar_light;1.8;1.83;200;c;;a glow made of exactly two flat concentric discs with crisp clean edges: a small pale honey core disc and a larger disc of a slightly deeper honey tone around it; no dots, no gradient, no ragged edge
+cellar_light;cellar_light;3.41;5;200;t;;one vertical wedge of lantern light filling the picture top to bottom: a tall clean triangle that widens downward, one flat pale honey tone with crisp straight sides; only near its bottom the flat tone dissolves into a VERY FINE halftone screen of hundreds of tiny dots, each dot smaller than a hundredth of the picture, getting smaller toward the bottom edge; no blobs, no splatter, no airbrush
+cellar_pool;cellar_light;2.2;0.0398;200;c;;a long thin flat strip of pale honey light, like the lit top edge of a wooden plank, ten times longer than thick, its two ends tapering into a few tiny dots
+cellar_mote0;cellar_light;0.12;0.12;200;c;;a tiny round spore, flat pale honey dot, no outline
+cellar_mote1;cellar_light;0.09;0.0917;200;c;;a tiny speck of dust, flat pale lavender dot, no outline
+cellar_mote2;cellar_light;0.14;0.251;200;c;;a tiny water drop, flat pale lavender, no outline
+cellar_web0;cellar_bg;1.6;1.39;200;t;;a cobweb filling an upper left corner: thin pale lavender threads, flat, no outline, the corner is the top left of the picture
+cellar_web1;cellar_bg;1.2;1.07;200;t;;a small torn cobweb for an upper left corner, thin pale lavender threads, flat, no outline
+cellar_shelf_cap;cellar;2.39;1.77;200;c;;the LEFT END of a thick wooden shelf board: the board end is rounded, a black iron bracket under it
+cellar_shelf_m0;cellar;8.36;1.7;200;c;;a LONG thick wooden shelf board, five times longer than the end pieces, wood grain and a knot, two black iron brackets under it near its ends
+cellar_shelf_m1;cellar;8.14;1.58;200;c;;another long thick wooden shelf board, slightly sagging, a little olive moss dripping from its front edge, two black iron brackets under it
+cellar_shelf_m2;cellar;3.65;1.74;200;c;;a shorter thick wooden shelf board with a crack, one black iron bracket under its middle
+cellar_shelf_cloth0;cellar;3.58;1.8;200;c;;a middle piece of the same shelf board with a red-and-white checkered cloth draped over its front edge, a black iron bracket under its left end
+cellar_plank_cap;cellar;2.42;1.01;200;c;;the LEFT END of a CHUNKY hanging wooden plank, almost as thick as the shelf: a big thick rope knot tied around the end, a round iron bolt
+cellar_plank_m0;cellar;5.02;0.91;200;c;;a LONG chunky hanging plank made of two boards side by side with a crooked gap, wood grain, round iron bolts near both ends
+cellar_plank_m1;cellar;2.86;1.51;200;c;;a shorter chunky hanging plank with olive moss dripping from its underside, iron bolts near both ends
+cellar_gate;cellar;0.867;3;200;c;;a VERY NARROW tall portcullis: three dark iron bars shaped like long forks in a thin wooden frame, the whole thing four times taller than wide
+cellar_exit_arch;cellar;2.6;2.98;200;b+;;a crooked mossy stone archway doorway, pitch dark passage inside with a few stairs going on, a flat pale rim light on its stones
+cellar_lantern_way;cellar;0.78;1.15;200;c;;a brightly lit brass wall lantern with a warm yellow flame hanging from a small hook
+cellar_campfire_logs;cellar;1.5;0.754;200;b+;;a ring of round grey stones with charred crossed logs, no flames
+cellar_camp_pot;cellar;2.3;2.36;200;b;;a tall camp tripod of three sticks with a big dented copper pot hanging from it
+cellar_crate;cellar;1.1;0.646;200;b;;a simple wooden crate turned upside down used as a stand
+cellar_cracked_wall;cellar;2;3.37;200;b;;a TALL rectangle (two units wide, three tall) of the cellar stone wall in big rounded violet-grey blocks with one huge dark crack running down through them and a few loose stones, filling its rectangle edge to edge, thick outline
+cellar_cracked_floor;cellar;3;1.76;200;b;;a WIDE rectangle (three units wide, two tall) of the cellar stone floor in big rounded violet-grey blocks broken by big dark cracks, loose stones, filling its rectangle edge to edge, thick outline
+cellar_puddle_jam;cellar;2.6;0.75;200;b;;a flat wide very low puddle of deep plum-brown jam seen from the side, glossy, a drip or two
+cellar_spikes;cellar;1;0.93;200;b;;three rusty roasting forks and a skewer sticking straight up, dull grey iron
+cellar_lift;cellar;2;1.59;200;b+;;a wooden dumbwaiter kitchen lift in a crooked stone frame, ropes and a pulley on top, an open little cabin
+cellar_ladder;cellar;3;4.9;200;c;;a SEGMENT of a wide wooden ladder seen from the front: two side rails and exactly four rungs, empty gaps between rungs, the rails run off the top and bottom edges of the picture
+cellar_corner_t;cellar;1.4;1.17;200;c;;the TOP LEFT outer corner of the cellar stone floor: one big rounded capstone that turns the corner, thick dark outline on its top and left sides, flat pale lavender rim light on top, a drip of olive moss
+cellar_corner_b;cellar;1.2;1.04;200;c;;the BOTTOM LEFT outer corner of the cellar stone vault: one big rounded stone that turns the corner, thick dark outline on its bottom and left sides, a flat darker shadow underneath
+cellar_bg_sacks;cellar_bg;3;2.35;200;b;;a heap of sacks with a broom leaning on them
+cellar_bg_cupboard;cellar_bg;2.94;3.6;200;b;;a tall crooked kitchen cupboard with plates and a ladle
+cellar_hang_garlic;cellar_bg;2;1.27;200;t;;strings of dried mushrooms and garlic hanging from a ceiling beam
+cellar_hang_bunting;cellar_bg;4;1.59;200;t;;a string of little triangular bunting flags sagging between two hooks
+cellar_hang_ladles;cellar_bg;2;1.13;200;t;;ladles, a sieve and a small pan hanging from hooks on a short rail
+cellar_fg_low0;cellar_fg;3.05;3;200;b;;a clump of giant mushroom stems and caps rising up
+cellar_fg_low1;cellar_fg;2.39;2.4;200;b;;a tangle of thick roots and a broken jar rising up
+cellar_fg_low2;cellar_fg;3.23;2.8;200;b;;two crooked mushrooms and a fern
+cellar_fg_low3;cellar_fg;2.38;2;200;b;;a lumpy rock with small mushrooms on top
+cellar_fg_high0;cellar_fg;2.94;3;200;t;;thick roots hanging down, with a few curls
+cellar_fg_high1;cellar_fg;1.05;3.4;200;t;;a heavy iron chain hanging down with a hook at its end
+cellar_fg_high2;cellar_fg;2.79;2.6;200;t;;a curtain of hanging roots and moss
+cellar_fg_high3;cellar_fg;1.93;2.2;200;t;;a hanging cluster of vines with small leaves
+cellar_back2_0;cellar_back;32;18;200;b;;This is the NEAREST background layer on a transparent background: dark silhouettes in #3d3459 with details in #554a77 of
+cellar_back0_0;cellar_back;32;18;200;b;;This is the FARTHEST layer and it fills the whole picture: a light dusty lavender wall (#a59bbd) with soft silhouettes o
+cellar_haze0_0;cellar_back;32;18;200;b;;This layer is ONLY a band of haze: one flat wavy horizontal band of solid pale lavender #b3a9c9 crossing the whole width
+cellar_back1_0;cellar_back;32;18;200;b;;This is a MIDDLE layer on a transparent background: silhouettes in #6e6390 with a few details in #7d72a0 of enormous cro
+cellar_haze1_0;cellar_back;32;18;200;b;;This layer is ONLY a band of haze: one flat wavy horizontal band of solid lavender #8c80a8 crossing the whole width in t
+cellar_lift_stop;cellar;1.6;2.39;200;b+;;a small wooden dumbwaiter kitchen lift booth in a crooked stone niche, a rope and a pulley, a little brass bell and a green courier flag, an open little cabin
+cellar_flour_sack;cellar;1.03;1.15;200;b;;a plump burlap sack of flour tied with a string, a little flour leaking from a hole, a mushroom painted on it
+cellar_stem;cellar;1.11;2;200;c;;a SEGMENT of the thick pale stem of a giant mushroom, seen from the side, running off the top and bottom edges of the picture, thick outline on its sides
+cellar_cap0;cellar;6;2.62;200;c;;the broad CAP of a giant cellar mushroom seen from the side, wide and flat on top like a table, dusty violet with pale spots, a little olive moss dripping from its rim, its gills showing underneath, thick outline
+cellar_cap1;cellar;6;2.53;200;c;;another broad flat-topped CAP of a giant cellar mushroom seen from the side, slightly lopsided, warm brown-violet with pale spots, gills underneath, thick outline
+cellar_prop8;cellar;1.98;1.6;200;b;;a heap of flour sacks with a broom leaning on them
+cellar_prop9;cellar;2.15;2.5;200;b;;a crooked kitchen cupboard with plates, a jar and a ladle, a checkered cloth on top
+cellar_prop10;cellar;2.79;3;200;b;;a pantry rack with rows of jam jars and a checkered cloth
+cellar_prop11;cellar;2.7;1.6;200;b;;a low crooked pantry rack with barrels and jars
+cellar_prop12;cellar;2.45;1.6;200;b;;a pile of barrels, jars and a sack
+cellar_drip0;cellar;0.739;0.55;200;t;;ONLY a clump of olive moss with three uneven drips hanging down, NO stone, thick outline; its flat top is the top of the picture
+cellar_drip1;cellar;1.41;0.4;200;t;;ONLY a thin strip of olive moss with one tiny drip hanging down, NO stone, thick outline
+cellar_drip2;cellar;0.524;0.6;200;t;;ONLY a clump of olive moss with two tiny pale mushrooms growing from its top and a drip hanging down, NO stone, thick outline
+cellar_drip3;cellar;0.427;0.5;200;t;;ONLY a little tuft of grass with a creeping root hanging down, NO stone, thick outline
+cellar_root0;cellar;0.772;0.9;200;t;;ONLY a few thin brown roots hanging down with curly ends, NO stone, thick outline
+cellar_root1;cellar;0.629;1.2;200;t;;ONLY one long root with a small side branch and a moss tuft, hanging down, NO stone, thick outline
+cellar_root2;cellar;0.871;0.7;200;t;;ONLY a short tangle of roots with a cobweb thread, hanging down, NO stone, thick outline
+cellar_root3;cellar;0.405;1;200;t;;ONLY a string of dried garlic bulbs hanging from a short cord, NO stone, thick outline
+cellar_drip4;cellar;0.912;0.5;200;t;;ONLY a small blob of olive moss with two short drips hanging down, NO stone, thick outline
+cellar_drip5;cellar;0.961;0.6;200;t;;ONLY a dribble of deep plum jam with one long drip and a round drop hanging down, NO stone, thick outline
+cellar_corner_in_t;cellar;1.4;1.41;200;c;;a SQUARE tile showing the INSIDE corner where the cellar stone floor (filling the bottom half of the square) meets a stone wall rising on the RIGHT (filling the right half): the upper-left quarter is empty transparent air; the floor top has the thick dark outline and a flat pale lavender rim, the wall face has the thick dark outline on its left side, a few big rounded stones turn the corner, a drip of olive moss
+cellar_corner_in_b;cellar;1.4;1.42;200;c;;a SQUARE tile showing the INSIDE corner where the cellar stone vault (filling the top half of the square) meets a stone wall going down on the RIGHT (filling the right half): the lower-left quarter is empty transparent air; the vault underside has the thick dark outline and a flat darker shadow, the wall face has the thick dark outline on its left side, a few big rounded stones turn the corner
+cellar_rock0;cellar;1.6;1.51;200;c;;one big lumpy round boulder set into a stone wall
+cellar_rock1;cellar;1.3;0.663;200;c;;a cluster of three small rounded stones
+cellar_rock2;cellar;1.8;1.47;200;c;;a thick old root winding through stones
+cellar_rock3;cellar;1.4;1.37;200;c;;a patch of four old square kitchen wall tiles, one cracked, one missing
+cellar_rock4;cellar;1.2;0.363;200;c;;a long flat slab stone with a crack
+cellar_rock5;cellar;1;0.544;200;c;;a small burrow hole with a few pebbles around it
+cellar_rock6;cellar;1.5;1.17;200;c;;a fossil of a big snail shell in a stone
+cellar_rock7;cellar;1.2;0.589;200;c;;a patch of two old blue-grey kitchen tiles with a little flower pattern
+cellar_hook;cellar;0.29;0.45;200;t;;a small black iron ring on a short spike driven into a ceiling, thick outline; the spike top is the top of the picture
+cellar_hook1;cellar;0.162;0.45;200;t;;a small black iron hook with a rope knot, thick outline; its top is the top of the picture
+cellar_halo1;cellar_light;1.2;1.22;200;c;;a smaller glow of two flat concentric discs with crisp clean edges, pale honey, no dots, no gradient
+cellar_back2_1;cellar_back;32;18;200;b;;This is the NEAREST background layer on a transparent background: dark silhouettes in #3d3459 with details in #554a77 of
+cellar_back2_2;cellar_back;32;18;200;b;;This is the NEAREST background layer on a transparent background: dark silhouettes in #3d3459 with details in #554a77 of
+cellar_cap2;cellar;2.36;1.22;200;c;;a broad flat-topped CAP of a giant cellar mushroom seen from the side, tilted a little, pale cream-violet with dark violet spots, chewed edge on one side, gills underneath, thick outline
+cellar_cap3;cellar;2.34;1.22;200;c;;a broad flat-topped CAP of a giant cellar mushroom seen from the side, honey-brown with cream spots and a tuft of olive moss on top, gills underneath, thick outline

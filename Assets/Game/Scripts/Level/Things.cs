@@ -360,7 +360,7 @@ namespace Kitchen
             fx.offset = new Vector2(0f, 0.12f + 0.08f * Mathf.Sin(t * 3f));
             int slot = Run.utensils[0] == "" ? 0 : Run.utensils[1] == "" ? 1 : -1;
             if (_left && (slot >= 0 || Mathf.Abs(Tim.body.pos.x - pos.x) > 2f)) _left = false;      // only what he has just swapped out lies there until he walks off
-            if (Done || _left) return;
+            if (Done || _left || Tour.Active) return;      // a fly-through takes nothing
             if (slot < 0 || Mathf.Abs(Tim.body.pos.x - pos.x) > 0.9f || Mathf.Abs(Tim.body.pos.y - pos.y) > 1.6f) return;
             Take(slot);
         }

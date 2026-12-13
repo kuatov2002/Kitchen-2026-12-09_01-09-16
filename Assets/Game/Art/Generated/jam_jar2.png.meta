@@ -51,7 +51,7 @@ TextureImporter:
   spriteMeshType: 0
   alignment: 9
   spritePivot: {x: 0.5, y: 0}
-  spritePixelsToUnits: 400
+  spritePixelsToUnits: 200
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
@@ -164,6 +164,6 @@ TextureImporter:
       jam_jar2_0: 7647520423677397069
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData: 400|(0.50, 0.00)|(0.00, 0.00, 0.00, 0.00)|False|(260, 284)
+  userData: 200|(0.50, 0.00)|(0.00, 0.00, 0.00, 0.00)|False|(130, 126)
   assetBundleName: 
   assetBundleVariant: 

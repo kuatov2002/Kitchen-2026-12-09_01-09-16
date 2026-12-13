@@ -27,24 +27,31 @@ Shader "Kitchen/Sprite"
         ZWrite Off
 
         HLSLINCLUDE
-        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        // Built like URP's own sprite shader (Core2D, sprite instancing): a SpriteRenderer's texture, colour and flip reach every draw.
+        // Without this, the editor drew hundreds of sprites made in one frame with a single texture.
+        #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
         TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
-        float4 _MainTex_TexelSize;
         CBUFFER_START(UnityPerMaterial)
+            float4 _MainTex_TexelSize;
             half _Flash; half4 _FlashColor; half _Outline; float _OutlineWidth; float4 _OutlineRect;
             half4 _DangerColor; half4 _CoreColor; half _Alpha; half4 _Tint;
         CBUFFER_END
 
-        struct Attributes { float3 positionOS : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; };
-        struct Varyings { float4 positionCS : SV_POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; float2 posOS : TEXCOORD1; };
+        struct Attributes { COMMON_2D_INPUTS half4 color : COLOR; UNITY_SKINNED_VERTEX_INPUTS };
+        struct Varyings { float4 positionCS : SV_POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; float2 posOS : TEXCOORD1; UNITY_VERTEX_OUTPUT_STEREO };
 
         Varyings vert(Attributes v)
         {
-            Varyings o;
+            Varyings o = (Varyings)0;
+            UNITY_SETUP_INSTANCE_ID(v);
+            UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+            UNITY_SKINNED_VERTEX_COMPUTE(v);
+            SetUpSpriteInstanceProperties();
+            v.positionOS = UnityFlipSprite(v.positionOS, unity_SpriteProps.xy);
             o.positionCS = TransformObjectToHClip(v.positionOS);
             o.uv = v.uv;
             o.posOS = v.positionOS.xy;
-            o.color = v.color;
+            o.color = v.color * unity_SpriteColor;
             return o;
         }
 
@@ -93,6 +100,8 @@ Shader "Kitchen/Sprite"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile_instancing
+            #pragma multi_compile _ SKINNED_SPRITE
             ENDHLSL
         }
     }

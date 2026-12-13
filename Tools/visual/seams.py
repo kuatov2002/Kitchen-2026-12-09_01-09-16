@@ -16,15 +16,24 @@ import ai  # noqa: E402
 LIMIT = 1.25      # a joint that stands out more than this from the busiest ordinary lines is a seam
 
 
+def flat(im, axis):
+    """Colour times coverage (a see-through pixel's own colour means nothing), lines along the axis."""
+    a = np.array(im.convert('RGBA')).astype(float)
+    a[..., :3] *= a[..., 3:] / 255
+    return a.transpose(1, 0, 2) if axis == 0 else a
+
+
 def ratio(im, axis):
-    return ai.make.seam_ratio(im.convert('RGBA'), axis)
+    """Tools/art/make.py's measure on colour times coverage: the wrap-around joint against the busiest ordinary pairs of lines."""
+    a = flat(im, axis)
+    inner = np.abs(np.diff(a, axis=1)).mean((0, 2))
+    joint = np.abs(a[:, 0] - a[:, -1]).mean()
+    return float(joint / max(np.percentile(inner, 90), 0.5)) if joint > 4 else 0.0
 
 
 def line(im, axis, pos):
     """The same measure at an inner line: how much the pair of lines at pos differs from the busiest ordinary pairs."""
-    a = np.array(im.convert('RGBA')).astype(float)
-    if axis == 0: a = a.transpose(1, 0, 2)
-    d = np.abs(np.diff(a, axis=1)).mean((0, 2))
+    d = np.abs(np.diff(flat(im, axis), axis=1)).mean((0, 2))
     return float(d[pos - 1] / max(np.percentile(d, 90), 0.5))
 
 
@@ -60,7 +69,8 @@ def mask_for(size, axes, band):
 
 
 def fix(im, axes, what, transparent, band=0.18, tries=3, work=None):
-    """Returns (picture, ratios). The model redraws the middle band of the rolled picture until every joint is under LIMIT."""
+    """Returns (picture, ratios). The model redraws the middle band of the rolled picture until every joint is under LIMIT;
+    its answer is taken whole (it shifts things by a few pixels, so the old pixels cannot be kept around the band)."""
     best, best_r = im, check(im, axes)
     for k in range(tries):
         if max(best_r.values()) <= LIMIT: break
@@ -70,7 +80,7 @@ def fix(im, axes, what, transparent, band=0.18, tries=3, work=None):
         W, H = canvas(r.size); ox, oy = (W - r.width) // 2, (H - r.height) // 2
         cr = Image.new('RGBA', (W, H), (0, 0, 0, 0)); cr.paste(r, (ox, oy))
         cm = Image.new('RGBA', (W, H), (255, 255, 255, 255)); cm.paste(m, (ox, oy))
-        path = os.path.join(work or ai.REC, f'_seam_in.png'); cr.save(path)
+        path = os.path.join(work or ai.REC, f'_seam_in_{os.getpid()}.png'); cr.save(path)
         prompt = (f'Image 1 is {what}. It is a repeating tile that was cut and shifted, so a visible break runs through its middle '
                   f'{"vertically" if axes == "x" else "horizontally" if axes == "y" else "both vertically and horizontally"}. '
                   'Redraw only the masked middle band so that the left and right halves (and the top and bottom halves) join with no break at all: '
@@ -79,14 +89,13 @@ def fix(im, axes, what, transparent, band=0.18, tries=3, work=None):
         try: out = ai.draw(prompt, f'{W}x{H}', transparent, [path], mask=cm)
         except RuntimeError as e: print('  seam fix:', e); break
         out = out.resize((W, H), Image.LANCZOS).crop((ox, oy, ox + r.width, oy + r.height))
-        a, b, keep = np.array(r), np.array(out), np.array(m)[..., 3:] > 0
-        comp = Image.fromarray(np.where(keep, a, b))
-        res = roll(comp, axes, back=True)
-        rr = check(res, axes); print(f'  seam try {k + 1}: {rr}', flush=True)
-        # the band's own edges are new joints too: they must not stand out either
-        edges = [line(comp, 1 if ax == 'x' else 0, int((comp.width if ax == 'x' else comp.height) * (0.5 + sg * band / 2))) for ax in axes for sg in (-1, 1)]
-        print(f'           band edges {[round(e, 2) for e in edges]}', flush=True)
-        if max(rr.values()) < max(best_r.values()) and max(edges) <= LIMIT: best, best_r = res, rr
+        # the whole answer is the model's drawing: rolled back, its fixed middle becomes the joint and its own two edges meet in the middle
+        res = roll(out, axes, back=True)
+        rr = check(res, axes)
+        mids = [line(res, 1 if ax == 'x' else 0, (res.width if ax == 'x' else res.height) // 2) for ax in axes]
+        print(f'  seam try {k + 1}: joint {rr}, middle {[round(v, 2) for v in mids]}', flush=True)
+        score = max(list(rr.values()) + mids)
+        if score < max(best_r.values()): best, best_r = res, {ax: round(max(rr[ax], mids[i]), 2) for i, ax in enumerate(axes)}
     return best, best_r
 
 

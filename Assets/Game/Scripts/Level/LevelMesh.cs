@@ -115,6 +115,12 @@ namespace Kitchen
                 if (up && right) Put("_corner_t", X + 1, Y + 1, true, true);
                 if (down && left) Put("_corner_b", X, Y, false, false);
                 if (down && right) Put("_corner_b", X + 1, Y, true, false);
+                // inside corners: a floor running into a wall, a vault running into a wall; the picture's middle is the corner (drawn with the wall on the right)
+                void In(string name, float cx, float cy, bool flip) { if (Content.Spr(skin + name) is { } s && s.name == skin + name) LevelDecor.Put(parent, s.name, new Vector2(cx, cy), 1, 1f, flip); }
+                if (up && stone(x + 1, y + 1)) In("_corner_in_t", X + 1, Y + 1, false);
+                if (up && stone(x - 1, y + 1)) In("_corner_in_t", X, Y + 1, true);
+                if (down && stone(x + 1, y - 1)) In("_corner_in_b", X + 1, Y, false);
+                if (down && stone(x - 1, y - 1)) In("_corner_in_b", X, Y, true);
             }
         }
 
