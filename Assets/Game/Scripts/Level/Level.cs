@@ -47,6 +47,7 @@ namespace Kitchen
         {
             I = this; Enter(); Water.Forget();
             Run = run; Biome = biome;
+            Content.Skin = biome.Skin;
             _root = new GameObject("Biome").transform; _root.SetParent(transform, false);
             var graphs = firstRun && !string.IsNullOrEmpty(biome.firstGraph) ? new[] { biome.firstGraph } : biome.graphs;
             Layout = LevelGenerator.Generate(biome.id, Content.Rooms(biome.id), graphs, Seed(run, biome));
@@ -61,8 +62,8 @@ namespace Kitchen
             foreach (var r in rooms) { Populate(r); LevelDecor.Dress(_root, r, biome, this); }
             Ladder(default);
             foreach (var d in run.drops) if (d.room < rooms.Count) things.Add(new GadgetStand(this, rooms[d.room], d));
-            LevelDecor.Far(_root, biome, Layout.bounds);
             Camera.main.backgroundColor = biome.dark * 0.55f + new Color(0, 0, 0, 1f);
+            if (!LevelLook.Build(_root, this, biome)) LevelDecor.Far(_root, biome, Layout.bounds);      // a biome drawn in layers brings its own backdrop
         }
 
         public static int Seed(RunSave run, BiomeData b) { int h = run.seed; foreach (char c in b.id) h = h * 31 + c; return h & 0x3fffffff; }
@@ -238,7 +239,15 @@ namespace Kitchen
         void Rungs(float x, float w, IEnumerable<float> levels)
         {
             float from = float.NaN;
-            foreach (float v in levels) { if (v - from > 0.3f) { var l = LevelDecor.Stretch(_root, "ladder", new Rect(x, from, w, v - from), 1); if (l) l.color = new Color(0.84f, 0.76f, 0.74f); } from = v; }
+            foreach (float v in levels)
+            {
+                if (v - from > 0.3f && LevelDecor.Stretch(_root, "ladder", new Rect(x, from, w, v - from), 1) is { } l)
+                {
+                    if (l.sprite.name == Biome.Skin + "_ladder") { l.drawMode = SpriteDrawMode.Tiled; l.size = new Vector2(l.sprite.bounds.size.x, v - from); }      // drawn rungs repeat, they are not stretched
+                    else l.color = new Color(0.84f, 0.76f, 0.74f);
+                }
+                from = v;
+            }
         }
 
         /// <summary>Spikes, an oven or a cauldron where a ladder would end: then it stops at the board above.</summary>

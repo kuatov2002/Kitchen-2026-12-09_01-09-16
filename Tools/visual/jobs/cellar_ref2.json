@@ -1,0 +1,12 @@
+{
+ "size": "3840x2160",
+ "transparent": false,
+ "n": 2,
+ "refs": [
+  "Recordings/visual/gen/cellar_ref/2.png",
+  "wiki/_attachments/refs/a_02a.png",
+  "wiki/_attachments/refs/a_02e.png",
+  "wiki/_attachments/refs/a_04d.png"
+ ],
+ "prompt": "{style}\n\nImage 1 is our Mushroom Cellar game frame. Redraw image 1 keeping its composition, camera, every object, the characters, the colours and the finish exactly, with only these changes, so that it matches the style of images 2, 3 and 4 even more strictly:\n1. The two lantern light wedges become crisp hard-edged flat translucent shapes of one pale honey tone, with no soft fade at all, and a flat pale pool of light where each wedge lands on a platform or the floor.\n2. The glowing mushroom clusters keep their glow but as one flat hard-edged round patch behind each cluster, no airbrushed radial gradient.\n3. The wooden ladder stands on the floor and its top reaches up to the hanging rope plank, so it leads somewhere.\n4. The jam puddle on the floor is a deep plum-brown, darker and browner, never pink.\n5. The cobweb in the top right corner becomes a dark silhouette like the other foreground shapes.\nEverything else stays as it is. {palette} No HUD, no text, no magenta."
+}

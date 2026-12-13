@@ -35,27 +35,61 @@ namespace Kitchen
         public static void Shelf(Transform root, Rect r, bool hanging, BiomeData b, Level level)
         {
             string name = b.Skin + (hanging ? "_plank" : "_shelf");
-            var s = Content.Spr(name);
-            float h = s ? s.bounds.size.y : 0.4f;
-            Stretch(root, name, new Rect(r.x - 0.06f, r.yMax + 0.05f - h, r.width + 0.12f, h), 2);
+            var mids = Content.Family(name + "_m");
+            bool drawn = mids.Count > 0;
+            if (drawn) Pieces(root, r, name, mids, level);
+            else
+            {
+                var s = Content.Spr(name);
+                float h = s ? s.bounds.size.y : 0.4f;
+                Stretch(root, name, new Rect(r.x - 0.06f, r.yMax + 0.05f - h, r.width + 0.12f, h), 2);
+            }
             // ropes go up to the ceiling, posts go down to the floor: a platform never floats
+            if (drawn && !hanging) return;      // a drawn shelf hangs on its own brackets
             foreach (float x in new[] { r.xMin + 0.3f, r.xMax - 0.3f })
             {
                 int cx = Mathf.FloorToInt(x), y = Mathf.FloorToInt(r.yMax);
-                if (hanging) { int top = y; while (top < y + 30 && !level.Solid(cx, top) && !level.ShelfAt(cx, top)) top++; Tile(root, b.Skin + "_rope", x, r.yMax - 0.1f, top + 0.1f, -3); }
-                else { int bottom = y - 2; while (bottom > y - 30 && !level.Solid(cx, bottom) && !level.ShelfAt(cx, bottom)) bottom--; Tile(root, b.Skin + "_post", x, bottom + 0.95f, r.yMax - 0.1f, -3); }
+                if (hanging) { int top = y; while (top < y + 30 && !level.Solid(cx, top) && !level.ShelfAt(cx, top)) top++; Tile(root, b.Skin + "_rope", x, r.yMax - 0.1f, top + 0.1f, -3, !drawn); }
+                else { int bottom = y - 2; while (bottom > y - 30 && !level.Solid(cx, bottom) && !level.ShelfAt(cx, bottom)) bottom--; Tile(root, b.Skin + "_post", x, bottom + 0.95f, r.yMax - 0.1f, -3, !drawn); }
             }
         }
 
         /// <summary>A crust of ice over the top of a floor or a shelf.</summary>
         public static void Ice(Transform root, Rect r) { var s = Stretch(root, "ice_top", new Rect(r.x, r.yMax - 0.3f, r.width, 0.42f), 3); if (s) s.drawMode = SpriteDrawMode.Tiled; }
 
-        static void Tile(Transform root, string sprite, float x, float y0, float y1, int order)
+        /// <summary>A drawn board: an end cap, middle pieces whose joints hide where they meet, the cap turned over; now and then a piece under a checkered cloth.
+        /// Pictures hang from their top edge, which is the surface Tim stands on.</summary>
+        static void Pieces(Transform root, Rect r, string name, List<Sprite> mids, Level level)
+        {
+            var rng = new System.Random(level.Layout.seed ^ Mathf.RoundToInt(r.x * 7919 + r.yMax * 104729));
+            var cloth = Content.Family(name + "_cloth");
+            var cap = Content.Spr(name + "_cap");
+            float W = r.width + 0.12f, cw = cap ? Mathf.Min(cap.bounds.size.x, W * 0.3f) : 0f, top = r.yMax + 0.05f;
+            var picked = new List<Sprite>(); float sum = 0f; int last = -1;
+            bool clothed = cloth.Count > 0 && W > 3f && rng.Next(7) == 0;      // the cloth lies on a few boards, not on every one
+            while (sum < W - 2f * cw - 0.2f || picked.Count == 0)
+            {
+                int k = rng.Next(mids.Count); if (k == last && mids.Count > 1) k = (k + 1) % mids.Count; last = k;
+                var m = clothed && picked.Count == 1 ? cloth[rng.Next(cloth.Count)] : mids[k];
+                picked.Add(m); sum += m.bounds.size.x;
+            }
+            float f = (W - 2f * cw) / sum, x = r.x - 0.06f + cw;
+            foreach (var m in picked)
+            {
+                float mw = m.bounds.size.x * f;
+                var sr = Put(root, m.name, new Vector2(x + mw * 0.5f, top), 2);
+                if (sr) sr.transform.localScale = new Vector3(f, 1f, 1f);
+                x += mw;
+            }
+            if (cap) { Put(root, cap.name, new Vector2(r.x - 0.06f + cw * 0.5f, top), 2, 1f); Put(root, cap.name, new Vector2(r.x - 0.06f + W - cw * 0.5f, top), 2, 1f, true); }
+        }
+
+        static void Tile(Transform root, string sprite, float x, float y0, float y1, int order, bool dim = true)
         {
             var s = Content.Spr(sprite);
             if (!s || y1 - y0 < 0.1f) return;
             var sr = Put(root, sprite, new Vector2(x, (y0 + y1) * 0.5f), order);
-            sr.color = new Color(0.34f, 0.32f, 0.36f);      // supports belong to the back wall: only the board itself is a foothold
+            if (dim) sr.color = new Color(0.34f, 0.32f, 0.36f);      // supports belong to the back wall: only the board itself is a foothold (drawn ones are drawn dim)
             sr.drawMode = SpriteDrawMode.Tiled; sr.size = new Vector2(s.bounds.size.x, y1 - y0);
         }
 

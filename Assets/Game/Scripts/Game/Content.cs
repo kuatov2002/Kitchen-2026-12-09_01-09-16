@@ -65,11 +65,23 @@ namespace Kitchen
         Dictionary<string, Texture2D> _textures;
         Dictionary<string, List<RoomTemplate>> _rooms;
 
+        /// <summary>The skin of the place that stands now: its own picture "&lt;skin&gt;_&lt;name&gt;" wins over the common "&lt;name&gt;" (a cellar crate, a cellar gate).</summary>
+        public static string Skin = "";
+
         public static Sprite Spr(string name)
         {
             if (!I || string.IsNullOrEmpty(name)) return null;
             if (I._sprites == null || I._sprites.Count == 0) { I._sprites = new(); foreach (var s in I.sprites) if (s) I._sprites[s.name] = s; }
+            if (Skin != "" && I._sprites.TryGetValue(Skin + "_" + name, out var own)) return own;
             return I._sprites.TryGetValue(name, out var r) ? r : name.StartsWith("goods_trophy_") ? Spr(name.Substring(6)) : null;
+        }
+
+        /// <summary>All pictures of a family in order: "&lt;prefix&gt;0", "&lt;prefix&gt;1"… until one is missing.</summary>
+        public static List<Sprite> Family(string prefix)
+        {
+            var l = new List<Sprite>();
+            for (int i = 0; Spr(prefix + i) is { } s && s.name == prefix + i; i++) l.Add(s);
+            return l;
         }
 
         /// <summary>The picture with a margin for an outline, where it has one.</summary>

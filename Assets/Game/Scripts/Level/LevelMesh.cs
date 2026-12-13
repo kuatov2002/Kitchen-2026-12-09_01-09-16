@@ -30,8 +30,15 @@ namespace Kitchen
                     if (dist[n] > d) { dist[n] = d; q.Enqueue(n); }
                 }
             }
+            // a skin drawn with its own outline (the new art direction) brings its corners, and the strips are as tall as they are drawn
+            bool drawn = Content.Spr(biome.Skin + "_corner_t") is { } ct && ct.name == biome.Skin + "_corner_t";
+            float U(string n) { var t = Content.Tex(biome.Skin + n); return t ? t.width / 200f : TexUnits; }
+            float H(string n, float old) { var t = Content.Tex(biome.Skin + n); return drawn && t ? t.height / 200f : old; }
+            float fillU = U("_fill"), topU = U("_top"), sideU = U("_side"), underU = U("_under");
+            float topH = H("_top", 0.64f), sideH = H("_side", 0.5f), underH = H("_under", 0.64f);
+            float topUp = drawn ? topH * 0.22f : Trim * 0.5f;     // how far the top strip stands over the stone into the air
             // one even tone, a step darker than the trims and the footholds: any shading toward the dark reads as a vignette
-            var stone = new Color(0.78f, 0.76f, 0.8f);
+            var stone = drawn ? Color.white : new Color(0.78f, 0.76f, 0.8f);
             var fill = new Quads();
             var top = new Quads(); var side = new Quads(); var under = new Quads();
             for (int y = 0; y < h; y++)
@@ -39,12 +46,30 @@ namespace Kitchen
             {
                 if (!Stone(x, y)) continue;
                 float X = x + origin.x, Y = y + origin.y;
-                fill.Add(X, Y, X + 1, Y + 1, X / TexUnits, Y / TexUnits, (X + 1) / TexUnits, (Y + 1) / TexUnits, stone, stone, stone, stone);
+                fill.Add(X, Y, X + 1, Y + 1, X / fillU, Y / fillU, (X + 1) / fillU, (Y + 1) / fillU, stone, stone, stone, stone);
                 // edges: strips laid over the stone, hanging a little into the air
+                if (drawn)
+                {
+                    // the drawn strips: the outline is on their air side, everything else lies over the stone
+                    if (!Stone(x, y + 1)) top.Add(X, Y + 1 + topUp - topH, X + 1, Y + 1 + topUp, X / topU, 0f, (X + 1) / topU, 1f);
+                    if (!Stone(x, y - 1)) under.Add(X, Y - underH * 0.12f, X + 1, Y - underH * 0.12f + underH, X / underU, 0f, (X + 1) / underU, 1f);
+                    if (!Stone(x + 1, y)) side.AddTurned(X + 1 + sideH * 0.12f - sideH, Y, X + 1 + sideH * 0.12f, Y + 1, Y / sideU, (Y + 1) / sideU, false);
+                    if (!Stone(x - 1, y)) side.AddTurned(X - sideH * 0.12f, Y, X - sideH * 0.12f + sideH, Y + 1, Y / sideU, (Y + 1) / sideU, true);
+                    continue;
+                }
                 if (!Stone(x, y + 1)) top.Add(X, Y + 1 - 0.64f + Trim * 0.5f, X + 1, Y + 1 + Trim * 0.5f, X / TexUnits, 0f, (X + 1) / TexUnits, 1f);
                 if (!Stone(x, y - 1)) under.Add(X, Y, X + 1, Y + 0.48f, X / TexUnits, 0.24f, (X + 1) / TexUnits, 1f);      // without the moss that hangs below: it spoils the contour
                 if (!Stone(x + 1, y)) side.AddTurned(X + 1 - 0.36f, Y, X + 1 + Trim * 0.4f, Y + 1, Y / TexUnits, (Y + 1) / TexUnits, false);
                 if (!Stone(x - 1, y)) side.AddTurned(X - Trim * 0.4f, Y, X + 0.36f, Y + 1, Y / TexUnits, (Y + 1) / TexUnits, true);
+            }
+            if (drawn)
+            {
+                fill.Make(root, "stone", Mat(shader, biome.Skin + "_fill", biome.dark), -2);
+                side.Make(root, "stone_side", Mat(shader, biome.Skin + "_side", Color.clear), -1);
+                under.Make(root, "stone_under", Mat(shader, biome.Skin + "_under", Color.clear), -1);
+                top.Make(root, "stone_top", Mat(shader, biome.Skin + "_top", Color.clear), 0);
+                Corners(root, Stone, w, h, origin, biome.Skin);
+                return;
             }
             // the ink line of the play layer: one contour along every edge, over the trims and their joints
             const float Ink = 0.035f;
@@ -66,6 +91,31 @@ namespace Kitchen
             under.Make(root, "stone_under", Mat(shader, biome.Skin + "_under", Color.clear), -1);
             top.Make(root, "stone_top", Mat(shader, biome.Skin + "_top", Color.clear), 0);
             ink.Make(root, "stone_ink", inkMat, 1);
+        }
+
+        /// <summary>The drawn outer corners lie over the meeting strips: "&lt;skin&gt;_corner_t" is the top left one, "&lt;skin&gt;_corner_b" the bottom left;
+        /// the right ones are the same pictures turned over. A corner picture is drawn so that the corner of the stone is a quarter in from its sides.</summary>
+        static void Corners(Transform root, System.Func<int, int, bool> stone, int w, int h, Vector2Int origin, string skin)
+        {
+            var parent = new GameObject("stone_corners").transform; parent.SetParent(root, false);
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                if (!stone(x, y)) continue;
+                bool up = !stone(x, y + 1), down = !stone(x, y - 1), left = !stone(x - 1, y), right = !stone(x + 1, y);
+                float X = x + origin.x, Y = y + origin.y;
+                void Put(string name, float cx, float cy, bool flip, bool top)
+                {
+                    var s = Content.Spr(skin + name); if (!s) return;
+                    var sz = s.bounds.size;
+                    var at = new Vector2(cx + (flip ? -1f : 1f) * sz.x * 0.25f, cy + (top ? -1f : 1f) * sz.y * 0.25f);      // centre pivot: the corner sits a quarter in
+                    LevelDecor.Put(parent, skin + name, at, 1, 1f, flip);
+                }
+                if (up && left) Put("_corner_t", X, Y + 1, false, true);
+                if (up && right) Put("_corner_t", X + 1, Y + 1, true, true);
+                if (down && left) Put("_corner_b", X, Y, false, false);
+                if (down && right) Put("_corner_b", X + 1, Y, true, false);
+            }
         }
 
         static Material Mat(Shader shader, string tex, Color fallback)
