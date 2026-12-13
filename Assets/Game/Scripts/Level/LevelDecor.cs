@@ -41,7 +41,7 @@ namespace Kitchen
             int row = Mathf.FloorToInt(r.y);
             bool free = drawn && !hanging && !level.Solid(Mathf.FloorToInt(r.xMin) - 1, row) && !level.Solid(Mathf.FloorToInt(r.xMax), row);
             // with no wall there are no brackets: a low free shelf stands on legs, a high one hangs on ropes from a near vault, else it simply is a plank
-            int Down(float x) { int cx = Mathf.FloorToInt(x), d = 0; while (d < 9 && !level.Solid(cx, row - 1 - d) && !level.ShelfAt(cx, row - 1 - d)) d++; return d; }
+            int Down(float x) { int cx = Mathf.FloorToInt(x), d = 0; while (d < 9 && !level.Solid(cx, row - 1 - d)) { if (level.ShelfAt(cx, row - 1 - d)) return 99; d++; } return d; }      // legs only right above the floor; a shelf over a shelf gets none
             int Up(float x) { int cx = Mathf.FloorToInt(x), u = 0; while (u < 12 && !level.Solid(cx, row + 1 + u)) u++; return u; }
             bool posts = free && Content.Spr(b.Skin + "_post") is { } ps && ps.name == b.Skin + "_post" && Mathf.Max(Down(r.xMin + 0.3f), Down(r.xMax - 0.3f)) <= 4;
             bool ropes = free && !posts && Mathf.Max(Up(r.xMin + 0.3f), Up(r.xMax - 0.3f)) <= 10;

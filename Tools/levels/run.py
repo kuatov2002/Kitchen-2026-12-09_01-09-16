@@ -123,8 +123,9 @@ def seeds(s):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('cmd', choices=['maps', 'check', 'film']); ap.add_argument('--biome', required=True)
-    ap.add_argument('--seeds', required=True); ap.add_argument('--out', default=''); ap.add_argument('--first', action='store_true'); ap.add_argument('--copies', type=int, default=2); ap.add_argument('--port', type=int, default=9300); ap.add_argument('--rooms', default='', help='another room file, for maps of an older state'); ap.add_argument('--visual', action='store_true'); ap.add_argument('--slow', type=float, default=0.6)
+    ap.add_argument('--seeds', required=True); ap.add_argument('--out', default=''); ap.add_argument('--first', action='store_true'); ap.add_argument('--copies', type=int, default=2); ap.add_argument('--port', type=int, default=9300); ap.add_argument('--rooms', default='', help='another room file, for maps of an older state'); ap.add_argument('--visual', action='store_true'); ap.add_argument('--slow', type=float, default=0.6); ap.add_argument('--look', default='', help='letters of a look variant (KITCHEN_LOOK) for paired comparisons')
     a = ap.parse_args(); ss = seeds(a.seeds)
+    if a.look: os.environ['KITCHEN_LOOK'] = a.look      # the copies inherit it
     if a.cmd == 'film':
         n = min(a.copies, len(ss))
         with ThreadPoolExecutor(n) as ex: list(ex.map(lambda i: film(a, ss[i::n], a.port + i), range(n)))

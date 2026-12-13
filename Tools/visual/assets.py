@@ -206,6 +206,22 @@ SHEETS = {
         ('cellar_fg_high7', 'h=3.0', 't', 'cellar_fg', 'a thick hanging root that curls into a loop'),
     ], head=SIL, extra=('These are FOREGROUND SILHOUETTES like the almost black shapes framing the corners of image 1: each object is ONE flat almost-black '
               'violet shape #1d1729, NO OUTLINE, no colours, no light: a flat cut-out silhouette. Rising ones are cut flat at the bottom; hanging ones are cut flat at the top.')),
+    'glowpool': dict(kind='grid', cols=2, rows=1, items=[
+        ('cellar_glowpool0', 1.8, 'c', 'cellar_light', 'a glow of exactly two flat concentric discs with crisp clean edges: a pale honey core disc and a larger disc of a deeper honey tone around it; no dots, no gradient'),
+        ('cellar_glowpool1', 1.4, 'c', 'cellar_light', 'a glow of two flat concentric slightly lopsided ovals with crisp clean edges, pale honey, no dots, no gradient'),
+    ], extra='Solid flat shapes: the game makes them see-through.'),
+    'beam2': dict(kind='grid', cols=1, rows=1, size='2160x3840', items=[
+        ('cellar_light', 'h=5', 't', 'cellar_light', 'one wedge of lantern light filling the picture top to bottom: a tall triangle widening downward, one flat pale honey tone; BOTH of its long sides and its bottom dissolve into a VERY FINE halftone screen of tiny dots that get smaller outward, so no edge is a hard line; the core along the middle stays flat; no blobs, no airbrush'),
+    ], extra='One object only.'),
+    'stems': dict(kind='grid', cols=3, rows=1, size='3840x2160', items=[
+        ('cellar_stem0', 'h=2.2', 'c', 'cellar', 'a SHORT thick pale stem of a giant mushroom, slightly crooked, a few violet spots, a ring of torn skin near its top, flaring at the foot with a little moss, thick outline'),
+        ('cellar_stem1', 'h=3.6', 'c', 'cellar', 'a TALL thick pale stem of a giant mushroom, crooked, a few violet spots, flaring at the foot, thick outline'),
+        ('cellar_stem2', 'h=5', 'c', 'cellar', 'a VERY TALL thick pale stem of a giant mushroom, bending a little to one side, a few violet spots, flaring at the foot with roots, thick outline'),
+    ], extra='Each stem is one continuous piece from its cut flat top to its foot, standing upright.'),
+    'planks_long': dict(kind='grid', cols=1, rows=2, items=[
+        ('cellar_plank_m2', 'th=0.44', 'm', 'cellar', 'a VERY LONG chunky plank of two boards side by side with a crooked gap, wood grain, round iron bolts near both ends, NO rope, NO knots, nothing on top'),
+        ('cellar_plank_m3', 'th=0.44', 'm', 'cellar', 'a LONG chunky plank, slightly lopsided, a knot hole, round iron bolts near both ends, NO rope, NO knots, nothing on top'),
+    ], extra='Every board fills most of the width of its row; the top edge is perfectly straight and horizontal and is the very top of the object; warm ochre wood, thick outline.'),
     'jars': dict(kind='grid', cols=3, rows=1, items=[
         ('jam_jar0', 0.7, 'b', 'cellar', 'a glass jar of dark plum jam with a cloth lid tied by a string, glossy'),
         ('jam_jar1', 0.7, 'b', 'cellar', 'a glass jar of orange apricot jam with a cloth lid tied by a string, glossy'),
@@ -257,6 +273,9 @@ SHEETS = {
     'rope': dict(kind='vstrip', size='2160x3840', name='cellar_rope', width=0.16, prompt=(
         'Draw ONE vertical twisted hemp rope running from the very top edge to the very bottom edge of the picture, in the middle, on a transparent '
         'background, thick dark outline on both sides, warm ochre, it repeats seamlessly top to bottom.')),
+    'chain': dict(kind='vstrip', size='2160x3840', name='cellar_chain', width=0.22, prompt=(
+        'Draw ONE vertical black iron chain of oval links running from the very top edge to the very bottom edge of the picture, in the middle, on a '
+        'transparent background, thick dark outline, a flat lighter edge on each link, it repeats seamlessly top to bottom.')),
     'stone_fill': dict(kind='tile', size='2048x2048', name='cellar_fill', units=20.48, axes='xy', prompt=(
         'Draw a square TEXTURE that repeats seamlessly in both directions: the deep inside of the cellar stone mass, behind the play: MANY (about '
         'twenty across) irregular rounded '
@@ -280,15 +299,15 @@ PANELS = {
     'cellar_back0': dict(transparent=False, what=('This is the FARTHEST layer and it fills the whole picture: a light dusty lavender wall (#a59bbd) with soft silhouettes '
                          'of huge lopsided vaulted brick arches and of a few giant distant mushrooms, all in #8c80a8 and #9a8fb5, almost one tone, very low contrast. '
                          'Nothing near, no shelves, no barrels, nothing dark.')),
-    'cellar_haze0': dict(transparent=True, what=('This layer is ONLY a band of haze: one flat wavy horizontal band of solid pale lavender #b3a9c9 crossing the whole width in the '
-                         'lower third of the picture, with a gently waving top edge and a flat bottom running off the bottom edge. Everything above it is transparent. Nothing else.')),
+    'cellar_haze0': dict(transparent=True, what=('This layer is ONLY a ribbon of haze: one flat horizontal ribbon of solid pale lavender #b3a9c9 crossing the whole width through the '
+                         'middle of the picture, about a fifth of the height thick, with BOTH its top and bottom edges gently waving; transparent above and below it. Nothing else.')),
     'cellar_back1': dict(transparent=True, what=('This is a MIDDLE layer on a transparent background: silhouettes in #6e6390 with a few details in #7d72a0 of enormous crooked pantry '
                          'shelving with rows of jars, stacked barrels and hanging roots, standing on a flat ground band that runs off the bottom edge, rising to about '
                          'sixty percent of the height; transparent above. No arches, no sky.')),
     'cellar_back2': dict(transparent=True, what=('This is the NEAREST background layer on a transparent background: dark silhouettes in #3d3459 with details in #554a77 of giant '
                          'mushrooms, thick roots, a jam rack and sacks, standing on a ground band that runs off the bottom edge, rising to about half of the height; transparent above.')),
-    'cellar_haze1': dict(transparent=True, what=('This layer is ONLY a band of haze: one flat wavy horizontal band of solid lavender #8c80a8 crossing the whole width in the bottom '
-                         'quarter of the picture, with a waving top edge and a flat bottom running off the bottom edge. Everything above it is transparent. Nothing else.')),
+    'cellar_haze1': dict(transparent=True, what=('This layer is ONLY two thin ribbons of haze: flat horizontal ribbons of solid lavender #8c80a8 crossing the whole width in the middle '
+                         'of the picture, each with BOTH edges waving; transparent everywhere else. Nothing else.')),
 }
 
 

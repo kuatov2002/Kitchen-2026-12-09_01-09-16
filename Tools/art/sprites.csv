@@ -443,7 +443,7 @@ cellar_exit_arch;cellar;2.6;2.98;200;b+;;a crooked mossy stone archway doorway, 
 cellar_lantern_way;cellar;0.78;1.15;200;c;;a brightly lit brass wall lantern with a warm yellow flame hanging from a small hook
 cellar_campfire_logs;cellar;1.5;0.754;200;b+;;a ring of round grey stones with charred crossed logs, no flames
 cellar_camp_pot;cellar;2.3;2.36;200;b;;a tall camp tripod of three sticks with a big dented copper pot hanging from it
-cellar_crate;cellar;1.1;0.646;200;b;;a simple wooden crate turned upside down used as a stand
+cellar_crate;cellar;1.62;0.95;200;b;;a simple wooden crate turned upside down used as a stand
 cellar_cracked_wall;cellar;2;3.37;200;b;;a TALL rectangle (two units wide, three tall) of the cellar stone wall in big rounded violet-grey blocks with one huge dark crack running down through them and a few loose stones, filling its rectangle edge to edge, thick outline
 cellar_cracked_floor;cellar;3;1.76;200;b;;a WIDE rectangle (three units wide, two tall) of the cellar stone floor in big rounded violet-grey blocks broken by big dark cracks, loose stones, filling its rectangle edge to edge, thick outline
 cellar_puddle_jam;cellar;2.6;0.75;200;b;;a flat wide very low puddle of deep plum-brown jam seen from the side, glossy, a drip or two
@@ -467,12 +467,11 @@ cellar_fg_high2;cellar_fg;2.79;2.6;200;t;;a curtain of hanging roots and moss
 cellar_fg_high3;cellar_fg;1.93;2.2;200;t;;a hanging cluster of vines with small leaves
 cellar_back2_0;cellar_back;32;18;200;b;;This is the NEAREST background layer on a transparent background: dark silhouettes in #3d3459 with details in #554a77 of
 cellar_back0_0;cellar_back;32;18;200;b;;This is the FARTHEST layer and it fills the whole picture: a light dusty lavender wall (#a59bbd) with soft silhouettes o
-cellar_haze0_0;cellar_back;32;18;200;b;;This layer is ONLY a band of haze: one flat wavy horizontal band of solid pale lavender #b3a9c9 crossing the whole width
+cellar_haze0_0;cellar_back;32;18;200;b;;This layer is ONLY a ribbon of haze: one flat horizontal ribbon of solid pale lavender #b3a9c9 crossing the whole width 
 cellar_back1_0;cellar_back;32;18;200;b;;This is a MIDDLE layer on a transparent background: silhouettes in #6e6390 with a few details in #7d72a0 of enormous cro
-cellar_haze1_0;cellar_back;32;18;200;b;;This layer is ONLY a band of haze: one flat wavy horizontal band of solid lavender #8c80a8 crossing the whole width in t
+cellar_haze1_0;cellar_back;32;18;200;b;;This layer is ONLY two thin ribbons of haze: flat horizontal ribbons of solid lavender #8c80a8 crossing the whole width 
 cellar_lift_stop;cellar;1.6;2.39;200;b+;;a small wooden dumbwaiter kitchen lift booth in a crooked stone niche, a rope and a pulley, a little brass bell and a green courier flag, an open little cabin
 cellar_flour_sack;cellar;1.03;1.15;200;b;;a plump burlap sack of flour tied with a string, a little flour leaking from a hole, a mushroom painted on it
-cellar_stem;cellar;1.11;2;200;c;;a SEGMENT of the thick pale stem of a giant mushroom, seen from the side, running off the top and bottom edges of the picture, thick outline on its sides
 cellar_cap0;cellar;6;2.62;200;c;;the broad CAP of a giant cellar mushroom seen from the side, wide and flat on top like a table, dusty violet with pale spots, a little olive moss dripping from its rim, its gills showing underneath, thick outline
 cellar_cap1;cellar;6;2.53;200;c;;another broad flat-topped CAP of a giant cellar mushroom seen from the side, slightly lopsided, warm brown-violet with pale spots, gills underneath, thick outline
 cellar_prop8;cellar;1.98;1.6;200;b;;a heap of flour sacks with a broom leaning on them
@@ -527,7 +526,7 @@ cellar_brace1;cellar;1;0.969;200;c;;another short diagonal wooden brace at 45 de
 cellar_shelf_m3;cellar;5.77;1.79;200;c;;a long thick wooden shelf board of two planks with a crooked join, NO moss, two black iron brackets under it
 cellar_shelf_m4;cellar;3.53;1.67;200;c;;a medium thick wooden shelf board, slightly bowed, NO moss, one black iron bracket under it
 cellar_plankknots;cellar;4.26;1.14;200;c;;a long chunky hanging plank, lopsided, its two ends of slightly different thickness, iron bolts near both ends, NO moss
-cellar_plank_m2;cellar;2.24;0.924;200;c;;a medium chunky hanging plank of two boards, iron bolts, NO moss
+cellar_plankknots2;cellar;2.24;0.924;200;c;;a medium chunky hanging plank of two boards, iron bolts, NO moss
 cellar_fg_low4;cellar_fg;2.21;2.6;200;b;;a tall thin crooked mushroom with a drooping cap and a fern
 cellar_fg_low5;cellar_fg;2.81;2.2;200;b;;a broken barrel with roots growing out of it
 cellar_fg_low6;cellar_fg;2.52;2.8;200;b;;a clump of tall grass blades and a curled root
@@ -536,3 +535,11 @@ cellar_fg_high4;cellar_fg;3.8;2.8;200;t;;a string of hanging bunting flags and a
 cellar_fg_high5;cellar_fg;1.99;3.2;200;t;;long thin hanging roots with a few leaves
 cellar_fg_high6;cellar_fg;3.19;2.4;200;t;;a hanging cluster of dried herbs on a string
 cellar_fg_high7;cellar_fg;2.48;3;200;t;;a thick hanging root that curls into a loop
+cellar_glowpool0;cellar_light;1.8;1.82;200;c;;a glow of exactly two flat concentric discs with crisp clean edges: a pale honey core disc and a larger disc of a deeper honey tone around it; no dots, no gradient
+cellar_glowpool1;cellar_light;1.4;1.01;200;c;;a glow of two flat concentric slightly lopsided ovals with crisp clean edges, pale honey, no dots, no gradient
+cellar_stem0;cellar;2.02;2.2;200;c;;a SHORT thick pale stem of a giant mushroom, slightly crooked, a few violet spots, a ring of torn skin near its top, flaring at the foot with a little moss, thick outline
+cellar_stem1;cellar;2.21;3.6;200;c;;a TALL thick pale stem of a giant mushroom, crooked, a few violet spots, flaring at the foot, thick outline
+cellar_stem2;cellar;3.02;5;200;c;;a VERY TALL thick pale stem of a giant mushroom, bending a little to one side, a few violet spots, flaring at the foot with roots, thick outline
+cellar_plank_m2;cellar;3.18;0.887;200;c;;a VERY LONG chunky plank of two boards side by side with a crooked gap, wood grain, round iron bolts near both ends, NO rope, NO knots, nothing on top
+cellar_plank_m3;cellar;4.14;0.935;200;c;;a LONG chunky plank, slightly lopsided, a knot hole, round iron bolts near both ends, NO rope, NO knots, nothing on top
+cellar_chain;cellar;0.22;4.4;200;c;;Draw ONE vertical black iron chain of oval links running from the very top edge to the very bottom edge of the picture, 
