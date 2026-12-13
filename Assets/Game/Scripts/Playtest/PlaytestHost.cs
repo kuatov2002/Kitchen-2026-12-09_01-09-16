@@ -19,7 +19,7 @@ namespace Kitchen
     /// the sound track is rebuilt from the sound log), never to the screen or speakers of the person at the computer.
     /// The same seed and input log give the same event log (replay mode).
     /// Build: KitchenCombat.exe -batchmode -playtest -playtestPort 9101 -playtestOut dir -playtestSeed 7
-    /// Replay: ... -playtest -playtestReplay dir/input.tsv -playtestOut dir2 -playtestSeed 7 [-playtestNoVideo]
+    /// Replay: ... -playtest -playtestReplay dir/input.tsv -playtestOut dir2 -playtestSeed 7 [-playtestNoVideo] [-playtestSize 1920x1080]
     /// Editor: the same settings as JSON in Temp/kitchen_playtest.json (the Editor freezes between turns).</summary>
     [DefaultExecutionOrder(-2000)]
     public class PlaytestHost : MonoBehaviour
@@ -99,6 +99,7 @@ namespace Kitchen
                         case "-playtestSeed": Cfg.seed = int.Parse(v); break;
                         case "-playtestReplay": Cfg.replay = v; break;
                         case "-playtestSave": Cfg.save = v; break;
+                        case "-playtestSize": { var wh = v.Split('x'); Cfg.width = int.Parse(wh[0]); Cfg.height = int.Parse(wh[1]); break; }
                     }
                 }
                 Cfg.noVideo = Array.IndexOf(args, "-playtestNoVideo") >= 0;

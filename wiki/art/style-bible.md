@@ -5,7 +5,7 @@ category: art
 tags: [art, reference]
 aliases: [Стиль-библия, Style bible, Арт-дирекшн]
 summary: >-
-  Арт-дирекшн игры: текст стиль-библии для промптов (под покадровую анимацию) и правила — контур, разрешение, язык форм, еда, VFX, чего избегаем, капсула Steam.
+  Арт-дирекшн игры по трём рефам (Шахта, Сад, арена Короля): толстый ровный контур у персонажей и предметов поля, фон тональными слоями без контура, параллакс с дымкой, плоский свет клиньями, печатное зерно, 6–8 цветов в кадре; текст стиль-библии для промптов.
 provenance:
   extracted: 0.97
   inferred: 0.03
@@ -17,36 +17,66 @@ tier: core
 
 # Стиль-библия
 
-Стиль игры — рисованный: толстый тёмный контур, плоская заливка с 1–2 тонами тени, покадровая анимация с нарисованными смазами и сквош-стретчем. Почти все тематические конкуренты ([[references/pizza-tower|Pizza Tower]], [[references/dungeon-munchies|Dungeon Munchies 1–2]], [[references/monster-cuisine|Monster Cuisine]]) пиксельные, поэтому стиль отделяет игру с первого кадра. Исключение — рисованный [[references/monster-chef|Monster Chef]]: отличия от него сверяем по демо (задача до прототипа боя). Эта страница — хаб арт-дирекшна: текст стиль-библии для генерации и правила из GDD.
+Стиль игры — плоская рисованная картинка-плакат: персонажи и всё, на что можно встать или что можно взять, обведены толстым ровным контуром; фон — тональные слои цветных пятен без контура, с дымкой между ними; свет нарисован плоскими клиньями; поверх всего — мелкое печатное зерно. Персонажи анимируются покадрово, с нарисованными смазами и сквош-стретчем. Почти все тематические конкуренты ([[references/pizza-tower|Pizza Tower]], [[references/dungeon-munchies|Dungeon Munchies 1–2]], [[references/monster-cuisine|Monster Cuisine]]) пиксельные, поэтому стиль отделяет игру с первого кадра; рисованный [[references/monster-chef|Monster Chef]] сверяем по демо. Эта страница — хаб арт-дирекшна и спецификация для генератора.
+
+## Образец: три рефа
+
+Отделка всех биомов берётся с этих трёх кадров. Старые одобренные кадры из [[art/reference-gallery|галереи]] нарисованы в прежнем стиле: из них берётся только содержание биома (что в нём стоит), а не отделка.
+
+![[_attachments/refs/a_02a.png]]
+*Шахта: фон из трёх-четырёх тональных слоёв (дальние горы светлые, эстакады и колесо темнее), клинья света от фонарей, пыль в воздухе, тёмные лианы и цепи по краям кадра, мостки и камень поля с толстым контуром.*
+
+![[_attachments/refs/a_02e.png]]
+*Сад: почти однотонный зелёный фон силуэтами (рамы оранжереи, банки, мухоловки), диагональный клин света из окна, светящийся бутон, доски на лианах с толстым контуром, тёмная листва по углам.*
+
+![[_attachments/refs/a_04d.png]]
+*Арена Короля: светлый холодный фон из арок и колпаков, клубы пара, медные котлы как пятна тёплого акцента, кафельная скатерть с флёр-де-лис на полу, маджента только на ударе Короля.*
 
 ## Текст стиль-библии
 
 Префикс каждого промпта генерации (см. [[production/art-generation-pipeline|пайплайн генерации арта]]).
 
 ```
-2D hand-drawn cartoon game art for frame-by-frame animation. Bold, slightly uneven ink outlines drawn in a dark shade of each object's own color, never pure black. Inner lines are about half as thick as the outline. Flat color fills with one or two cel-shadow tones. No gradients except soft glows, no texture noise, no airbrushed or painterly gloss. Characters are brighter and more saturated than backgrounds. Backgrounds are flatter and darker, with no outlines or only thin colored ones. Silhouettes must read at thumbnail size. Poses are exaggerated and expressive with strong anticipation, and the comedy comes from poses and reactions. VFX are flat, outlined cartoon shapes: puff clouds, stars, grease droplets, with minimal particles. Food looks appetizing: warm saturated colors, glossy highlights, rising steam, jiggly soft shapes. Avoid long flowing cloth and tangled details. NOT pixel art, NOT 3D render, NOT anime, NOT photorealistic. No text, letters, numbers, watermarks, logos or real-world brands.
+2D hand-drawn cartoon game art in a flat poster style. Characters and every object of the play field (floors, ledges, platforms, ladders, doors, props you can touch) have an even, thick, dark outline in a deep shade of the scene's darkest tone, never pure black; inner lines are thinner. Flat color fills with no gradients; a shadow is one flat darker patch, a rim light is one flat light edge. Backgrounds have no outlines at all: they are flat tonal layers of color shapes simplified to silhouettes; the farthest layer is light and almost one tone, every nearer layer is darker; thin flat bands of haze lie between the layers. Light is drawn as flat pale wedges and pools from the light sources onto walls and platforms; some biome elements glow. The air holds haze and small floating particles: dust, spores, drops. A limited palette of six to eight colors per frame: one main biome hue in several tones and one accent. The only texture is print texture: fine grain or halftone dots, never painterly brushwork. Shapes are triangles, rounded rectangles and lopsided ovals; the world is crooked and alive, with playful tilts, nothing is ruler-straight. Kitchen humor in moderation: checkered cloth, little bunting flags, tiles and utensils as decor. Faces only on enemies. Hot magenta never appears in the environment, it is reserved for danger. The play field is the highest-contrast area of the frame. Character silhouettes read at thumbnail size; poses are exaggerated, the comedy comes from poses and reactions. NOT pixel art, NOT 3D render, NOT anime, NOT photorealistic. No text, letters, numbers, watermarks, logos or real-world brands.
 ```
 
-## Контур и разрешение
+## Контур
 
-- Внешний контур толстый, тёмный оттенок цвета объекта, а не чёрный; внутренние линии вдвое тоньше. Линия живая и неровная.
-- Фоны без контура или с тонким цветным контуром: персонажи отделены от фона самой техникой.
-- Отрисовка под 1920×1080, исходники в двойном размере для 4K. Контур не тоньше 4–5 px при 1080p, чтобы на Steam Deck оставалось не меньше 3 px.
+- У персонажей и у предметов поля (пол, камень, полки, доски, лестницы, двери, банки, сундуки) — ровный толстый контур тёмного тона сцены, не чистый чёрный. Внутренние линии тоньше.
+- У фона контура нет: его слои — плоские пятна, детали упрощены до силуэта.
+- Отрисовка под 1920×1080 с запасом: арт окружения генерируется не мельче 2× от экранного размера. Контур не тоньше 4–5 px при 1080p, чтобы на Steam Deck оставалось не меньше 3 px.
+
+## Заливка, свет и фактура
+
+- Заливка плоская, без градиентов. Тень — одно плоское пятно темнее, контровой свет — одна плоская светлая кромка.
+- Свет — плоские светлые клинья и пятна от источника (фонарь, окно, светящийся гриб) на стенах и платформах. Светятся элементы биома.
+- Атмосфера — плоские полосы дымки между слоями фона и частицы в воздухе: пыль, споры, капли.
+- Фактура только печатная: мелкое зерно или растр точками, по всей картинке одинаковой крупности.
+
+## Глубина и передний план
+
+- Фон — 3–5 слоёв параллакса: дальний светлый и почти однотонный, каждый ближний темнее; между слоями дымка. Подробно — [[art/game-frame-and-camera|игровой кадр и камера]].
+- Передний план — тёмные силуэты по краям кадра (корни, грибы, цепи, лианы). Поле боя, Тима и HUD они не закрывают.
+
+## Цвет
+
+6–8 цветов в кадре: основной тон биома в нескольких тональных ступенях и один акцент. Поле боя — самое контрастное место кадра; персонаж всегда отделён от фона тоном и контуром. Маджента — только опасность, в окружении её нет. Палитры биомов — [[art/palette|палитра и правило мадженты]].
 
 ## Язык форм
 
+- **Окружение**: треугольники, скруглённые прямоугольники, кособокие овалы. Окружение кривое и живое, наклоны игривые: доска чуть провисает, банки стоят вразнобой, арка кособокая. Верх пола и платформ при этом горизонтален: это поверхность, на которую встаёт Тим.
 - **Тим** ([[entities/tim|Тим]]): вытянутый вертикальный силуэт — противоположность круглому паникующему Пеппино. Никаких белого колпака, усов и «итальянщины». Оружие меняет силуэт целиком и узнаётся по тени. В игре — около 3,7 головы, лицо без щетины, сковорода 30% роста (лист-фиксация).
 - **Враги** ([[entities/enemies|дичь]]): круглые мягкие формы = съедобно; острое — только в атакующих частях; крупные глаза, утрированные реакции.
 - **Боссы** ([[entities/bosses|боссы]]): гипербола одной идеи; силуэт читается целиком на экране Steam Deck.
 - **Гости** ([[entities/guests|гости таверны]]): самые выразительные лица в игре и бюст-портреты для диалогов. Гость одет и ходит прямо; у дичи нет одежды и инструментов.
 
-## Цвет
+## Кухонный юмор в декоре
 
-Фоны темнее и менее насыщенные, чем персонажи; персонаж всегда светлее среднего тона фона. Один цвет опасности — маджента. Подробно — [[art/palette|палитра и правило мадженты]].
+Текстиль и утварь как декор, в меру: клетчатая скатерть на паре платформ, флажки, кафель, половники и сковородки на крючьях. Лица — только у врагов; редкая шутка с лицом допустима лишь далеко на фоне.
 
 ## VFX
 
-Плоские, с контуром, мультяшные: облачка, звёздочки, капли жира, минимум частиц. Эффекты игрока прозрачнее и короче эффектов врагов; полноэкранных вспышек в бою нет.
+Плоские, с контуром, мультяшные: облачка, звёздочки, капли жира. Эффекты игрока прозрачнее и короче эффектов врагов; полноэкранных вспышек в бою нет.
 
 ## Еда должна выглядеть вкусно
 
@@ -63,6 +93,7 @@ tier: core
 - Дрейфа дизайна между анимациями: сковорода, пропорции и детали обязаны совпадать с листом-фиксацией Тима.
 - «Ожившей еды» среди дичи: враги — звери и растения, а не тыквы и перцы с лапками.
 - Текстовых шуток как основного юмора.
+- Градиентов, живописной кисти, контура у фона и мадженты в окружении.
 
 ## Капсула Steam
 
