@@ -141,7 +141,18 @@ namespace Kitchen
         protected void Wind(string state, string pose, float seconds)
         {
             SetState(state); body.vel.x = 0f; PlayFit(pose, seconds); BeginWindup(seconds);
-            fx.outlineRect = new Vector4(-100, -100, 100, 100); fx.outline = 1f;
+            fx.outlineRect = OutlinePart(state); fx.outline = 1f;
+        }
+
+        /// <summary>Which part of the body a wind-up outlines: the whole body, unless the beast says which part strikes.</summary>
+        protected virtual Vector4 OutlinePart(string state) => new(-100, -100, 100, 100);
+
+        /// <summary>A part of the drawing in its own space (the sprites face right): x and y as shares of its bounds, 0 the left/bottom, 1 the right/top.</summary>
+        protected Vector4 Part(float x0, float y0, float x1, float y1)
+        {
+            var s = spriteRenderer ? spriteRenderer.sprite : null; if (!s) return new Vector4(-100, -100, 100, 100);
+            var b = s.bounds;
+            return new Vector4(Mathf.Lerp(b.min.x, b.max.x, x0), Mathf.Lerp(b.min.y, b.max.y, y0), Mathf.Lerp(b.min.x, b.max.x, x1), Mathf.Lerp(b.min.y, b.max.y, y1));
         }
 
         protected void Punish(string pose)

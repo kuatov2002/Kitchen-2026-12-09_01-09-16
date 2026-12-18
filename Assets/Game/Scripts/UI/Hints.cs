@@ -15,7 +15,7 @@ namespace Kitchen
         class Hint { public string id; public RectTransform rt; public Func<Vector2?> at; public Func<bool> still; public float born, gone = -1f; public CanvasGroup g; }
 
         readonly List<Hint> _on = new();
-        int _counters, _snacks; bool _hooked;
+        int _counters, _snacks, _hurts; float _hurtT = -99f; bool _hooked;
         static Hints I;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -50,6 +50,7 @@ namespace Kitchen
         void Watch(Player tim)
         {
             var inp = tim.input;
+            if (tim.HurtCount > _hurts) { _hurts = tim.HurtCount; _hurtT = GameTime.RealNow; }
             if (tim.CounterCount > _counters) { _counters = tim.CounterCount; Done("answer"); }
             // the first wind-up that a roll would answer: Tim is in its way (shown while the wind-up lasts)
             bool InWay() => Combat.Enemies.Any(e => !e.dead && e.InWindup && Mathf.Abs(e.body.pos.x - tim.body.pos.x) < 4f && Mathf.Abs(e.body.pos.y - tim.body.pos.y) < 2f);
@@ -58,7 +59,9 @@ namespace Kitchen
             bool Answerable() => tim.CounterReady && Combat.Enemies.Any(e => !e.dead && Mathf.Abs(e.Center.x - tim.body.pos.x) < 4.2f && Mathf.Abs(e.body.pos.y - tim.body.pos.y) < 2f);
             if (!Seen("answer") && Answerable()) Show("answer", inp.attack, "hint.answer", OverTim, still: Answerable);
             // the first lost soup while a basket is full: over Tim, where the eyes are
-            if (!Seen("snack") && tim.hp < tim.MaxHp * 0.9f && tim.snacks > 0 && tim.state != Player.State.Hurt) Show("snack", inp.snack, "hint.snack", OverTim, still: () => tim.hp < tim.MaxHp * 0.9f && tim.snacks > 0);
+            // the snack: for three seconds after a real loss, while a basket is full
+            bool Hungry() => tim.hp < tim.MaxHp * 0.9f && tim.snacks > 0 && GameTime.RealNow - _hurtT < 3f;
+            if (!Seen("snack") && Hungry() && tim.state != Player.State.Hurt) Show("snack", inp.snack, "hint.snack", OverTim, still: Hungry);
             for (int i = 0; i < 2; i++)
             {
                 int slot = i;
@@ -97,6 +100,7 @@ namespace Kitchen
         void Show(string id, InputAction act, string word, Func<Vector2?> at, bool down = false, Func<bool> still = null, string key = null)
         {
             if (_on.Any(h => h.id == id && h.gone < 0f)) return;
+            foreach (var o in _on) if (o.gone < 0f) o.gone = GameTime.RealNow;      // one hint at a time: the new one takes the place of the old
             if (_shown.TryGetValue(id, out var was) && GameTime.RealNow < was.until) return;
             var root = Ui.Root; if (!root) return;
             bool keys = Keys;

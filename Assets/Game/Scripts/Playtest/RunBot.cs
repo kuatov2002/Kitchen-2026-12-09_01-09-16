@@ -419,7 +419,7 @@ namespace Kitchen
             var top = Modal.Top;
             switch (top)
             {
-                case CampfireScreen c: Campfire(c); break;
+                case CampfireScreen c: if (_c.firsts && _cardsAt < 0f) _cardsAt = GameTime.RealNow; if (_c.firsts && GameTime.RealNow - _cardsAt < 2.5f) break; Campfire(c); break;      // the reviewer sees the cards a moment
                 case AskScreen a:
                 {
                     int pick = yes || a.answers.Count < 2 ? Mathf.Min(1, a.answers.Count - 1) : _rng.Next(2) == 0 ? a.safe : 1 - a.safe;
@@ -434,6 +434,7 @@ namespace Kitchen
             }
         }
 
+        float _cardsAt = -1f;
         void Shop(ListScreen s)
         {
             float before = Game.Run != null ? Game.Run.coins : Game.Meta.provision;

@@ -19,6 +19,7 @@ namespace Kitchen
         protected override float Side => 3f;
         protected override void OnInit() { base.OnInit(); _last = -1; _turn = 0; _whistleAt = -99f; _flood = null; _crew[0] = _crew[1] = null; }
         protected override void Live(float dt) { body.vel.x = 0f; }
+        protected override Vector4 OutlinePart(string state) => state switch { "ram-windup" or "slam-windup" or "leap-windup" => Part(0.5f, 0f, 1f, 1f), "roof-windup" => Part(0f, 0.55f, 1f, 1f), "whistle" => Part(0.35f, 0.45f, 0.85f, 1f), _ => base.OutlinePart(state) };      // the claw, the claws raised, the whistle
         protected override void PhaseBegan(int phase) { _turn = phase == 2 ? 1 : 0; _cooldown = 0.2f; if (phase == 3) Flood(); }      // the second phase opens with the roof: its own attack first
         float FloorY => Level.I.Current.inner.yMin + 1f;
         Solid FloorSolid => Arena.I.SurfaceBelow(Field.center.x, FloorY + 0.1f, true);

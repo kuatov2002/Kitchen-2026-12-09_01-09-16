@@ -15,6 +15,7 @@ namespace Kitchen
 
         protected override void OnInit() { base.OnInit(); _last = -1; _turn = 0; _callAt = -99f; _eat = 0f; _crew[0] = _crew[1] = null; }
         protected override void Live(float dt) { body.vel.x = 0f; }
+        protected override Vector4 OutlinePart(string state) => state switch { "whip-windup" or "vines-windup" => Part(0f, 0f, 1f, 0.45f), "drip-windup" or "lunge-windup" => Part(0f, 0.5f, 1f, 1f), _ => base.OutlinePart(state) };      // the feelers below, the head and the dew above
         protected override void PhaseBegan(int phase) { _turn = 0; _cooldown = 0.2f; }
         float FloorY => body.pos.y;
         Solid FloorSolid => Arena.I.SurfaceBelow(body.pos.x, FloorY + 0.1f, true);

@@ -138,6 +138,9 @@ namespace Kitchen
         void Decide(Player tim)
         {
             if (tim.state == Player.State.Roll || tim.state == Player.State.Snack || tim.state == Player.State.Hurt) { Stick(_stick.x * 0.5f); return; }
+            // a wide mark under Tim (a shocked pool, a line along the whole floor): a roll is too short for it, he gets off it to the nearer end, jumping
+            if (p.defends && p.kind != Kind.Masher && Threat(tim, out float far, out _) && far > 0.2f && Wide(tim, out float edge))
+            { Stick(Mathf.Sign(edge - tim.body.pos.x)); if (tim.Grounded && Mathf.Abs(edge - tim.body.pos.x) < 2.5f) Press(GamepadButton.A, 12); return; }
             if (p.defends && Threat(tim, out float lead, out int dir) && lead <= 0.2f && Now - _rolledAt > 0.45f)
             {
                 Stick(dir); Press(GamepadButton.RightTrigger); _rolledAt = Now; rolls++; if (_threatKey != null) _rolledFor[_threatKey] = Now; if (_rolledFor.Count > 64) _rolledFor.Clear(); return;
@@ -176,6 +179,20 @@ namespace Kitchen
                 Press(GamepadButton.X);
                 _nextSwing = Now + (p.kind == Kind.Masher ? 0.1f : 0.17f + Rand * 0.08f);
             }
+        }
+
+        /// <summary>A mark under Tim wider than a roll carries him (4 units and more): where its nearer end is.</summary>
+        static bool Wide(Player tim, out float edge)
+        {
+            edge = 0f; var tg = Telegraphs.I; if (tg == null) return false;
+            var feet = new Rect(tim.body.pos.x - 0.3f, tim.body.pos.y - 0.5f, 0.6f, 1.2f);
+            foreach (var d in tg.active)
+            {
+                if (!d.active || d.column || d.rect.width < 4f || !d.rect.Overlaps(feet)) continue;
+                edge = tim.body.pos.x - d.rect.xMin < d.rect.xMax - tim.body.pos.x ? d.rect.xMin - 0.8f : d.rect.xMax + 0.8f;
+                return true;
+            }
+            return false;
         }
 
         float Nearest(Player tim)

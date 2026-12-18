@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: crab-foreman
   m_EditorClassIdentifier: Kitchen.Game::Kitchen.EnemyData
   id: crab-foreman
-  hp: 4600
+  hp: 5300
   weight: 1
   moveSpeed: 2
   noticeRange: 15
