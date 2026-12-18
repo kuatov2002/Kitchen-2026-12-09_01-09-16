@@ -161,7 +161,10 @@ namespace Kitchen
             var hb = target.Hurtbox; float near = Mathf.Clamp(tim.body.pos.x, hb.xMin, hb.xMax);
             float dx = Mathf.Abs(near - tim.body.pos.x) < 0.01f ? target.Center.x - tim.body.pos.x : near - tim.body.pos.x + Mathf.Sign(near - tim.body.pos.x) * 0.3f;
             float dy = target.IsBoss ? Mathf.Clamp(tim.body.pos.y, hb.yMin, hb.yMax - 1f) - tim.body.pos.y : target.body.pos.y - tim.body.pos.y;
-            float reach = 1.55f;
+            // a weapon that shoots (the siphon) is fought from a few steps off, the way a person would
+            bool shooter = tim.weapon != null && tim.weapon.id == "siphon";
+            float reach = shooter ? 5f : 1.55f;
+            if (shooter && Mathf.Abs(dx) < 2.2f && Mathf.Abs(dy) < 1.3f && p.kind != Kind.Masher) { Stick(-Mathf.Sign(dx)); return; }
             if (p.gadgets && Now >= _nextGadget && Mathf.Abs(dx) < 6f && Mathf.Abs(dy) < 2.5f)
             { Stick(Mathf.Sign(dx) * 0.3f); Press(_gadgetSlot++ % 2 == 0 ? GamepadButton.LeftShoulder : GamepadButton.RightShoulder); _nextGadget = Now + 2.2f + Rand; return; }
             // cautious: wait outside the reach until the foe has spent its attack

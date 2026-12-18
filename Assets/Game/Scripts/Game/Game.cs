@@ -339,7 +339,7 @@ namespace Kitchen
 
         void Rest()
         {
-            tim.hp = Mathf.Min(tim.MaxHp, tim.hp + tim.MaxHp * 0.25f);
+            tim.hp = Mathf.Min(tim.MaxHp, tim.hp + tim.MaxHp * 0.35f);
             if (tim.snacks < Run.snackMax) { tim.snacks++; Floaters.Show(Content.Spr("basket"), tim.Center + new Vector2(0f, 1.1f)); }
             Sfx.I?.Play("snack_done", 0.9f, 0.9f);
             for (int i = -1; i <= 1; i++) Fx.I?.Spawn("vfx_steam", tim.Center + new Vector2(i * 0.4f, 0.5f), 0, 0.9f, 1, Fx.CloudOrder);

@@ -219,7 +219,7 @@ public class GameTests : GameFixture
     {
         yield return StartRun(); Cook("kombucha"); Tim.hp = 20f;
         yield return Tap(_pad.leftTrigger); yield return Seconds(0.8f);
-        Assert.AreEqual(20f + 35f + 12f, Tim.hp, 0.5f); Assert.IsTrue(Patch.Active.Any(p => p.kind == Patch.Kind.Ferment));
+        Assert.AreEqual(20f + FeelSettings.I.snackHeal + 12f, Tim.hp, 0.5f); Assert.IsTrue(Patch.Active.Any(p => p.kind == Patch.Kind.Ferment));
     }
 
     [UnityTest] public IEnumerator Dish_FieryWings_TheFlareLeapsOn()

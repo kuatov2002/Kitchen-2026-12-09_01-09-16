@@ -61,19 +61,12 @@ namespace Kitchen
             var stone = drawn ? Color.white : new Color(0.78f, 0.76f, 0.8f);
             var fill = new Quads();
             var top = new Quads(); var side = new Quads(); var under = new Quads();
-            // the masonry shows along the play field; deep in the rock it sinks into the dark of the back wall (the field reads as a band, as in the refs)
-            var depth = new int[w * h]; for (int i = 0; i < depth.Length; i++) depth[i] = 9;
-            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (!Stone(x, y)) depth[y * w + x] = 0;
-            for (int pass = 1; pass <= 3; pass++)
-                for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
-                    if (depth[y * w + x] == 9 && ((x > 0 && depth[y * w + x - 1] == pass - 1) || (x < w - 1 && depth[y * w + x + 1] == pass - 1) || (y > 0 && depth[(y - 1) * w + x] == pass - 1) || (y < h - 1 && depth[(y + 1) * w + x] == pass - 1))) depth[y * w + x] = pass;
             for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
             {
                 if (!Stone(x, y)) continue;
                 float X = x + origin.x, Y = y + origin.y;
-                int d = depth[y * w + x]; var c = d <= 2 ? stone : d == 3 ? stone * 0.62f : stone * 0.4f; c.a = 1f;
-                fill.Add(X, Y, X + 1, Y + 1, X / fillU, Y / fillU, (X + 1) / fillU, (Y + 1) / fillU, c, c, c, c);
+                fill.Add(X, Y, X + 1, Y + 1, X / fillU, Y / fillU, (X + 1) / fillU, (Y + 1) / fillU, stone, stone, stone, stone);
                 // edges: strips laid over the stone, hanging a little into the air
                 if (drawn)
                 {

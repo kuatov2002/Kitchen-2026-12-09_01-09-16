@@ -54,7 +54,7 @@ MonoBehaviour:
   blinkHz: 15
   maxHp: 100
   snackDuration: 0.6
-  snackHeal: 35
+  snackHeal: 40
   snackCharges: 2
   bongPushTim: 0.35
   bongPushAttacker: 0.9

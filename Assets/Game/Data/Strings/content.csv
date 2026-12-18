@@ -143,7 +143,7 @@ dish.dragon_chili.desc;Тяжёлый удар выдыхает пламя вп�
 dish.king_barrel.name;Королевская бочка
 dish.king_barrel.desc;Каждое пятое лопнувшее брожение раздувает всю дичь вокруг
 utensil.mixer.name;Миксер
-utensil.mixer.desc;Вихрь стягивает врагов в одну точку
+utensil.mixer.desc;Вихрь стягивает врагов в одну точку; боссов не сдвинуть
 utensil.freezer_box.name;Морозильный ящик
 utensil.freezer_box.desc;Три секунды дует холодом: кто задержится, станет ледышкой
 utensil.skewers.name;Шампуры
@@ -302,9 +302,9 @@ utensil.popcorn.desc;Четыре секунды стреляет попкорн
 utensil.dough_ball.name;Колобок
 utensil.dough_ball.desc;Катится вперёд до стены, растёт на ходу и сбивает всех с ног
 utensil.cheese.name;Сыр
-utensil.cheese.desc;Пахнет так, что звери забывают про Тима и идут к нему
+utensil.cheese.desc;Пахнет так, что звери забывают про Тима и идут к нему; боссу не до сыра
 utensil.fan.name;Вентилятор
-utensil.fan.desc;Три секунды сдувает врагов и их снаряды
+utensil.fan.desc;Три секунды сдувает врагов и их снаряды; босса не сдуть
 utensil.tureen.name;Супница
 utensil.tureen.desc;Пять секунд лечит Тима, если стоять рядом
 utensil.meat_grinder.name;Мясорубка

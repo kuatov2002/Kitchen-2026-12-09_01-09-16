@@ -930,19 +930,20 @@ namespace Kitchen
         float Styled(AttackData a, Enemy e)
         {
             float m = aspect?.damage ?? 1f;
-            if (Rule == "crit" && e.Stunned) m *= 1.6f;
-            if (Rule == "long" && e.facing == facing && !e.IsBoss) m *= 1.35f;
+            if (Rule == "crit" && e.Stunned) m *= 1.5f;
+            if (Rule == "long" && e.facing == facing) m *= 1.35f;      // a boss's back counts too
             return a.damage * m;
         }
 
         /// <summary>A bottle cap: flat, or up to 30 degrees up and down toward the nearest beast ahead.</summary>
         void Shoot()
         {
-            var from = Center + new Vector2(facing * 0.6f, 0.25f); Vector2 to = new(facing, UpHeld || _pressUp ? 0.5f : DownHeld && !body.grounded ? -0.5f : 0f); float bd = 12f;
+            // a cap leaves at the height of a slime's back: it must not sail over the low ones
+            var from = Center + new Vector2(facing * 0.6f, -0.05f); Vector2 to = new(facing, UpHeld || _pressUp ? 0.5f : DownHeld && !body.grounded ? -0.5f : 0f); float bd = 12f;
             foreach (var e in Combat.Enemies)
             {
                 if (!e.Targetable) continue;
-                var d = e.Center - from; if (d.x * facing < 0.2f || d.magnitude > bd || Mathf.Abs(d.y) > Mathf.Abs(d.x) * 0.58f) continue;
+                var d = e.Center - from; if (d.x * facing < 0.2f || d.magnitude > bd || Mathf.Abs(d.y) > Mathf.Max(Mathf.Abs(d.x) * 0.58f, 0.9f)) continue;      // close by, a low beast is aimed at too
                 bd = d.magnitude; to = d;
             }
             var cap = Projectile.Shoot(from, to.normalized * _atk.shot, _atk.damage * (aspect?.damage ?? 1f) * _damageMult, Content.Spr(_atk.stunsHeavy ? "cap_big" : "cap"), 1f, _atk, Rule == "tonic");
@@ -1324,7 +1325,7 @@ namespace Kitchen
         public static event System.Action<HitInfo, float> Hurt;
         /// <summary>The deeper the floor, the harder its beasts bite (the base of the game: assists make it softer, stars harder).</summary>
         public static float BiteMult => Level.I && Level.I.Biome != null ? 1f + BitePerTier * Mathf.Max(0, Level.I.Biome.tier - 1) : 1f;
-        public static float BitePerTier = 0.06f;     // bots and the sandbox count what hurt Tim
+        public static float BitePerTier = 0.04f;     // bots and the sandbox count what hurt Tim
 
         bool _spat;
         static readonly string[] SpatPose = { "tim_death", "tim_hurt", "tim_plop-land", "tim_roll", "tim_plop-dive" };

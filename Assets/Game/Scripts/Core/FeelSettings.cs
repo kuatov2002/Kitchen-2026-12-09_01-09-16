@@ -64,7 +64,7 @@ namespace Kitchen
 
         [Header("Snack")]
         public float snackDuration = 0.6f;
-        public float snackHeal = 35f;
+        public float snackHeal = 40f;
         public int snackCharges = 2;
 
         [Header("Bong (block)")]
