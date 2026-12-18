@@ -63,7 +63,7 @@ def catalog():
     return json.loads(dev("catalog"))
 
 
-def run(exp, strip_png=None, label=""):
+def run(exp, strip_png=None, label="", per_phase=False):
     """One experiment; returns the numbers (dict) and the strip's path (or None)."""
     start()
     exp = dict(exp)
@@ -92,6 +92,17 @@ def run(exp, strip_png=None, label=""):
     path = None
     if strip_png and shots:
         fs = sorted(shots)
+        cuts = [0.0] + list(res.get("boss_phases_at", [])) + [1e9]
+        if per_phase and len(cuts) > 2:
+            # a boss: one strip a phase, the frames of that phase only
+            paths = []
+            for k in range(len(cuts) - 1):
+                part = [f for f in fs if cuts[k] <= (f - f0) / 60 < cuts[k + 1]]
+                if len(part) > 10:
+                    part = [part[round(i * (len(part) - 1) / 9)] for i in range(10)]
+                if part:
+                    paths.append(strip.grid([(f"t={(f - f0) / 60:.1f}s", shots[f]) for f in part], strip_png.replace(".png", f"_phase{k + 1}.png"), f"{label} phase {k + 1}"))
+            return res, paths
         if len(fs) > 10:
             fs = [fs[round(i * (len(fs) - 1) / 9)] for i in range(10)]
         path = strip.grid([(f"t={(f - f0) / 60:.1f}s", shots[f]) for f in fs], strip_png, label)
@@ -113,7 +124,7 @@ if __name__ == "__main__":
     if cmd == "catalog":
         print(json.dumps(catalog(), ensure_ascii=False, indent=1))
     elif cmd == "exp":
-        res, path = run(json.loads(sys.argv[2]), os.path.join(DIR, "strips", f"{int(time.time())}.png"))
+        res, path = run(json.loads(sys.argv[2]), os.path.join(DIR, "strips", f"{int(time.time())}.png"), per_phase="--phases" in sys.argv)
         print(json.dumps(res, ensure_ascii=False, indent=1)); print(path)
     elif cmd == "table":
         print(json.dumps(table(json.loads(sys.argv[2]), json.loads(sys.argv[3])), ensure_ascii=False, indent=1))

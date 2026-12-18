@@ -468,7 +468,7 @@ MonoBehaviour:
     goods: []
     next: []
     boss: 
-    skin: 
+    skin: bakery
     breakable: flour_sack
     cold: 0
     backdrop: []

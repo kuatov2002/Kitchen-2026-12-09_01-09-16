@@ -106,7 +106,7 @@ namespace Kitchen
             if (c2 > 0 && rng.Next(3) == 0) slot[slot[c2] == "campfire" ? c2 : c1] += "/lift";
             slot[0] = board ? "start/board" : "start";
             if (intros.Count > 0 && rng.Next(10) < 4 && Free(1)) slot[1] = intros[rng.Next(intros.Count)];
-            if (!arenaAside) { int a = Pick(3, n - 3, i => Free(i) && slot[i - 1]?.StartsWith("campfire") != true && slot[i + 1]?.StartsWith("campfire") != true); if (a > 0) slot[a] = "arena"; else arenaAside = true; }
+            if (!arenaAside) { int a = Pick(4, n - 3, i => Free(i) && slot[i - 1]?.StartsWith("campfire") != true && slot[i + 1]?.StartsWith("campfire") != true); if (a > 0) slot[a] = "arena"; else arenaAside = true; }
             // climbs, some of them going up through a ceiling or down through a floor: only into a fight or another climb
             int climbs = 2 + rng.Next(2);
             for (int k = 0; k < climbs; k++) { int c = Pick(1, n - 3, Free); if (c > 0) slot[c] = "climb"; }
@@ -133,6 +133,9 @@ namespace Kitchen
             if (shopAside) Hang("shop", 3, n - 2);
             if (!board) Hang("event", 1, 4);
             int Count() => aside.Sum(a => a.Count);
+            // every level has its arena: if neither the way nor a branch got one, a fight past the fourth room becomes it
+            if (!slot.Any(x => x != null && x.StartsWith("arena")) && !aside.Any(l => l.Any(x => x.Contains("arena"))))
+            { int a = Pick(4, n - 3, i => slot[i] == "combat" && aside[i].Count == 0); if (a < 0) a = Pick(4, n - 2, i => slot[i].StartsWith("combat") || slot[i].StartsWith("climb")); if (a > 0) slot[a] = "arena"; }
             if (simple) return string.Join(" ", Enumerable.Range(0, n).Select(i => slot[i] + string.Concat(aside[i].Select(a => ":" + a))));
             if (Count() < 4 && rng.Next(10) < 7) Hang("timed", 4, n - 3, false);      // never behind a locked arena: the hot door is a race
             if (Count() < 4 && words.Contains("key") && rng.Next(10) < 5) Hang("key", 3, n - 2);

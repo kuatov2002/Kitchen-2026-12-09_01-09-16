@@ -56,6 +56,9 @@ namespace Kitchen
         readonly Dictionary<string, float> _takenBy = new(), _status = new(), _dealtTo = new();
         readonly List<(string id, float t)> _kills = new();
         readonly HashSet<Enemy> _alive = new();
+        readonly List<float> _phases = new(); int _phase = 1;      // when a boss's phases began
+        readonly Dictionary<string, int> _attacks = new();          // a boss's attacks by their warning: how often each was thrown
+        float _lastWind = -1f;
 
         static float Num(string s) => float.Parse(s, CultureInfo.InvariantCulture);
         float T => GameTime.Now - _start;
@@ -94,7 +97,7 @@ namespace Kitchen
         void Begin(Exp e)
         {
             exp = e; _start = GameTime.Now; _clearAt = _diedAt = -1f; _deaths = _hits = _spawned = 0; _dealt = _direct = _taken = 0f;
-            _takenBy.Clear(); _status.Clear(); _kills.Clear(); _alive.Clear(); _dealtTo.Clear();
+            _takenBy.Clear(); _status.Clear(); _kills.Clear(); _alive.Clear(); _dealtTo.Clear(); _phases.Clear(); _phase = 1; _attacks.Clear(); _lastWind = -1f;
             _snacks0 = Combat.Player.snacks;
             var tim = Combat.Player; var room = Level.I.Current ?? Level.I.rooms[0];
             int k = 0;
@@ -152,6 +155,8 @@ namespace Kitchen
                 if (e.Stunned) Add(_status, "stunned", dt);
             }
             foreach (var e in _alive.ToArray()) if (e.dead || !Combat.Enemies.Contains(e)) { _alive.Remove(e); _kills.Add((e.data.id, T)); }
+            foreach (var b in Combat.Enemies.OfType<Boss>()) if (b.Phase != _phase) { _phase = b.Phase; _phases.Add(T); }
+            foreach (var e in Combat.Enemies) if (e.IsBoss && e.InWindup && e.LastWindupStart > _lastWind) { _lastWind = e.LastWindupStart; string a = string.IsNullOrEmpty(e.LastWarning) ? e.stateName : e.LastWarning; _attacks.TryGetValue(a, out int n); _attacks[a] = n + 1; }
             if (_clearAt < 0f && T > 0.5f && Combat.Enemies.Count(e => !e.dead) == 0 && (_spawned > 0 || !string.IsNullOrEmpty(exp.boss))) _clearAt = T;
         }
 
@@ -167,6 +172,7 @@ namespace Kitchen
             sb.Append($"\"seconds\":{N(dur)},\"cleared\":{(_clearAt >= 0f ? "true" : "false")},\"dealt\":{N(_dealt)},\"dealt_direct\":{N(_direct)},\"dealt_other\":{N(_dealt - _direct)},\"dps\":{N(_dealt / Mathf.Max(0.1f, dur))},");
             sb.Append($"\"kills\":[{string.Join(",", _kills.Select(k => $"{{\"id\":\"{k.id}\",\"t\":{N(k.t)}}}"))}],\"dealt_to\":{Map(_dealtTo)},");
             sb.Append($"\"taken\":{N(_taken)},\"hits_taken\":{_hits},\"taken_by\":{Map(_takenBy)},\"lethal_blows\":{_deaths},\"first_lethal_at\":{N(_diedAt)},");
+            sb.Append($"\"boss_phases_at\":[{string.Join(",", _phases.Select(N))}],\"boss_windups\":{{{string.Join(",", _attacks.Select(kv => $"\"{kv.Key}\":{kv.Value}"))}}},");
             sb.Append($"\"status_seconds\":{Map(_status)},\"rolls\":{_pilot?.rolls ?? 0},\"threats_ignored\":{_pilot?.misses ?? 0},\"snacks_used\":{Mathf.Max(0, _snacks0 - tim.snacks)},\"hp_end\":{N(tim.hp)}");
             sb.Append("}");
             return sb.ToString();

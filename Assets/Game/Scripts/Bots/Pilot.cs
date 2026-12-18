@@ -37,6 +37,8 @@ namespace Kitchen
         public Enemy target;               // the bot's own choice, or a goal set from outside (the run bot)
         public int rolls, misses, presses;
         readonly Dictionary<object, (float seen, bool answer)> _threats = new();
+        readonly Dictionary<object, float> _rolledFor = new();      // one roll answers one threat: a stripe lying the whole charge is not a new one every half second
+        object _threatKey;
         readonly Dictionary<GamepadButton, int> _release = new();
         float _nextSwing, _nextGadget, _nextSpecial, _rolledAt = -9f, _waitFrom;
         int _gadgetSlot, _frame;
@@ -119,6 +121,8 @@ namespace Kitchen
             if (!_threats.TryGetValue(key, out var th)) { th = (Now + p.reaction + (Rand * 2f - 1f) * p.jitter, Rand >= p.miss); _threats[key] = th; if (!th.answer) misses++; }
             if (_threats.Count > 64) _threats.Clear();
             if (!th.answer || Now < th.seen) return false;
+            if (_rolledFor.TryGetValue(key, out float rolled) && Now - rolled < 1.2f) return false;
+            _threatKey = key;
             lead = t;
             // away from the source, unless a wall is that way: then through it (the roll passes through bodies)
             rollDir = tim.body.pos.x >= srcX ? 1 : -1;
@@ -136,7 +140,7 @@ namespace Kitchen
             if (tim.state == Player.State.Roll || tim.state == Player.State.Snack || tim.state == Player.State.Hurt) { Stick(_stick.x * 0.5f); return; }
             if (p.defends && Threat(tim, out float lead, out int dir) && lead <= 0.2f && Now - _rolledAt > 0.45f)
             {
-                Stick(dir); Press(GamepadButton.RightTrigger); _rolledAt = Now; rolls++; return;
+                Stick(dir); Press(GamepadButton.RightTrigger); _rolledAt = Now; rolls++; if (_threatKey != null) _rolledFor[_threatKey] = Now; if (_rolledFor.Count > 64) _rolledFor.Clear(); return;
             }
             if (tim.Held) { Press(GamepadButton.X); return; }       // caught in a bubble: a swing gets him out
             // standing in fire on the floor: walk out of it to the nearer edge

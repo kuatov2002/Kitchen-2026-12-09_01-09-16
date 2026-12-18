@@ -12,7 +12,7 @@ namespace Kitchen
     /// after the first use, never comes back, and none appear after the first run; the settings switch them off.</summary>
     public class Hints : MonoBehaviour
     {
-        class Hint { public string id; public RectTransform rt; public Func<Vector2?> at; public float born, gone = -1f; public CanvasGroup g; }
+        class Hint { public string id; public RectTransform rt; public Func<Vector2?> at; public Func<bool> still; public float born, gone = -1f; public CanvasGroup g; }
 
         readonly List<Hint> _on = new();
         int _counters, _snacks; bool _hooked;
@@ -51,17 +51,18 @@ namespace Kitchen
         {
             var inp = tim.input;
             if (tim.CounterCount > _counters) { _counters = tim.CounterCount; Done("answer"); }
-            // the first wind-up that a roll would answer: Tim is in its way
-            if (!Seen("roll") && Combat.Enemies.Any(e => !e.dead && e.InWindup && Mathf.Abs(e.body.pos.x - tim.body.pos.x) < 4f && Mathf.Abs(e.body.pos.y - tim.body.pos.y) < 2f))
-                Show("roll", inp.roll, "hint.roll", OverTim);
-            // the attack went through the roll: a blow now is the answer
-            if (!Seen("answer") && tim.CounterReady) Show("answer", inp.attack, "hint.answer", OverTim);
-            // the first lost soup while a basket is full
-            if (!Seen("snack") && tim.hp < tim.MaxHp - 12f && tim.snacks > 0) Show("snack", inp.snack, "hint.snack", () => AtHud(h => h.baskets.Length > 0 ? h.baskets[0].rectTransform : null, new Vector2(150f, 0f)));
+            // the first wind-up that a roll would answer: Tim is in its way (shown while the wind-up lasts)
+            bool InWay() => Combat.Enemies.Any(e => !e.dead && e.InWindup && Mathf.Abs(e.body.pos.x - tim.body.pos.x) < 4f && Mathf.Abs(e.body.pos.y - tim.body.pos.y) < 2f);
+            if (!Seen("roll") && InWay()) Show("roll", inp.roll, "hint.roll", OverTim, still: InWay, key: "B");
+            // the attack went through the roll and its maker is within the answer's reach: a blow now is the answer
+            bool Answerable() => tim.CounterReady && Combat.Enemies.Any(e => !e.dead && Mathf.Abs(e.Center.x - tim.body.pos.x) < 4.2f && Mathf.Abs(e.body.pos.y - tim.body.pos.y) < 2f);
+            if (!Seen("answer") && Answerable()) Show("answer", inp.attack, "hint.answer", OverTim, still: Answerable);
+            // the first lost soup while a basket is full: over Tim, where the eyes are
+            if (!Seen("snack") && tim.hp < tim.MaxHp * 0.9f && tim.snacks > 0 && tim.state != Player.State.Hurt) Show("snack", inp.snack, "hint.snack", OverTim, still: () => tim.hp < tim.MaxHp * 0.9f && tim.snacks > 0);
             for (int i = 0; i < 2; i++)
             {
                 int slot = i;
-                if (!Seen("gadget") && Game.Run.utensils[slot] != "") { Show("gadget", slot == 0 ? inp.utensil1 : inp.utensil2, "hint.gadget", () => AtHud(h => h.gadgets.Length > slot ? (RectTransform)h.gadgets[slot].transform : null, new Vector2(0f, 110f))); break; }
+                if (!Seen("gadget") && Game.Run.utensils[slot] != "") { Show("gadget", slot == 0 ? inp.utensil1 : inp.utensil2, "hint.gadget", () => AtHud(h => h.gadgets.Length > slot ? (RectTransform)h.gadgets[slot].transform : null, new Vector2(120f, 110f))); break; }
             }
             // a thing in reach and no fight: B takes it
             var focus = Kitchen.Place.I?.Focus;
@@ -71,8 +72,8 @@ namespace Kitchen
             if (!Seen("pause") && Game.Run.time > 2f) { Show("pause", inp.pause, "hint.pause", () => new Vector2(640f, 470f)); if (Game.Run.time > 14f) Done("pause"); }
             if (inp.pause.WasPressedThisFrame()) Done("pause");
             // in the air over a beast: down and a blow
-            if (!Seen("plop") && !tim.Grounded && Combat.Enemies.Any(e => !e.dead && Mathf.Abs(e.body.pos.x - tim.body.pos.x) < 1.6f && tim.body.pos.y - e.body.pos.y > 1.6f))
-                Show("plop", inp.attack, "hint.plop", OverTim, down: true);
+            bool Over() => !tim.Grounded && Combat.Enemies.Any(e => !e.dead && Mathf.Abs(e.body.pos.x - tim.body.pos.x) < 1.6f && tim.body.pos.y - e.body.pos.y > 1.6f);
+            if (!Seen("plop") && Over()) Show("plop", inp.attack, "hint.plop", OverTim, down: true, still: Over);
         }
 
         Vector2? OverTim() { var t = Combat.Player; return t ? World(t.body.pos + new Vector2(0f, 2.5f)) : null; }
@@ -93,9 +94,10 @@ namespace Kitchen
         }
 
         // ------------------------------------------------------------------ drawing
-        void Show(string id, InputAction act, string word, Func<Vector2?> at, bool down = false)
+        void Show(string id, InputAction act, string word, Func<Vector2?> at, bool down = false, Func<bool> still = null, string key = null)
         {
             if (_on.Any(h => h.id == id && h.gone < 0f)) return;
+            if (_shown.TryGetValue(id, out var was) && GameTime.RealNow < was.until) return;
             var root = Ui.Root; if (!root) return;
             bool keys = Keys;
             var box = Ui.Box(root, "hint_" + id, Vector2.zero, new Vector2(10f, 10f));
@@ -103,16 +105,16 @@ namespace Kitchen
             float size = 54f, x = 0f;
             var parts = new List<(string key, bool pad)>();
             if (down) parts.Add((keys ? KeyOfDown() : "down", true));
-            parts.Add((PadIcons.KeyOf(act, keys), true));
+            parts.Add((key != null && !keys ? key : PadIcons.KeyOf(act, keys), true));      // the roll is shown on B, the button that also takes: one button to learn
             float total = parts.Count * (size + 6f) + Mathf.Max(120f, Loc.T(word).Length * 19f);
             var back = Ui.Img(box, Content.Spr("ui_map_room"), Vector2.zero, new Vector2(total + 24f, size + 18f), new Color(0.12f, 0.07f, 0.13f, 0.82f), keep: false);
             back.raycastTarget = false;
             x = -total * 0.5f + size * 0.5f;
-            foreach (var (key, _) in parts) x += PadIcons.Draw(box, key, new Vector2(x, 0f), size, keys) + 6f;
+            foreach (var (k, _) in parts) x += PadIcons.Draw(box, k, new Vector2(x, 0f), size, keys) + 6f;
             string text = Loc.T(word); float tw = Mathf.Max(120f, text.Length * 19f);
             var t = Ui.Text(box, text, new Vector2(x - size * 0.5f + tw * 0.5f, 0f), new Vector2(tw, size), 30, Ui.Cream, TextAnchor.MiddleLeft, true);
             t.raycastTarget = false;
-            var h = new Hint { id = id, rt = box, at = at, born = GameTime.RealNow, g = g };
+            var h = new Hint { id = id, rt = box, at = at, still = still, born = GameTime.RealNow, g = g };
             _on.Add(h);
             Put(h);
         }
@@ -128,6 +130,7 @@ namespace Kitchen
                 var h = _on[i];
                 if (!h.rt) { _on.RemoveAt(i); continue; }
                 Put(h);
+                if (h.gone < 0f && (GameTime.RealNow - h.born > 6f || h.still != null && GameTime.RealNow - h.born > 0.3f && !h.still())) Expire(h);      // its moment is over (or it was shown long enough)      // shown long enough without the action: it goes, and may come back when needed again
                 float a = h.gone >= 0f ? 1f - (GameTime.RealNow - h.gone) / 0.25f : Mathf.Clamp01((GameTime.RealNow - h.born) / 0.2f);
                 h.g.alpha = a;
                 if (h.gone >= 0f && a <= 0f) { Destroy(h.rt.gameObject); _on.RemoveAt(i); }
@@ -140,6 +143,14 @@ namespace Kitchen
             if (Game.Run != null && Game.Meta.runs <= 1) Game.Meta.SetFlag("hint:" + id);
             if (!I) return;
             foreach (var h in I._on) if (h.id == id && h.gone < 0f) h.gone = GameTime.RealNow;
+        }
+
+        readonly Dictionary<string, (int times, float until)> _shown = new();
+        void Expire(Hint h)
+        {
+            h.gone = GameTime.RealNow;
+            _shown.TryGetValue(h.id, out var s); s.times++; s.until = GameTime.RealNow + 10f; _shown[h.id] = s;
+            if (s.times >= 3 && Game.Run != null && Game.Meta.runs <= 1) Game.Meta.SetFlag("hint:" + h.id);      // three times unused: enough
         }
 
         void Hide() { foreach (var h in _on) if (h.gone < 0f && !Seen(h.id)) { if (h.rt) Destroy(h.rt.gameObject); h.rt = null; } }

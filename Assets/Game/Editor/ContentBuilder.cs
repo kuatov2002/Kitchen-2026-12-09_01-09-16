@@ -343,7 +343,7 @@ namespace Kitchen.EditorTools
                 c.biomes.Add(new BiomeData { id = "throne", tier = 4, boss = "king", skin = "king", backdrop = new[] { "king" }, rooms = Text(Rooms + "/throne.txt"), graphs = new[] { "boss" }, goods = new[] { "royal_spice" }, dark = steel, beasts = new List<EnemyData> { king }, breakable = "plate_stack" });
             }
             c.biomes.Add(new BiomeData { id = "kitchen", skin = "cellar", backdrop = new[] { "kitchen", "cellar" }, rooms = Text(Rooms + "/kitchen.txt"), graphs = new[] { "fieldkitchen" }, dark = new Color(0.13f, 0.075f, 0.15f) });
-            c.biomes.Add(new BiomeData { id = "tavern", rooms = Text(Rooms + "/tavern.txt"), graphs = new[] { "fieldkitchen" }, dark = new Color(0.12f, 0.07f, 0.1f) });
+            c.biomes.Add(new BiomeData { id = "tavern", skin = "bakery", rooms = Text(Rooms + "/tavern.txt"), graphs = new[] { "fieldkitchen" }, dark = new Color(0.12f, 0.07f, 0.1f) });
 
             // ---------------------------------------------------------------- what the storeroom sells
             c.upgrades.Clear();

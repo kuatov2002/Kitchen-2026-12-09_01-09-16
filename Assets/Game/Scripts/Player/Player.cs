@@ -1356,7 +1356,10 @@ namespace Kitchen
         void Die()
         {
             state = State.Dead; stateT = 0f;
-            hp = 0f;
+            hp = 0f; Held = Hidden = false;
+            // the fall is Tim's moment: he is drawn over whatever swallowed or covered him, and the frame flashes once
+            if (spriteRenderer) spriteRenderer.sortingOrder = Mathf.Max(spriteRenderer.sortingOrder, 60);
+            fx.Flash(6);
             PlayAnim("tim_death");
             Sfx.I?.Play("tim_death", 1f);
             TimeManager.I?.SlowMo(0.4f, 0.5f);

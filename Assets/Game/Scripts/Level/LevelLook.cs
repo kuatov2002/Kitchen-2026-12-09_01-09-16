@@ -19,11 +19,30 @@ namespace Kitchen
         static readonly List<(Vector2 apex, float halfK, float len)> Cones = new();      // half width per unit of drop
         static readonly List<(Rect box, SpriteRenderer sr)> Dressed = new();
 
+        /// <summary>The light of a biome not yet drawn in layers: lamps hung like the Cellar's, their cones and halos in the biome's own accent.</summary>
+        static readonly Dictionary<string, Color> Accent = new()
+        {
+            ["bakery"] = new Color(1f, 0.74f, 0.42f), ["mine"] = new Color(0.55f, 0.95f, 0.9f), ["pantry"] = new Color(0.72f, 0.88f, 1f),
+            ["garden"] = new Color(1f, 0.95f, 0.55f), ["king"] = new Color(1f, 0.82f, 0.58f), ["tavern"] = new Color(1f, 0.72f, 0.4f),
+        };
+        static Color _tint = Color.white;
+
         public static bool Build(Transform root, Level level, BiomeData b)
         {
             Cones.Clear(); Dressed.Clear();
             string k = b.Skin;
-            if (Content.Family(k + "_back0_").Count == 0) return false;
+            if (Content.Family(k + "_back0_").Count == 0)
+            {
+                // lamps and their light from the drawn Cellar set, tinted by the scene's own light: no new picture, no grading
+                if (Accent.TryGetValue(b.id == "tavern" ? "tavern" : k, out var tint) && !Variant.Contains('n'))
+                {
+                    _tint = tint; var lr = new System.Random(level.Layout.seed ^ 0x1a3b); var lt = new List<Rect>();
+                    foreach (var t in level.things) lt.Add(new Rect(t.pos.x - 1.2f, t.pos.y - 0.2f, 2.4f, 2.6f));
+                    foreach (var r in level.rooms) { foreach (var (d, _) in r.node.doors) { var h = Level.DoorWorld(r.node, d); lt.Add(new Rect(h.x - 1.5f, h.y - 1f, h.width + 3f, h.height + 2f)); } Lamps(root, level, r, "cellar", lr, lt); }
+                    _tint = Color.white;
+                }
+                return false;
+            }
             var rng = new System.Random(level.Layout.seed ^ 0x51ed);
             Backdrop(root, k, level.Layout.seed);
             var taken = new List<Rect>();      // what is already dressed, so that nothing piles on anything
@@ -134,7 +153,7 @@ namespace Kitchen
                     }
                     for (float c = ceil - 0.2f; c > ceil - drop - lampH; c -= 0.5f) if (level.ShelfAt(x, Mathf.FloorToInt(c)) || level.ShelfAt(x - 1, Mathf.FloorToInt(c)) && level.ShelfAt(x + 1, Mathf.FloorToInt(c))) goto skip;      // nothing in the way of the chain and the lamp
                     var l = LevelDecor.Put(root, lamp.name, new Vector2(x + 0.5f, ceil - drop), 3, LampScale); if (!l) goto skip;
-                    if (Content.Spr(k + "_halo") is { } bulb && bulb.name == k + "_halo" && LevelDecor.Put(root, bulb.name, new Vector2(x + 0.5f, ceil - drop - lampH * 0.62f), 2, 0.55f) is { } bh) bh.color = new Color(1f, 1f, 1f, 0.45f);      // the glass glows
+                    if (Content.Spr(k + "_halo") is { } bulb && bulb.name == k + "_halo" && LevelDecor.Put(root, bulb.name, new Vector2(x + 0.5f, ceil - drop - lampH * 0.62f), 2, 0.55f) is { } bh) bh.color = new Color(_tint.r, _tint.g, _tint.b, 0.45f);      // the glass glows
                     if (drop > 0.05f && LevelDecor.Put(root, chain.name, new Vector2(x + 0.5f, ceil - drop * 0.5f), 3) is { } ch) { ch.drawMode = SpriteDrawMode.Tiled; ch.size = new Vector2(chain.bounds.size.x, drop + 0.1f); }
                     if (!Variant.Contains('n'))
                     {
@@ -158,7 +177,7 @@ namespace Kitchen
                                 float x0 = Mathf.Max(a, x + 0.5f - half), x1 = Mathf.Min(c + 1, x + 0.5f + half), wide = x1 - x0;
                                 if (wide < 0.8f) continue;
                                 if (LevelDecor.Put(root, pool.name, new Vector2((x0 + x1) * 0.5f, f + (level.Solid(a, f - 1) ? 0.12f : 0.06f)), 3) is { } pl)
-                                { pl.color = new Color(1f, 1f, 1f, 0.4f); pl.transform.localScale = new Vector3(wide / pool.bounds.size.x, 3.2f, 1f); }
+                                { pl.color = new Color(_tint.r, _tint.g, _tint.b, 0.4f); pl.transform.localScale = new Vector3(wide / pool.bounds.size.x, 3.2f, 1f); }
                             }
                         }
                     if (stone && Content.Spr(k + "_glowpool1") is { } spot && spot.name == k + "_glowpool1")
@@ -229,7 +248,7 @@ namespace Kitchen
                 if (i < Rays) { tri.Add(0); tri.Add(i + 2); tri.Add(i + 1); }
             }
             var m = new Mesh { name = "light" }; m.SetVertices(v); m.SetUVs(0, uv); m.SetTriangles(tri, 0);
-            var col = new Color(1f, 1f, 1f, Light); var cols = new Color[v.Count]; for (int i = 0; i < cols.Length; i++) cols[i] = col; m.colors = cols; m.RecalculateBounds();
+            var col = new Color(_tint.r, _tint.g, _tint.b, Light); var cols = new Color[v.Count]; for (int i = 0; i < cols.Length; i++) cols[i] = col; m.colors = cols; m.RecalculateBounds();
             if (!_coneMats.TryGetValue(tex, out var mat) || !mat) _coneMats[tex] = mat = new Material(Shader.Find("Kitchen/Level")) { name = "light", mainTexture = tex };
             var go = new GameObject("light", typeof(MeshFilter), typeof(MeshRenderer)); go.transform.SetParent(root, false); go.transform.position = apex;
             go.GetComponent<MeshFilter>().sharedMesh = m;
