@@ -144,7 +144,7 @@ namespace Kitchen
             {
                 var holes = n.doors.Select(d => DoorWorld(n, d.door).center).ToList(); foreach (var m in marks) if (!holes.Any(h => (h - m.at).sqrMagnitude < 30f)) Take(m);      // nobody waits on the lip of an arena's doorway either
                 // the last wave of an arena always brings a garnished one
-                if (r.spawns.Count > 0 && !r.spawns.Any(s => s.elite) && _garnishedPlaced < 3) { int lastWave = r.spawns.Max(s => s.wave); var pick = r.spawns.Where(s => s.wave == lastWave && s.id < PackId && !s.data.flies).OrderBy(_ => rng.Next()).FirstOrDefault(); if (pick != null) pick.elite = true; }
+                if (r.spawns.Count > 0 && !r.spawns.Any(s => s.elite) && _garnishedPlaced < 3) { int lastWave = r.spawns.Max(s => s.wave); var pick = r.spawns.Where(s => s.wave == lastWave && s.id < PackId && !s.data.flies).OrderBy(_ => rng.Next()).FirstOrDefault() ?? r.spawns.Where(s => s.id < PackId).OrderByDescending(s => s.wave).FirstOrDefault(); if (pick != null) pick.elite = true; }
                 return;
             }
             // places are taken one by one, each as far from the taken ones as it goes, give or take: no empty half of a room, and no two seeds alike
@@ -161,6 +161,7 @@ namespace Kitchen
                 if (progress > 0.3f && _elitesPlaced < 2 && Biome.garnished.Count == 0 && (rng.NextDouble() < 0.3 || progress > 0.55f && _elitesPlaced == 0) && ground.Count > 0) { ground[rng.Next(ground.Count)].elite = true; _elitesPlaced++; }
                 // an ambush: two of the room's beasts are not standing about but come up out of the floor when Tim is halfway through
                 var hidden = ground.Where(s => !s.elite && s.data.weight != Weight.Heavy).ToList();
+                if (hidden.Count < 2) hidden = ground.Where(s => !s.elite).ToList();      // a floor of heavy beasts (the mine) hides heavy ones
                 // two of different kinds when the room has them: an ambush is a mixed pair, not always the same two
                 if (progress > 0.15f && (rng.NextDouble() < 0.4 || progress > 0.45f && _ambushes < 2) && hidden.Count >= 2) { _ambushes++; var a = hidden[rng.Next(hidden.Count)]; var b = hidden.Where(s => s != a).OrderBy(s => s.data == a.data ? 1 : 0).ThenBy(_ => rng.Next()).First(); a.wave = b.wave = 1; }
             }

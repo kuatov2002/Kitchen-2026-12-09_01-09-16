@@ -286,8 +286,8 @@ namespace Kitchen.EditorTools
                 royal.AddRange(new[] { fats, fatt, fath, tin, soup });
                 sundew = Beast("sundew-matriarch", "z", 7400f, Weight.Heavy, 0f, 15f, 8f, new Vector2(2.2f, 5f), Blow("sundew-drip", "warn_drip", 0.8f, 1f, 17f, 0.4f), e => e.provision = 16);
                 Blow("sundew-whip", "warn_whip", 0.8f, 1.2f, 21f, 1.2f, false); Blow("sundew-vines", "warn_vines", 0.9f, 1.1f, 20f, 0.8f, false); Blow("sundew-lunge", "warn_lunge", 0.9f, 2f, 19f, 0.2f, false);
-                king = Beast("glutton-king", "z", 8000f, Weight.Heavy, 0f, 30f, 10f, new Vector2(4.4f, 4.6f), Blow("king-tray", "warn_tray", 0.8f, 1.5f, 19f, 0.8f), e => e.provision = 20);
-                Blow("king-ladle", "warn_ladle", 0.9f, 1.3f, 25f, 1.2f, false); Blow("king-inhale", "warn_inhale", 0.9f, 1.2f, 23f, 0.2f, false);
+                king = Beast("glutton-king", "z", 6800f, Weight.Heavy, 0f, 30f, 10f, new Vector2(4.4f, 4.6f), Blow("king-tray", "warn_tray", 0.8f, 1.5f, 15f, 0.8f), e => e.provision = 20);
+                Blow("king-ladle", "warn_ladle", 0.9f, 1.3f, 20f, 1.2f, false); Blow("king-inhale", "warn_inhale", 0.9f, 1.2f, 18f, 0.2f, false);
                 c.enemies = c.enemies.Concat(garden).Append(sundew).Concat(royal).Append(half).Append(king).ToList();
             }
             // heavy ones hold a room together, a room full of them is a wall

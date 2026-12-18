@@ -53,7 +53,7 @@ namespace Kitchen
             if (tim.HurtCount > _hurts) { _hurts = tim.HurtCount; _hurtT = GameTime.RealNow; }
             if (tim.CounterCount > _counters) { _counters = tim.CounterCount; Done("answer"); }
             // the first wind-up that a roll would answer: Tim is in its way (shown while the wind-up lasts)
-            bool InWay() => Combat.Enemies.Any(e => !e.dead && e.InWindup && Mathf.Abs(e.body.pos.x - tim.body.pos.x) < 4f && Mathf.Abs(e.body.pos.y - tim.body.pos.y) < 2f);
+            bool InWay() => Combat.Enemies.Any(e => !e.dead && e.InWindup && e.fx.outline > 0.5f && Mathf.Abs(e.body.pos.x - tim.body.pos.x) < 4f && Mathf.Abs(e.body.pos.y - tim.body.pos.y) < 2f);      // a wind-up drawn in magenta, close
             if (!Seen("roll") && InWay()) Show("roll", inp.roll, "hint.roll", OverTim, still: InWay, key: "B");
             // the attack went through the roll and its maker is within the answer's reach: a blow now is the answer
             bool Answerable() => tim.CounterReady && Combat.Enemies.Any(e => !e.dead && Mathf.Abs(e.Center.x - tim.body.pos.x) < 4.2f && Mathf.Abs(e.body.pos.y - tim.body.pos.y) < 2f);
@@ -72,7 +72,7 @@ namespace Kitchen
             if (!Seen("take") && focus != null && !Combat.Threat) Show("take", inp.interact, "hint.take", () => World(focus.pos + new Vector2(0f, 2.4f)));
             if (focus != null && inp.interact.WasPressedThisFrame()) Done("take");
             // the layout lives in the pause: shown a little while at the start of the first run
-            if (!Seen("pause") && Game.Run.time > 2f) { Show("pause", inp.pause, "hint.pause", () => new Vector2(640f, 470f)); if (Game.Run.time > 14f) Done("pause"); }
+            if (!Seen("pause") && Game.Run.time > 2f && !Combat.Threat) { Show("pause", inp.pause, "hint.pause", () => new Vector2(640f, 470f), still: () => !Combat.Threat); if (Game.Run.time > 14f) Done("pause"); }
             if (inp.pause.WasPressedThisFrame()) Done("pause");
             // in the air over a beast: down and a blow
             bool Over() => !tim.Grounded && tim.body.vel.y < 1f && Combat.Enemies.Any(e => !e.dead && !e.asleep && Mathf.Abs(e.body.pos.x - tim.body.pos.x) < 1.4f && tim.body.pos.y - e.body.pos.y is > 1.6f and < 5f);      // a beast plainly under him, close
@@ -137,7 +137,8 @@ namespace Kitchen
                 var h = _on[i];
                 if (!h.rt) { _on.RemoveAt(i); continue; }
                 Put(h);
-                if (h.gone < 0f && (GameTime.RealNow - h.born > 6f || h.still != null && GameTime.RealNow - h.born > 0.3f && !h.still())) Expire(h);      // its moment is over (or it was shown long enough)      // shown long enough without the action: it goes, and may come back when needed again
+                if (h.gone < 0f && GameTime.RealNow - h.born > 6f) Expire(h);      // shown long enough without the action
+                else if (h.gone < 0f && h.still != null && GameTime.RealNow - h.born > 0.7f && !h.still()) Pass(h);      // its moment is over: it may come back the next time      // shown long enough without the action: it goes, and may come back when needed again
                 float a = h.gone >= 0f ? 1f - (GameTime.RealNow - h.gone) / 0.25f : Mathf.Clamp01((GameTime.RealNow - h.born) / 0.2f);
                 h.g.alpha = a;
                 if (h.gone >= 0f && a <= 0f) { Destroy(h.rt.gameObject); _on.RemoveAt(i); }
@@ -159,6 +160,8 @@ namespace Kitchen
             _shown.TryGetValue(h.id, out var s); s.times++; s.until = GameTime.RealNow + 10f; _shown[h.id] = s;
             if (s.times >= 3 && Game.Run != null && Game.Meta.runs <= 1) Game.Meta.SetFlag("hint:" + h.id);      // three times unused: enough
         }
+
+        void Pass(Hint h) { h.gone = GameTime.RealNow; _shown.TryGetValue(h.id, out var s); s.until = GameTime.RealNow + 1.5f; _shown[h.id] = s; }
 
         void Hide() { foreach (var h in _on) if (h.gone < 0f && !Seen(h.id)) { if (h.rt) Destroy(h.rt.gameObject); h.rt = null; } }
         void Clear() { foreach (var h in _on) if (h.rt) Destroy(h.rt.gameObject); _on.Clear(); _hooked = false; }
