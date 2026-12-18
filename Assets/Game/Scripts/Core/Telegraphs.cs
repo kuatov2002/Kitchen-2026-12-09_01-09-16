@@ -12,6 +12,8 @@ namespace Kitchen
         public bool active;
         public bool column;
         public float height;
+        public Rect rect;          // where it lies in the world (bots read it as a person reads the shape)
+        public float progress;     // how far the white core has grown
     }
 
     /// <summary>Pool of danger shapes drawn by the Kitchen/Danger shader (magenta with a white core).</summary>
@@ -100,6 +102,7 @@ namespace Kitchen
         {
             float ppu = white.pixelsPerUnit;
             float sw = white.rect.width / ppu, sh = white.rect.height / ppu;
+            d.rect = r; d.progress = 0f;
             d.go.transform.position = new Vector3(r.center.x, r.center.y, 0f);
             d.go.transform.localScale = new Vector3(r.width / sw, r.height / sh, 1f);
             d.sr.sortingOrder = order; d.height = r.height;
@@ -110,6 +113,7 @@ namespace Kitchen
         {
             float l = (b - a).magnitude; Place(d, new Rect((a + b) * 0.5f - new Vector2(l * 0.5f, width * 0.5f), new Vector2(l, width)), 26);
             d.go.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg);
+            d.rect = Rect.MinMaxRect(Mathf.Min(a.x, b.x) - width, Mathf.Min(a.y, b.y) - width, Mathf.Max(a.x, b.x) + width, Mathf.Max(a.y, b.y) + width);
         }
 
         public void Set(DangerShape d, float alpha, float core, float axis, float coreAlpha, float pulse, float progress = 0f)
@@ -120,7 +124,7 @@ namespace Kitchen
             d.mpb.SetFloat(AxisId, axis);
             d.mpb.SetFloat(CoreAlphaId, coreAlpha);
             d.mpb.SetFloat(PulseId, pulse);
-            d.mpb.SetFloat(ProgressId, progress);
+            d.mpb.SetFloat(ProgressId, progress); d.progress = progress;
             d.sr.SetPropertyBlock(d.mpb);
         }
 

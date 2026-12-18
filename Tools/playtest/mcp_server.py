@@ -12,6 +12,8 @@ import time
 
 sys.path.insert(0, os.path.dirname(__file__))
 import stand  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "polish"))
+import sandbox  # noqa: E402
 
 PLAN_DOC = (
     "План ввода на ближайшее время. Все времена — в миллисекундах от последней картинки, которую ты видел. "
@@ -238,7 +240,98 @@ def tool_finish(args):
     return [text("Отчёт сохранён. Спасибо за игру!")]
 
 
-HANDLERS = {"look": tool_look, "play": tool_play, "bench": tool_bench, "note": tool_note, "finish": tool_finish}
+# ---------------------------------------------------------------- the synergy theorist's arena (Tools/polish/sandbox.py)
+EXP_DOC = ("Опыт: объект JSON. Поля: weapon (pan, cleaver, …), aspect, dishes [\"id\" или \"id:редкость 0..2\"], utensils [два id], "
+           "enemies [\"id\" или \"id@elite\"], boss (crab, basilisk, mammoth, sundew, throne — бой на арене босса), "
+           "profile (masher — только бьёт; reader — читает замахи, реакция 250 мс, иногда ошибается; master — 170 мс, редкие ошибки; "
+           "cautious — держит дистанцию; none — бот не дерётся), seconds (по умолчанию 30), seed, hp. "
+           "Смертельный удар по Тиму засчитывается (lethal_blows), суп наполняется заново, опыт идёт дальше.")
+TOOLS += [
+    {"name": "sandbox_catalog", "description": "Всё, что можно выдать в песочнице: блюда (кухня, слот, фьюжн, фирменное, текст карточки), утварь, оружие с аспектами, враги, боссы.",
+     "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "sandbox_experiment", "description": "Поставить один опыт на арене песочницы: сборка, противники, профиль бота, длительность. "
+     "В ответ числа (урон всего и от ударов, DPS, время убийств, полученный урон по источникам, время под статусами, перекаты, перекусы) и одна полоса кадров. " + EXP_DOC,
+     "inputSchema": {"type": "object", "properties": {"exp": {"type": "object"}}, "required": ["exp"]}},
+    {"name": "sandbox_table", "description": "Таблица опытов одним вызовом: base — общие поля, rows — что меняется в каждой строке (например, каждое блюдо против одного набора врагов). "
+     "Числа по каждой строке; полосы кадров — только если strips=true. " + EXP_DOC,
+     "inputSchema": {"type": "object", "properties": {"base": {"type": "object"}, "rows": {"type": "array", "items": {"type": "object"}}, "strips": {"type": "boolean"}},
+                     "required": ["base", "rows"]}},
+    {"name": "sandbox_hands", "description": "Взять управление самому, коротко: exp (profile none) ставит арену, plan — ввод как у игрока "
+     "(stick, stick_changes, press [{button, at_ms, hold_ms}], hold, release, look_in_ms до 5000). В ответ полоса кадров и числа. Без exp — продолжить на той же арене.",
+     "inputSchema": {"type": "object", "properties": {"exp": {"type": "object"}, "plan": {"type": "object"}}, "required": ["plan"]}},
+    {"name": "sandbox_reset", "description": "Сбросить арену: перезапустить копию игры песочницы.",
+     "inputSchema": {"type": "object", "properties": {}}},
+]
+
+
+def _strip_path():
+    return os.path.join(sandbox.DIR, "strips", f"{int(time.time() * 1000)}.png")
+
+
+def tool_sandbox_catalog(args):
+    return [text(json.dumps(sandbox.catalog(), ensure_ascii=False))]
+
+
+def tool_sandbox_experiment(args):
+    exp = args.get("exp") or {}
+    if isinstance(exp, str):
+        exp = json.loads(exp)
+    res, path = sandbox.run(exp, _strip_path(), json.dumps(exp, ensure_ascii=False)[:200])
+    return [text(json.dumps(res, ensure_ascii=False))] + ([image(path)] if path else [])
+
+
+def tool_sandbox_table(args):
+    base, rows = args.get("base") or {}, args.get("rows") or []
+    if isinstance(base, str):
+        base = json.loads(base)
+    if isinstance(rows, str):
+        rows = json.loads(rows)
+    out = sandbox.table(base, rows, bool(args.get("strips")))
+    parts = [text(json.dumps([{"row": o["row"], "result": o["result"]} for o in out], ensure_ascii=False))]
+    return parts + [image(o["strip"]) for o in out if o["strip"]]
+
+
+_hands_held = []
+
+
+def tool_sandbox_hands(args):
+    global _hands_held
+    exp = args.get("exp")
+    if isinstance(exp, str):
+        exp = json.loads(exp)
+    if exp:
+        e = dict(exp); e["profile"] = "none"; e.setdefault("seconds", 600); e["room"] = sandbox.ARENA
+        sandbox.start(); sandbox.dev("exp " + json.dumps(e)); _hands_held = []
+    plan = args.get("plan") or {}
+    if isinstance(plan, str):
+        plan = json.loads(plan)
+    step, _hands_held, notes = stand.plan_to_step(plan, 0, 17, _hands_held)
+    n = step["frames"]
+    step["shots"] = sorted({round(i * (n - 1) / 9) for i in range(10)}) if n >= 10 else list(range(n))
+    obs = stand.send(sandbox.PORT, step)
+    from PIL import Image
+    shots = sorted(obs.get("shots", []), key=lambda s: s["f"])
+    f0 = shots[0]["f"] if shots else 0
+    frames = []
+    for s in shots:
+        im = Image.open(s["path"]); frames.append((f"t={(s['f'] - f0) / 60:.2f}s", im.copy())); im.close()
+        try:
+            os.remove(s["path"])
+        except OSError:
+            pass
+    path = sandbox.strip.grid(frames[-12:], _strip_path(), "") if frames else None
+    res = sandbox.dev("exp-result")
+    return [text(res + ("\n" + "; ".join(notes) if notes else ""))] + ([image(path)] if path else [])
+
+
+def tool_sandbox_reset(args):
+    sandbox.start(fresh=True)
+    return [text("Арена сброшена.")]
+
+
+HANDLERS = {"look": tool_look, "play": tool_play, "bench": tool_bench, "note": tool_note, "finish": tool_finish,
+            "sandbox_catalog": tool_sandbox_catalog, "sandbox_experiment": tool_sandbox_experiment, "sandbox_table": tool_sandbox_table,
+            "sandbox_hands": tool_sandbox_hands, "sandbox_reset": tool_sandbox_reset}
 
 
 def handle(msg):

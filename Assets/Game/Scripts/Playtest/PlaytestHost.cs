@@ -33,6 +33,7 @@ namespace Kitchen
             public string replay = "";
             public bool noVideo;
             public string save = "";      // a folder with an ordinary save to start from (a slice)
+            public string bot = "";       // a run bot's config (Tools/polish/bots.py): no port, the bot plays until it is done
             public int width = 1280, height = 720;
         }
 
@@ -44,6 +45,12 @@ namespace Kitchen
         public static bool Active => Cfg != null;
 
         VirtualPad _pad;
+        public static VirtualPad Pad => _host ? _host._pad : null;
+        public static System.Action<int, Texture2D> Grabbed;    // a bot keeps every GrabEvery-th frame (the moments before a death)
+        public static int GrabEvery;
+        public static bool BotMode => Cfg != null && Cfg.bot != "";
+        public static System.Action<VirtualPad> Driver;      // a bot's hands (sandbox, run bots): pressed every frame instead of the plan
+        static PlaytestHost _host;
         TcpListener _listener;
         TcpClient _waiting;               // the client whose step is being played; answered at the next stop
         RenderTexture _rt;
@@ -99,6 +106,7 @@ namespace Kitchen
                         case "-playtestSeed": Cfg.seed = int.Parse(v); break;
                         case "-playtestReplay": Cfg.replay = v; break;
                         case "-playtestSave": Cfg.save = v; break;
+                        case "-playtestBot": Cfg.bot = v; break;
                         case "-playtestSize": { var wh = v.Split('x'); Cfg.width = int.Parse(wh[0]); Cfg.height = int.Parse(wh[1]); break; }
                     }
                 }
@@ -137,24 +145,26 @@ namespace Kitchen
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;      // a turn plays as fast as the machine can
             Directory.CreateDirectory(Cfg.outDir);
-            _pad = new VirtualPad();
-            CombatLog.Begin();
+            _pad = new VirtualPad(); _host = this;
+            if (!BotMode) CombatLog.Begin();      // a bot's run is long: no per-frame logs, the bot keeps its own counts
             CombatLog.Added += OnLog;
             Sfx.Played += OnSound;
             Fx.Rumbled += OnRumble;
-            _inputLog = new StreamWriter(Path.Combine(Cfg.outDir, Cfg.replay != "" ? "input_replay.tsv" : "input.tsv"));
+            _inputLog = BotMode ? StreamWriter.Null : new StreamWriter(Path.Combine(Cfg.outDir, Cfg.replay != "" ? "input_replay.tsv" : "input.tsv"));
             _inputLog.WriteLine("frame\tstick_x\tstick_y\tbuttons");
-            _eventLog = new StreamWriter(Path.Combine(Cfg.outDir, "events.tsv"));
+            _eventLog = BotMode ? StreamWriter.Null : new StreamWriter(Path.Combine(Cfg.outDir, "events.tsv"));
             _eventLog.WriteLine("frame\tgame_time\ttype\tdetail");
-            _soundLog = new StreamWriter(Path.Combine(Cfg.outDir, "sounds.tsv"));
+            _soundLog = BotMode ? StreamWriter.Null : new StreamWriter(Path.Combine(Cfg.outDir, "sounds.tsv"));
             _soundLog.WriteLine("frame\tid\tvolume\tpitch\tpan");
             if (Cfg.replay != "") LoadReplay(Cfg.replay);
+            else if (BotMode) { _stopAt = int.MaxValue; gameObject.AddComponent<RunBot>(); }
             else
             {
                 _listener = new TcpListener(IPAddress.Loopback, Cfg.port);
                 _listener.Start();
             }
             SetupCapture();
+            if (BotMode) return;
             _shotFrames.Add(0);
             _stopAt = 1;   // the first observation is the very first frame
         }
@@ -196,8 +206,8 @@ namespace Kitchen
         void CaptureFrame(int f)
         {
             if (_tex == null) return;
-            bool shot = _shotFrames.Contains(f);
-            if (_ffIn == null && !shot) return;
+            bool shot = _shotFrames.Contains(f), grab = Grabbed != null && GrabEvery > 0 && f % GrabEvery == 0;
+            if (_ffIn == null && !shot && !grab) return;
             var prev = RenderTexture.active;
             RenderTexture.active = _rt;
             _tex.ReadPixels(new Rect(0, 0, Cfg.width, Cfg.height), 0, 0, false);
@@ -209,6 +219,7 @@ namespace Kitchen
                 try { _ffIn.Write(raw.AsReadOnlySpan()); }
                 catch (IOException ex) { Debug.LogWarning("[Playtest] video stopped: " + ex.Message); _ffIn = null; }
             }
+            if (grab) Grabbed(f, _tex);
             if (shot)
             {
                 string p = Path.Combine(Cfg.outDir, "frames", $"f{f:000000}.png");
@@ -254,6 +265,8 @@ namespace Kitchen
         internal void RenderNow()
         {
             if (_finished || !Application.isBatchMode || _rt == null) return;
+            // nothing wants this frame: a bot plays on without drawing (as fast as the simulation goes)
+            if (_ffIn == null && !_shotFrames.Contains(_cur) && !(Grabbed != null && GrabEvery > 0 && _cur % GrabEvery == 0) && !(_stopAt - 1 == _cur)) return;
             var cam = Camera.main;
             if (!cam) return;
             Canvas.ForceUpdateCanvases();
@@ -287,6 +300,7 @@ namespace Kitchen
                     changed = true;
                 }
             }
+            if (Driver != null) { Driver(_pad); changed = true; }
             if (!changed && _frame > 0) return;
             _pad.Push();
             ulong mask = 0;   // 64 bits: the triggers are GamepadButton 32 and 33
@@ -407,6 +421,10 @@ namespace Kitchen
                     Game.I.EnterPlace(false); Game.I.hud.Show(false); Game.I.fader.FadeIn(0.01f);
                     File.WriteAllText(Path.Combine(Cfg.outDir, "map.json"), Tour.Map(Level.I)); return "ok";
                 }
+                case "exp": return Sandbox.Arena(JsonUtility.FromJson<Sandbox.Exp>(arg.Substring(4)));
+                case "exp-done": return Sandbox.I && Sandbox.I.Done ? "yes" : "no";
+                case "exp-result": return Sandbox.I ? Sandbox.I.Result() : "{}";
+                case "catalog": return Sandbox.Catalog();
                 case "rooms-from": Content.Override(p[1], File.ReadAllText(p[2])); return "ok";
                 case "tour": return Tour.Begin(p[1]).ToString(CultureInfo.InvariantCulture);
                 case "run": Modal.CloseAll(); Game.I.StartRun(); return "down";
@@ -486,6 +504,8 @@ namespace Kitchen
         }
 
         // ------------------------------------------------------------------ finish
+        public static void Quit() { if (_host) _host.Finish(); Application.Quit(); }
+
         void Finish()
         {
             if (_finished) return;

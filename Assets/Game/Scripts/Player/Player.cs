@@ -1266,6 +1266,7 @@ namespace Kitchen
             }
             if (hit.attack && hit.attack.chill > 0f) Chill(hit.attack.chill);
             hp -= dmg; HurtCount++; if (Level.I) Vip.Spoiled(Level.I); LastHurtBy = hit.source; _counterUntil = -99f;
+            Hurt?.Invoke(hit, dmg);
             bool interruptedSnack = state == State.Snack;
             _attackT = _jumpT = _rollT = _snackT = -99f; _nextSwingQueued = false;
             TimeManager.I?.HitStop(F.hurtHitstopFrames);
@@ -1313,6 +1314,7 @@ namespace Kitchen
         }
 
         public object LastHurtBy { get; private set; }
+        public static event System.Action<HitInfo, float> Hurt;     // bots and the sandbox count what hurt Tim
 
         bool _spat;
         static readonly string[] SpatPose = { "tim_death", "tim_hurt", "tim_plop-land", "tim_roll", "tim_plop-dive" };

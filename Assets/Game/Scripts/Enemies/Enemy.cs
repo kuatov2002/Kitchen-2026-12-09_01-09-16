@@ -299,7 +299,7 @@ namespace Kitchen
             if (h.team == Team.Player) dealt = DishEffects.DamageTo(this, dealt);
             hp -= dealt;
             LastDamage = dealt;
-            Damaged?.Invoke(this, dealt);
+            Direct = true; Damaged?.Invoke(this, dealt); Direct = false;
             fx.Flash(F.impactFlashFrames);
             _jitterUntil = GameTime.RealNow + (Mathf.Max(h.hitstopFrames, 4) + 2) / 60f;
             bool strong = h.power >= 2, calms = h.power >= 3;
@@ -359,7 +359,8 @@ namespace Kitchen
         public void Flatten(float time) { if (dead || IsBoss) return; StunFor(time); _flatT = time; }
 
         public float LastDamage { get; private set; }
-        public static event System.Action<Enemy, float> Damaged;   // the HUD's damage numbers (off by default)
+        public static event System.Action<Enemy, float> Damaged;
+        public static bool Direct;    // the damage being reported came from a blow (not from a status or a trap)   // the HUD's damage numbers (off by default)
 
         /// <summary>Damage over time: no freeze, no flinch, but it can finish the enemy.</summary>
         public virtual void Scald(float dmg)

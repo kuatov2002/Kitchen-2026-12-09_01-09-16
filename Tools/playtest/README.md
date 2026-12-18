@@ -12,8 +12,7 @@
    `playtest-masher`, `playtest-breaker`, `playtest-career`, `playtest-explorer`, `playtest-host`, `playtest-theorist`; каждому только промпт `Твоя игровая сессия: round-N-<персона>. Начинай.`
 4. Когда все закончат: `python Tools/playtest/launch.py close --round round-N` (закрывает недоигранное, сводит `session.mp4`).
    Токены и длительность каждого игрока из результата субагента — в `Recordings/playtest/round-N/usage.json`.
-5. Разбор: `python Tools/playtest/analyze.py --round round-N` (дайджест по журналам), `python Tools/playtest/review.py --round round-N`
-   (видео-ревью Gemini 4 Carbon через LiteLLM; нужны `LITELLM_BASE_URL` и `LITELLM_API_KEY`),
+5. Разбор: `python Tools/playtest/analyze.py --round round-N` (дайджест по журналам), полосы кадров для ревьюера — `python Tools/polish/strip.py`,
    `python Tools/playtest/replay.py Recordings/playtest/round-N/<персона>` (переигровка сессии по журналу ввода с позициями).
 
 Claude Code показывает субагентам темы последних пяти коммитов. Перед раундом темы должны быть нейтральными
@@ -32,4 +31,4 @@ Claude Code показывает субагентам темы последни�
 2. План `Recordings/feel/round-N/plan.json`, например `{"feel": {"turns": 1200, "polygon": true}, "master": {"turns": 900, "save": "Recordings/game/saves/<срез>", "weapon": "cleaver"}}`.
    `polygon` сажает игрока на полигон (`Tools/playtest/polygon.txt`, пересобирается `python Tools/playtest/polygon.py`), даёт ему инструмент `bench` и плотную полосу кадров; `weapon` — подсказка ревьюеру, что в руках.
 3. Старт: `python Tools/playtest/launch.py start --root feel --round round-N`; номера сессий — `feel-round-N-<имя>`. Закрытие: то же с `close`.
-4. Оценка глазами: `python Tools/playtest/review.py --root feel --round round-N --feel` — собирает `review.mp4` (кадр и под ним строка ввода: стик, лампы кнопок, лента последних двух секунд, часы), три независимых ревью Gemini на видео, в зачёт идёт медиана. Таблица основ руками и глазами: тот же вызов с `--summary`.
+4. Оценка глазами: полосы кадров (`python Tools/polish/strip.py`) смотрит субагент `reviewer`.
