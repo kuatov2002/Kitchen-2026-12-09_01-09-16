@@ -26,6 +26,7 @@ namespace Kitchen
             public int runs = 1;
             public bool crawler;                // immortal, every room, every boss, a reload in each biome
             public bool deathFrames;            // keep the 3 seconds before each death (pictures for the reviewer)
+            public bool film;                   // up to 10 frames of every place a run passes (title, tavern, each biome, each boss): strips for the critic
             public float runMinutes = 70f;      // a run that takes longer is cut ("timeout")
             public string weapon = "";          // "" the tavern's choice, "random" a random owned one
             public bool newGame = true;         // from the title: a new game (the prologue, the first teaching run)
@@ -60,13 +61,24 @@ namespace Kitchen
             Application.logMessageReceived += (msg, stack, type) => { if (type is LogType.Error or LogType.Exception or LogType.Assert && _errors.Count < 50) _errors.Add(msg + " | " + (stack ?? "").Split('\n')[0]); };
             Player.Hurt += OnHurt;
             Enemy.Damaged += (e, d) => { if (e.dead || e.hp <= 0f) _kills++; };
-            if (_c.deathFrames) { PlaytestHost.GrabEvery = 15; PlaytestHost.Grabbed = Grab; }
+            if (_c.deathFrames || _c.film) { PlaytestHost.GrabEvery = 15; PlaytestHost.Grabbed = Grab; }
             StartCoroutine(Main());
         }
 
         // ------------------------------------------------------------------ the frames before a death
         readonly Queue<(float t, byte[] jpg)> _ring = new();
-        void Grab(int f, Texture2D tex) { _ring.Enqueue((GameTime.Now, tex.EncodeToJPG(70))); while (_ring.Count > 12) _ring.Dequeue(); }
+        readonly Dictionary<string, int> _filmed = new(); float _filmT;
+        void Grab(int f, Texture2D tex)
+        {
+            if (_c.deathFrames) { _ring.Enqueue((GameTime.Now, tex.EncodeToJPG(70))); while (_ring.Count > 12) _ring.Dequeue(); }
+            if (!_c.film || GameTime.RealNow - _filmT < 2.5f || Game.I == null || Game.I.Busy) return;
+            string place = Game.I.Where == "biome" && Game.Run != null ? (Level.I && Level.I.Biome.boss != "" ? "boss_" : "") + Game.Run.biome : Game.I.Where;
+            string key = $"{Game.Meta?.runs ?? 0:00}_{place}";
+            _filmed.TryGetValue(key, out int n); if (n >= 10) return;
+            _filmed[key] = n + 1; _filmT = GameTime.RealNow;
+            string d = Path.Combine(_out, "film", key); Directory.CreateDirectory(d);
+            File.WriteAllBytes(Path.Combine(d, (n * 2.5f).ToString("0.0", Inv) + ".jpg"), tex.EncodeToJPG(75));
+        }
         int _deathNo;
         void KeepDeath()
         {
@@ -75,6 +87,15 @@ namespace Kitchen
             Directory.CreateDirectory(d);
             float t0 = _ring.Count > 0 ? _ring.Peek().t : 0f;
             foreach (var (t, jpg) in _ring) File.WriteAllBytes(Path.Combine(d, (t - t0).ToString("0.00", Inv) + ".jpg"), jpg);
+        }
+
+        int _prov = -1;
+        void Update()
+        {
+            var r = Game.Run;
+            if (r == null) { _prov = -1; return; }
+            if (_prov >= 0 && r.provision > _prov) _provIn += r.provision - _prov;
+            _prov = r.provision;
         }
 
         void OnHurt(HitInfo h, float d)
@@ -168,15 +189,18 @@ namespace Kitchen
             yield return Settle();
             Force();
             string end = "";
-            float limit = _c.runMinutes * 60f;
+            float limit = _c.runMinutes * 60f; string last = ""; int same = 0;
             while (Game.Run != null && end == "")
             {
                 if (GameTime.Now - _runStart > limit) { end = "timeout"; break; }
                 var r = Game.Run;
                 string where = r.place == "kitchen" ? "kitchen" : r.biome;
                 _where = where;
+                same = where == last ? same + 1 : 0; last = where;
+                if (same >= 3) { end = "stuck:" + where; break; }
                 if (r.place == "kitchen") yield return Kitchen();
                 else yield return Biome();
+                for (int k = 0; k < 900 && Game.Run != null && Tim.state == Player.State.Dead; k++) yield return null;
                 if (Game.Run == null) break;
                 if (Game.Run.place == "kitchen" && where == "kitchen" || Game.Run.place != "kitchen" && Game.Run.biome == where && where != "kitchen")
                 { if (!Game.I.Busy) { end = "stuck:" + where; break; } }
@@ -279,9 +303,9 @@ namespace Kitchen
                 if (b && b.Phase != phase) { if (phase > 0) phases.Add(N(GameTime.Now - phaseAt)); phase = b.Phase; phaseAt = GameTime.Now; }
                 var target = foes.OrderBy(e => Vector2.Distance(e.body.pos, Tim.body.pos)).FirstOrDefault() ?? Combat.Enemies.FirstOrDefault(e => !e.dead && e.InReach);
                 yield return Fight(target, 8f);
-                if (Tim.state == Player.State.Dead || Game.Run == null) yield break;
+                if (Tim.state == Player.State.Dead || Game.Run == null) break;
             }
-            if (GameTime.Now - start >= limit) _stuck.Add($"{_where}:{room.node.template.name}");
+            if (GameTime.Now - start >= limit && Tim.state != Player.State.Dead) _stuck.Add($"{_where}:{room.node.template.name}");
             if (boss && b != null)
             {
                 phases.Add(N(GameTime.Now - phaseAt));
@@ -328,10 +352,8 @@ namespace Kitchen
                 Travel(t.pos);
                 Tim.Relocate(t.pos + new Vector2(-0.8f, 0.1f));
                 yield return Frames(3);
-                float prov = Game.Run?.provision ?? 0;
                 t.Use(Tim);
                 yield return Settle();
-                if (Game.Run != null && Game.Run.provision > prov) _provIn += Game.Run.provision - prov;
             }
             yield return Frames(40);      // the portions fly to Tim
         }
@@ -410,7 +432,7 @@ namespace Kitchen
             }
             if (pick != null)
             {
-                r.provision -= price; _provSpent += price;
+                r.provision -= price; _provSpent += price; _prov = r.provision;
                 _picks.Add(pick.id + ":" + pick.rarity);
                 s.Close(false); s.take?.Invoke(pick);
             }

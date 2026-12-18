@@ -61,16 +61,16 @@ namespace Kitchen.EditorTools
                 if (!d.icon) Debug.LogError("[Content] no picture for dish " + id);
                 EditorUtility.SetDirty(d); c.dishes.Add(d);
             }
-            Dish("pepper_steak", Cuisine.Spicy, DishSlot.Strike, 7f, 3f);
-            Dish("hot_roll", Cuisine.Spicy, DishSlot.Roll, 7f, 2.5f);
-            Dish("adjika", Cuisine.Spicy, DishSlot.Special, 7f, 3.2f);
-            Dish("fiery_wings", Cuisine.Spicy, DishSlot.Passive, 25f, starter: false);
+            Dish("pepper_steak", Cuisine.Spicy, DishSlot.Strike, 2f, 8f);
+            Dish("hot_roll", Cuisine.Spicy, DishSlot.Roll, 1f);
+            Dish("adjika", Cuisine.Spicy, DishSlot.Special, 2f, 6f);
+            Dish("fiery_wings", Cuisine.Spicy, DishSlot.Passive, 4f, starter: false);
             Dish("sauerkraut", Cuisine.Ferment, DishSlot.Strike, 12f);
             Dish("kvass", Cuisine.Ferment, DishSlot.Special, 12f);
             Dish("pickled_utensil", Cuisine.Ferment, DishSlot.Utensil, 12f);
             Dish("kombucha", Cuisine.Ferment, DishSlot.Snack, 12f, starter: false);
-            Dish("kharcho", Cuisine.Spicy, DishSlot.Snack, 7f, 20f, 6f, starter: false);
-            Dish("mustard", Cuisine.Spicy, DishSlot.Utensil, 7f, 3f, starter: false);
+            Dish("kharcho", Cuisine.Spicy, DishSlot.Snack, 3f, 1.8f, starter: false);
+            Dish("mustard", Cuisine.Spicy, DishSlot.Utensil, 14f, 4f, starter: false);
             Dish("brine", Cuisine.Ferment, DishSlot.Roll, 12f);
             Dish("starter", Cuisine.Ferment, DishSlot.Passive, 33f);
             Dish("caramel_apple", Cuisine.Sweet, DishSlot.Strike, 3f);
@@ -92,15 +92,15 @@ namespace Kitchen.EditorTools
                 From("troll", "frost_strike", Cuisine.Ice, DishSlot.Strike, 22f); From("troll", "compote", Cuisine.Ice, DishSlot.Special, 45f); From("troll", "popsicle", Cuisine.Ice, DishSlot.Roll, 45f);
                 From("troll", "frozen_veg", Cuisine.Ice, DishSlot.Utensil, 50f); From("troll", "ice_cream", Cuisine.Ice, DishSlot.Snack, 8f);
                 Dish("crushed_ice", Cuisine.Ice, DishSlot.Passive, 50f, starter: false); Dish("aspic", Cuisine.Ice, DishSlot.Passive, 1f, starter: false); Dish("iceberg", Cuisine.Ice, DishSlot.Passive, 18f, starter: false);
-                Dish("tikka", Cuisine.Spicy, DishSlot.Passive, 6f, starter: false); Dish("wasabi", Cuisine.Spicy, DishSlot.Roll, 40f, 8f, starter: false);
+                Dish("tikka", Cuisine.Spicy, DishSlot.Passive, 6f, starter: false); Dish("wasabi", Cuisine.Spicy, DishSlot.Roll, 3f, starter: false);
                 Dish("blue_cheese", Cuisine.Ferment, DishSlot.Passive, 35f, starter: false); Dish("stinky_tofu", Cuisine.Ferment, DishSlot.Strike, 12f, starter: false);
                 Dish("honey_cake", Cuisine.Sweet, DishSlot.Special, 4f, starter: false); Dish("syrup", Cuisine.Sweet, DishSlot.Passive, 10f, 8f, starter: false);
-                Fusion("fire_ukha", Cuisine.Spicy, Cuisine.Sea, 20f); Fusion("pepper_ice_cream", Cuisine.Spicy, Cuisine.Ice, 2f); Fusion("stroganina", Cuisine.Sea, Cuisine.Ice, 1f); Fusion("sundae", Cuisine.Sweet, Cuisine.Ice, 3f);
+                Fusion("fire_ukha", Cuisine.Spicy, Cuisine.Sea, 20f); Fusion("pepper_ice_cream", Cuisine.Spicy, Cuisine.Ice, 3f); Fusion("stroganina", Cuisine.Sea, Cuisine.Ice, 1f); Fusion("sundae", Cuisine.Sweet, Cuisine.Ice, 3f);
                 // the crown of a cuisine: three of its dishes, the key one among them
                 void Signature(string id, Cuisine k, string key, float a) { Dish(id, k, DishSlot.Passive, a, starter: false); var d = c.dishes[^1]; d.signature = true; d.key = key; }
                 if (Full)
                 {
-                    Dish("shashlik", Cuisine.Spicy, DishSlot.Strike, 12f, starter: false); Dish("tom_yam", Cuisine.Spicy, DishSlot.Snack, 8f, starter: false); Dish("chili_oil", Cuisine.Spicy, DishSlot.Passive, 60f, starter: false); Dish("flambe", Cuisine.Spicy, DishSlot.Utensil, 12f, starter: false);
+                    Dish("shashlik", Cuisine.Spicy, DishSlot.Strike, 12f, 3.5f, starter: false); Dish("chili_oil", Cuisine.Spicy, DishSlot.Passive, 3f, starter: false); Dish("flambe", Cuisine.Spicy, DishSlot.Utensil, 1.5f, starter: false);
                     Dish("caviar", Cuisine.Sea, DishSlot.Passive, 25f, starter: false); From("fisherman", "fishing_net", Cuisine.Sea, DishSlot.Special, 8f); From("fisherman", "sea_breeze", Cuisine.Sea, DishSlot.Roll, 6f); From("fisherman", "fishballs", Cuisine.Sea, DishSlot.Utensil, 12f);
                     From("vampire", "jelly", Cuisine.Sweet, DishSlot.Roll, 7f); From("vampire", "gingerbread", Cuisine.Sweet, DishSlot.Strike, 12f, 2f); From("vampire", "marshmallow", Cuisine.Sweet, DishSlot.Passive, 16f); Dish("jam_tart", Cuisine.Sweet, DishSlot.Utensil, 4f, starter: false);
                     Dish("pickles", Cuisine.Ferment, DishSlot.Special, 11f, starter: false); Dish("miso", Cuisine.Ferment, DishSlot.Passive, 2f, starter: false); Dish("kefir", Cuisine.Ferment, DishSlot.Snack, 10f, starter: false); Dish("natto", Cuisine.Ferment, DishSlot.Strike, 11f, starter: false);
@@ -108,7 +108,7 @@ namespace Kitchen.EditorTools
                     Fusion("glazed_chili", Cuisine.Spicy, Cuisine.Sweet, 14f); Fusion("salted_caramel", Cuisine.Sea, Cuisine.Sweet, 8f); Fusion("fish_sauce", Cuisine.Sea, Cuisine.Ferment, 5f); Fusion("frozen_kefir", Cuisine.Ferment, Cuisine.Ice, 45f);
                     Signature("leviathan", Cuisine.Sea, "fish_slap", 22f); Signature("jubilee_cake", Cuisine.Sweet, "caramel_apple", 35f); Signature("permafrost", Cuisine.Ice, "frost_strike", 12f);
                 }
-                Signature("dragon_chili", Cuisine.Spicy, "pepper_steak", 30f); Signature("king_barrel", Cuisine.Ferment, "sauerkraut", 14f);
+                Signature("dragon_chili", Cuisine.Spicy, "pepper_steak", 20f); c.dishes[^1].b = 4f; Signature("king_barrel", Cuisine.Ferment, "sauerkraut", 14f);
             }
 
             // ---------------------------------------------------------------- gadgets
@@ -393,7 +393,7 @@ namespace Kitchen.EditorTools
                 Up("w_pepper_mill", 70, kind: "weapon", gives: "pepper_mill", goods: G("pepper_honey", 1), guest: "skeleton"); Up("w_pizza_peel", 70, kind: "weapon", gives: "pizza_peel", goods: G("sundew_nectar", 1), guest: "skeleton");
                 foreach (var (w, style, price, what) in new[] { ("pan", "pancake", 50, "royal_spice"), ("cleaver", "cheese", 50, "pepper_honey"), ("siphon", "cider", 50, "sundew_nectar"), ("rolling_pin", "cut_glass", 55, "royal_spice"), ("pepper_mill", "chili", 50, "salamander_pepper"), ("pepper_mill", "black", 50, "pepper_honey"), ("pepper_mill", "white", 55, "royal_spice"), ("pizza_peel", "master", 50, "sundew_nectar"), ("pizza_peel", "bread", 50, "fire_egg"), ("pizza_peel", "baker", 55, "royal_spice") })
                     Up($"a_{w}_{style}", price, kind: "aspect", gives: $"{w}/{style}", goods: G(what, 1), guest: "skeleton");
-                foreach (var (dish, price, what, guest) in new[] { ("shashlik", 35, "pepper_honey", "goblin"), ("tom_yam", 35, "salamander_pepper", "goblin"), ("chili_oil", 35, "pepper_honey", "goblin"), ("flambe", 35, "royal_spice", "goblin"), ("caviar", 40, "lantern_caviar", "fisherman"), ("jam_tart", 35, "sundew_nectar", "vampire"), ("pickles", 35, "mushroom_honey", "mimic"), ("miso", 40, "eternal_salt", "mimic"), ("kefir", 35, "royal_spice", "mimic"), ("natto", 35, "truffle", "mimic"), ("eskimo", 40, "ice_shrimp", "yeti") })
+                foreach (var (dish, price, what, guest) in new[] { ("shashlik", 35, "pepper_honey", "goblin"), ("chili_oil", 35, "pepper_honey", "goblin"), ("flambe", 35, "royal_spice", "goblin"), ("caviar", 40, "lantern_caviar", "fisherman"), ("jam_tart", 35, "sundew_nectar", "vampire"), ("pickles", 35, "mushroom_honey", "mimic"), ("miso", 40, "eternal_salt", "mimic"), ("kefir", 35, "royal_spice", "mimic"), ("natto", 35, "truffle", "mimic"), ("eskimo", 40, "ice_shrimp", "yeti") })
                     Up("r_" + dish, price, kind: "recipe", gives: dish, goods: G(what, 1), guest: guest);
                 foreach (var (u, price, what) in new[] { ("jam_bomb", 40, "sundew_nectar"), ("popcorn", 40, "pepper_honey"), ("dough_ball", 40, "fire_egg"), ("cheese", 35, "mushroom_honey"), ("fan", 40, "eternal_salt"), ("tureen", 55, "royal_spice"), ("meat_grinder", 45, "crayfish_necks"), ("tray_wall", 45, "royal_spice") })
                     Up("u_" + u, price, kind: "utensil", gives: u, goods: G(what, 1), guest: "frog");

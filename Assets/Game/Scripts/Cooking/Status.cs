@@ -7,13 +7,17 @@ namespace Kitchen
     public class Status
     {
         readonly Enemy _e;
-        float _burnDps, _burnT, _burnTick, _wetT, _caramelT, _caramelK, _fermT, _frost, _frostT, _frozenT, _slowT, _slowK, _blindT;
+        float _heatT, _burnTick, _touchT = -99f, _flareCool = -99f, _wetT, _caramelT, _caramelK, _fermT, _frost, _frostT, _frozenT, _slowT, _slowK, _blindT;
         int _ferm; float _fermPower, _burstT = -99f;
         Effect _loop; string _loopId = "";
 
         public Status(Enemy e) { _e = e; }
 
-        public bool Burning => _burnT > 0f;
+        public const int HeatMax = 5;
+        int _heat;
+        /// <summary>Heat (spicy cuisine): piles up one step at a time, burns a little while it lasts, flares up on the fifth step.</summary>
+        public int Heat => _heat;
+        public bool Burning => _heat > 0;
         public bool Wet => _wetT > 0f;
         public bool Sticky => _caramelT > 0f;
         public bool Frozen => _frozenT > 0f;
@@ -73,20 +77,67 @@ namespace Kitchen
 
         public void Reset()
         {
-            _burnT = _wetT = _caramelT = _fermT = _frost = _frozenT = _slowT = _blindT = 0f; _ferm = 0;
+            _heatT = _wetT = _caramelT = _fermT = _frost = _frozenT = _slowT = _blindT = 0f; _ferm = 0; _heat = 0; Pips(); _flareCool = _touchT = -99f;
             Cuts = 0; Notches(); _burstT = -99f;
             DropLoop();
         }
 
+        /// <summary>A touch of any fire (a floor of flames, an oven, a burning gadget): one step of heat, no oftener than twice a second.</summary>
         public void Burn(float dps, float time)
         {
-            if (_e.dead) return;
-            if (!Burning) Sfx.I?.Play("burn", 0.45f, x: _e.body.pos.x);
-            _burnDps = Mathf.Max(dps, Burning ? _burnDps : 0f); _burnT = Mathf.Max(_burnT, time);
-            if (Wet) { _wetT = 0f; DishEffects.Steam(_e); }
+            if (_e.dead || GameTime.Now - _touchT is >= 0f and < 0.5f) return;
+            _touchT = GameTime.Now; AddHeat(1);
         }
 
-        public void Wetten(float time) { if (_e.dead) return; _wetT = Mathf.Max(_wetT, time); if (Burning && DishEffects.Has("fire_ukha")) { _burnT = 0f; _wetT = 0f; DishEffects.Steam(_e); } }
+        public void AddHeat(int steps)
+        {
+            if (_e.dead || steps <= 0) return;
+            if (Wet) { _wetT = 0f; DishEffects.Steam(_e); }      // water meets the fire: steam (the fish soup makes it burst)
+            // one that has just flared only warms up again: a crowd does not set itself off for ever
+            if (GameTime.Now - _flareCool is >= 0f and < 1.5f) steps = Mathf.Min(steps, HeatMax - 1 - _heat);
+            if (steps <= 0) return;
+            if (_heat == 0) Sfx.I?.Play("burn", 0.45f, x: _e.body.pos.x);
+            _heat = Mathf.Min(HeatMax, _heat + steps); _heatT = 3f;
+            _e.fx.Squash(1.08f, 0.94f);
+            Pips();
+            if (_heat >= HeatMax) Flare();
+        }
+
+        /// <summary>All the heat at once: a burst of flame on the body that warms the neighbours.</summary>
+        public void Flare(float extra = 0f)
+        {
+            if (_heat <= 0 || _e.dead) return;
+            _heat = 0; _heatT = 0f; _flareCool = GameTime.Now; Pips();
+            DishEffects.Flared(_e, extra);
+        }
+
+        /// <summary>The heat taken away at once (the mustard pot): how many steps there were.</summary>
+        public int TakeHeat() { int h = _heat; _heat = 0; _heatT = 0f; Pips(); return h; }
+
+        readonly SpriteRenderer[] _pips = new SpriteRenderer[HeatMax];
+        /// <summary>Little round flames over the head, one per step of heat: the spicy cuisine's own shape.</summary>
+        void Pips()
+        {
+            var spr = Content.Spr("fire_gob");
+            for (int i = 0; i < HeatMax; i++)
+            {
+                if (i >= _heat) { if (_pips[i]) _pips[i].enabled = false; continue; }
+                if (!_pips[i])
+                {
+                    var go = new GameObject("heat"); go.transform.SetParent(_e.transform, false);
+                    _pips[i] = go.AddComponent<SpriteRenderer>(); _pips[i].sprite = spr ? spr : CombatWorld.I.projectileSprite; _pips[i].sharedMaterial = _e.spriteRenderer.sharedMaterial;
+                    if (!spr) _pips[i].color = new Color(1f, 0.5f, 0.15f);
+                }
+                // the pips grow as the heat does: from three steps on a body is ready to be set off
+                var p = _pips[i]; var b = p.sprite.bounds.size; float size = _heat >= 3 ? 0.5f : 0.38f;
+                p.enabled = true; p.sortingOrder = _e.spriteRenderer.sortingOrder + 2;
+                p.color = _heat >= 3 ? new Color(1f, 0.55f, 0.45f) : Color.white;
+                p.transform.localPosition = new Vector3((i - (_heat - 1) * 0.5f) * size * 0.95f, _e.body.size.y + 0.4f, 0f);
+                p.transform.localScale = new Vector3(size / b.x, size / b.y, 1f);
+            }
+        }
+
+        public void Wetten(float time) { if (_e.dead) return; _wetT = Mathf.Max(_wetT, time); if (Burning && DishEffects.Has("fire_ukha")) { _heat = 0; Pips(); _wetT = 0f; DishEffects.Steam(_e); } }
         public bool Chilled => _frost > 0f;
 
         public void Caramelize(float time, float pace = 0.55f) { if (_e.dead) return; _caramelK = Sticky ? Mathf.Min(_caramelK, pace) : pace; _caramelT = Mathf.Max(_caramelT, time); }
@@ -138,7 +189,7 @@ namespace Kitchen
 
         public void Tick(float dt)
         {
-            if (_e.dead) { if (Cuts > 0) { Cuts = 0; Notches(); } DropLoop(); return; }
+            if (_e.dead) { if (Cuts > 0) { Cuts = 0; Notches(); } if (_heat > 0) { _heat = 0; Pips(); } DropLoop(); return; }
             if (Cuts > 0 && (_cutT -= dt) <= 0f) { Cuts = 0; Notches(); }
             _wetT -= dt; _caramelT -= dt; _slowT -= dt; _blindT -= dt;
             if (_frozenT > 0f) _frozenT -= dt;
@@ -146,8 +197,10 @@ namespace Kitchen
             if (_ferm > 0 && (_fermT -= dt) <= 0f) { _ferm--; _fermT = 2f; }
             if (Burning)
             {
-                _burnT -= dt; _burnTick += dt;
-                if (_burnTick >= 0.5f) { _burnTick -= 0.5f; _e.Scald(_burnDps * 0.5f); if (_e.dead) return; }
+                // it smoulders: 2 a second for each step; with no new fire for 3 s a step goes out every 2 s
+                _burnTick += dt;
+                if (_burnTick >= 0.5f) { _burnTick -= 0.5f; _e.Scald(_heat * 1f * DishEffects.FireTime); if (_e.dead) return; }
+                if ((_heatT -= dt) <= 0f && !DishEffects.Has("chili_oil")) { _heat--; _heatT = 2f; Pips(); }      // chili oil: heat never goes out
             }
             Look();
         }

@@ -60,7 +60,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 998a89686da062046be44daa09b38ced, type: 2}
   - {fileID: 11400000, guid: 20d9fbcd92c46fa44a42b756de3d6d07, type: 2}
   - {fileID: 11400000, guid: bcb5764980efc054e8230ed595bf65a2, type: 2}
-  - {fileID: 11400000, guid: 8eb836ac9637131458f8532ada145018, type: 2}
   - {fileID: 11400000, guid: c647d956c95b5db40a36fb20a1a57e91, type: 2}
   - {fileID: 11400000, guid: e1fc92c081eee094295242ac6c528a69, type: 2}
   - {fileID: 11400000, guid: 900ba123234003d428ba32c30f27bd0e, type: 2}
@@ -1078,17 +1077,6 @@ MonoBehaviour:
     kind: recipe
     gives: shashlik
     icon: 
-  - id: r_tom_yam
-    provision: 35
-    goods:
-    - id: salamander_pepper
-      n: 1
-    max: 1
-    guest: goblin
-    needs: 
-    kind: recipe
-    gives: tom_yam
-    icon: 
   - id: r_chili_oil
     provision: 35
     goods:
@@ -1706,7 +1694,6 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 5f76d1d5c6ad48f4bbe912c1af2808b2, type: 3}
   - {fileID: 21300000, guid: 5540dbaaa637e714b976127aa28fc8ae, type: 3}
   - {fileID: 21300000, guid: e588bac9809971547a6399584ea10293, type: 3}
-  - {fileID: 21300000, guid: 93d74e886733e6d4a8679b62bf347b5e, type: 3}
   - {fileID: 21300000, guid: b098ff7e711396546aa290c4425464b9, type: 3}
   - {fileID: 21300000, guid: eb1126088e8306443b0925c959aa9c0a, type: 3}
   - {fileID: 21300000, guid: 274438c69c1ab3646800654f755a6ebf, type: 3}

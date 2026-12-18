@@ -38,8 +38,8 @@ def job(d, seed, cfg, minutes):
         json.dump(cfg, f)
     args = [stand.EXE, "-batchmode", "-playtest", "-playtestBot", os.path.join(d, "cfg.json"), "-playtestOut", d,
             "-playtestSeed", str(seed), "-logFile", os.path.join(d, "player.log")]
-    if not cfg.get("deathFrames"):
-        args.append("-playtestNoVideo")
+    if not cfg.get("deathFrames") and not cfg.get("film"):
+        args += ["-playtestNoVideo", "-nographics"]      # nothing is drawn: no video memory, many copies at once
     t0 = time.time()
     p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
@@ -170,6 +170,7 @@ def main():
     ap.add_argument("--force", default="")
     ap.add_argument("--weapon", default="")
     ap.add_argument("--frames", action="store_true", help="keep the frames before each death")
+    ap.add_argument("--film", action="store_true", help="up to 10 frames of every place (strips for the critic)")
     ap.add_argument("--parallel", type=int, default=4)
     ap.add_argument("--minutes", type=float, default=40, help="wall-clock limit per job")
     a = ap.parse_args()
@@ -179,7 +180,7 @@ def main():
     for prof in a.profiles.split(","):
         for s in seeds(a.seeds):
             cfg = {"profile": prof, "picks": a.picks, "force": [x for x in a.force.split(",") if x], "runs": a.runs,
-                   "crawler": a.cmd == "crawl", "deathFrames": a.frames, "weapon": a.weapon, "newGame": True}
+                   "crawler": a.cmd == "crawl", "deathFrames": a.frames, "film": a.film, "weapon": a.weapon, "newGame": True}
             jobs.append((("crawl" if a.cmd == "crawl" else prof), s, cfg))
     launch(a.name, jobs, a.parallel, a.minutes)
 

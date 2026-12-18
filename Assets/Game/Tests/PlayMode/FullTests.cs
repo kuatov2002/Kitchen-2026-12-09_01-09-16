@@ -185,9 +185,9 @@ public class FullTests : StageFixture
 
     [UnityTest] public IEnumerator EveryCuisineHasTwelve_TenFusions_FiveCrowns_AndEachNewDishActs()
     {
-        yield return Run0(); var all = Content.I.dishes; foreach (Cuisine c in System.Enum.GetValues(typeof(Cuisine))) Assert.AreEqual(12, all.Count(d => d.cuisine == c && !d.fusion && !d.signature), c.ToString());
+        yield return Run0(); var all = Content.I.dishes; foreach (Cuisine c in System.Enum.GetValues(typeof(Cuisine))) Assert.That(all.Count(d => d.cuisine == c && !d.fusion && !d.signature), Is.InRange(10, 12), c.ToString());      // a dish that cannot be made interesting is cut, not kept for the count
         Assert.AreEqual(10, all.Count(d => d.fusion)); Assert.AreEqual(5, all.Count(d => d.signature)); Assert.AreEqual(5, all.Where(d => d.signature).Select(d => d.cuisine).Distinct().Count());
-        foreach (var id in "shashlik tom_yam chili_oil flambe caviar fishing_net sea_breeze fishballs jelly gingerbread marshmallow jam_tart pickles miso kefir natto snow_cone frappe icicle_candy eskimo glazed_chili salted_caramel fish_sauce frozen_kefir leviathan jubilee_cake permafrost".Split(' '))
+        foreach (var id in "shashlik chili_oil flambe caviar fishing_net sea_breeze fishballs jelly gingerbread marshmallow jam_tart pickles miso kefir natto snow_cone frappe icicle_candy eskimo glazed_chili salted_caramel fish_sauce frozen_kefir leviathan jubilee_cake permafrost".Split(' '))
         {
             foreach (var e in Combat.Enemies.ToList()) e.ForceRemove(); Patch.ClearAll(); Run.dishes.Clear(); DishEffects.Reset(); CombatLog.Entries.Clear(); Cook(id); Run.utensils[0] = "mousetrap"; Utensils.Ready[0] = -1f; Tim.facing = 1; Tim.hp = id == "jubilee_cake" ? 20f : 60f; Tim.snacks = 3; Tim.SetInvulnUntil(-99f); if (id == "marshmallow") Tim.Sugar(5f, 9f);
             var a = Beast("truffle-slime", 1.4f); var b = Beast("spore-toad", 2.2f); a.dummy = b.dummy = true; a.hp = b.hp = 400f;

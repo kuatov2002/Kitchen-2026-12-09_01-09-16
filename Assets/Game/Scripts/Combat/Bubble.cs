@@ -21,6 +21,14 @@ namespace Kitchen
 
         void Pop() { Fx.I?.Spawn("vfx_drops", _pos, 0f, 1.1f, 1, 42); Sfx.I?.Play("pop", 0.6f, 1.3f, x: _pos.x); if (_holds && Combat.Player) Combat.Player.Held = false; _holds = false; _life = 0f; }
 
+        /// <summary>The nearest free bubble to a point (bots read it as a person sees it).</summary>
+        public static bool Nearest(Vector2 p, out Vector2 at, out Vector2 vel)
+        {
+            at = vel = default; float bd = 1e9f;
+            foreach (var b in Active) if (b._life > 0f && !b._holds && (b._pos - p).sqrMagnitude < bd) { bd = (b._pos - p).sqrMagnitude; at = b._pos; vel = b._vel; }
+            return bd < 1e9f;
+        }
+
         public static bool Struck(Rect hb) { bool any = false; foreach (var b in Active) if (b._life > 0f && !b._holds && hb.Overlaps(new Rect(b._pos.x - 0.5f, b._pos.y - 0.5f, 1f, 1f))) { b.Pop(); any = true; } return any; }
 
         public static void TickAll(float dt)

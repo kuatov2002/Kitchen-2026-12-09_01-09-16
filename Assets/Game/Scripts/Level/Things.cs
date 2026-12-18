@@ -510,6 +510,7 @@ namespace Kitchen
         {
             if (_left || Tim.state == Player.State.Dead) return;
             if (Combat.Threat) { Sfx.I?.Play("ui_refuse", 0.6f, 1f, 0f); return; }       // not with a fight behind his back
+            if (Game.I.Busy) return;      // a fade is under way: the arch must not be spent on a press that goes nowhere
             _left = true;
             Game.I.LeaveBiome(_to ?? (level.Biome.next.Length > _which ? level.Biome.next[_which] : "home"));
         }

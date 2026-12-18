@@ -22,7 +22,6 @@ from PIL import Image  # noqa: E402
 
 DIR = os.path.join(stand.ROOT, "Recordings", "polish", "sandbox")
 PORT = 9180
-ARENA = os.path.join(HERE, "arena.txt")
 CHUNK = 120          # frames between checks (2 s of game time)
 
 
@@ -60,7 +59,7 @@ def dev(arg):
 
 def catalog():
     start()
-    dev("exp " + json.dumps({"profile": "none", "seconds": 1, "room": ARENA}))
+    dev("exp " + json.dumps({"profile": "none", "seconds": 1}))
     return json.loads(dev("catalog"))
 
 
@@ -69,7 +68,6 @@ def run(exp, strip_png=None, label=""):
     start()
     exp = dict(exp)
     exp.setdefault("seconds", 30)
-    exp["room"] = ARENA
     got = dev("exp " + json.dumps(exp))
     if not got.startswith("ok"):
         raise RuntimeError(got)

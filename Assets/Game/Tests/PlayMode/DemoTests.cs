@@ -112,16 +112,17 @@ public class DemoTests : GameFixture
         Assert.Greater(Tim.Glaze, 14f, "the donut gives a crust too");
     }
 
-    [UnityTest] public IEnumerator Spicy_KharchoBurnsAround_MustardBurnsTheFloor()
+    [UnityTest] public IEnumerator Spicy_KharchoBreathesHeat_MustardIsAFuse()
     {
         yield return StartRun();
         Cook("kharcho"); Cook("mustard"); Run.utensils[0] = "mousetrap";
         var e = Beast("spore-toad", 1.8f);
         Tim.hp = 40f;
         yield return Tap(_pad.dpad.up); yield return Seconds(0.8f);
-        Assert.IsTrue(e.status.Burning);
+        Assert.AreEqual(3, e.status.Heat, "the first spoonful is breathed out");
+        float hp = e.hp;
         yield return Tap(_pad.leftShoulder); yield return Seconds(0.8f);
-        Assert.IsTrue(Patch.Active.Any(p => p.kind == Patch.Kind.Fire));
+        Assert.AreEqual(0, e.status.Heat, "the fuse takes the heat"); Assert.Less(e.hp, hp - 25f, "and pays it out");
     }
 
     [UnityTest] public IEnumerator Ferment_BrineSwells_StarterSpreadsTwice_FusionsFollowTheBurst()

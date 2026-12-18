@@ -300,7 +300,7 @@ def tool_sandbox_hands(args):
     if isinstance(exp, str):
         exp = json.loads(exp)
     if exp:
-        e = dict(exp); e["profile"] = "none"; e.setdefault("seconds", 600); e["room"] = sandbox.ARENA
+        e = dict(exp); e["profile"] = "none"; e.setdefault("seconds", 600)
         sandbox.start(); sandbox.dev("exp " + json.dumps(e)); _hands_held = []
     plan = args.get("plan") or {}
     if isinstance(plan, str):

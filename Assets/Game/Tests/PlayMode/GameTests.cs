@@ -162,28 +162,34 @@ public class GameTests : GameFixture
         Assert.IsTrue(L.things.OfType<Chest>().Any(c => c.room.node.type == RoomType.Arena && c.Usable), "the golden chest waits");
     }
 
-    [UnityTest] public IEnumerator Dish_PepperSteak_HeavySwingSetsFire()
+    [UnityTest] public IEnumerator Dish_PepperSteak_HeavySwingHeats_AHotOneFlares()
     {
-        yield return StartRun(); Cook("pepper_steak"); var e = Beast("truffle-slime", 1.4f);
+        yield return StartRun(); Cook("pepper_steak"); var e = Beast("spore-toad", 1.4f);
         for (int i = 0; i < 3; i++) { yield return Tap(_pad.buttonWest); yield return Frames(14); }
-        yield return Until(() => e.status.Burning, 1f, "the heavy swing burns");
-        float hp = e.hp; yield return Seconds(1.6f);
-        Assert.Less(e.hp, hp - 8f, "fire eats health");
+        yield return Until(() => e.status.Heat >= 2, 1f, "the heavy swing lays two steps of heat");
+        float hp = e.hp; yield return Seconds(1.1f);
+        Assert.Less(e.hp, hp - 3f, "heat smoulders");
+        e.status.AddHeat(1); Assert.GreaterOrEqual(e.status.Heat, 3); hp = e.hp;
+        for (int i = 0; i < 3; i++) { yield return Tap(_pad.buttonWest); yield return Frames(14); }
+        yield return Until(() => e.status.Heat == 0, 1.5f, "a heavy blow on a hot body sets it off");
+        Assert.Less(e.hp, hp - 22f, "the flare");
     }
 
-    [UnityTest] public IEnumerator Dish_HotRoll_LeavesFire()
+    [UnityTest] public IEnumerator Dish_HotRoll_ThreadsAndHeatsByTheCount()
     {
-        yield return StartRun(); Cook("hot_roll"); var e = Beast("truffle-slime", 2.2f);
+        yield return StartRun(); Cook("hot_roll"); var a = Beast("truffle-slime", 1.2f); var b = Beast("truffle-slime", 2.2f);
         Set(_pad.leftStick, Vector2.right, queueEventOnly: true); yield return Frames(2);
         yield return Tap(_pad.rightTrigger); Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
         yield return Seconds(0.5f);
-        Assert.GreaterOrEqual(Patch.Active.Count(p => p.kind == Patch.Kind.Fire), 2, "a trail of fire"); Assert.IsTrue(e.status.Burning);
+        Assert.AreEqual(2, a.status.Heat, "two threaded: two steps each"); Assert.AreEqual(2, b.status.Heat);
     }
 
     [UnityTest] public IEnumerator Dish_Adjika_And_Kvass_OnTheSpecial()
     {
-        yield return StartRun(); Cook("adjika"); var e = Beast("truffle-slime", 2f);
-        Down(_pad.buttonNorth); yield return Frames(4); Assert.IsTrue(e.status.Burning, "the Bong breathes fire"); Up(_pad.buttonNorth);
+        yield return StartRun(); Cook("adjika"); var e = Beast("truffle-slime", 2f); var cold = Beast("truffle-slime", -2f);
+        e.status.AddHeat(1);
+        Down(_pad.buttonNorth); yield return Frames(4); Up(_pad.buttonNorth);
+        Assert.AreEqual(3, e.status.Heat, "the bellows fan a hot one up"); Assert.AreEqual(0, cold.status.Heat, "and leave a cold one be");
         yield return Seconds(0.6f);
         Cook("kvass"); Assert.IsNull(Run.Dish("adjika"), "one dish per slot");
         Down(_pad.buttonNorth); yield return Frames(30); Up(_pad.buttonNorth);
@@ -216,12 +222,12 @@ public class GameTests : GameFixture
         Assert.AreEqual(20f + 35f + 12f, Tim.hp, 0.5f); Assert.IsTrue(Patch.Active.Any(p => p.kind == Patch.Kind.Ferment));
     }
 
-    [UnityTest] public IEnumerator Dish_FieryWings_SpreadsOnDeath()
+    [UnityTest] public IEnumerator Dish_FieryWings_TheFlareLeapsOn()
     {
-        yield return StartRun(); Cook("fiery_wings"); var a = Beast("truffle-slime", 2f, true, 5f); var b = Beast("truffle-slime", 3.5f);
-        Assert.Greater(DishEffects.DamageTo(a, 10f), 9.9f); a.status.Burn(20f, 3f); Assert.AreEqual(12.5f, DishEffects.DamageTo(a, 10f), 0.01f);
-        yield return Until(() => a.dead, 2f, "burned down"); yield return Frames(3);
-        Assert.IsTrue(b.status.Burning);
+        yield return StartRun(); Cook("fiery_wings"); var a = Beast("spore-toad", 3f); var b = Beast("spore-toad", 6f);
+        float hp = b.hp; a.status.AddHeat(Status.HeatMax);
+        Assert.AreEqual(0, a.status.Heat, "it flared"); Assert.Less(b.hp, hp - 22f, "and the flare leapt to the next one, 3 units off");
+        yield return null;
     }
 
     // ------------------------------------------------------------------ gadgets

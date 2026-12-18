@@ -26,7 +26,27 @@ namespace Kitchen
         }
 
         public static Sandbox I { get; private set; }
-        public static string RoomFile = "Tools/polish/arena.txt";     // the stand passes its own path
+        /// <summary>A flat arena with two shelves; it exists only here, never in a run.</summary>
+        const string ArenaText = @"== arena FieldKitchen oneway
+##################################################
+#................................................#
+#................................................#
+#................................................#
+#................................................#
+#................................................#
+#................................................#
+#................................................#
+#................................................#
+#................................................#
+#......------........................------......#
+#................................................#
+#................................................#
+#................................................#
+#....@...........................................#
+##################################################
+##################################################";
+        public static bool Human;                         // a person in the release build (-sandbox spicy): no bot, a menu on the map button
+        public static string HumanCuisine = "";
         public static bool Mortal;                        // false: a lethal blow is counted, then the soup refills
         public Exp exp;
         Pilot _pilot;
@@ -51,7 +71,7 @@ namespace Kitchen
             {
                 // like the feel testing ground: a place that exists only on the stand
                 if (Content.Biome("sandbox") == null) Content.I.biomes.Add(new BiomeData { id = "sandbox", tier = 0, skin = "cellar", backdrop = new[] { "cellar" }, graphs = new[] { "fieldkitchen" }, dark = Content.Biome("cellar").dark });
-                Content.Override("sandbox", System.IO.File.ReadAllText(string.IsNullOrEmpty(e.room) ? RoomFile : e.room));
+                Content.Override("sandbox", string.IsNullOrEmpty(e.room) ? ArenaText : System.IO.File.ReadAllText(e.room));
             }
             Game.Run = new RunSave { seed = e.seed, biome = biome, weapon = e.weapon, aspect = e.aspect ?? "", place = "biome", hp = 100f, maxHp = 100f };
             Game.Run.route.Add(biome);
@@ -87,7 +107,7 @@ namespace Kitchen
                 en.Init(new Vector2(x, tim.body.pos.y + (data.flies ? 2.5f : 0.2f)));
                 _spawned++;
             }
-            _pilot = string.IsNullOrEmpty(e.profile) || e.profile == "none" ? null : new Pilot(PlaytestHost.Pad, Pilot.Profile.Of(e.profile), e.seed);
+            _pilot = string.IsNullOrEmpty(e.profile) || e.profile == "none" || PlaytestHost.Pad == null ? null : new Pilot(PlaytestHost.Pad, Pilot.Profile.Of(e.profile), e.seed);
             PlaytestHost.Driver = _pilot == null ? null : _ => _pilot.Tick();
         }
 
@@ -115,6 +135,7 @@ namespace Kitchen
 
         void Update()
         {
+            if (Human && Game.I && Game.I.Where == "biome" && !Modal.Any && Combat.Player && Combat.Player.input.mapView.WasPressedThisFrame()) Menu();
             if (exp == null) return;
             foreach (var e in Combat.Enemies)
             {
@@ -150,6 +171,64 @@ namespace Kitchen
             sb.Append("}");
             return sb.ToString();
         }
+
+        // ------------------------------------------------------------------ a person's way in (the release build: Kitchen.exe -sandbox spicy)
+        public static void StartHuman(string cuisine)
+        {
+            Human = true; HumanCuisine = cuisine;
+            Arena(new Exp { profile = "none", seconds = 1e7f, seed = 1 });
+            Menu();
+        }
+
+        static readonly (string label, string[] who)[] Packs =
+        {
+            ("слизни ×3", new[] { "truffle-slime", "truffle-slime", "truffle-slime" }), ("жабы ×2", new[] { "spore-toad", "spore-toad" }),
+            ("кроты ×2", new[] { "moss-mole", "moss-mole" }), ("толпа ×6", new[] { "truffle-slime", "truffle-slime", "honey-slime", "moss-mole", "spore-toad", "truffle-slime" }),
+            ("элитная жаба", new[] { "spore-toad@elite" }), ("болотные жабы ×2", new[] { "bog-toad", "bog-toad" }), ("крабы-раки ×2", new[] { "crayfish", "crayfish" }),
+        };
+
+        static void Menu() => Modal.Open<ListScreen>(s =>
+        {
+            s.title = "Песочница"; s.width = 1240f;
+            var run = Game.Run; var tim = Combat.Player;
+            bool Mine(DishData d) => HumanCuisine == "" || d.cuisine.ToString().ToLowerInvariant() == HumanCuisine || d.fusion && d.second.ToString().ToLowerInvariant() == HumanCuisine;
+            foreach (var d in Content.I.dishes.Where(Mine))
+            {
+                var dish = d;
+                s.Add(() => dish.Name + (run.Dish(dish.id) != null ? " — взято" : ""), () =>
+                {
+                    if (run.Dish(dish.id) != null) run.dishes.RemoveAll(x => x.id == dish.id);
+                    else Cookbook.Take(run, new RunDish { id = dish.id }, Content.I.dishes);
+                    s.Refresh();
+                }, note: () => Cookbook.Describe(dish) + ". " + Loc.T("slot." + dish.slot), icon: () => "dish_" + dish.id);
+            }
+            foreach (var u in new[] { "mousetrap", "pressure_cooker", "toaster", "whisk" })
+            {
+                var id = u; if (Content.Utensil(id) == null) continue;
+                s.Add(() => Content.Utensil(id).Name + (run.utensils.Contains(id) ? " — взято" : ""), () =>
+                {
+                    int k = System.Array.IndexOf(run.utensils, id);
+                    if (k >= 0) run.utensils[k] = ""; else run.utensils[run.utensils[0] == "" ? 0 : 1] = id;
+                    s.Refresh();
+                }, note: () => Content.Utensil(id).Desc, icon: () => "gadget_" + id);
+            }
+            foreach (var (label, who) in Packs)
+            {
+                var list = who;
+                s.Add(() => "Позвать: " + label, () =>
+                {
+                    s.Close();
+                    var room = Level.I.Current ?? Level.I.rooms[0]; int k = 0;
+                    foreach (var w in list)
+                    {
+                        var p = w.Split('@'); var en = EnemyPool.I.Take(Content.Enemy(p[0])); en.zone = room.inner; en.elite = p.Length > 1; en.spawnId = -1;
+                        float x = tim.body.pos.x + (k % 2 == 0 ? 5f : -5f) + 0.9f * k; k++;
+                        en.Init(new Vector2(Mathf.Clamp(x, room.inner.xMin + 1f, room.inner.xMax - 1f), tim.body.pos.y + 0.2f));
+                    }
+                });
+            }
+            s.Add(() => "Суп и корзинки заново", () => { tim.hp = tim.MaxHp; tim.snacks = tim.SnackMax; s.Close(); });
+        });
 
         /// <summary>Everything the theorist can hand out, with the game's own words for it.</summary>
         public static string Catalog()

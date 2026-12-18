@@ -109,7 +109,7 @@ namespace Kitchen
         /// <summary>Which dishes put a beast in which state. Two cuisines are not enough for a fusion: something has to light, wet or freeze.</summary>
         static readonly Dictionary<string, string[]> Makes = new()
         {
-            ["burn"] = new[] { "pepper_steak", "hot_roll", "adjika", "kharcho", "mustard", "wasabi", "tom_yam", "flambe" },
+            ["burn"] = new[] { "pepper_steak", "hot_roll", "adjika", "kharcho", "mustard", "wasabi", "flambe", "dragon_chili" },
             ["ferment"] = new[] { "sauerkraut", "kvass", "pickled_utensil", "kombucha", "brine", "stinky_tofu", "pickles", "kefir" },
             ["caramel"] = new[] { "caramel_apple", "taffy", "cotton_candy", "honey_cake", "marshmallow" },
             ["wet"] = new[] { "fish_slap", "broth_wave", "sushi", "octopus", "fishing_net", "sea_breeze", "fishballs" },

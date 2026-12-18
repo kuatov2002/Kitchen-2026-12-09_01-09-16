@@ -16,8 +16,8 @@ MonoBehaviour:
   cuisine: 0
   slot: 5
   icon: {fileID: 21300000, guid: 55889bfb53c385246bc212cf7b249705, type: 3}
-  a: 30
-  b: 0
+  a: 20
+  b: 4
   c: 0
   starter: 0
   guest: 

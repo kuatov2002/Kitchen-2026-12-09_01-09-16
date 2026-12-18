@@ -425,6 +425,7 @@ namespace Kitchen
                 case "exp-done": return Sandbox.I && Sandbox.I.Done ? "yes" : "no";
                 case "exp-result": return Sandbox.I ? Sandbox.I.Result() : "{}";
                 case "catalog": return Sandbox.Catalog();
+                case "human": Sandbox.StartHuman(p.Length > 1 ? p[1] : ""); return "ok";      // what a person gets from Kitchen.exe -sandbox <cuisine>
                 case "rooms-from": Content.Override(p[1], File.ReadAllText(p[2])); return "ok";
                 case "tour": return Tour.Begin(p[1]).ToString(CultureInfo.InvariantCulture);
                 case "run": Modal.CloseAll(); Game.I.StartRun(); return "down";

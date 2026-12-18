@@ -38,7 +38,7 @@ namespace Kitchen
         public int rolls, misses, presses;
         readonly Dictionary<object, (float seen, bool answer)> _threats = new();
         readonly Dictionary<GamepadButton, int> _release = new();
-        float _nextSwing, _nextGadget, _nextSpecial, _rolledAt = -9f;
+        float _nextSwing, _nextGadget, _nextSpecial, _rolledAt = -9f, _waitFrom;
         int _gadgetSlot, _frame;
         Vector2 _stick;
 
@@ -105,6 +105,9 @@ namespace Kitchen
                     float end = soonestE ? soonest : (1f - d.progress) * 0.8f;
                     if (end < t) { t = end; key = soonestE ? (soonestE, soonestE.LastWindupStart) : d; srcX = soonestE ? soonestE.body.pos.x : d.rect.center.x; found = true; }
                 }
+            // a bubble drifting at Tim: one swing pops it, a roll goes through it
+            if (Bubble.Nearest(tim.Center, out var bp, out var bv) && (bp - tim.Center).magnitude < 1.3f)
+            { float end = Mathf.Max(0.05f, ((bp - tim.Center).magnitude - 0.5f) / Mathf.Max(0.5f, bv.magnitude)); if (end < t) { t = end; key = "bubble" + Mathf.RoundToInt(bp.x * 3f); srcX = bp.x; found = true; } }
             foreach (var pr in Projectile.Active)
             {
                 if (pr.team != Team.Enemy) continue;
@@ -135,17 +138,24 @@ namespace Kitchen
             {
                 Stick(dir); Press(GamepadButton.RightTrigger); _rolledAt = Now; rolls++; return;
             }
+            if (tim.Held) { Press(GamepadButton.X); return; }       // caught in a bubble: a swing gets him out
+            if (p.kind != Kind.Masher && Bubble.Nearest(tim.Center, out var bub, out _) && Mathf.Abs(bub.x - tim.body.pos.x) < 1.7f && Mathf.Abs(bub.y - tim.Center.y) < 1.1f && Now >= _nextSwing)
+            { Stick(Mathf.Sign(bub.x - tim.body.pos.x) * 0.4f); Press(GamepadButton.X); _nextSwing = Now + 0.2f; return; }
             float max = tim.MaxHp;
             if (p.snacks && tim.hp < max * p.snackBelow && tim.snacks > 0 && tim.Grounded && tim.state == Player.State.Move && Nearest(tim) > 3.5f && !Threat(tim, out _, out _))
             { Stick(0); Press(GamepadButton.LeftTrigger); return; }
             if (!target) { Stick(0); return; }
-            float dx = target.Center.x - tim.body.pos.x, dy = target.body.pos.y - tim.body.pos.y;
+            // a wide body (a boss) is reached by its nearest edge, not its middle
+            var hb = target.Hurtbox; float near = Mathf.Clamp(tim.body.pos.x, hb.xMin, hb.xMax);
+            float dx = Mathf.Abs(near - tim.body.pos.x) < 0.01f ? target.Center.x - tim.body.pos.x : near - tim.body.pos.x + Mathf.Sign(near - tim.body.pos.x) * 0.3f;
+            float dy = target.IsBoss ? Mathf.Clamp(tim.body.pos.y, hb.yMin, hb.yMax - 1f) - tim.body.pos.y : target.body.pos.y - tim.body.pos.y;
             float reach = 1.55f;
             if (p.gadgets && Now >= _nextGadget && Mathf.Abs(dx) < 6f && Mathf.Abs(dy) < 2.5f)
             { Stick(Mathf.Sign(dx) * 0.3f); Press(_gadgetSlot++ % 2 == 0 ? GamepadButton.LeftShoulder : GamepadButton.RightShoulder); _nextGadget = Now + 2.2f + Rand; return; }
             // cautious: wait outside the reach until the foe has spent its attack
-            if (p.keep > 0f && !target.Stunned && !target.InPunish && Mathf.Abs(dx) < p.keep)
+            if (p.keep > 0f && !target.Stunned && !target.InPunish && Mathf.Abs(dx) < p.keep && Now - _waitFrom < 3f)
             { Stick(-Mathf.Sign(dx)); return; }
+            if (target.Stunned || target.InPunish || Mathf.Abs(dx) >= p.keep) _waitFrom = Now;      // waited 3 s for an opening: goes in anyway
             if (p.kind != Kind.Masher && target.InWindup && target.FedUp && Mathf.Abs(dx) < 2.5f) { Stick(-Mathf.Sign(dx)); return; }
             if (dy > 1.2f && tim.Grounded && Mathf.Abs(dx) < 3f) { Stick(Mathf.Sign(dx)); Press(GamepadButton.A, 14); return; }
             if (dy < -1.4f && tim.Grounded && Mathf.Abs(dx) < 1.5f) { Stick(0, -1); Press(GamepadButton.A, 3); return; }

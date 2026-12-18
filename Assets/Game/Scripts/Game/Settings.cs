@@ -28,6 +28,7 @@ namespace Kitchen
             Toggle("set.rumble", () => GameSettings.Vibration, v => GameSettings.Vibration = v);
             Value("set.sound", () => Pct(GameSettings.SoundVolume), d => { GameSettings.SoundVolume = Step(GameSettings.SoundVolume, d, 0.1f, 0f, 1f); AudioListener.volume = GameSettings.SoundVolume; });
             Value("set.text", () => Pct(GameSettings.TextScale), d => GameSettings.TextScale = Step(GameSettings.TextScale, d, 0.25f, 1f, 1.5f));
+            Toggle("set.hints", () => GameSettings.Hints, v => GameSettings.Hints = v);
             Toggle("set.hpnumbers", () => GameSettings.HpNumbers, v => GameSettings.HpNumbers = v);
             Toggle("set.dmgnumbers", () => GameSettings.DamageNumbers, v => GameSettings.DamageNumbers = v);
             Toggle("set.telemetry", () => GameSettings.Telemetry, v => GameSettings.Telemetry = v);

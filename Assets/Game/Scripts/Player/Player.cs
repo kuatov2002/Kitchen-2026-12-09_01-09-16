@@ -225,6 +225,9 @@ namespace Kitchen
         /// <summary>An attack rolled through or blocked opens a short window: the next X is a strong answer that reaches the
         /// attacker. Nobody needs it to win; it is how a player who reads the enemies fights faster than one who mashes.
         /// No timing on the block itself (there is no parry), and a roll counts only if an attack really passed through it.</summary>
+        /// <summary>The answer opened by something other than a defended blow (tikka: a flare close by).</summary>
+        public void OpenAnswer(Enemy source) => Defended(source, false);
+
         void Defended(object source, bool rolled)
         {
             _counterTarget = source as Enemy;
@@ -1251,7 +1254,7 @@ namespace Kitchen
             if (GameTime.Now < _trailSafe && (hit.source is "fire" or "frost" || hit.attack && hit.attack == _dodgedAtk && ReferenceEquals(hit.source, _dodged))) return HitResult.Ignored;      // the trail of the beast he has just gone through
             if (Invulnerable)
             {
-                if (state == State.Roll && !_dodgedThisRoll && GameTime.Now - _rollStartT < F.rollInvuln) { _dodgedThisRoll = true; _dodged = hit.source; _dodgedAtk = hit.attack; Defended(hit.source, true); _trailSafe = GameTime.Now + F.rollDuration - stateT + 0.25f; }
+                if (state == State.Roll && !_dodgedThisRoll && GameTime.Now - _rollStartT < F.rollInvuln) { _dodgedThisRoll = true; _dodged = hit.source; _dodgedAtk = hit.attack; Defended(hit.source, true); DishEffects.Dodged(hit.source as Enemy); _trailSafe = GameTime.Now + F.rollDuration - stateT + 0.25f; }
                 return HitResult.Ignored;
             }
             if (state == State.Bong && !hit.blockable) { Tossed(hit); if (hit.source is Boss) Defended(hit.source, false); return HitResult.Blocked; }

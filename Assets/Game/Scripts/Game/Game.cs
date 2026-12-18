@@ -38,6 +38,8 @@ namespace Kitchen
         {
             tim.input ??= new GameInput();
             if (BotHooks.SuppressAutoStart) return;
+            var args = Environment.GetCommandLineArgs(); int sb = Array.IndexOf(args, "-sandbox");
+            if (sb >= 0) { Sandbox.StartHuman(sb + 1 < args.Length ? args[sb + 1] : ""); return; }      // the theorist's arena, for a person
             Title();
         }
 
@@ -495,7 +497,7 @@ namespace Kitchen
         {
             if (!tim || tim.input == null || Busy || Modal.Any || Where == "title" || !tim.gameObject.activeSelf || tim.state == Player.State.Dead || Tavern.Supper) return;
             if (tim.input.pause.WasPressedThisFrame()) Pause();
-            else if (tim.input.mapView.WasPressedThisFrame() && Where == "biome") Modal.Open<MapScreen>();
+            else if (tim.input.mapView.WasPressedThisFrame() && Where == "biome" && !Sandbox.Human) Modal.Open<MapScreen>();
         }
 
         void Pause() => Modal.Open<ListScreen>(s =>
