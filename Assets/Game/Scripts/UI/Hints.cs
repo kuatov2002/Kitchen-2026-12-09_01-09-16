@@ -65,7 +65,7 @@ namespace Kitchen
             for (int i = 0; i < 2; i++)
             {
                 int slot = i;
-                if (!Seen("gadget") && Game.Run.utensils[slot] != "") { Show("gadget", slot == 0 ? inp.utensil1 : inp.utensil2, "hint.gadget", () => AtHud(h => h.gadgets.Length > slot ? (RectTransform)h.gadgets[slot].transform : null, new Vector2(120f, 110f))); break; }
+                if (!Seen("gadget") && Game.Run.utensils[slot] != "") { Show("gadget", slot == 0 ? inp.utensil1 : inp.utensil2, "hint.gadget", OverTim); break; }
             }
             // a thing in reach and no fight: B takes it
             var focus = Kitchen.Place.I?.Focus;
@@ -75,7 +75,7 @@ namespace Kitchen
             if (!Seen("pause") && Game.Run.time > 2f) { Show("pause", inp.pause, "hint.pause", () => new Vector2(640f, 470f)); if (Game.Run.time > 14f) Done("pause"); }
             if (inp.pause.WasPressedThisFrame()) Done("pause");
             // in the air over a beast: down and a blow
-            bool Over() => !tim.Grounded && Combat.Enemies.Any(e => !e.dead && Mathf.Abs(e.body.pos.x - tim.body.pos.x) < 1.6f && tim.body.pos.y - e.body.pos.y > 1.6f);
+            bool Over() => !tim.Grounded && tim.body.vel.y < 1f && Combat.Enemies.Any(e => !e.dead && !e.asleep && Mathf.Abs(e.body.pos.x - tim.body.pos.x) < 1.4f && tim.body.pos.y - e.body.pos.y is > 1.6f and < 5f);      // a beast plainly under him, close
             if (!Seen("plop") && Over()) Show("plop", inp.attack, "hint.plop", OverTim, down: true, still: Over);
         }
 
@@ -100,7 +100,9 @@ namespace Kitchen
         void Show(string id, InputAction act, string word, Func<Vector2?> at, bool down = false, Func<bool> still = null, string key = null)
         {
             if (_on.Any(h => h.id == id && h.gone < 0f)) return;
-            foreach (var o in _on) if (o.gone < 0f) o.gone = GameTime.RealNow;      // one hint at a time: the new one takes the place of the old
+            // one hint at a time, by what matters most: danger first, then the answer, the plop, the snack, the hands, the layout last
+            if (_on.Any(h => h.gone < 0f && Rank(h.id) < Rank(id))) return;
+            foreach (var o in _on) if (o.gone < 0f) o.gone = GameTime.RealNow;
             if (_shown.TryGetValue(id, out var was) && GameTime.RealNow < was.until) return;
             var root = Ui.Root; if (!root) return;
             bool keys = Keys;
@@ -124,6 +126,7 @@ namespace Kitchen
         }
 
         static string KeyOfDown() => "S";
+        static int Rank(string id) => id switch { "roll" => 0, "answer" => 1, "plop" => 2, "snack" => 3, "gadget" => 4, "take" => 5, _ => 9 };
 
         static void Put(Hint h) { var p = h.at(); if (p.HasValue) h.rt.anchoredPosition = p.Value; h.rt.gameObject.SetActive(p.HasValue); }
 

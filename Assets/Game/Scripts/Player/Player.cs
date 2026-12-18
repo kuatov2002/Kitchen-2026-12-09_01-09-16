@@ -1008,17 +1008,21 @@ namespace Kitchen
             }
             if (RollBuffered && CanRoll()) { StartRoll(); return; }
             if (_released && Buffered(_jumpT, F.jumpBuffer) && CanJumpNow) { state = State.Move; stateT = 0f; Jump(); PlayAnim("tim_jump-rise"); return; }
-            if (_jetT > 0f) { _jetT -= dt; body.vel = new Vector2(-facing * 11f * Mathf.Clamp01(_jetT / 0.3f), Mathf.Max(body.vel.y, 0f)); Step(dt, 0); if (_jetT > 0f) return; }
+            if (_jetT > 0f) { _jetT -= dt; body.vel = new Vector2(-facing * (_jetUp ? 6f : 11f) * Mathf.Clamp01(_jetT / 0.3f), _jetUp ? Mathf.Min(body.vel.y, 0f) : Mathf.Max(body.vel.y, 0f)); Step(dt, 0); if (_jetT > 0f) return; }
             if (anim.Finished || stateT > (weapon.special == "jet" ? 0.9f : 0.35f)) { state = State.Move; stateT = 0f; PlayAnim("tim_idle"); }
         }
 
-        float _jetT, _jetReady;
+        float _jetT, _jetReady; bool _jetUp;
         /// <summary>Shaken and let go: foam 4 units ahead, wet and thrown back, while Tim flies the other way. The way out of a crowd.</summary>
         void Jet()
         {
             _jetT = 0.34f; _jetReady = GameTime.Now + 1.4f; body.grounded = false; bool cola = Rule == "cola";
-            var r = new Rect(facing > 0 ? body.pos.x : body.pos.x - 4.2f, body.pos.y - 0.2f, 4.2f, 2f);
-            for (int i = 0; i < 5; i++) { var e = Fx.I?.Spawn("vfx_foam", Center + new Vector2(facing * (0.8f + i * 0.5f), 0.1f), 0f, 1f + 0.2f * i, facing, 42); if (e != null) { e.velocity = new Vector2(facing * 6f, 0.2f); e.life = 0.4f; e.fadeFrom = 0.2f; if (cola) e.fx.tint = new Color(0.62f, 0.4f, 0.3f); } }
+            // the stick up (or the auto-aim, with a flier ahead and above) points the jet up and forward: the siphon reaches what flies
+            bool up = UpHeld || GameSettings.AutoAim && Combat.Enemies.Exists(o => !o.dead && o.data.flies && (o.Center.x - body.pos.x) * facing is > 0f and < 4.5f && o.Center.y - Center.y is > 1.2f and < 4.5f);
+            _jetUp = up;
+            var r = up ? new Rect(facing > 0 ? body.pos.x : body.pos.x - 3.6f, body.pos.y + 1.2f, 3.6f, 3.6f) : new Rect(facing > 0 ? body.pos.x : body.pos.x - 4.2f, body.pos.y - 0.2f, 4.2f, 2f);
+            var way = up ? new Vector2(facing * 0.7f, 0.7f) : new Vector2(facing, 0.03f);
+            for (int i = 0; i < 5; i++) { var e = Fx.I?.Spawn("vfx_foam", Center + way * (0.8f + i * 0.5f), up ? facing * 45f : 0f, 1f + 0.2f * i, facing, 42); if (e != null) { e.velocity = way * 6f; e.life = 0.4f; e.fadeFrom = 0.2f; if (cola) e.fx.tint = new Color(0.62f, 0.4f, 0.3f); } }
             Sfx.I?.Play("siphon_jet", 0.9f); Fx.I?.Shake(0.25f, new Vector2(-facing, 0f)); Fx.I?.Rumble(0.3f, 0.6f, 0.2f);
             Projectile.HitByPlayer(r, facing); Bubble.Struck(r); Stage.I?.Struck(r, weapon.throwing, facing);
             for (int i = Combat.Enemies.Count - 1; i >= 0; i--)
