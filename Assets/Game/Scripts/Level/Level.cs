@@ -496,8 +496,7 @@ namespace Kitchen
             if (r.node.type == RoomType.Arena && !Tour.Active) return;
             var list = r.spawns.Where(s => !Run.done.Contains(s.id) && s.wave == 0).ToList();
             r.ambush = r.node.type != RoomType.Arena && r.spawns.Any(s => s.wave == 1 && !Run.done.Contains(s.id));
-            // rooms won without a scratch bring something tougher: only for someone who is already winning
-            int elites = r.node.depth >= 3 && CleanStreak >= 2 && list.Count > 1 ? 1 : 0;
+            int elites = 0;      // the garnished stand in the level itself (Settle); an order or a star brings more
             if (Run.vip == "elites" && list.Count > 0 && Run.vipLeft > 0) elites = Mathf.Max(elites, 1);
             if (Stars.On("garnish") && list.Count > 1) elites++;
             foreach (var s in list)

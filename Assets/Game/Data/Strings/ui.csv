@@ -232,3 +232,5 @@ hint.gadget;Утварь
 hint.take;Взять
 hint.plop;Плюх
 hint.pause;Управление
+set.mercy;Пощада раненому: {0}
+set.mercy.note;Когда супа меньше 40, удары врагов приходят по одному

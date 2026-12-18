@@ -129,9 +129,9 @@ namespace Kitchen
             int half = n / 2;
             Hang("*secret", 1, half);
             Hang(new[] { "treasure", "combat>treasure", "climb>treasure", "combat>combat>treasure" }[rng.Next(4)], half, n - 2);
-            if (arenaAside) Hang("arena", half - 1, n - 2);
+            if (arenaAside) { int h = Pick(Math.Max(1, half - 1), n - 2, i => Host(i) && !slot[i - 1].StartsWith("campfire") && !slot[i + 1].StartsWith("campfire")); if (h > 0) aside[h].Add("arena"); else Hang("arena", half - 1, n - 2); }      // not beside a fire either
             if (shopAside) Hang("shop", 3, n - 2);
-            if (!board) Hang("event", 1, 4);
+            if (!board) { int h = Pick(1, 4, i => Host(i)); if (h > 0) aside[h].Add("event"); else slot[0] = "start/board"; }      // the order is given early or not as a branch at all
             int Count() => aside.Sum(a => a.Count);
             // every level has its arena: if neither the way nor a branch got one, a fight past the fourth room becomes it
             if (!slot.Any(x => x != null && x.StartsWith("arena")) && !aside.Any(l => l.Any(x => x.Contains("arena"))))

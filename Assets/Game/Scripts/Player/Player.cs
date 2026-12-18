@@ -1258,7 +1258,7 @@ namespace Kitchen
                 return HitResult.Ignored;
             }
             if (state == State.Bong && !hit.blockable) { Tossed(hit); if (hit.source is Boss) Defended(hit.source, false); return HitResult.Blocked; }
-            float dmg = DishEffects.DamageTaken(GameSettings.IncomingDamage(hit.damage), hit.source);
+            float dmg = DishEffects.DamageTaken(GameSettings.IncomingDamage(hit.damage * BiteMult), hit.source);
             if (hit.source is "fire" && Game.Run != null && Game.Meta.Upgrade("helmet") > 0) dmg *= 0.7f;
             if (Glaze > 0f)
             {
@@ -1317,7 +1317,10 @@ namespace Kitchen
         }
 
         public object LastHurtBy { get; private set; }
-        public static event System.Action<HitInfo, float> Hurt;     // bots and the sandbox count what hurt Tim
+        public static event System.Action<HitInfo, float> Hurt;
+        /// <summary>The deeper the floor, the harder its beasts bite (the base of the game: assists make it softer, stars harder).</summary>
+        public static float BiteMult => Level.I && Level.I.Biome != null ? 1f + BitePerTier * Mathf.Max(0, Level.I.Biome.tier - 1) : 1f;
+        public static float BitePerTier = 0.2f;     // bots and the sandbox count what hurt Tim
 
         bool _spat;
         static readonly string[] SpatPose = { "tim_death", "tim_hurt", "tim_plop-land", "tim_roll", "tim_plop-dive" };

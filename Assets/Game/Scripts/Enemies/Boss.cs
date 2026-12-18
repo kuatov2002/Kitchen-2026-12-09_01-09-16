@@ -34,6 +34,7 @@ namespace Kitchen
             if (stateName == "punish" && stateT >= openFor) { EndPunish(); _cooldown = 0.35f; fx.hold = Vector2.one; GoOn(); }
             if (stateName == "react" && stateT >= ReactTime) { PhaseBegan(Phase); if (stateName == "react") GoOn(); }
             if (stateName is "punish" or "react") { body.vel.x = 0f; Gravity(dt); Arena.I.Move(body, body.vel * dt); return; }
+            if (Phase >= 3 && stateName == "chase") _cooldown -= dt * 0.45f;      // the last phase breathes less between attacks: no empty stretches
             base.Think(dt);
         }
 

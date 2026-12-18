@@ -20,6 +20,7 @@ namespace Kitchen
             s.rows[^1].note = () => GameSettings.NoBurn ? Loc.T("set.noburn.note", Pct(GameSettings.NoBurnResist)) : Loc.T("set.noburn.off", Pct(GameSettings.NoBurnStart));
             Value("set.noburncap", () => Pct(GameSettings.NoBurnCap), d => GameSettings.NoBurnCap = Step(GameSettings.NoBurnCap, d, 0.1f, 0.2f, 0.8f));
             Value("set.damage", () => Pct(GameSettings.DamageTakenMult), d => GameSettings.DamageTakenMult = Step(GameSettings.DamageTakenMult, d, 0.25f, 0.25f, 1.5f));
+            Toggle("set.mercy", () => GameSettings.Mercy, v => GameSettings.Mercy = v);
             Value("set.telegraph", () => "×" + GameSettings.TelegraphMult.ToString("0.##"), d => GameSettings.TelegraphMult = Step(GameSettings.TelegraphMult, d, 0.25f, 1f, 1.5f));
             Value("set.speed", () => Pct(GameSettings.GameSpeed), d => GameSettings.GameSpeed = Step(GameSettings.GameSpeed, d, 0.05f, 0.7f, 1f));
             Toggle("set.autoaim", () => GameSettings.AutoAim, v => GameSettings.AutoAim = v);

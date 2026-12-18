@@ -76,8 +76,8 @@ namespace Kitchen
             if (!self.IsBoss && GameTime.Now < QuietUntil && QuietUntil - GameTime.Now < 5f) return false;
             if (!self.IsBoss && self.TimAway) return false;       // he is in another room: nobody fights through a doorway
             if (!self.IsBoss && !OnScreen(self.Center)) return false;       // a blow from beyond the edge of the screen is nobody's fault but the game's
-            // quiet mercy: a hurt player gets the strikes one at a time (nothing on screen says so)
-            if (Player && FeelSettings.I && Player.hp < FeelSettings.I.mercyHp) spacing = Mathf.Max(spacing, FeelSettings.I.mercySpacing);
+            // mercy (an assist): a hurt player gets the strikes one at a time
+            if (GameSettings.Mercy && Player && FeelSettings.I && Player.hp < FeelSettings.I.mercyHp) spacing = Mathf.Max(spacing, FeelSettings.I.mercySpacing);
             float myStrike = GameTime.Now + windup;
             foreach (var e in Enemies)
             {

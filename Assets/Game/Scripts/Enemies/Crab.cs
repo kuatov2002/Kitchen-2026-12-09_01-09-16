@@ -19,7 +19,7 @@ namespace Kitchen
         protected override float Side => 3f;
         protected override void OnInit() { base.OnInit(); _last = -1; _turn = 0; _whistleAt = -99f; _flood = null; _crew[0] = _crew[1] = null; }
         protected override void Live(float dt) { body.vel.x = 0f; }
-        protected override void PhaseBegan(int phase) { _turn = 0; _cooldown = 0.2f; if (phase == 3) Flood(); }
+        protected override void PhaseBegan(int phase) { _turn = phase == 2 ? 1 : 0; _cooldown = 0.2f; if (phase == 3) Flood(); }      // the second phase opens with the roof: its own attack first
         float FloorY => Level.I.Current.inner.yMin + 1f;
         Solid FloorSolid => Arena.I.SurfaceBelow(Field.center.x, FloorY + 0.1f, true);
 

@@ -10,7 +10,7 @@ namespace Kitchen
     {
         /// <summary>Units of the way per one light beast at the start of a biome and at its end.</summary>
         public const float StepFirst = 9f, StepLast = 6.5f;
-        int _elitesPlaced, _garnishedPlaced, _placed; bool _garnishedPick;
+        int _elitesPlaced, _garnishedPlaced, _placed, _ambushes; bool _garnishedPick;
         public const int MostBeasts = 90;      // a level is a crowd, not a flood      // per level: a garnished beast or two waits outside the arena, an event and not a crowd
 
         static float Cost(EnemyData d) => (d.weight == Weight.Heavy ? 1.5f : d.flies ? 1.2f : 1f) * (d.pack > 1 ? 0.55f * d.pack : 1f);
@@ -153,15 +153,16 @@ namespace Kitchen
                 var m = marks.OrderByDescending(m => (here.Count == 0 ? 0f : Mathf.Min(11f, here.Min(h => Mathf.Abs(h.at.x - m.at.x) + 1.5f * Mathf.Abs(h.at.y - m.at.y)))) + (float)rng.NextDouble() * 6f - 0.8f * Mathf.Max(0, Off(m.at) - 4)).First();
                 marks.Remove(m); Take(m);
             }
-            if (n.main && n.type is RoomType.Combat or RoomType.Climb && r.spawns.Count >= 3)
+            if (n.main && n.type is RoomType.Combat or RoomType.Climb && r.spawns.Count >= 2)
             {
                 var ground = r.spawns.Where(s => s.id < PackId && !s.data.flies && s.data.pack <= 1 && !s.elite).ToList();
                 // one or two garnished beasts per level stand in the halls past its first third, not only in the arena
-                if (progress > 0.3f && _elitesPlaced < 2 && Biome.garnished.Count == 0 && rng.NextDouble() < 0.3 && ground.Count > 0) { ground[rng.Next(ground.Count)].elite = true; _elitesPlaced++; }
+                // past the middle with none yet: this room has one for sure (a level of small rooms gets its garnish too)
+                if (progress > 0.3f && _elitesPlaced < 2 && Biome.garnished.Count == 0 && (rng.NextDouble() < 0.3 || progress > 0.55f && _elitesPlaced == 0) && ground.Count > 0) { ground[rng.Next(ground.Count)].elite = true; _elitesPlaced++; }
                 // an ambush: two of the room's beasts are not standing about but come up out of the floor when Tim is halfway through
                 var hidden = ground.Where(s => !s.elite && s.data.weight != Weight.Heavy).ToList();
                 // two of different kinds when the room has them: an ambush is a mixed pair, not always the same two
-                if (progress > 0.15f && rng.NextDouble() < 0.4 && hidden.Count >= 2) { var a = hidden[rng.Next(hidden.Count)]; var b = hidden.Where(s => s != a).OrderBy(s => s.data == a.data ? 1 : 0).ThenBy(_ => rng.Next()).First(); a.wave = b.wave = 1; }
+                if (progress > 0.15f && (rng.NextDouble() < 0.4 || progress > 0.45f && _ambushes < 2) && hidden.Count >= 2) { _ambushes++; var a = hidden[rng.Next(hidden.Count)]; var b = hidden.Where(s => s != a).OrderBy(s => s.data == a.data ? 1 : 0).ThenBy(_ => rng.Next()).First(); a.wave = b.wave = 1; }
             }
             wing.RemoveAll(m => here.Any(h => h.at == m.at)); Wing();
         }

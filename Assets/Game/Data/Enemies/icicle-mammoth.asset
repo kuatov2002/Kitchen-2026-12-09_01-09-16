@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: icicle-mammoth
   m_EditorClassIdentifier: Kitchen.Game::Kitchen.EnemyData
   id: icicle-mammoth
-  hp: 2800
+  hp: 5800
   weight: 1
   moveSpeed: 2.2
   noticeRange: 15

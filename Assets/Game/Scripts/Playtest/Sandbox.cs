@@ -157,6 +157,7 @@ namespace Kitchen
             foreach (var e in _alive.ToArray()) if (e.dead || !Combat.Enemies.Contains(e)) { _alive.Remove(e); _kills.Add((e.data.id, T)); }
             foreach (var b in Combat.Enemies.OfType<Boss>()) if (b.Phase != _phase) { _phase = b.Phase; _phases.Add(T); }
             foreach (var e in Combat.Enemies) if (e.IsBoss && e.InWindup && e.LastWindupStart > _lastWind) { _lastWind = e.LastWindupStart; string a = string.IsNullOrEmpty(e.LastWarning) ? e.stateName : e.LastWarning; _attacks.TryGetValue(a, out int n); _attacks[a] = n + 1; }
+            if (_clearAt < 0f && Combat.Enemies.OfType<King>().Any(k => k.Waiting)) _clearAt = T;      // the King does not pop: he sits and waits for the plate
             if (_clearAt < 0f && T > 0.5f && Combat.Enemies.Count(e => !e.dead) == 0 && (_spawned > 0 || !string.IsNullOrEmpty(exp.boss))) _clearAt = T;
         }
 
