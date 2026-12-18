@@ -32,14 +32,15 @@ def seeds(s):
     return out
 
 
-def job(d, seed, cfg, minutes):
+def job(d, seed, cfg, minutes, exe):
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, "cfg.json"), "w", encoding="utf-8") as f:
         json.dump(cfg, f)
-    args = [stand.EXE, "-batchmode", "-playtest", "-playtestBot", os.path.join(d, "cfg.json"), "-playtestOut", d,
+    args = [exe, "-batchmode", "-playtest", "-playtestBot", os.path.join(d, "cfg.json"), "-playtestOut", d,
             "-playtestSeed", str(seed), "-logFile", os.path.join(d, "player.log")]
-    if not cfg.get("deathFrames") and not cfg.get("film"):
-        args += ["-playtestNoVideo", "-nographics"]      # nothing is drawn: no video memory, many copies at once
+    args.append("-playtestNoVideo")      # frames for the reviewer are kept by the bot itself, never a whole video
+    if not cfg.get("deathFrames") and not cfg.get("film") and not cfg.get("firsts"):
+        args.append("-nographics")      # nothing is drawn: no video memory, many copies at once
     t0 = time.time()
     p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
@@ -53,11 +54,19 @@ def launch(name, jobs, parallel, minutes):
     root = os.path.join(OUT, name)
     shutil.rmtree(root, ignore_errors=True)
     os.makedirs(root)
-    with ThreadPoolExecutor(parallel) as ex:
-        futs = [ex.submit(job, os.path.join(root, f"{label}_s{seed}"), seed, cfg, minutes) for label, seed, cfg in jobs]
-        for f in futs:
-            d, secs = f.result()
-            print(f"{os.path.basename(d)}: {secs} s", flush=True)
+    # the bots play on their own copy of the stand build: the stand can be rebuilt while they run
+    copy = os.path.join(stand.ROOT, "Builds", "Bots", name)
+    shutil.rmtree(copy, ignore_errors=True)
+    shutil.copytree(os.path.dirname(stand.EXE), copy)
+    exe = os.path.join(copy, os.path.basename(stand.EXE))
+    try:
+        with ThreadPoolExecutor(parallel) as ex:
+            futs = [ex.submit(job, os.path.join(root, f"{label}_s{seed}"), seed, cfg, minutes, exe) for label, seed, cfg in jobs]
+            for f in futs:
+                d, secs = f.result()
+                print(f"{os.path.basename(d)}: {secs} s", flush=True)
+    finally:
+        shutil.rmtree(copy, ignore_errors=True)
     summary(root)
     return root
 
@@ -66,11 +75,10 @@ def load(root):
     runs = []
     for p in sorted(glob.glob(os.path.join(root, "*", "runs.jsonl"))):
         job_name = os.path.basename(os.path.dirname(p))
-        with open(p, encoding="utf-8") as f:
-            for i, line in enumerate(f):
-                line = line.strip()
-                if line:
-                    r = json.loads(line); r["job"] = job_name; r["index"] = i + 1; runs.append(r)
+        text = open(p, encoding="utf-8").read()
+        # one run a line; an error message with a line break in it (older builds) is glued back
+        for i, chunk in enumerate(c for c in ("\n" + text).split('\n{"run":') if c.strip()):
+            r = json.loads('{"run":' + chunk.replace("\n", " "), strict=False); r["job"] = job_name; r["index"] = i + 1; runs.append(r)
     return runs
 
 
@@ -168,9 +176,10 @@ def main():
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--picks", default="random")
     ap.add_argument("--force", default="")
-    ap.add_argument("--weapon", default="")
+    ap.add_argument("--weapon", default="random", help="random: a random owned weapon each run; \"\": the tavern's choice")
     ap.add_argument("--frames", action="store_true", help="keep the frames before each death")
     ap.add_argument("--film", action="store_true", help="up to 10 frames of every place (strips for the critic)")
+    ap.add_argument("--firsts", action="store_true", help="3 s around the first time of each thing (the newcomer's review)")
     ap.add_argument("--parallel", type=int, default=4)
     ap.add_argument("--minutes", type=float, default=40, help="wall-clock limit per job")
     a = ap.parse_args()
@@ -180,7 +189,7 @@ def main():
     for prof in a.profiles.split(","):
         for s in seeds(a.seeds):
             cfg = {"profile": prof, "picks": a.picks, "force": [x for x in a.force.split(",") if x], "runs": a.runs,
-                   "crawler": a.cmd == "crawl", "deathFrames": a.frames, "film": a.film, "weapon": a.weapon, "newGame": True}
+                   "crawler": a.cmd == "crawl", "deathFrames": a.frames, "film": a.film, "firsts": a.firsts, "weapon": a.weapon, "newGame": True}
             jobs.append((("crawl" if a.cmd == "crawl" else prof), s, cfg))
     launch(a.name, jobs, a.parallel, a.minutes)
 

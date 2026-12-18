@@ -9,7 +9,9 @@ namespace Kitchen
     public partial class Level
     {
         /// <summary>Units of the way per one light beast at the start of a biome and at its end.</summary>
-        public const float StepFirst = 11f, StepLast = 8f;
+        public const float StepFirst = 9f, StepLast = 6.5f;
+        int _elitesPlaced, _garnishedPlaced, _placed; bool _garnishedPick;
+        public const int MostBeasts = 90;      // a level is a crowd, not a flood      // per level: a garnished beast or two waits outside the arena, an event and not a crowd
 
         static float Cost(EnemyData d) => (d.weight == Weight.Heavy ? 1.5f : d.flies ? 1.2f : 1f) * (d.pack > 1 ? 0.55f * d.pack : 1f);
 
@@ -59,8 +61,7 @@ namespace Kitchen
             // a hall with floors above its way has room for more
             budget *= 1f + 0.5f * Mathf.Clamp01(far.Count / Mathf.Max(1f, way * 7f) - 1f);
             budget *= (1f + 0.12f * Mathf.Max(0, Biome.tier - 1)) * Biome.density;      // the deeper the floor, the thicker the game, as in Dead Cells
-            if (Game.Meta != null && Game.Meta.runs < 3) budget *= 0.7f;      // a newcomer meets fewer of them
-            budget = Mathf.Max(1f, budget);
+            budget = Mathf.Clamp(budget, 1f, 10f);      // a crowd, not a flood: one room never holds more than ten light beasts' worth
 
             // nobody lies in wait right behind the door Tim comes through, nor on the edge of a ladder that comes up
             if (n.parent != null && !arena)
@@ -116,15 +117,17 @@ namespace Kitchen
             {
                 int fx = Mathf.FloorToInt(m.at.x), fy = Mathf.FloorToInt(m.at.y - 0.5f);
                 bool board = Enumerable.Range(-2, 5).Count(d => Solid(fx + d, fy)) < 5;      // a mole digs only into a floor wide enough to stalk along
+                _garnishedPick = false;
                 var data = Pick(m.c, progress, rng, here, board);
-                if (!data) return;
+                if (!data || _placed >= MostBeasts) return;
+                _placed += Mathf.Max(1, data.pack);
                 here.Add((m.at, data)); spent += Cost(data);
                 int wave = arena ? (m.c == 'E' ? 2 : k++ / 2) : 0;
                 for (int i = 0; i < Mathf.Max(1, data.pack); i++)
                 {
                     float x = m.at.x + (i == 0 ? 0f : i == 1 ? 1.1f : -1.1f);
                     if (i > 0 && RoomTemplate.IsSolid(Cell(Mathf.FloorToInt(x), Mathf.FloorToInt(m.at.y)))) x = m.at.x;
-                    r.spawns.Add(new Spawn { id = m.id + i * PackId, pos = new Vector2(x, m.at.y), data = data, elite = (m.c == 'E' || Biome.garnished.Contains(data)) && i == 0, wave = wave });
+                    r.spawns.Add(new Spawn { id = m.id + i * PackId, pos = new Vector2(x, m.at.y), data = data, elite = (m.c == 'E' || _garnishedPick) && i == 0, wave = wave });
                 }
             }
             // a wing the way does not pass through has something for whoever goes there anyway: at a beast's place nobody took, which the room check
@@ -137,12 +140,28 @@ namespace Kitchen
                 if (spot.c != 0) things.Add(new Morsel(this, r, n.id * 100 + 95, spot.at, Off(spot.at) > 20 ? 5 : 2));
             }
             wing = marks.ToList();
-            if (arena) { var holes = n.doors.Select(d => DoorWorld(n, d.door).center).ToList(); foreach (var m in marks) if (!holes.Any(h => (h - m.at).sqrMagnitude < 30f)) Take(m); return; }      // nobody waits on the lip of an arena's doorway either
+            if (arena)
+            {
+                var holes = n.doors.Select(d => DoorWorld(n, d.door).center).ToList(); foreach (var m in marks) if (!holes.Any(h => (h - m.at).sqrMagnitude < 30f)) Take(m);      // nobody waits on the lip of an arena's doorway either
+                // the last wave of an arena always brings a garnished one
+                if (r.spawns.Count > 0 && !r.spawns.Any(s => s.elite)) { int lastWave = r.spawns.Max(s => s.wave); var pick = r.spawns.Where(s => s.wave == lastWave && s.id < PackId && !s.data.flies).OrderBy(_ => rng.Next()).FirstOrDefault(); if (pick != null) pick.elite = true; }
+                return;
+            }
             // places are taken one by one, each as far from the taken ones as it goes, give or take: no empty half of a room, and no two seeds alike
             while (marks.Count > 0 && spent < budget - 0.35f)
             {
                 var m = marks.OrderByDescending(m => (here.Count == 0 ? 0f : Mathf.Min(11f, here.Min(h => Mathf.Abs(h.at.x - m.at.x) + 1.5f * Mathf.Abs(h.at.y - m.at.y)))) + (float)rng.NextDouble() * 6f - 0.8f * Mathf.Max(0, Off(m.at) - 4)).First();
                 marks.Remove(m); Take(m);
+            }
+            if (n.main && n.type is RoomType.Combat or RoomType.Climb && r.spawns.Count >= 3)
+            {
+                var ground = r.spawns.Where(s => s.id < PackId && !s.data.flies && s.data.pack <= 1 && !s.elite).ToList();
+                // one or two garnished beasts per level stand in the halls past its first third, not only in the arena
+                if (progress > 0.3f && _elitesPlaced < 2 && rng.NextDouble() < 0.3 && ground.Count > 0) { ground[rng.Next(ground.Count)].elite = true; _elitesPlaced++; }
+                // an ambush: two of the room's beasts are not standing about but come up out of the floor when Tim is halfway through
+                var hidden = ground.Where(s => !s.elite && s.data.weight != Weight.Heavy).ToList();
+                // two of different kinds when the room has them: an ambush is a mixed pair, not always the same two
+                if (progress > 0.15f && rng.NextDouble() < 0.4 && hidden.Count >= 2) { var a = hidden[rng.Next(hidden.Count)]; var b = hidden.Where(s => s != a).OrderBy(s => s.data == a.data ? 1 : 0).ThenBy(_ => rng.Next()).First(); a.wave = b.wave = 1; }
             }
             wing.RemoveAll(m => here.Any(h => h.at == m.at)); Wing();
         }
@@ -152,7 +171,7 @@ namespace Kitchen
             bool Knows(EnemyData b) => b && (b.needs == "" || Game.Meta != null && Game.Meta.flags.Any(f => f.StartsWith(b.needs)));
             int Same(EnemyData b) => here.Count(h => h.data == b);
             // the King's own guests: whatever he keeps from the other floors comes only with parsley
-            if (mark is 'e' or 'E' && Biome.garnished.Count > 0 && here.Count(h => Biome.garnished.Contains(h.data)) < 2 && rng.NextDouble() < 0.6) return Biome.garnished[rng.Next(Biome.garnished.Count)];
+            if (mark is 'e' or 'E' && Biome.garnished.Count > 0 && here.Count(h => Biome.garnished.Contains(h.data)) < 1 && _garnishedPlaced < 3 && rng.NextDouble() < 0.5) { _garnishedPlaced++; _garnishedPick = true; return Biome.garnished[rng.Next(Biome.garnished.Count)]; }
             EnemyData Draw(List<EnemyData> from)
             {
                 // a kind that is already here gives way to the others: groups come out mixed
@@ -161,7 +180,7 @@ namespace Kitchen
                 return from[^1];
             }
             float Share(EnemyData b) => Mathf.Max(0.05f, b.frequency) / Mathf.Pow(1 + Same(b), 2);
-            var can = Biome.beasts.Where(b => Knows(b) && b.minDepth <= progress + 0.001f && Same(b) < b.most && !(board && b.id.Contains("mole"))).ToList();
+            var can = Biome.beasts.Where(b => Knows(b) && b.minDepth <= progress + 0.001f && Same(b) < b.most && !(board && b.id.Contains("mole")) && !(b.pack > 1 && here.Count(h => h.data.pack > 1) >= 2)).ToList();      // two packs a room at most: a crowd of mice is one kind of fight, not the room
             if (mark is not ('e' or 'E'))
             {
                 var due = can.Where(b => b.likes.Contains(mark)).ToList(); if (due.Count > 0) return Draw(due);      // too early for it or enough of it: somebody else keeps its place

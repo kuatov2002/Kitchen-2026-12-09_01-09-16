@@ -240,7 +240,8 @@ namespace Kitchen
             foreach (var o in Combat.Enemies.ToArray())
             {
                 if (o == this || o.dead || !o.Targetable || _hurled.Contains(o) || !o.Hurtbox.Overlaps(body.Rect)) continue;
-                _hurled.Add(o); if (_hurlBurns) o.status.AddHeat(_hurlHeat);      // a hot body hands its heat on
+                _hurled.Add(o); if (_hurlBurns) o.status.AddHeat(_hurlHeat + 1);      // a hot body hands its heat on
+                if (status.Unskewer()) { status.AddHeat(Status.HeatMax); status.Flare(); }      // shashlik: it goes off on the first one it strikes
                 o.TakeHit(new HitInfo { team = Team.Player, damage = _hurl, point = o.Center, dir = _knockDir, knockDistance = 0.9f, knockTime = 0.2f, stun = 0.6f, stunsHeavy = true, power = 1, hitstopFrames = 4, source = this });
                 Fx.I?.Spawn("vfx_impact", (Center + o.Center) * 0.5f, 0f, 1f, 1, 45); Sfx.I?.Play("body_thud_heavy", 0.9f, x: body.pos.x); TimeManager.I?.HitStop(4);
             }

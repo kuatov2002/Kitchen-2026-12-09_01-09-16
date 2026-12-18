@@ -26,6 +26,7 @@ namespace Kitchen
             public int runs = 1;
             public bool crawler;                // immortal, every room, every boss, a reload in each biome
             public bool deathFrames;            // keep the 3 seconds before each death (pictures for the reviewer)
+            public bool firsts;                 // the first time of each thing (hurt, gadget, wind-up, fire, dish, death): 3 s around it, for the reviewer
             public bool film;                   // up to 10 frames of every place a run passes (title, tavern, each biome, each boss): strips for the critic
             public float runMinutes = 70f;      // a run that takes longer is cut ("timeout")
             public string weapon = "";          // "" the tavern's choice, "random" a random owned one
@@ -49,7 +50,7 @@ namespace Kitchen
 
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         static string N(float v) => v.ToString("0.#", Inv);
-        static string Q(string s) => "\"" + (s ?? "").Replace("\\", "\\\\").Replace("\"", "'") + "\"";
+        static string Q(string s) => "\"" + (s ?? "").Replace("\\", "\\\\").Replace("\"", "'").Replace("\n", " ").Replace("\r", " ").Replace("\t", " ") + "\"";
         Player Tim => Combat.Player;
 
         void Start()
@@ -61,7 +62,7 @@ namespace Kitchen
             Application.logMessageReceived += (msg, stack, type) => { if (type is LogType.Error or LogType.Exception or LogType.Assert && _errors.Count < 50) _errors.Add(msg + " | " + (stack ?? "").Split('\n')[0]); };
             Player.Hurt += OnHurt;
             Enemy.Damaged += (e, d) => { if (e.dead || e.hp <= 0f) _kills++; };
-            if (_c.deathFrames || _c.film) { PlaytestHost.GrabEvery = 15; PlaytestHost.Grabbed = Grab; }
+            if (_c.deathFrames || _c.film || _c.firsts) { PlaytestHost.GrabEvery = 15; PlaytestHost.Grabbed = Grab; }
             StartCoroutine(Main());
         }
 
@@ -70,7 +71,8 @@ namespace Kitchen
         readonly Dictionary<string, int> _filmed = new(); float _filmT;
         void Grab(int f, Texture2D tex)
         {
-            if (_c.deathFrames) { _ring.Enqueue((GameTime.Now, tex.EncodeToJPG(70))); while (_ring.Count > 12) _ring.Dequeue(); }
+            if (_c.deathFrames || _c.firsts) { _ring.Enqueue((GameTime.Now, tex.EncodeToJPG(70))); while (_ring.Count > 12) _ring.Dequeue(); }
+            if (_firstLeft > 0 && --_firstLeft == 0) Dump(_firstName);
             if (!_c.film || GameTime.RealNow - _filmT < 2.5f || Game.I == null || Game.I.Busy) return;
             string place = Game.I.Where == "biome" && Game.Run != null ? (Level.I && Level.I.Biome.boss != "" ? "boss_" : "") + Game.Run.biome : Game.I.Where;
             string key = $"{Game.Meta?.runs ?? 0:00}_{place}";
@@ -92,14 +94,41 @@ namespace Kitchen
         int _prov = -1;
         void Update()
         {
+            WatchFirsts();
             var r = Game.Run;
             if (r == null) { _prov = -1; return; }
             if (_prov >= 0 && r.provision > _prov) _provIn += r.provision - _prov;
             _prov = r.provision;
         }
 
+        // ------------------------------------------------------------------ the first time of each thing
+        readonly HashSet<string> _firsts = new(); string _firstName = ""; int _firstLeft;
+        void First(string name)
+        {
+            if (!_c.firsts || _firsts.Contains(name) || _firstLeft > 0) return;
+            _firsts.Add(name); _firstName = name; _firstLeft = 6;      // six more frames after it: 1.5 s
+        }
+        void Dump(string name)
+        {
+            string d = Path.Combine(_out, "firsts", name); Directory.CreateDirectory(d);
+            float t0 = _ring.Count > 0 ? _ring.Peek().t : 0f;
+            foreach (var (t, jpg) in _ring) File.WriteAllBytes(Path.Combine(d, (t - t0).ToString("0.00", Inv) + ".jpg"), jpg);
+        }
+        void WatchFirsts()
+        {
+            if (!_c.firsts || Game.Run == null || !Tim) return;
+            if (Game.Run.utensils.Any(u => u != "")) First("gadget");
+            if (Modal.Top is CampfireScreen) First("campfire");
+            if (Game.Run.dishes.Count > 0) First("dish");
+            if (Tim.CounterReady) First("answer");
+            if (Combat.Enemies.Any(e => !e.dead && e.InWindup && Mathf.Abs(e.body.pos.x - Tim.body.pos.x) < 4f && Mathf.Abs(e.body.pos.y - Tim.body.pos.y) < 2f)) First("windup");
+            if (Tim.state == Player.State.Dead) First("death");
+            if (!Tim.Grounded && Combat.Enemies.Any(e => !e.dead && Mathf.Abs(e.body.pos.x - Tim.body.pos.x) < 1.6f && Tim.body.pos.y - e.body.pos.y > 1.6f)) First("plop");
+        }
+
         void OnHurt(HitInfo h, float d)
         {
+            First("hurt");
             string src = Sandbox.Source(h);
             _takenBy.TryGetValue(src, out float o); _takenBy[src] = o + d;
             if (Tim.hp <= 0f)
@@ -298,14 +327,24 @@ namespace Kitchen
             while (Game.Run != null && GameTime.Now - start < limit)
             {
                 var foes = room.alive.Where(e => e && !e.dead).ToList();
+                if (foes.Count == 0 && room.ambush) { var hid = room.spawns.First(x => x.wave == 1); Travel(hid.pos); Tim.Relocate(hid.pos + new Vector2(hid.pos.x > room.inner.center.x ? -2f : 2f, 0.1f)); yield return Frames(50); continue; }      // walks on into the ambush
                 if (foes.Count == 0 && (room.cleared || room.node.type != RoomType.Arena || GameTime.Now - start > 3f) && !Combat.Enemies.Any(e => !e.dead && !e.asleep && e.InReach)) break;
                 if (!b) b = Combat.Enemies.OfType<Boss>().FirstOrDefault();
+                // the King does not pop: he sits with his mouth open and waits for the plate
+                if (b is King king && king.Waiting)
+                {
+                    var plate = Level.I.things.FirstOrDefault(t => t is KingsPlate && t.Usable && !t.gone);
+                    if (plate != null) { Drive(false); Tim.Relocate(plate.pos + new Vector2(-1f, 0.1f)); yield return Frames(20); plate.Use(Tim); yield return Settle(); for (int i = 0; i < 900 && Game.Run != null; i++) { if (Modal.Any) Answer(yes: true); yield return null; } }
+                    break;
+                }
+                // the crawler checks the way, not the fight: a boss still up after four minutes is helped down
+                if (_c.crawler && b && !b.dead && GameTime.Now - start > 240f) { b.Scald(b.MaxHp * 0.02f); _assists++; }
                 if (b && b.Phase != phase) { if (phase > 0) phases.Add(N(GameTime.Now - phaseAt)); phase = b.Phase; phaseAt = GameTime.Now; }
                 var target = foes.OrderBy(e => Vector2.Distance(e.body.pos, Tim.body.pos)).FirstOrDefault() ?? Combat.Enemies.FirstOrDefault(e => !e.dead && e.InReach);
                 yield return Fight(target, 8f);
                 if (Tim.state == Player.State.Dead || Game.Run == null) break;
             }
-            if (GameTime.Now - start >= limit && Tim.state != Player.State.Dead) _stuck.Add($"{_where}:{room.node.template.name}");
+            if (GameTime.Now - start >= limit && Tim.state != Player.State.Dead) _stuck.Add($"{_where}:{room.node.template.name} [{string.Join(" ", room.alive.Where(e => e && !e.dead).Select(e => e.data.id + (e.asleep ? "(asleep)" : "") + "@" + N(e.body.pos.x - Tim.body.pos.x) + "," + N(e.body.pos.y - Tim.body.pos.y)))}]");
             if (boss && b != null)
             {
                 phases.Add(N(GameTime.Now - phaseAt));
@@ -370,7 +409,7 @@ namespace Kitchen
             else
             {
                 int back = Level.I.rooms.Count(x => x.cleared && x.alive.Any(e => e && !e.dead));
-                if (back > 0) _notes.Add($"reload {biome}: {back} cleared rooms have beasts again");
+                if (back > 0) _notes.Add($"reload {biome}: cleared rooms with beasts again: {string.Join(" ", Level.I.rooms.Where(x => x.cleared && x.alive.Any(e => e && !e.dead)).Select(x => x.node.template.name + ":" + string.Join("/", x.alive.Where(e => e && !e.dead).Select(e => e.data.id + "#" + e.spawnId))))}");
             }
         }
 

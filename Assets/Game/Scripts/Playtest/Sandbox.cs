@@ -71,7 +71,7 @@ namespace Kitchen
             {
                 // like the feel testing ground: a place that exists only on the stand
                 if (Content.Biome("sandbox") == null) Content.I.biomes.Add(new BiomeData { id = "sandbox", tier = 0, skin = "cellar", backdrop = new[] { "cellar" }, graphs = new[] { "fieldkitchen" }, dark = Content.Biome("cellar").dark });
-                Content.Override("sandbox", string.IsNullOrEmpty(e.room) ? ArenaText : System.IO.File.ReadAllText(e.room));
+                Content.Override("sandbox", string.IsNullOrEmpty(e.room) || !System.IO.File.Exists(e.room) ? ArenaText : System.IO.File.ReadAllText(e.room));
             }
             Game.Run = new RunSave { seed = e.seed, biome = biome, weapon = e.weapon, aspect = e.aspect ?? "", place = "biome", hp = 100f, maxHp = 100f };
             Game.Run.route.Add(biome);

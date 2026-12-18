@@ -68,7 +68,7 @@ namespace Kitchen
             if (!Seen("take") && focus != null && !Combat.Threat) Show("take", inp.interact, "hint.take", () => World(focus.pos + new Vector2(0f, 2.4f)));
             if (focus != null && inp.interact.WasPressedThisFrame()) Done("take");
             // the layout lives in the pause: shown a little while at the start of the first run
-            if (!Seen("pause") && Game.Run.time > 2f) { Show("pause", inp.pause, "hint.pause", () => new Vector2(760f, 470f)); if (Game.Run.time > 14f) Done("pause"); }
+            if (!Seen("pause") && Game.Run.time > 2f) { Show("pause", inp.pause, "hint.pause", () => new Vector2(640f, 470f)); if (Game.Run.time > 14f) Done("pause"); }
             if (inp.pause.WasPressedThisFrame()) Done("pause");
             // in the air over a beast: down and a blow
             if (!Seen("plop") && !tim.Grounded && Combat.Enemies.Any(e => !e.dead && Mathf.Abs(e.body.pos.x - tim.body.pos.x) < 1.6f && tim.body.pos.y - e.body.pos.y > 1.6f))
@@ -104,12 +104,13 @@ namespace Kitchen
             var parts = new List<(string key, bool pad)>();
             if (down) parts.Add((keys ? KeyOfDown() : "down", true));
             parts.Add((PadIcons.KeyOf(act, keys), true));
-            float total = parts.Count * (size + 6f) + 170f;
+            float total = parts.Count * (size + 6f) + Mathf.Max(120f, Loc.T(word).Length * 19f);
             var back = Ui.Img(box, Content.Spr("ui_map_room"), Vector2.zero, new Vector2(total + 24f, size + 18f), new Color(0.12f, 0.07f, 0.13f, 0.82f), keep: false);
             back.raycastTarget = false;
             x = -total * 0.5f + size * 0.5f;
             foreach (var (key, _) in parts) x += PadIcons.Draw(box, key, new Vector2(x, 0f), size, keys) + 6f;
-            var t = Ui.Text(box, Loc.T(word), new Vector2(x - size * 0.5f + 85f, 0f), new Vector2(170f, size), 30, Ui.Cream, TextAnchor.MiddleLeft, true);
+            string text = Loc.T(word); float tw = Mathf.Max(120f, text.Length * 19f);
+            var t = Ui.Text(box, text, new Vector2(x - size * 0.5f + tw * 0.5f, 0f), new Vector2(tw, size), 30, Ui.Cream, TextAnchor.MiddleLeft, true);
             t.raycastTarget = false;
             var h = new Hint { id = id, rt = box, at = at, born = GameTime.RealNow, g = g };
             _on.Add(h);

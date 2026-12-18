@@ -24,6 +24,7 @@ namespace Kitchen
             public int hurtMark = -1;
             public int wave = -1;                     // an arena's current wave
             public bool locked;
+            public bool ambush;                       // beasts still under the floor: they come up when Tim is halfway through
             public readonly List<Solid> gates = new();
             public readonly List<GameObject> gateLooks = new();
             public Vector2 reward;
@@ -494,6 +495,7 @@ namespace Kitchen
             r.awake = true;
             if (r.node.type == RoomType.Arena && !Tour.Active) return;
             var list = r.spawns.Where(s => !Run.done.Contains(s.id) && s.wave == 0).ToList();
+            r.ambush = r.node.type != RoomType.Arena && r.spawns.Any(s => s.wave == 1 && !Run.done.Contains(s.id));
             // rooms won without a scratch bring something tougher: only for someone who is already winning
             int elites = r.node.depth >= 3 && CleanStreak >= 2 && list.Count > 1 ? 1 : 0;
             if (Run.vip == "elites" && list.Count > 0 && Run.vipLeft > 0) elites = Mathf.Max(elites, 1);
@@ -504,7 +506,7 @@ namespace Kitchen
                 if (elite && !s.elite) elites--;
                 Put(r, s, elite);
             }
-            if (r.spawns.Count == 0 || list.Count == 0) Clear(r, false);
+            if (r.spawns.Count == 0 || list.Count == 0 && !r.ambush) Clear(r, false);
         }
 
         /// <summary>An order for garnished beasts: every fight still ahead has one, the rooms that are already awake too.</summary>
@@ -551,7 +553,7 @@ namespace Kitchen
                 if (!r.alive.Any(o => o.data == e.data && o.spawnId % PackId == e.spawnId % PackId)) Provision.Spawn(e.Center + new Vector2(0f, 0.2f));
                 foreach (var o in r.alive) if (o is Mouse m && (o.body.pos - e.body.pos).sqrMagnitude < 16f) m.Scare(0.7f, false);
             }
-            if (r.alive.Count > 0) return;
+            if (r.alive.Count > 0 || r.ambush || _ambush.Exists(a => a.r == r)) return;
             if (r.node.type == RoomType.Arena) { _waveT = 0.9f; return; }
             TimeManager.I?.SlowMo(FeelSettings.I.lastEnemySlowScale, FeelSettings.I.lastEnemySlowTime);
             Sfx.I?.Play("wave_clear", 0.8f);
@@ -574,6 +576,36 @@ namespace Kitchen
         // ------------------------------------------------------------------ the locked arena
         float _waveT;
         readonly List<(Spawn s, float t)> _arriving = new();
+
+        /// <summary>An ambush: the hidden ones come up out of the floor (dust, a rustle, 0.6 s) once Tim is in the middle of their room, never under his feet.</summary>
+        void TickAmbush()
+        {
+            var r = Current;
+            if (r == null || !r.ambush || Tour.Active || Tim.state == Player.State.Dead) return;
+            float mid = r.inner.center.x;
+            if (Mathf.Abs(Tim.body.pos.x - mid) > r.inner.width * 0.2f && !r.spawns.Any(s => s.wave == 1 && !Run.done.Contains(s.id) && Mathf.Abs(s.pos.x - Tim.body.pos.x) < 5f)) return;
+            r.ambush = false;
+            foreach (var s in r.spawns.Where(s => s.wave == 1 && !Run.done.Contains(s.id)))
+            {
+                var at = s;
+                if (Mathf.Abs(s.pos.x - Tim.body.pos.x) < 3f && Mathf.Abs(s.pos.y - Tim.body.pos.y) < 2f) at = new Spawn { id = s.id, data = s.data, elite = s.elite, wave = s.wave, pos = s.pos + new Vector2(s.pos.x >= Tim.body.pos.x ? 3f : -3f, 0f) };
+                _ambush.Add((r, at, 0f));
+            }
+            Sfx.I?.Play("wave_start", 0.5f, 1.15f);
+        }
+        readonly List<(Room r, Spawn s, float t)> _ambush = new();
+        void TickRising(float dt)
+        {
+            for (int i = _ambush.Count - 1; i >= 0; i--)
+            {
+                var (r, s, t) = _ambush[i]; t += dt; _ambush[i] = (r, s, t);
+                if ((int)(t / 0.15f) != (int)((t - dt) / 0.15f)) Fx.I?.Spawn("vfx_dust", s.pos + new Vector2((int)(t / 0.15f) % 2 == 0 ? 0.3f : -0.3f, 0f), 0, 1.1f, 1, 18);
+                if (t < 0.6f) continue;
+                _ambush.RemoveAt(i);
+                var e = Put(r, s, s.elite);
+                if (e) { e.fx.Squash(1.4f, 0.6f); Sfx.I?.Play("spawn", 0.5f, x: s.pos.x); e.Alert(); }
+            }
+        }
 
         void TickArena(float dt)
         {
@@ -676,7 +708,7 @@ namespace Kitchen
             }
             foreach (var e in Combat.Ticking) e.asleep = !e.dead && !e.IsBoss && (Mathf.Abs(e.body.pos.x - c.x) > 26f || Mathf.Abs(e.body.pos.y - c.y) > 16f);
             RoomDirector.SpreadEnemies(dt);
-            TickArena(dt);
+            TickArena(dt); TickAmbush(); TickRising(dt);
             // the last firm ground, for whoever lands on spikes
             if (Tim.Grounded && Tim.state is Player.State.Move or Player.State.Attack)
             {

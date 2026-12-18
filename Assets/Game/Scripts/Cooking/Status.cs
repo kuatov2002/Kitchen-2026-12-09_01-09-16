@@ -86,7 +86,7 @@ namespace Kitchen
         public void Burn(float dps, float time)
         {
             if (_e.dead || GameTime.Now - _touchT is >= 0f and < 0.5f) return;
-            _touchT = GameTime.Now; AddHeat(1);
+            _touchT = GameTime.Now; AddHeat(Mathf.Clamp(Mathf.RoundToInt(dps / 8f), 1, 3));      // a fiercer fire lays more at a touch
         }
 
         public void AddHeat(int steps)
@@ -106,10 +106,15 @@ namespace Kitchen
         /// <summary>All the heat at once: a burst of flame on the body that warms the neighbours.</summary>
         public void Flare(float extra = 0f)
         {
-            if (_heat <= 0 || _e.dead) return;
+            if (_heat <= 0 || _e.dead || GameTime.Now - _flareCool is >= 0f and < 1.5f) return;      // set off again too soon: it only keeps its heat
             _heat = 0; _heatT = 0f; _flareCool = GameTime.Now; Pips();
             DishEffects.Flared(_e, extra);
         }
+
+        bool _skewer;
+        /// <summary>Shashlik: a hot body knocked flying goes off as it strikes another (Enemy.Flying).</summary>
+        public void Skewer() => _skewer = true;
+        public bool Unskewer() { bool s = _skewer; _skewer = false; return s; }
 
         /// <summary>The heat taken away at once (the mustard pot): how many steps there were.</summary>
         public int TakeHeat() { int h = _heat; _heat = 0; _heatT = 0f; Pips(); return h; }
@@ -129,15 +134,15 @@ namespace Kitchen
                     if (!spr) _pips[i].color = new Color(1f, 0.5f, 0.15f);
                 }
                 // the pips grow as the heat does: from three steps on a body is ready to be set off
-                var p = _pips[i]; var b = p.sprite.bounds.size; float size = _heat >= 3 ? 0.5f : 0.38f;
+                var p = _pips[i]; var b = p.sprite.bounds.size; float size = _heat >= 3 ? 0.58f : 0.38f;
                 p.enabled = true; p.sortingOrder = _e.spriteRenderer.sortingOrder + 2;
-                p.color = _heat >= 3 ? new Color(1f, 0.55f, 0.45f) : Color.white;
+                p.color = _heat >= 3 ? new Color(1f, 0.32f, 0.2f) : Color.white;
                 p.transform.localPosition = new Vector3((i - (_heat - 1) * 0.5f) * size * 0.95f, _e.body.size.y + 0.4f, 0f);
                 p.transform.localScale = new Vector3(size / b.x, size / b.y, 1f);
             }
         }
 
-        public void Wetten(float time) { if (_e.dead) return; _wetT = Mathf.Max(_wetT, time); if (Burning && DishEffects.Has("fire_ukha")) { _heat = 0; Pips(); _wetT = 0f; DishEffects.Steam(_e); } }
+        public void Wetten(float time) { if (_e.dead) return; _wetT = Mathf.Max(_wetT, time); if (Burning && DishEffects.Has("fire_ukha")) { _wetT = 0f; DishEffects.Steam(_e); } }
         public bool Chilled => _frost > 0f;
 
         public void Caramelize(float time, float pace = 0.55f) { if (_e.dead) return; _caramelK = Sticky ? Mathf.Min(_caramelK, pace) : pace; _caramelT = Mathf.Max(_caramelT, time); }

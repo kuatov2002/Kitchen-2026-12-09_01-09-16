@@ -63,7 +63,7 @@ namespace Kitchen.EditorTools
             }
             Dish("pepper_steak", Cuisine.Spicy, DishSlot.Strike, 2f, 8f);
             Dish("hot_roll", Cuisine.Spicy, DishSlot.Roll, 1f);
-            Dish("adjika", Cuisine.Spicy, DishSlot.Special, 2f, 6f);
+            Dish("adjika", Cuisine.Spicy, DishSlot.Special, 2f, 3.5f);
             Dish("fiery_wings", Cuisine.Spicy, DishSlot.Passive, 4f, starter: false);
             Dish("sauerkraut", Cuisine.Ferment, DishSlot.Strike, 12f);
             Dish("kvass", Cuisine.Ferment, DishSlot.Special, 12f);
@@ -100,7 +100,7 @@ namespace Kitchen.EditorTools
                 void Signature(string id, Cuisine k, string key, float a) { Dish(id, k, DishSlot.Passive, a, starter: false); var d = c.dishes[^1]; d.signature = true; d.key = key; }
                 if (Full)
                 {
-                    Dish("shashlik", Cuisine.Spicy, DishSlot.Strike, 12f, 3.5f, starter: false); Dish("chili_oil", Cuisine.Spicy, DishSlot.Passive, 3f, starter: false); Dish("flambe", Cuisine.Spicy, DishSlot.Utensil, 1.5f, starter: false);
+                    Dish("shashlik", Cuisine.Spicy, DishSlot.Strike, 20f, 3.5f, starter: false); Dish("chili_oil", Cuisine.Spicy, DishSlot.Passive, 3f, starter: false); Dish("flambe", Cuisine.Spicy, DishSlot.Utensil, 3f, starter: false);
                     Dish("caviar", Cuisine.Sea, DishSlot.Passive, 25f, starter: false); From("fisherman", "fishing_net", Cuisine.Sea, DishSlot.Special, 8f); From("fisherman", "sea_breeze", Cuisine.Sea, DishSlot.Roll, 6f); From("fisherman", "fishballs", Cuisine.Sea, DishSlot.Utensil, 12f);
                     From("vampire", "jelly", Cuisine.Sweet, DishSlot.Roll, 7f); From("vampire", "gingerbread", Cuisine.Sweet, DishSlot.Strike, 12f, 2f); From("vampire", "marshmallow", Cuisine.Sweet, DishSlot.Passive, 16f); Dish("jam_tart", Cuisine.Sweet, DishSlot.Utensil, 4f, starter: false);
                     Dish("pickles", Cuisine.Ferment, DishSlot.Special, 11f, starter: false); Dish("miso", Cuisine.Ferment, DishSlot.Passive, 2f, starter: false); Dish("kefir", Cuisine.Ferment, DishSlot.Snack, 10f, starter: false); Dish("natto", Cuisine.Ferment, DishSlot.Strike, 11f, starter: false);

@@ -22,7 +22,7 @@ namespace Kitchen
         }
         void Aim()
         {
-            _hit = false; _i = 0; _spots.Clear(); Wind("windup", data.id + "_windup", WindupTime);
+            _hit = false; _i = 0; _spots.Clear(); foreach (var m in _marks) if (m != null) Telegraphs.I?.Release(m); _marks.Clear(); Wind("windup", data.id + "_windup", WindupTime);
             int n = elite ? 5 : 3; float to = Tim.body.pos.x, reach = Mathf.Clamp(to - body.pos.x, -Reach(-1, 8f), Reach(1, 8f));
             for (int k = 1; k <= n; k++) _spots.Add(elite && k > 3 ? body.pos.x + reach * (1f - 0.4f * (k - 3)) : body.pos.x + reach * k / Mathf.Min(3, n));      // garnished: turns back after the third
             foreach (float x in _spots) _marks.Add(Telegraphs.I?.Stripe(x - 0.65f, x + 0.65f, body.pos.y, body.ground));
@@ -36,6 +36,7 @@ namespace Kitchen
                 EndWindup(); fx.hold = Vector2.one; SetState("attack"); Play(data.id + "_leap"); Go(); return;
             }
             _t += dt;
+            if (_i >= _spots.Count) { Punish(data.id + "_stuck"); return; }      // the hops were taken away (an interrupted aim, a garnish swap)
             float x = _spots[_i]; body.vel.x = _t < Hop ? (x - body.pos.x) / Mathf.Max(dt, Hop - _t + dt) : 0f;
             bool wall = body.wallDir != 0 && _t > 0.05f;
             if (body.vel.y < 0f && !_hit && HitTim(new Rect(body.pos.x - 0.55f, body.pos.y, 1.1f, 0.9f), data.attack) != HitResult.Ignored) _hit = true;

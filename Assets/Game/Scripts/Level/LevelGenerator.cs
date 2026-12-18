@@ -89,7 +89,7 @@ namespace Kitchen
         {
             var words = plan.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Skip(1).ToList();
             var intros = words.Where(w => w.StartsWith("intro/")).ToList();
-            int n = 10 + rng.Next(3);                                   // rooms on the way, the start and the way out included
+            int n = 10 + rng.Next(3) + (words.Contains("long") ? 2 : 0);      // rooms on the way, the start and the way out included; a biome of small rooms (the mine) has more of them
             var slot = new string[n]; var aside = new List<string>[n];
             for (int i = 0; i < n; i++) aside[i] = new List<string>();
             bool board = rng.Next(5) < 3;
@@ -116,7 +116,7 @@ namespace Kitchen
                 {
                     // a biome that goes down (the mine) or up (the garden) says so in its plan
                     int r = rng.Next(10); if (words.Contains("flat") ? r > 0 || slot[i] != "climb" : !(slot[i] == "climb" ? r < 6 : r < 3)) continue;      // the King's halls stay level, all but now and then
-                    slot[i] += words.Contains("down") ? (r < 5 ? "v" : r < 8 ? "v" : "^") : words.Contains("up") ? (r < 8 ? "^" : "v") : r % 2 == 0 ? "^" : "v";
+                    slot[i] += words.Contains("down") ? "v" : words.Contains("up") ? "^" : r % 2 == 0 ? "^" : "v";      // a biome with a way (down, up) never turns back on it
                 }
             int u = Pick(2, n - 3, i => slot[i] == "combat"); if (u > 0) slot[u] += "/utensil";
             // the branches hang off fights and climbs, never off a room that goes up or down
@@ -149,6 +149,7 @@ namespace Kitchen
 
         public static LevelLayout Generate(string biome, IReadOnlyList<RoomTemplate> templates, string[] patterns, int seed)
         {
+            _down = patterns.Any(p => p.Contains(" down")); _up = patterns.Any(p => p.Contains(" up"));
             // a graph that Edgar cannot lay out with these rooms gets other rooms, then another graph: never a broken level
             for (int attempt = 0; attempt < 48; attempt++)
             {
@@ -166,6 +167,7 @@ namespace Kitchen
             throw new InvalidOperationException($"no layout for {biome} seed {seed}");
         }
 
+        static bool _down, _up;      // the biome's way, for Place
         static LayoutGrid2D<int> Place(List<RoomNode> nodes, IReadOnlyList<RoomTemplate> templates, System.Random rng)
         {
             var desc = new LevelDescriptionGrid2D<int> { MinimumRoomDistance = 0, RoomTemplateRepeatModeDefault = RoomTemplateRepeatMode.AllowRepeat };
@@ -174,6 +176,16 @@ namespace Kitchen
             // three candidates per room, and no room is a candidate twice while there are others: a level never shows one room two times.
             // A climb may be any fight with the right doors: the few climbs of a biome would otherwise come in every level
             var fits = nodes.ToDictionary(n => n, n => templates.Where(t => (t.type == n.type || n.type == RoomType.Climb && n.want == null && t.type == RoomType.Combat) && (n.want == null ? !t.tags.Contains("special") : t.tags.Contains(n.want) || n.want == "utensil" && !t.tags.Contains("special")) && HasDoors(t, n, nodes) && Meets(t, n)).OrderBy(_ => rng.Next()).ToList());
+            // a biome with a way (down: the mine, the pantry; up: the garden) does not take a main room that climbs against it, while there are others
+            bool down = _down, up = _up;
+            bool Against(RoomTemplate t)
+            {
+                bool Side2(RoomDoor d) => d.side is Side.Left or Side.Right;
+                if (!t.doors.Any(d => d.role == Role.In && Side2(d)) || !t.doors.Any(d => d.role == Role.Out && Side2(d))) return false;
+                int i = t.doors.First(d => d.role == Role.In && Side2(d)).at, o = t.doors.First(d => d.role == Role.Out && Side2(d)).at;
+                return down && o > i + 2 || up && o < i - 2;
+            }
+            if (down || up) foreach (var n in nodes.Where(n => n.main && n.type is RoomType.Combat or RoomType.Climb)) { var with = fits[n].Where(t => !Against(t)).ToList(); if (with.Count > 0) fits[n] = with; }
             foreach (var n in nodes.OrderBy(n => fits[n].Count))
             {
                 if (fits[n].Count == 0) { Debug.LogWarning($"[Level] no template for {n.type}/{n.want}{n.rise} with {nodes.Count(k => k.parent == n)} ways on"); return null; }      // another graph then

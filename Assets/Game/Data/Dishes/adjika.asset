@@ -17,7 +17,7 @@ MonoBehaviour:
   slot: 1
   icon: {fileID: 21300000, guid: 3df73963d65b8e84f9badf40d8fd3a79, type: 3}
   a: 2
-  b: 6
+  b: 3.5
   c: 0
   starter: 1
   guest: 

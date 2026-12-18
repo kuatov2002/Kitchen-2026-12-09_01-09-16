@@ -78,6 +78,7 @@ namespace Kitchen
 
         public static void ClearAll() { foreach (var b in Active) { b._stripe = null; b._flames.Clear(); b._lit.Clear(); Free.Push(b); } Active.Clear(); }
         public static int Count => Active.Count;
+        public static IReadOnlyList<Blaze> All => Active;      // bots see the fire on the floor as a person does
         public static void ResetStatics() { Active.Clear(); Free.Clear(); }
     }
 }

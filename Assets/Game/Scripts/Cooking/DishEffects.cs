@@ -65,7 +65,7 @@ namespace Kitchen
             if (a.power >= 1 && Has("shashlik") && e.status.Burning && !e.Armoured && !e.IsBoss && Ready("shashlik", 0.3f))
             {
                 Proc("shashlik"); var f = Fx.I?.Spawn("vfx_flame", e.Center, 0f, 1.6f, 1, 42); if (f != null) { f.life = 0.4f; f.fadeFrom = 0.2f; }
-                e.Hurl(p.facing, B("shashlik"), A("shashlik"), true);
+                e.Hurl(p.facing, B("shashlik"), A("shashlik"), true); e.status.Skewer();
             }
             if (a.power >= 1 && Has("gingerbread") && e.status.Sticky) { Proc("gingerbread"); e.Scald(A("gingerbread")); Heal(B("gingerbread")); Fx.I?.Spawn("vfx_crumbs", e.Center, 0f, 1.2f, 1, 42); if (e.dead) return; }
             if (a.power >= 1 && Has("natto") && e.status.Ferment > 0)
@@ -78,7 +78,7 @@ namespace Kitchen
                 Proc("icicle_candy"); var s = Projectile.Shoot(p.Center + new Vector2(p.facing * 0.8f, 0.2f), new Vector2(p.facing * 18f, 0f), A("icicle_candy"), Content.Spr("icicle_small"), 0.9f); s.onHit = o => o.status.Chill(B("icicle_candy"));
                 Sfx.I?.Play("shatter", 0.4f, 1.5f);
             }
-            if (Has("glazed_chili") && e.status.Burning && e.status.Sticky && Ready("glazed_chili", 0.8f)) { Proc("glazed_chili"); var at = e.Center; Fx.I?.Spawn("vfx_jam-splash", at, 0f, 1.6f, 1, 42); Sfx.I?.Play("fire_land", 0.7f, 1.2f, x: at.x); Utensils.Blast(at, 2.6f, A("glazed_chili"), 0.2f, 0, o => { o.status.Caramelize(3f); o.status.AddHeat(2); }, 0.5f); }
+            if (Has("glazed_chili") && e.status.Burning && e.status.Sticky && Ready("glazed_chili" + e.GetInstanceID(), 2f)) { Proc("glazed_chili"); var at = e.Center; Fx.I?.Spawn("vfx_jam-splash", at, 0f, 1.6f, 1, 42); Sfx.I?.Play("fire_land", 0.7f, 1.2f, x: at.x); foreach (var o in Combat.Enemies.ToArray()) if (o != e && !o.dead && o.Targetable && (o.Center - at).sqrMagnitude < 2.6f * 2.6f) { o.Scald(A("glazed_chili")); if (!o.dead) { o.status.Caramelize(3f); o.status.AddHeat(2); } } }      // the glaze bursts over the neighbours, not over itself
             if (a.power >= 1 && Has("caramel_apple")) { e.status.Caramelize(A("caramel_apple"), 0.5f); Proc("caramel_apple"); }
         }
 
@@ -87,7 +87,7 @@ namespace Kitchen
         public static void Special(Player p)
         {
             if (Run == null) return;
-            if (Has("adjika") && Ready("adjika", 1.6f))
+            if (Has("adjika") && Ready("adjika", 2.5f))
             {
                 // the bellows: every hot body near Tim is fanned up by a step or more
                 bool any = false;
@@ -209,7 +209,7 @@ namespace Kitchen
             if (Has("octopus")) { foreach (var e in Combat.Enemies.ToArray()) if (!e.dead && e.Targetable && (e.Center - at).sqrMagnitude < 25f) { e.Push(at.x >= e.Center.x ? 1 : -1, Mathf.Min(A("octopus"), Mathf.Abs(at.x - e.Center.x))); e.status.Wetten(3f); } Proc("octopus"); }
             if (Has("fishballs")) { Proc("fishballs"); foreach (int s in new[] { -1, 1 }) { var f = Fx.I?.Spawn("vfx_wave", at + new Vector2(s * 1.2f, 0f), 0f, 1.2f, s, 42); if (f != null) { f.velocity = new Vector2(s * 6f, 0f); f.life = 0.5f; f.fadeFrom = 0.3f; } } Utensils.Blast(at + new Vector2(0f, 0.5f), 3.4f, A("fishballs"), 0.2f, 0, o => o.status.Wetten(5f), 0.9f); Sfx.I?.Play("splash", 0.7f, x: at.x); }
             if (Has("jam_tart")) { Patch.Put(Patch.Kind.Jam, at, 3.6f, 5f); Heal(A("jam_tart")); Proc("jam_tart"); }
-            if (Has("flambe")) { Patch.Put(Patch.Kind.Fire, at, 2.4f, A("flambe"), 1f); Flame(at + new Vector2(0f, 0.6f), 2f, 0.5f); Proc("flambe"); }
+            if (Has("flambe")) { Patch.Put(Patch.Kind.Fire, at, 2.8f, A("flambe"), 8f); Utensils.Blast(at + new Vector2(0f, 0.5f), 2.8f, 0f, 0f, 0, o => o.status.AddHeat(1)); Flame(at + new Vector2(0f, 0.6f), 2f, 0.5f); Proc("flambe"); }
             if (Has("frozen_veg")) { Utensils.Blast(at + new Vector2(0f, 0.5f), 3f, 0f, 0f, 0, e => e.status.Chill(A("frozen_veg"))); Fx.I?.Spawn("vfx_ice", at + new Vector2(0f, 0.5f), 0f, 1.6f, 1, 24); Proc("frozen_veg"); }
             if (Has("mustard"))
             {
@@ -303,7 +303,7 @@ namespace Kitchen
             var r = new Rect(p.facing > 0 ? p.body.pos.x : p.body.pos.x - len, p.body.pos.y - 0.2f, len, 2.2f);
             for (int i = 0; i < 4; i++) { var f = Fx.I?.Spawn("vfx_flame", new Vector2(p.body.pos.x + p.facing * (0.9f + i * 0.85f), p.body.pos.y + 0.6f), 0f, 1.2f + 0.3f * i, p.facing, 42); if (f != null) { f.life = 0.35f + 0.06f * i; f.fadeFrom = 0.2f; f.velocity = new Vector2(p.facing * 3f, 0.3f); } }
             Sfx.I?.Play("fire_breath", 1f, 0.8f);
-            Hit(r, A("dragon_chili"), p, e => { if (e.status.Heat >= 2) e.status.Flare(); else e.status.AddHeat(3); });
+            Hit(r, A("dragon_chili"), p, e => { if (e.status.Heat >= 3) e.status.Flare(); else e.status.AddHeat(3); });
         }
 
         // ------------------------------------------------------------------ kills and statuses

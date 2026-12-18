@@ -52,7 +52,7 @@ namespace Kitchen
             float dealt = h.damage;
             if (h.attack && h.attack.cuts > 0) { dealt *= 1f + 0.08f * status.Cuts; status.Cut(h.attack.cuts); }
             if (h.team == Team.Player) dealt = DishEffects.DamageTo(this, dealt * status.Shatter());
-            Wound(dealt);
+            Direct = true; Wound(dealt); Direct = false;
             if (h.hitstopFrames > 1) { if (InWindup) fx.Glint(0.06f); else fx.Flash(F.impactFlashFrames); fx.Squash(1.03f, 0.97f); }      // a stream of small blows must not bleach what he is about to do
             if (hp <= 0f) { Die(h); return HitResult.Killed; }
             if (InPunish && h.power >= 2) { openFor = Mathf.Max(openFor, stateT + Mathf.Max(0.6f, h.source is "utensil" ? h.stun : 0f)); fx.Squash(1.1f, 0.88f); }

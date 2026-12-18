@@ -139,6 +139,11 @@ namespace Kitchen
                 Stick(dir); Press(GamepadButton.RightTrigger); _rolledAt = Now; rolls++; return;
             }
             if (tim.Held) { Press(GamepadButton.X); return; }       // caught in a bubble: a swing gets him out
+            // standing in fire on the floor: walk out of it to the nearer edge
+            if (p.kind != Kind.Masher)
+                foreach (var b in Blaze.All)
+                    if (tim.body.pos.x > b.x0 - 0.3f && tim.body.pos.x < b.x1 + 0.3f && tim.body.pos.y >= b.top - 0.3f && tim.body.pos.y < b.top + b.height + 0.5f)
+                    { Stick(tim.body.pos.x - b.x0 < b.x1 - tim.body.pos.x ? -1f : 1f); return; }
             if (p.kind != Kind.Masher && Bubble.Nearest(tim.Center, out var bub, out _) && Mathf.Abs(bub.x - tim.body.pos.x) < 1.7f && Mathf.Abs(bub.y - tim.Center.y) < 1.1f && Now >= _nextSwing)
             { Stick(Mathf.Sign(bub.x - tim.body.pos.x) * 0.4f); Press(GamepadButton.X); _nextSwing = Now + 0.2f; return; }
             float max = tim.MaxHp;
