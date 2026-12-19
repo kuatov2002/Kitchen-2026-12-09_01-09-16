@@ -18,7 +18,7 @@ namespace Kitchen
 
         protected override void OnInit() { base.OnInit(); _turn = 0; _last = -1; }
         protected override void Live(float dt) { body.vel.x = 0f; }
-        protected override Vector4 OutlinePart(string state) => state switch { "ram-windup" or "throw-windup" => Part(0.55f, 0f, 1f, 1f), "roar-windup" => Part(0.4f, 0.5f, 1f, 1f), "stomp-windup" or "sulk-windup" => Part(0f, 0f, 1f, 0.4f), _ => base.OutlinePart(state) };      // the trunk and the front, the head, the feet
+        protected override Vector4 OutlinePart(string state) => state switch { "ram-windup" or "throw-windup" => Part(0.68f, 0.08f, 1f, 0.78f), "roar-windup" => Part(0.5f, 0.55f, 1f, 1f), "stomp-windup" or "sulk-windup" => Part(0f, 0f, 1f, 0.24f), _ => base.OutlinePart(state) };      // the trunk and the front, the head, the feet
         protected override void PhaseBegan(int phase)
         {
             _turn = 0; _cooldown = 0.2f;
