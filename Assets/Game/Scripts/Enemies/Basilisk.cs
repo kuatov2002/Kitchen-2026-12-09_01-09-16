@@ -170,7 +170,7 @@ namespace Kitchen
 
         void Heat()
         {
-            Wind("heat", data.id + "_closed", Windup(breath)); fx.outlineRect = new Vector4(-100, -100, 100, 100);
+            Wind("heat", data.id + "_closed", Windup(breath)); fx.outlineRect = Part(0.2f, 0.45f, 0.75f, 1f);      // the oven on his back, not the whole beast
             foreach (var (a, b) in Hot()) _marks.Add(Telegraphs.I.Stripe(a, b, FloorY, null));
             foreach (var s in Grates()) _marks.Add(Telegraphs.I.Stripe(s.rect.xMin, s.rect.xMax, s.Top, s));
         }

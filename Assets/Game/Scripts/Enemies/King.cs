@@ -80,7 +80,7 @@ namespace Kitchen
                     var r = HitTim(new Rect(f.pos.x - 0.5f, f.pos.y - 0.2f, 1f, 0.4f), data.attack);
                     if (r == HitResult.Blocked) { f.vx = -f.vx * 1.3f; f.back = true; Sfx.I?.Play("reflect", 1f, x: f.pos.x); }
                 }
-                if (f.back && Mathf.Abs(f.pos.x - body.pos.x) < 2f) { base.TakeHit(new HitInfo { team = Team.Player, damage = 150f, point = f.pos, dir = -facing, power = 3 }); gone = true; Sfx.I?.Play("pan_bong", 1f, 0.8f, x: f.pos.x); }
+                if (f.back && Mathf.Abs(f.pos.x - body.pos.x) < 2f) { base.TakeHit(new HitInfo { team = Team.Player, damage = 300f, point = f.pos, dir = -facing, power = 3 }); gone = true; Sfx.I?.Play("pan_bong", 1f, 0.8f, x: f.pos.x); }
                 if (gone) { if (f.look) Destroy(f.look.gameObject); _fly.RemoveAt(i); } else _fly[i] = f;
             }
         }

@@ -493,6 +493,7 @@ namespace Kitchen
         void Wake(Room r)
         {
             r.awake = true;
+            if (r.cleared) return;      // cleared before a reload: a pack's straggler that fled is not brought back
             if (r.node.type == RoomType.Arena && !Tour.Active) return;
             var list = r.spawns.Where(s => !Run.done.Contains(s.id) && s.wave == 0).ToList();
             r.ambush = r.node.type != RoomType.Arena && r.spawns.Any(s => s.wave == 1 && !Run.done.Contains(s.id));
