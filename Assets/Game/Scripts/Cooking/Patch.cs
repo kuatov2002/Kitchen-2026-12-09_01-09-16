@@ -111,7 +111,7 @@ namespace Kitchen
                         case Kind.Fire: e.status.Burn(p.power, 2.5f); break;
                         case Kind.Ferment: if (e.status.CloudReady) e.status.AddFerment(1, Mathf.Max(0.5f, p.power)); break;       // every half a second: who stays in the cloud bursts
                         case Kind.Caramel: e.status.Caramelize(1f); break;
-                        case Kind.Jam: e.status.Slow(0.4f, 0.6f); break;
+                        case Kind.Jam: e.status.Caramelize(1f, 0.6f); break;      // jam is caramel too: the sweet dishes take it
                         case Kind.Honey: if (e.data.id != "honey-slime") e.status.Slow(0.4f, 0.5f); break;
                         case Kind.Dough: if (e.data.id != "dough-toad") e.status.Slow(0.4f, 0.5f); break;
                         case Kind.Flour: e.status.Blinded(0.5f); break;

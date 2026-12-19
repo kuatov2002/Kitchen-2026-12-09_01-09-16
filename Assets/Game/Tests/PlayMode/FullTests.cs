@@ -209,7 +209,7 @@ public class FullTests : StageFixture
     {
         yield return Run0(); Assert.AreEqual(20, Content.I.utensils.Count); Enemy e = null; float hp = 0f, x = 0f;
         IEnumerator Use(string id, float wait, float at = 2.2f) { foreach (var o in Combat.Enemies.ToList()) o.ForceRemove(); Patch.ClearAll(); Utensils.Reset(); Run.utensils[0] = id; Utensils.Ready[0] = -1f; Tim.facing = 1; e = Beast("truffle-slime", at); e.dummy = true; x = e.body.pos.x; hp = e.hp; yield return Tap(_pad.leftShoulder); yield return Seconds(wait); }
-        yield return Use("jam_bomb", 1f); Assert.Less(e.hp, hp); Assert.IsTrue(Patch.Active.Any(p => p.kind == Patch.Kind.Jam));
+        yield return Use("jam_bomb", 1f); Assert.Less(e.hp, hp); Assert.IsTrue(Patch.Active.Any(p => p.kind == Patch.Kind.Jam)); Assert.IsTrue(e.status.Sticky, "who stands in the jam is in caramel");
         yield return Use("popcorn", 4f); Assert.Less(e.hp, hp, "popcorn");
         yield return Use("dough_ball", 1.5f, 4f); Assert.Less(e.hp, hp, "rolled over");
         yield return Use("fan", 1.8f, 4f); Assert.Greater(e.body.pos.x, x + 1f, "blown away");

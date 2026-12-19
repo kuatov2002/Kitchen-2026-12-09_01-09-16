@@ -296,7 +296,7 @@ dish.jubilee_cake.desc;Когда здоровья меньше трети, Ти
 dish.permafrost.name;Вечная мерзлота
 dish.permafrost.desc;Каждый четвёртый замёрзший враг замораживает всех вокруг и бьёт их на {0}
 utensil.jam_bomb.name;Банка варенья
-utensil.jam_bomb.desc;Бьётся о пол: большая липкая лужа на шесть секунд
+utensil.jam_bomb.desc;Бьётся о пол: большая липкая лужа на шесть секунд, кто в ней — в карамели
 utensil.popcorn.name;Попкорница
 utensil.popcorn.desc;Четыре секунды стреляет попкорном во все стороны
 utensil.dough_ball.name;Колобок
