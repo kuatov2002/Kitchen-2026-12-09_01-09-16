@@ -14,10 +14,10 @@ namespace Kitchen
         protected override bool Guarded => _ram && stateName is "ram-windup" or "ram" && Tim && (Tim.body.pos.x - body.pos.x) * facing > 0f;
         readonly List<DangerShape> _marks = new(); readonly List<float> _rocks = new();
         readonly Enemy[] _crew = new Enemy[2];
-        bool _ram, _hit; int _last = -1, _turn; float _whistleAt, _to, _top, _t, _dur; Solid _ledge; Water _flood; float _wetT;
+        bool _ram, _hit; int _last = -1, _turn, _rams; float _whistleAt, _to, _top, _t, _dur; Solid _ledge; Water _flood; float _wetT;
 
         protected override float Side => 3f;
-        protected override void OnInit() { base.OnInit(); _last = -1; _turn = 0; _whistleAt = -99f; _flood = null; _crew[0] = _crew[1] = null; }
+        protected override void OnInit() { base.OnInit(); _last = -1; _turn = 0; _rams = 0; _whistleAt = -99f; _flood = null; _crew[0] = _crew[1] = null; }
         protected override void Live(float dt) { body.vel.x = 0f; }
         protected override Vector4 OutlinePart(string state) => state switch { "ram-windup" or "slam-windup" or "leap-windup" => Part(0.6f, 0.1f, 1f, 0.75f), "roof-windup" => Part(0f, 0.66f, 1f, 1f), "whistle" => Part(0.35f, 0.45f, 0.85f, 1f), _ => base.OutlinePart(state) };      // the claw, the claws raised, the whistle
         protected override void PhaseBegan(int phase) { _turn = phase == 2 ? 1 : 0; _cooldown = 0.2f; if (phase == 3) Flood(); }      // the second phase opens with the roof: its own attack first
@@ -36,8 +36,10 @@ namespace Kitchen
                 if (GameTime.Now - _whistleAt > 14f && Crew() < 2) { _whistleAt = GameTime.Now; Wind("whistle", data.id + "_whistle", 1f); Sfx.I?.Play("crab_whistle", 0.9f, x: body.pos.x); return; }
                 if (_turn % 2 == 0) { StartRoof(); return; }
             }
-            int pick = adx < 5f ? 1 : 0; if (pick == _last) pick = 1 - pick; _last = pick;
-            if (pick == 1 && adx < 6.5f) StartSlam(); else StartRam();
+            int pick = adx < 5f ? 1 : 0; if (pick == _last) pick = 1 - pick; if (_rams >= 2) pick = 1; _last = pick;
+            if (pick == 1 && adx < 6.5f) { _rams = 0; StartSlam(); }
+            else if (_rams >= 2) { _turn--; WalkTo(Tim.body.pos.x, data.moveSpeed); Play(data.id + "_walk", false); }      // two rams in a row are enough: he walks up for the claw
+            else { _rams++; StartRam(); }
         }
 
         void Approach(float adx) { bool go = adx > 4.5f && Phase < 3 && WalkTo(Tim.body.pos.x, data.moveSpeed); if (!go) body.vel.x = 0f; Play(data.id + (go ? "_walk" : "_idle"), false); }

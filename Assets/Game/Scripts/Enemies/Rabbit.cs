@@ -33,7 +33,7 @@ namespace Kitchen
             {
                 body.vel.x = 0f; float k = stateT / WindupTime; foreach (var m in _marks) if (m != null) Telegraphs.I.Pulse(m, k); fx.hold = new Vector2(1f + 0.12f * k, 1f - 0.22f * k);
                 if (stateT < WindupTime - 0.0005f) return;
-                EndWindup(); fx.hold = Vector2.one; SetState("attack"); Play(data.id + "_leap"); Go(); return;
+                EndWindup(); fx.hold = Vector2.one; if (_i >= _spots.Count) { Punish(data.id + "_stuck"); return; } SetState("attack"); Play(data.id + "_leap"); Go(); return;
             }
             _t += dt;
             if (_i >= _spots.Count) { Punish(data.id + "_stuck"); return; }      // the hops were taken away (an interrupted aim, a garnish swap)
@@ -41,7 +41,7 @@ namespace Kitchen
             bool wall = body.wallDir != 0 && _t > 0.05f;
             if (body.vel.y < 0f && !_hit && HitTim(new Rect(body.pos.x - 0.55f, body.pos.y, 1.1f, 0.9f), data.attack) != HitResult.Ignored) _hit = true;
             if (!body.grounded && _t < 0.8f) return;
-            if (_marks[_i] != null) { Telegraphs.I?.Release(_marks[_i]); _marks[_i] = null; }
+            if (_i < _marks.Count && _marks[_i] != null) { Telegraphs.I?.Release(_marks[_i]); _marks[_i] = null; }      // a cleared aim takes the marks, not the hops
             Fx.I?.Spawn("vfx_dust", body.pos, 0f, 0.8f, facing, 18); Sfx.I?.Play("rabbit_land", 0.6f, 1f + 0.1f * _i, x: body.pos.x); fx.Squash(1.25f, 0.75f);
             if (!wall && ++_i < _spots.Count) { _hit = false; Go(); return; }
             Punish(data.id + "_stuck");
