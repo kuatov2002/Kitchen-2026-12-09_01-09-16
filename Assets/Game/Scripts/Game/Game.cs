@@ -37,6 +37,7 @@ namespace Kitchen
         void Start()
         {
             tim.input ??= new GameInput();
+            Hints.Ensure();
             if (BotHooks.SuppressAutoStart) return;
             var args = Environment.GetCommandLineArgs(); int sb = Array.IndexOf(args, "-sandbox");
             if (sb >= 0) { Sandbox.StartHuman(sb + 1 < args.Length ? args[sb + 1] : ""); return; }      // the theorist's arena, for a person

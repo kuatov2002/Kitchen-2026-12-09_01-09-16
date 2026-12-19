@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace Kitchen
 {
     /// <summary>Xbox gamepad button icons drawn in code in the HUD's style: cream body, dark brown 3 px outline,
-    /// the face buttons ringed in muted Xbox colours. Used only by the controls screen in the pause menu.</summary>
+    /// the face buttons ringed in muted Xbox colours. Used by the controls screen in the pause menu and by the first-run hints.</summary>
     public static class PadIcons
     {
         public static readonly Color Cream = new(1f, 0.957f, 0.878f);

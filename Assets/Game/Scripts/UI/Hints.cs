@@ -18,8 +18,8 @@ namespace Kitchen
         int _counters, _snacks, _hurts; float _hurtT = -99f; bool _hooked;
         static Hints I;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Spawn() { if (Game.I && !I) I = new GameObject("Hints").AddComponent<Hints>(); }
+        /// <summary>The game makes one (Game.Start): a reloaded scene gets its own.</summary>
+        public static void Ensure() { if (!I) I = new GameObject("Hints").AddComponent<Hints>(); }
 
         static bool Active => GameSettings.Hints && Game.Run != null && Game.Meta != null && Game.Meta.runs <= 1 && Game.I.Where == "biome";
         static bool Seen(string id) => Game.Meta.Flag("hint:" + id);
@@ -54,7 +54,7 @@ namespace Kitchen
             if (tim.CounterCount > _counters) { _counters = tim.CounterCount; Done("answer"); }
             // the first wind-up that a roll would answer: Tim is in its way (shown while the wind-up lasts)
             bool InWay() => Combat.Enemies.Any(e => !e.dead && e.InWindup && e.fx.outline > 0.5f && Mathf.Abs(e.body.pos.x - tim.body.pos.x) < 4f && Mathf.Abs(e.body.pos.y - tim.body.pos.y) < 2f);      // a wind-up drawn in magenta, close
-            if (!Seen("roll") && InWay()) Show("roll", inp.roll, "hint.roll", OverTim, still: InWay, key: "B");
+            if (!Seen("roll") && InWay()) Show("roll", inp.roll, "hint.roll", OverTim, still: InWay, key: inp.roll.bindings.Any(b => b.effectivePath.Contains("buttonEast")) ? "B" : null);
             // the attack went through the roll and its maker is within the answer's reach: a blow now is the answer
             bool Answerable() => tim.CounterReady && Combat.Enemies.Any(e => !e.dead && Mathf.Abs(e.Center.x - tim.body.pos.x) < 4.2f && Mathf.Abs(e.body.pos.y - tim.body.pos.y) < 2f);
             if (!Seen("answer") && Answerable()) Show("answer", inp.attack, "hint.answer", OverTim, still: Answerable);
@@ -69,7 +69,8 @@ namespace Kitchen
             }
             // a thing in reach and no fight: B takes it
             var focus = Kitchen.Place.I?.Focus;
-            if (!Seen("take") && focus != null && !Combat.Threat) Show("take", inp.interact, "hint.take", () => World(focus.pos + new Vector2(0f, 2.4f)));
+            bool Item(Thing t) => t is Chest or GadgetStand or Morsel or Jar;      // "take" is said of a thing to take, not of a fire or a guest
+            if (!Seen("take") && focus != null && Item(focus) && !Combat.Threat) Show("take", inp.interact, "hint.take", () => World(focus.pos + new Vector2(0f, 2.4f)));
             if (focus != null && inp.interact.WasPressedThisFrame()) Done("take");
             // the layout lives in the pause: shown a little while at the start of the first run
             if (!Seen("pause") && Game.Run.time > 2f && !Combat.Threat) { Show("pause", inp.pause, "hint.pause", () => new Vector2(640f, 470f), still: () => !Combat.Threat); if (Game.Run.time > 14f) Done("pause"); }
@@ -100,10 +101,10 @@ namespace Kitchen
         void Show(string id, InputAction act, string word, Func<Vector2?> at, bool down = false, Func<bool> still = null, string key = null)
         {
             if (_on.Any(h => h.id == id && h.gone < 0f)) return;
-            // one hint at a time, by what matters most: danger first, then the answer, the plop, the snack, the hands, the layout last
+            if (_shown.TryGetValue(id, out var was) && GameTime.RealNow < was.until) return;      // resting after its last showing: it neither shows nor pushes others away
+            // one hint at a time, by what matters most: danger first, then the answer, the gadget, the plop, the snack, taking, the layout last
             if (_on.Any(h => h.gone < 0f && Rank(h.id) < Rank(id))) return;
             foreach (var o in _on) if (o.gone < 0f) o.gone = GameTime.RealNow;
-            if (_shown.TryGetValue(id, out var was) && GameTime.RealNow < was.until) return;
             var root = Ui.Root; if (!root) return;
             bool keys = Keys;
             var box = Ui.Box(root, "hint_" + id, Vector2.zero, new Vector2(10f, 10f));
@@ -126,9 +127,14 @@ namespace Kitchen
         }
 
         static string KeyOfDown() => "S";
-        static int Rank(string id) => id switch { "roll" => 0, "answer" => 1, "plop" => 2, "snack" => 3, "gadget" => 4, "take" => 5, _ => 9 };
+        static int Rank(string id) => id switch { "roll" => 0, "answer" => 1, "gadget" => 2, "plop" => 3, "snack" => 4, "take" => 5, _ => 9 };
 
-        static void Put(Hint h) { var p = h.at(); if (p.HasValue) h.rt.anchoredPosition = p.Value; h.rt.gameObject.SetActive(p.HasValue); }
+        static void Put(Hint h)
+        {
+            var p = h.at();
+            if (p.HasValue && Ui.Root is RectTransform root) { var half = root.rect.size * 0.5f - new Vector2(200f, 60f); p = new Vector2(Mathf.Clamp(p.Value.x, -half.x, half.x), Mathf.Clamp(p.Value.y, -half.y, half.y)); }      // never off the edge of the screen
+            if (p.HasValue) h.rt.anchoredPosition = p.Value; h.rt.gameObject.SetActive(p.HasValue);
+        }
 
         void Tick()
         {
@@ -138,7 +144,7 @@ namespace Kitchen
                 if (!h.rt) { _on.RemoveAt(i); continue; }
                 Put(h);
                 if (h.gone < 0f && GameTime.RealNow - h.born > 6f) Expire(h);      // shown long enough without the action
-                else if (h.gone < 0f && h.still != null && GameTime.RealNow - h.born > 0.7f && !h.still()) Pass(h);      // its moment is over: it may come back the next time      // shown long enough without the action: it goes, and may come back when needed again
+                else if (h.gone < 0f && h.still != null && GameTime.RealNow - h.born > (h.id == "plop" ? 0.15f : 0.7f) && !h.still()) Pass(h);      // the plop goes with the landing      // its moment is over: it may come back the next time      // shown long enough without the action: it goes, and may come back when needed again
                 float a = h.gone >= 0f ? 1f - (GameTime.RealNow - h.gone) / 0.25f : Mathf.Clamp01((GameTime.RealNow - h.born) / 0.2f);
                 h.g.alpha = a;
                 if (h.gone >= 0f && a <= 0f) { Destroy(h.rt.gameObject); _on.RemoveAt(i); }
@@ -161,7 +167,11 @@ namespace Kitchen
             if (s.times >= 3 && Game.Run != null && Game.Meta.runs <= 1) Game.Meta.SetFlag("hint:" + h.id);      // three times unused: enough
         }
 
-        void Pass(Hint h) { h.gone = GameTime.RealNow; _shown.TryGetValue(h.id, out var s); s.until = GameTime.RealNow + 1.5f; _shown[h.id] = s; }
+        void Pass(Hint h)
+        {
+            h.gone = GameTime.RealNow; _shown.TryGetValue(h.id, out var s); s.times++; s.until = GameTime.RealNow + 1.5f; _shown[h.id] = s;
+            if (s.times >= 3 && Game.Run != null && Game.Meta.runs <= 1) Game.Meta.SetFlag("hint:" + h.id);      // three showings unused: enough
+        }
 
         void Hide() { foreach (var h in _on) if (h.gone < 0f && !Seen(h.id)) { if (h.rt) Destroy(h.rt.gameObject); h.rt = null; } }
         void Clear() { foreach (var h in _on) if (h.rt) Destroy(h.rt.gameObject); _on.Clear(); _hooked = false; }

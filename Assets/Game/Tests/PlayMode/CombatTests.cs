@@ -1326,7 +1326,7 @@ public class CombatTests : InputTestFixture
     [UnityTest]
     public IEnumerator Mercy_AHurtPlayerGetsTheStrikesFurtherApart()
     {
-        yield return Boot();
+        yield return Boot(); GameSettings.Mercy = true;      // an assist, off by default
         var a = Dummy("truffle-slime", 1f); var b = Dummy("truffle-slime", 4f);
         a.stateName = "attack";                             // striking now; b would strike in 0.5 s
         Assert.IsTrue(Combat.CanStartWindup(b, 0.5f));

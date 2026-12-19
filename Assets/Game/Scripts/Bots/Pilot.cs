@@ -23,9 +23,9 @@ namespace Kitchen
             public static Profile Of(string name) => name switch
             {
                 "masher" => new Profile { kind = Kind.Masher, defends = false, snacks = false, gadgets = false, specials = false, miss = 1f },
-                "master" => new Profile { kind = Kind.Master, reaction = 0.17f, jitter = 0.03f, miss = 0.04f, snackBelow = 0.4f },
+                "master" => new Profile { kind = Kind.Master, reaction = 0.14f, jitter = 0.02f, miss = 0.02f, snackBelow = 0.4f },      // knows the patterns: close to the frame of the tell
                 "cautious" => new Profile { kind = Kind.Cautious, reaction = 0.25f, miss = 0.12f, keep = 3.2f, snackBelow = 0.55f },
-                _ => new Profile { kind = Kind.Reader },
+                _ => new Profile { kind = Kind.Reader, reaction = 0.3f, jitter = 0.08f, miss = 0.2f },      // reads the tells, but a human beat late and one in five missed
             };
         }
 
@@ -164,7 +164,6 @@ namespace Kitchen
             // a weapon that shoots (the siphon) is fought from a few steps off, the way a person would
             bool shooter = tim.weapon != null && tim.weapon.id == "siphon";
             float reach = shooter ? 5f : 1.55f;
-            if (shooter && Mathf.Abs(dx) < 2.2f && Mathf.Abs(dy) < 1.3f && p.kind != Kind.Masher) { Stick(-Mathf.Sign(dx)); return; }
             if (p.gadgets && Now >= _nextGadget && Mathf.Abs(dx) < 6f && Mathf.Abs(dy) < 2.5f)
             { Stick(Mathf.Sign(dx) * 0.3f); Press(_gadgetSlot++ % 2 == 0 ? GamepadButton.LeftShoulder : GamepadButton.RightShoulder); _nextGadget = Now + 2.2f + Rand; return; }
             // cautious: wait outside the reach until the foe has spent its attack

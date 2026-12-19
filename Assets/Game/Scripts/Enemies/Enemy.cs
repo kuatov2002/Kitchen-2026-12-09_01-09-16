@@ -96,7 +96,7 @@ namespace Kitchen
             status.Reset(); Swell = 1f; asleep = false;
             hp = data.hp * (elite ? EliteHp : 1f) * HpMult; _full = hp; dead = false; FedUp = Spiked = false; _bowls = false; _airHits = 0; _popped = false; dummy = false;
             stateT = 0f; hitstunLeft = stunLeft = 0f; _knockT = _knockTime = 0f;
-            fx.baseScale = data.scale * (elite ? EliteSize : 1f); fx.alpha = 1f; fx.outline = 0f; fx.outlineWidth = 34f; fx.tint = Color.white; fx.offset = Vector2.zero; _jitterUntil = -1f; _jittering = false; fx.squash = fx.hold = Vector2.one;
+            fx.baseScale = data.scale * (elite ? EliteSize : 1f); fx.alpha = 1f; fx.flashPower = IsBoss ? 0.45f : 1f; fx.outline = 0f; fx.outlineWidth = 34f; fx.tint = Color.white; fx.offset = Vector2.zero; _jitterUntil = -1f; _jittering = false; fx.squash = fx.hold = Vector2.one;
             spriteRenderer.enabled = true;
             Combat.Enemies.Add(this);
             if (!Combat.Ticking.Contains(this)) Combat.Ticking.Add(this);

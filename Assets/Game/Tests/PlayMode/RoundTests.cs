@@ -195,7 +195,7 @@ public class RoundTests : GameFixture
         yield return StartRun(); foreach (var e in Combat.Enemies.ToList()) e.ForceRemove();
         Tim.snacks = 0; Tim.hp = 50f; yield return GoTo(Find<Campfire>(), -0.6f); yield return Tap(_pad.buttonEast); yield return Frames(5);
         var fire = (CampfireScreen)Modal.Top; Assert.IsFalse(fire.full); fire.rest(); Modal.CloseAll(); yield return Frames(3);
-        Assert.AreEqual(1, Tim.snacks); Assert.AreEqual(75f, Tim.hp, 0.1f);
+        Assert.AreEqual(1, Tim.snacks); Assert.AreEqual(Mathf.Min(Tim.MaxHp, 50f + Tim.MaxHp * 0.35f), Tim.hp, 0.1f);
     }
 
     [UnityTest] public IEnumerator D2_TheToadFlopsAfterTwoBreaths_AndIsSteppedAwayFrom()

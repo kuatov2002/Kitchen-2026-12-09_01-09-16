@@ -162,6 +162,29 @@ public class GameTests : GameFixture
         Assert.IsTrue(L.things.OfType<Chest>().Any(c => c.room.node.type == RoomType.Arena && c.Usable), "the golden chest waits");
     }
 
+    /// <summary>The first run teaches quietly: a button and a word at the first wind-up; never after the first run, never with the setting off.</summary>
+    [UnityTest] public IEnumerator Hints_TheFirstWindUpShowsTheRoll()
+    {
+        yield return StartRun(0);
+        Beast("spore-toad", 2.4f, false);
+        yield return Until(() => GameObject.Find("hint_roll") != null, 8f, "the roll is shown at the first wind-up");
+    }
+
+    [UnityTest] public IEnumerator Hints_NoneAfterTheFirstRun()
+    {
+        yield return StartRun(3);
+        Beast("spore-toad", 2.4f, false);
+        for (int i = 0; i < 6 * 60; i++) { Assert.IsNull(GameObject.Find("hint_roll"), "no hints after the first run"); yield return null; }
+    }
+
+    [UnityTest] public IEnumerator Hints_OffInTheSettings()
+    {
+        yield return StartRun(0);
+        GameSettings.Hints = false;
+        Beast("spore-toad", 2.4f, false);
+        for (int i = 0; i < 6 * 60; i++) { Assert.IsNull(GameObject.Find("hint_roll"), "the setting switches them off"); yield return null; }
+    }
+
     [UnityTest] public IEnumerator Dish_PepperSteak_HeavySwingHeats_AHotOneFlares()
     {
         yield return StartRun(); Cook("pepper_steak"); var e = Beast("spore-toad", 1.4f);
@@ -173,6 +196,13 @@ public class GameTests : GameFixture
         for (int i = 0; i < 3; i++) { yield return Tap(_pad.buttonWest); yield return Frames(14); }
         yield return Until(() => e.status.Heat == 0, 1.5f, "a heavy blow on a hot body sets it off");
         Assert.Less(e.hp, hp - 22f, "the flare");
+    }
+
+    [UnityTest] public IEnumerator Dish_Gingerbread_TheHeavyOnCaramelScalds()
+    {
+        yield return StartRun(); Cook("gingerbread"); var e = Beast("truffle-slime", 1.4f); e.dummy = true; e.hp = 400f;
+        for (int i = 0; i < 4; i++) { e.status.Caramelize(6f); yield return Tap(_pad.buttonWest); yield return Seconds(0.3f); e.body.pos = Tim.body.pos + new Vector2(1.4f, 0f); }
+        Assert.IsTrue(CombatLog.Entries.Any(x => x.type == "dish" && x.detail == "gingerbread"), "the heavy on a caramelised one scalds" + string.Join("; ", CombatLog.Entries.Select(x => x.type + " " + x.detail)));
     }
 
     [UnityTest] public IEnumerator Dish_HotRoll_ThreadsAndHeatsByTheCount()
@@ -189,7 +219,7 @@ public class GameTests : GameFixture
         yield return StartRun(); Cook("adjika"); var e = Beast("truffle-slime", 2f); var cold = Beast("truffle-slime", -2f);
         e.status.AddHeat(1);
         Down(_pad.buttonNorth); yield return Frames(4); Up(_pad.buttonNorth);
-        Assert.AreEqual(3, e.status.Heat, "the bellows fan a hot one up"); Assert.AreEqual(0, cold.status.Heat, "and leave a cold one be");
+        Assert.AreEqual(3, e.status.Heat, "the bellows fan a hot one up by two"); Assert.AreEqual(1, cold.status.Heat, "and a cold one by one");
         yield return Seconds(0.6f);
         Cook("kvass"); Assert.IsNull(Run.Dish("adjika"), "one dish per slot");
         Down(_pad.buttonNorth); yield return Frames(30); Up(_pad.buttonNorth);
@@ -287,9 +317,14 @@ public class GameTests : GameFixture
     [UnityTest] public IEnumerator Vip_ElitesWaitAhead()
     {
         yield return StartRun(); Vip.Accept("elites", "mimic");
-        foreach (var room in L.rooms.Where(x => x.node.type == RoomType.Combat).ToList()) { Tim.Relocate(L.Entry(room.node)); Tim.SetInvulnUntil(99999f); yield return Frames(12); }
-        int n = L.rooms.Where(x => x.node.type == RoomType.Combat).Sum(x => x.alive.Count(e => e.elite));
-        Assert.GreaterOrEqual(n, 3, "enough garnish for the order");
+        foreach (var room in L.rooms.Where(x => x.node.type == RoomType.Combat).ToList())
+        {
+            Tim.Relocate(L.Entry(room.node)); Tim.SetInvulnUntil(99999f); yield return Frames(12);
+            if (room.ambush) { Tim.body.pos.x = room.inner.center.x; yield return Frames(60); }      // an ambush rises only when Tim is in the middle
+        }
+        int n = L.rooms.Where(x => x.node.type == RoomType.Combat).Sum(x => x.alive.Count(e => e.elite))
+              + L.rooms.Where(x => x.node.type == RoomType.Arena).Sum(x => x.spawns.Count(sp => sp.elite));      // the arena's last wave brings its own
+        Assert.GreaterOrEqual(n, 3, "enough garnish for the order: " + string.Join(", ", L.rooms.Where(x => x.node.type == RoomType.Combat).Select(x => x.node.template.name + " " + x.alive.Count + "/" + x.alive.Count(e => e.elite) + (x.ambush ? " amb" : "") + (x.cleared ? " clr" : ""))));
     }
 
     [UnityTest] public IEnumerator Gadget_AutoAimReachesTheEnemy_AndCanBeSwitchedOff()

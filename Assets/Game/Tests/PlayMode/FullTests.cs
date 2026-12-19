@@ -133,7 +133,7 @@ public class FullTests : StageFixture
     [UnityTest] public IEnumerator King_SwallowsACooker_AndIsDazed()
     {
         yield return Run0(); yield return Go("throne"); var b = Combat.Enemies.OfType<King>().Single(); Tim.Relocate(b.body.pos + new Vector2(-6f, 0.1f)); yield return Seconds(2f);
-        for (int i = 0; i < 20 && b.Phase < 2; i++) { b.TakeHit(new HitInfo { team = Team.Player, damage = 100f, dir = 1f }); yield return Frames(4); }
+        for (int i = 0; i < 40 && b.Phase < 2; i++) { b.TakeHit(new HitInfo { team = Team.Player, damage = 100f, dir = 1f }); yield return Frames(4); }      // the king has 6800
         yield return Until(() => { Tim.hp = Tim.MaxHp; Tim.SetInvulnUntil(1e9f); return b.stateName == "inhale"; }, 60f, () => "he draws breath: " + b.stateName); float hp = b.hp; Run.utensils[0] = "kitchen_timer"; Utensils.Ready[0] = -1f;
         if (Content.Utensil("pressure_cooker")) Run.utensils[0] = "pressure_cooker"; Tim.facing = 1; yield return Tap(_pad.leftShoulder);
         yield return Until(() => b.hp < hp - 30f, 3f, "it flew into his mouth"); 
@@ -155,7 +155,7 @@ public class FullTests : StageFixture
         for (int i = 0; i < 14 && e.hp >= hp; i++) { Tim.facing = 1; Tim.body.pos.x = belt.pos.x - 3f; yield return Tap(_pad.buttonWest); yield return Seconds(0.35f); } Assert.Less(e.hp, hp, "a plate hit it" + Log());
         yield return InRoom("king", "first_boiler"); var pot = L.things.OfType<Boiler>().First(); Tim.Relocate(pot.pos + new Vector2(0f, 1.6f)); float top = 0f; int hurt = Tim.HurtCount; for (int i = 0; i < 8 * 60; i++) { yield return null; top = Mathf.Max(top, Tim.body.pos.y - pot.pos.y); if (Tim.HurtCount > hurt && i % 30 == 0) break; } Assert.Greater(Tim.HurtCount, hurt, "the pillar burns"); yield return Seconds(0.3f);
         yield return InRoom("king", "spit_row"); var r = L.things.OfType<Roast>().OrderBy(b => (b.pos - _room.rect.center).sqrMagnitude).First(); Tim.Relocate(r.pos + new Vector2(0f, 0.1f)); float x = Tim.body.pos.x; yield return Seconds(1.2f); Assert.Greater(Mathf.Abs(Tim.body.pos.x - x), 0.4f, "carried off");
-        yield return InRoom("king", "arena_trays"); var tr = L.things.OfType<Tray>().First(); var plate = Arena.I.solids.Where(q => q.name == "tray").OrderBy(q => Mathf.Abs(q.rect.center.x - tr.pos.x)).First(); Tim.Relocate(new Vector2(tr.pos.x, plate.Top + 0.1f)); float a = Tim.body.pos.y, b = a; for (int i = 0; i < 360; i++) { yield return null; a = Mathf.Min(a, Tim.body.pos.y); b = Mathf.Max(b, Tim.body.pos.y); } Assert.Greater(b - a, 3f, "up and down");
+        yield return InRoom("king", "arena_trays"); var tr = L.things.OfType<Tray>().First(t => _room.rect.Contains(t.pos)); var plate = Arena.I.solids.Where(q => q.name == "tray").OrderBy(q => Mathf.Abs(q.rect.center.x - tr.pos.x)).First(); Tim.Relocate(new Vector2(tr.pos.x, plate.Top + 0.1f)); float a = Tim.body.pos.y, b = a; for (int i = 0; i < 360; i++) { yield return null; a = Mathf.Min(a, Tim.body.pos.y); b = Mathf.Max(b, Tim.body.pos.y); } Assert.Greater(b - a, 3f, "up and down");
     }
 
     // ------------------------------------------------------------------ weapons, dishes, gadgets
@@ -192,7 +192,8 @@ public class FullTests : StageFixture
             foreach (var e in Combat.Enemies.ToList()) e.ForceRemove(); Patch.ClearAll(); Run.dishes.Clear(); DishEffects.Reset(); CombatLog.Entries.Clear(); Cook(id); Run.utensils[0] = "mousetrap"; Utensils.Ready[0] = -1f; Tim.facing = 1; Tim.hp = id == "jubilee_cake" ? 20f : 60f; Tim.snacks = 3; Tim.SetInvulnUntil(-99f); if (id == "marshmallow") Tim.Sugar(5f, 9f);
             var a = Beast("truffle-slime", 1.4f); var b = Beast("spore-toad", 2.2f); a.dummy = b.dummy = true; a.hp = b.hp = 400f;
             void Prime() { foreach (var e in new[] { a, b }) { e.status.Wetten(6f); e.status.Caramelize(6f); e.status.Burn(1f, 6f); e.status.AddFerment(1, 1f); e.status.Chill(20f); if (id is "salted_caramel" or "caviar" or "leviathan" or "fishing_net") e.status.Wetten(9f); } }
-            Prime(); for (int i = 0; i < 3; i++) { yield return Tap(_pad.buttonWest); yield return Seconds(0.28f); a.body.pos = Tim.body.pos + new Vector2(1.4f, 0f); }
+            for (int i = 0; i < 3; i++) { Prime(); yield return Tap(_pad.buttonWest);      // a shattering blow clears the statuses: prime before each
+            yield return Seconds(0.28f); a.body.pos = Tim.body.pos + new Vector2(1.4f, 0f); }
             Prime(); yield return Tap(_pad.buttonNorth); yield return Seconds(0.35f); yield return Tap(_pad.rightTrigger); yield return Seconds(0.5f); Prime(); yield return Tap(_pad.leftShoulder); yield return Seconds(0.7f); yield return Tap(_pad.leftTrigger); yield return Seconds(0.9f);
             Tim.facing = 1; a.body.pos = Tim.body.pos + new Vector2(1.4f, 0f); b.body.pos = Tim.body.pos + new Vector2(2.2f, 0f); Prime(); yield return Tap(_pad.buttonWest); yield return Seconds(0.3f); Set(_pad.leftStick, Vector2.right, queueEventOnly: true); yield return Seconds(0.4f); Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
             Tim.TakeHit(new HitInfo { team = Team.Enemy, damage = 8f, dir = -1f, source = b, blockable = false }); if (id == "permafrost") for (int i = 0; i < 4; i++) { b.status.Reset(); b.status.Chill(300f); yield return Frames(3); }

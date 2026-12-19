@@ -601,7 +601,9 @@ namespace Kitchen
                 if ((int)(t / 0.15f) != (int)((t - dt) / 0.15f)) Fx.I?.Spawn("vfx_dust", s.pos + new Vector2((int)(t / 0.15f) % 2 == 0 ? 0.3f : -0.3f, 0f), 0, 1.1f, 1, 18);
                 if (t < 0.6f) continue;
                 _ambush.RemoveAt(i);
-                var e = Put(r, s, s.elite);
+                // an order for garnish reaches an ambush too: the last to rise is dressed, if none of the room is yet
+                bool vip = Run.vip == "elites" && Run.vipLeft > 0 && r.node.type == RoomType.Combat && !_ambush.Any(a => a.r == r) && !r.alive.Any(x => x.elite);
+                var e = Put(r, s, s.elite || vip);
                 if (e) { e.fx.Squash(1.4f, 0.6f); Sfx.I?.Play("spawn", 0.5f, x: s.pos.x); e.Alert(); }
             }
         }

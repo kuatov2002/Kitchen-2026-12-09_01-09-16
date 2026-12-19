@@ -39,6 +39,7 @@ namespace Kitchen
         }
 
         /// <summary>Flat white fill for N rendered frames (counts hit-stop frames too).</summary>
+        public float flashPower = 1f;      // a boss flashes at half: the white must not swallow the outlined part that strikes
         public void Flash(int frames) { _flashUntil = Mathf.Max(_flashUntil, GameTime.RealNow + frames / 60f - 0.0005f); }
 
         /// <summary>A light 35% white glint (e.g. "roll ready"), clearly weaker than the impact fill.</summary>
@@ -63,7 +64,7 @@ namespace Kitchen
             visual.localPosition = offset;
 
             float flash = 0f;
-            if (GameTime.RealNow < _flashUntil) flash = GameSettings.ShakeAndFlash ? 1f : 0f;
+            if (GameTime.RealNow < _flashUntil) flash = GameSettings.ShakeAndFlash ? flashPower : 0f;
             else if (GameTime.RealNow < _glintUntil) flash = 0.35f;
             renderer.GetPropertyBlock(_mpb);
             _mpb.SetFloat(FlashId, flash);
