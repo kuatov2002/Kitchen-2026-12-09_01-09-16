@@ -78,20 +78,20 @@ namespace Kitchen
         {
             var d = Content.Dish(dish.id);
             float h = w * 1.5f;
-            var frame = Ui.Panel(parent, "ui_card", pos, new Vector2(w, h), Ui.CuisineColor[(int)d.cuisine]);
+            var frame = Ui.Panel(parent, "ui_card", pos, new Vector2(w, h), Ui.FrameColor(d));
             if (d.fusion) { var half = Ui.Panel(frame.transform, "ui_card_half", Vector2.zero, new Vector2(w, h), Ui.CuisineColor[(int)d.second]); half.rectTransform.localScale = Vector3.one; }
             Ui.Panel(frame.transform, "ui_paper", new Vector2(0f, -6f), new Vector2(w - 44f, h - 56f));
             // rarity: a fresh dish has one sprig on the frame, a masterpiece two and a golden plate
             if (dish.rarity == 2) Ui.Img(frame.transform, Content.Spr("ui_shine"), new Vector2(0f, h * 0.17f), new Vector2(w * 0.86f, w * 0.86f));
             Ui.Img(frame.transform, d.icon, new Vector2(0f, h * 0.17f), new Vector2(w * 0.66f, w * 0.66f));
-            var sign = Ui.Img(frame.transform, Content.Spr("ui_badge"), new Vector2(0f, h * 0.5f - 10f), new Vector2(w * 0.36f, w * 0.28f), Ui.CuisineColor[(int)d.cuisine]);
+            var sign = Ui.Img(frame.transform, Content.Spr("ui_badge"), new Vector2(0f, h * 0.5f - 10f), new Vector2(w * 0.36f, w * 0.28f), Ui.FrameColor(d));
             Ui.Img(sign.transform, Content.Spr("ui_badge"), Vector2.zero, new Vector2(w * 0.29f, w * 0.215f));      // a cream middle: the pepper must not sink into its own red
             if (d.fusion)
             {
                 Ui.Img(sign.transform, Content.Spr(Ui.CuisineIcon[(int)d.cuisine]), new Vector2(-w * 0.065f, 0f), new Vector2(w * 0.13f, w * 0.13f));
                 Ui.Img(sign.transform, Content.Spr(Ui.CuisineIcon[(int)d.second]), new Vector2(w * 0.065f, 0f), new Vector2(w * 0.13f, w * 0.13f));
             }
-            else Ui.Img(sign.transform, Content.Spr(Ui.CuisineIcon[(int)d.cuisine]), Vector2.zero, new Vector2(w * 0.17f, w * 0.17f));
+            else Ui.Img(sign.transform, Content.Spr(Ui.FrameIcon(d)), Vector2.zero, new Vector2(w * 0.17f, w * 0.17f));
             for (int i = 0; i < dish.rarity; i++) Ui.Img(frame.transform, Content.Spr("sprig"), new Vector2(w * 0.5f - 46f - i * 34f, h * 0.5f - 60f), new Vector2(44f, 44f));
             Ui.Fit(Ui.Text(frame.transform, d.Name, new Vector2(0f, -h * 0.075f), new Vector2(w - 80f, h * 0.09f), w > 360f ? 30 : w > 300f ? 25 : 20, Ui.Ink));
             Ui.Fit(Ui.Text(frame.transform, Cookbook.Describe(d, dish.rarity, dish.level), new Vector2(0f, -h * 0.225f), new Vector2(w - 92f, h * 0.205f), w > 360f ? 24 : w > 300f ? 22 : 19, Ui.Ink));

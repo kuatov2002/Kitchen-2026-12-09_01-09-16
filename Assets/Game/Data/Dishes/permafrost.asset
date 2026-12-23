@@ -16,7 +16,7 @@ MonoBehaviour:
   cuisine: 4
   slot: 5
   icon: {fileID: 21300000, guid: 7e450e35a1f37c34a99b16ad2d23e4bd, type: 3}
-  a: 12
+  a: 20
   b: 0
   c: 0
   starter: 0
@@ -25,3 +25,7 @@ MonoBehaviour:
   second: 0
   signature: 1
   key: frost_strike
+  flavor: 0
+  seasoning: 0
+  need: 0
+  sharpen: 

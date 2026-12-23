@@ -16,7 +16,7 @@ tier: supporting
 ---
 # Костерки и походная кухня
 
-Точки готовки в забеге. Здесь [[design/provisions|провизия]] превращается в блюда-усиления [[design/cuisines|пяти кухонь]].
+Точки готовки в забеге. Здесь [[design/provisions|провизия]] превращается в блюда-усиления [[design/cuisines|восьми кухонь]].
 
 ![[_attachments/refs/gameplay_campfire__approved.png]]
 *Экран выбора блюда у костра (одобрено).*

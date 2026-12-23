@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Kitchen.Game::Kitchen.DishData
   id: lollipop
   cuisine: 2
-  slot: 1
+  slot: 5
   icon: {fileID: 21300000, guid: 5d3a3c9a372f177469eaaf03cffb5d60, type: 3}
-  a: 10
-  b: 4
+  a: 15
+  b: 10
   c: 0
   starter: 1
   guest: 
@@ -25,3 +25,7 @@ MonoBehaviour:
   second: 0
   signature: 0
   key: 
+  flavor: 3
+  seasoning: 0
+  need: 0
+  sharpen: 

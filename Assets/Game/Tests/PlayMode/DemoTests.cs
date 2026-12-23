@@ -98,15 +98,15 @@ public class DemoTests : GameFixture
     [UnityTest] public IEnumerator Sweet_SugarCrustTakesTheBlow()
     {
         yield return StartRun();
-        Cook("lollipop");
-        yield return Tap(_pad.buttonNorth); yield return Seconds(0.4f);
-        Assert.AreEqual(10f, Tim.Glaze, 0.01f, Log());
+        Cook("lollipop"); var e = Beast("spore-toad", 1.4f);
+        Tim.facing = 1; Tim.OpenAnswer(e); yield return Tap(_pad.buttonWest); yield return Seconds(0.4f);
+        Assert.AreEqual(15f, Tim.Glaze, 0.01f, "the answer sets a layer of crust" + Log());
         float hp = Tim.hp; int hurt = Tim.HurtCount;
         Tim.TakeHit(new HitInfo { team = Team.Enemy, damage = 8f, dir = 1f });
         Assert.AreEqual(hp, Tim.hp, 0.01f); Assert.AreEqual(hurt, Tim.HurtCount, "the crust held: not a hurt");
         yield return Seconds(0.8f);
         Tim.TakeHit(new HitInfo { team = Team.Enemy, damage = 8f, dir = 1f });
-        Assert.AreEqual(hp - 6f, Tim.hp, 0.01f, "what is left of the crust holds 2"); Assert.AreEqual(0f, Tim.Glaze);
+        Assert.AreEqual(hp - 1f, Tim.hp, 0.01f, "what is left of the crust holds 7"); Assert.AreEqual(0f, Tim.Glaze);
         Cook("donut"); Tim.hp = 40f; yield return Seconds(1f);
         yield return Tap(_pad.dpad.up); yield return Seconds(0.8f);
         Assert.Greater(Tim.Glaze, 14f, "the donut gives a crust too");
@@ -128,7 +128,7 @@ public class DemoTests : GameFixture
     [UnityTest] public IEnumerator Ferment_BrineSwells_StarterSpreadsTwice_FusionsFollowTheBurst()
     {
         yield return StartRun();
-        Cook("brine"); Cook("starter"); Cook("caramel_kvass"); Cook("kimchi_bomb");
+        Cook("brine"); Cook("starter"); Cook("kimchi_bomb");
         var a = Beast("spore-toad", 1.2f);
         Tim.facing = 1; _ = a;
         yield return Tap(_pad.rightTrigger); yield return Seconds(0.5f);
@@ -136,7 +136,7 @@ public class DemoTests : GameFixture
         var b = Beast("spore-toad", 0f); b.body.pos = a.body.pos + new Vector2(2.6f, 0f);
         a.status.AddFerment(2, 1f); yield return Frames(2);
         Assert.AreEqual(2, b.status.Ferment, "two steps, and from further away: a " + a.body.pos + " b " + b.body.pos + " hp " + a.hp + " " + b.hp + " " + string.Join("; ", CombatLog.Entries.TakeLast(14).Select(x => x.type + " " + x.detail)));
-        Assert.IsTrue(Patch.Active.Any(p => p.kind == Patch.Kind.Caramel) && Patch.Active.Any(p => p.kind == Patch.Kind.Fire), "both fusions");
+        Assert.GreaterOrEqual(a.status.Heat, 2, "kimchi: the burst lights the one it came from");
     }
 
     [UnityTest] public IEnumerator Fusion_IsOfferedOnceBothCuisinesAreCooked()

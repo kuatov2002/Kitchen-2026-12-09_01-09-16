@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b35b92ebf8103149a038bd1541a3509, type: 3}
+  m_Name: karavai
+  m_EditorClassIdentifier: Kitchen.Game::Kitchen.DishData
+  id: karavai
+  cuisine: 7
+  slot: 1
+  icon: {fileID: 21300000, guid: f75cc7a9c9059004f8af8fd8f0936450, type: 3}
+  a: 50
+  b: 0
+  c: 0
+  starter: 0
+  guest: 
+  fusion: 0
+  second: 0
+  signature: 0
+  key: 
+  flavor: 2
+  seasoning: 0
+  need: 0
+  sharpen: 

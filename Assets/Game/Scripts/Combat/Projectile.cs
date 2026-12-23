@@ -187,6 +187,7 @@ namespace Kitchen
             if (thrower && !thrower.dead) { gravity = 0f; vel = (thrower.body.pos + new Vector2(0f, 0.3f) - pos).normalized * 15f; Outline(0f); }
             else vel = new Vector2(Mathf.Abs(vel.x) * 1.4f * dir, Mathf.Abs(vel.x) * 0.15f);
             _sr.color = new Color(1f, 0.96f, 0.88f);
+            if (DishEffects.Has("jubilee_cake")) onHit += o => o.status.Caramelize(4f);      // the jubilee cake: what the Bong sends back comes glazed
             Reflected++;
             Sfx.I?.Play("reflect", 0.9f);
             if (CombatLog.Enabled) CombatLog.Add("projectile", "reflected");
@@ -205,6 +206,8 @@ namespace Kitchen
             Active.Clear();
         }
 
+        /// <summary>Caught by something on the way (a bun under rusks): gone at the next step.</summary>
+        public void Absorb() => _life = 0f;
         public static void ResetStatics() { Free.Clear(); Active.Clear(); Reflected = 0; }
     }
 }

@@ -17,6 +17,10 @@ namespace Kitchen
         public Cuisine second;
         public bool signature;           // needs three dishes of the cuisine, the key one included
         public string key;               // the key dish of a signature
+        public Flavor flavor;            // its taste: seasonings count them
+        public bool seasoning;           // no slot, no cuisine: works once the run has enough of its flavor (need), offered at half of it
+        public int need;
+        public string sharpen = "";      // a sharpening: for this gadget ("toaster") or weapon style ("rolling_pin/marble"), offered while it is held
         public string Name => Loc.T($"dish.{id}.name");
     }
 }

@@ -7,7 +7,7 @@ namespace Kitchen
     /// broken jam. Tim's own work on enemies; jam and honey stick to everyone, Tim included (slower, never hurt).</summary>
     public class Patch
     {
-        public enum Kind { Fire, Ferment, Caramel, Jam, Honey, Flour, Frost, Oil, Dough, Ice }
+        public enum Kind { Fire, Ferment, Caramel, Jam, Honey, Flour, Frost, Oil, Dough, Ice, Bagel }
 
         static readonly Stack<Patch> Free = new();
         public static readonly List<Patch> Active = new();
@@ -23,7 +23,7 @@ namespace Kitchen
 
         Rect Area => new(pos.x - width * 0.5f, pos.y - 0.1f, width, height);
 
-        static readonly string[] Puddle = { null, null, "puddle_caramel", "puddle_jam", "puddle_honey", null, "puddle_frost", "puddle_oil", "puddle_dough", "puddle_ice" };
+        static readonly string[] Puddle = { null, null, "puddle_caramel", "puddle_jam", "puddle_honey", null, "puddle_frost", "puddle_oil", "puddle_dough", "puddle_ice", "puddle_dough" };
 
         public static Patch Put(Kind kind, Vector2 at, float width, float life, float power = 1f, float height = -1f)
         {
@@ -68,21 +68,19 @@ namespace Kitchen
             Fx.I?.Shake(0.25f, Vector2.up);
             Sfx.I?.Play("ferment_pop", 0.95f, x: at.x);
             if (CombatLog.Enabled) CombatLog.Add("dish", "ferment_burst");
-            if (source && !source.dead) source.Scald(10f * power);
+            float dmg = 10f * power * DishEffects.BurstMult;      // blue cheese doubles the damage, never the infection: a chain must not grow
+            if (source && !source.dead) source.Scald(dmg);
             for (int i = Combat.Enemies.Count - 1; i >= 0; i--)
             {
                 if (i >= Combat.Enemies.Count) continue;
                 var e = Combat.Enemies[i];
                 if (e == source || e.dead || !e.Targetable || (e.Center - at).sqrMagnitude > 2.3f * 2.3f * wide * wide) continue;
-                e.TakeHit(new HitInfo { team = Team.Player, damage = 10f * power, point = e.Center, dir = e.Center.x >= at.x ? 1 : -1, knockDistance = 0.5f, knockTime = 0.15f, stun = 0.25f, power = 1, hitstopFrames = 2, source = "ferment" });
+                e.TakeHit(new HitInfo { team = Team.Player, damage = dmg, point = e.Center, dir = e.Center.x >= at.x ? 1 : -1, knockDistance = 0.5f, knockTime = 0.15f, stun = 0.25f, power = 1, hitstopFrames = 2, source = "ferment" });
                 if (!e.dead) { _ = e.status.CloudReady; e.status.AddFerment(infect, power * (wide > 1f ? Cookbook.Power("starter") : 1f)); }      // the cloud itself waits its half a second
             }
             DishEffects.Popped(at);
             if (DishEffects.Has("miso") && Combat.Player && (Combat.Player.Center - at).sqrMagnitude < 100f) Combat.Player.hp = Mathf.Min(Combat.Player.MaxHp, Combat.Player.hp + 2f * Cookbook.Power("miso"));
-            if (DishEffects.Has("fish_sauce")) Utensils.Blast(at, 3.4f, 5f * Cookbook.Power("fish_sauce"), 0f, 0, o => o.status.Wetten(5f), 1.2f);
-            if (DishEffects.Has("frozen_kefir")) { Utensils.Blast(at, 3f, 0f, 0f, 0, o => o.status.Chill(45f * Cookbook.Power("frozen_kefir"))); Fx.I?.Spawn("vfx_frost-dust", at, 0f, 1.3f, 1, 42); }
-            if (DishEffects.Has("kimchi_bomb")) Put(Kind.Fire, new Vector2(at.x, under != null ? under.Top : at.y), 2.8f, 2f, Cookbook.Power("kimchi_bomb") * 8f);
-            if (DishEffects.Has("caramel_kvass") && under != null) Put(Kind.Caramel, new Vector2(at.x, under.Top), 3f, 4f);
+            if (DishEffects.Has("kimchi_bomb") && source && !source.dead) source.status.AddHeat(2);      // kimchi: the burst lights the one it came from; its flare swells the neighbours back (DishEffects.Flared)
         }
 
         public static void TickAll(float dt)
@@ -101,6 +99,7 @@ namespace Kitchen
                 if (tim && tim.Grounded && (p.kind is Kind.Jam or Kind.Honey or Kind.Dough) && area.Overlaps(tim.Hurtbox)) tim.Footing = Mathf.Min(tim.Footing, p.kind == Kind.Jam ? 0.6f : 0.5f);
                 if (p._tick > 0f) continue;
                 p._tick = 0.25f;
+                if (p.kind == Kind.Ferment && tim && area.Overlaps(tim.Hurtbox)) DishEffects.Sting(tim);
                 for (int k = Combat.Enemies.Count - 1; k >= 0; k--)
                 {
                     if (k >= Combat.Enemies.Count) continue;
@@ -117,6 +116,7 @@ namespace Kitchen
                         case Kind.Flour: e.status.Blinded(0.5f); break;
                         case Kind.Frost: e.status.Chill(p.power); break;
                         case Kind.Oil: e.status.Wetten(1f); break;
+                        case Kind.Bagel: if (!e.IsBoss && !e.Stunned) { e.StunFor(p.power); p.life = 0f; Sfx.I?.Play("slime_land", 0.7f, 0.8f, x: e.body.pos.x); } break;      // the ring snaps shut on the first one and is gone
                     }
                 }
             }

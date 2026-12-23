@@ -261,14 +261,14 @@ public class GameTests : GameFixture
     }
 
     // ------------------------------------------------------------------ gadgets
-    [UnityTest] public IEnumerator Gadget_MousetrapHolds_CookerBlasts_ToasterShoots_PickledClouds()
+    [UnityTest] public IEnumerator Gadget_MousetrapHolds_CookerBlasts_ToasterShoots_PickledSetsOff()
     {
         yield return StartRun();
         Run.utensils[0] = "mousetrap"; Run.utensils[1] = "pressure_cooker"; Cook("pickled_utensil");
-        var e = Beast("spore-toad", 2.4f);
+        var e = Beast("spore-toad", 2.4f); e.status.AddFerment(2, 1f);
         yield return Tap(_pad.leftShoulder); yield return Seconds(1f);
         Assert.IsTrue(e.Stunned, "caught"); Assert.Greater(Utensils.Cooldown(0), 0.5f);
-        Assert.IsTrue(Patch.Active.Any(p => p.kind == Patch.Kind.Ferment), "pickled");
+        Assert.IsTrue(CombatLog.Entries.Any(x => x.type == "dish" && x.detail == "pickled_utensil"), "the jar sets the swollen one off"); Assert.IsTrue(Patch.Active.Any(p => p.kind == Patch.Kind.Ferment), "its cloud");
         float hp = e.hp;
         yield return Tap(_pad.rightShoulder); yield return Seconds(1.9f);
         Assert.Less(e.hp, hp - 35f, "blast");

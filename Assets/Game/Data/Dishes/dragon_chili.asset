@@ -25,3 +25,7 @@ MonoBehaviour:
   second: 0
   signature: 1
   key: pepper_steak
+  flavor: 0
+  seasoning: 0
+  need: 0
+  sharpen: 

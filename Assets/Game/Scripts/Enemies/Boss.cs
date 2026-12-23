@@ -65,7 +65,7 @@ namespace Kitchen
         public override void Scald(float dmg)
         {
             if (dead || Guarded) return;
-            Wound(DishEffects.DamageTo(this, dmg)); if (GameTime.Now - _glintT > 0.5f) { _glintT = GameTime.Now; fx.Glint(0.06f); }
+            Wound(DishEffects.DamageTo(this, DishEffects.Spice(dmg))); if (GameTime.Now - _glintT > 0.5f) { _glintT = GameTime.Now; fx.Glint(0.06f); }
             if (hp <= 0f) Die(new HitInfo { team = Team.Player, dir = -facing, knockDistance = 0.1f, knockTime = 0.1f }); else NextPhase();
         }
 

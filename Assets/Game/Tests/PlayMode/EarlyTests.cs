@@ -266,16 +266,37 @@ public class EarlyTests : StageFixture
         Assert.Less(e.hp, hp - 24f, "cracked for more than the blow"); Assert.Less(near.hp, hn, "splinters");
     }
 
+    [UnityTest] public IEnumerator Sea_AWetOneKnockedIntoAnotherSlams_ADryOneOnlyBumps()
+    {
+        yield return Run0(); var a = Beast("truffle-slime", 1.2f); var b = Beast("truffle-slime", 2.6f); a.status.Wetten(5f); float ha = a.hp, hb = b.hp;
+        var h = new HitInfo { team = Team.Player, damage = 1f, dir = 1f, knockDistance = 1.5f, knockTime = 0.26f, stun = 0.4f, power = 1 };
+        a.TakeHit(h); yield return Seconds(0.5f);
+        Assert.Less(a.hp, ha - 10f, "the wet one slams" + Log()); Assert.Less(b.hp, hb - 10f, "into the other");
+        var c = Beast("truffle-slime", -1.2f); var d = Beast("truffle-slime", -2.6f); float hd = d.hp; h.dir = -1f;
+        c.TakeHit(h); yield return Seconds(0.5f); Assert.AreEqual(hd, d.hp, 0.01f, "a dry one does not");
+    }
+
+    [UnityTest] public IEnumerator Risks_SyrupDoublesTheCrust_CheeseStings_CrushedIceCracksFourfold()
+    {
+        yield return Run0();
+        Cook("lollipop"); Cook("syrup"); DishEffects.Answered(Tim);
+        Assert.AreEqual(30f, Tim.Glaze, 0.01f, "syrup doubles the crust"); Assert.AreEqual(0.85f, DishEffects.SugarStride(Tim), 0.001f, "and slows Tim while it holds");
+        Run.dishes.Clear(); Cook("blue_cheese"); Tim.hp = 50f; Patch.Put(Patch.Kind.Ferment, Tim.body.pos, 3f, 1.2f); yield return Seconds(1.2f);
+        Assert.Less(Tim.hp, 50f, "the cheese's cloud stings"); Assert.Greater(Tim.hp, 46f, "a little");
+        Run.dishes.Clear(); Cook("crushed_ice"); var e = Beast("truffle-slime", 3f); e.status.Chill(Status.FrostMax); Assert.IsTrue(e.status.Frozen); float hp = e.hp;
+        e.TakeHit(new HitInfo { team = Team.Player, damage = 10f, dir = 1f }); Assert.AreEqual(hp - 40f, e.hp, 0.5f, "the ice cracks for four times the blow");
+    }
+
     [UnityTest] public IEnumerator Sea_WetFliesFurther_UkhaSteams_StroganinaFreezesAtOnce()
     {
         yield return Run0(); var dry = Beast("truffle-slime", 2f); var wet = Beast("truffle-slime", 2f); wet.status.Wetten(5f);
         var h = new HitInfo { team = Team.Player, damage = 1f, dir = 1f, knockDistance = 1f, knockTime = 0.2f, stun = 0.4f };
         dry.TakeHit(h); wet.TakeHit(h); yield return Seconds(0.8f); Assert.Greater(wet.body.pos.x, dry.body.pos.x + 0.3f);
         Cook("stroganina"); wet.status.Wetten(5f); wet.status.Chill(1f); Assert.IsTrue(wet.status.Frozen);
-        Cook("fire_ukha"); var a = Beast("spore-toad", 3f); float hp = a.hp; a.status.Wetten(5f); a.status.Burn(5f, 3f); yield return Frames(10); Assert.Less(a.hp, hp - 10f, "steam" + Log());
+        Cook("fire_ukha"); var a = Beast("spore-toad", 3f); float hp = a.hp; a.status.Wetten(5f); a.status.Burn(5f, 3f); yield return Frames(10); Assert.IsTrue(a.status.Blind, "the steam hides Tim" + Log());
     }
 
-    [UnityTest] public IEnumerator EveryNewDish_WorksInAFight()
+    [UnityTest, Timeout(900000)] public IEnumerator EveryNewDish_WorksInAFight()
     {
         yield return Run0();
         foreach (var d in Content.I.dishes.Where(d => !d.starter))

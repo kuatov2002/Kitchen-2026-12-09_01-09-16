@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Kitchen
@@ -36,7 +37,7 @@ namespace Kitchen
         {
             var u = In(slot);
             if (u == null || GameTime.Now < Ready[slot]) return false;
-            Ready[slot] = GameTime.Now + u.cooldown;
+            Ready[slot] = GameTime.Now + u.cooldown * DishEffects.UtensilRest();
             Used++;
             if (u.id == "grater")
             {
@@ -83,6 +84,32 @@ namespace Kitchen
                 if (!g.done) continue;
                 g.Hide(); Active.RemoveAt(i); Free.Push(g);
             }
+        }
+
+        static UtensilData _bun, _keg;
+        /// <summary>The king's barrel (signature): put down by the snack, rolled by a swing.</summary>
+        public static void SpawnBarrel(Vector2 at, int dir)
+        {
+            if (Active.Any(g => g.Idle)) return;
+            if (!_keg) { _keg = ScriptableObject.CreateInstance<UtensilData>(); _keg.id = "barrel"; _keg.time = 12f; }
+            var g = Free.Count > 0 ? Free.Pop() : new Gadget();
+            g.StartAt(_keg, at, dir, 0); Active.Add(g);
+        }
+        /// <summary>A swing next to a standing barrel sends it off the way Tim faces.</summary>
+        public static bool KickBarrel(Vector2 from, int dir)
+        {
+            foreach (var g in Active) if (g.Idle && Mathf.Abs(g.Pos.x - from.x) < 1.8f && Mathf.Abs(g.Pos.y - from.y) < 1.2f) { g.Kick(dir); return true; }
+            return false;
+        }
+        public static int Buns => Active.Count(g => g.Id == "kolobok");
+        /// <summary>A bun of the bakery: rolls up to the nearest beast and draws it off Tim until it is bitten three times. Three at most.</summary>
+        public static void SpawnKolobok(Vector2 at, int dir, float life, int bites)
+        {
+            if (Buns >= 3) return;
+            if (!_bun) { _bun = ScriptableObject.CreateInstance<UtensilData>(); _bun.id = "kolobok"; _bun.cooldown = 0f; _bun.damage = 0f; }
+            _bun.time = life;
+            var g = Free.Count > 0 ? Free.Pop() : new Gadget();
+            g.StartAt(_bun, at, dir, bites); Active.Add(g);
         }
 
         public static void Blast(Vector2 at, float radius, float damage, float stun, int power, System.Action<Enemy> then = null, float knock = 1.2f)
@@ -139,6 +166,25 @@ namespace Kitchen
                 p.fx.Squash(1.1f, 0.92f);
             }
 
+            public void StartAt(UtensilData u, Vector2 at, int dir, int bites)
+            {
+                if (_go == null)
+                {
+                    _go = new GameObject("gadget");
+                    if (root) _go.transform.SetParent(root, false);
+                    var child = new GameObject("sprite"); child.transform.SetParent(_go.transform, false);
+                    _sr = child.AddComponent<SpriteRenderer>(); _sr.sharedMaterial = material; _sr.sortingOrder = 15;
+                    _fx = new SpriteFx(_sr);
+                }
+                _u = u; _dir = dir; _t = 0f; _next = 0f; done = false; _stage = 0; _bites = bites; _biteT = 0f;
+                var s = Arena.I.SurfaceBelow(at.x, at.y + 0.5f); _pos = new Vector2(at.x, s != null ? s.Top : at.y); _vel = Vector2.zero; _armed = true;
+                _sr.sprite = Content.Spr("gadget_" + u.id) ?? Content.Spr("gadget_dough_ball"); _sr.transform.localRotation = Quaternion.identity;
+                _fx.baseScale = 1f; _fx.facing = _dir; _fx.alpha = 1f; _fx.tint = Color.white; _fx.hold = Vector2.one; _fx.squash = Vector2.one; _fx.offset = Vector2.zero;
+                _go.SetActive(true); _go.transform.position = _pos; _fx.Squash(1.3f, 0.7f);
+                Fx.I?.Spawn("vfx_pop-cloud", _pos + new Vector2(0f, 0.4f), 0f, 0.6f, 1, Fx.CloudOrder); Sfx.I?.Play("pop", 0.6f, 1.3f, x: _pos.x);
+            }
+            int _bites; float _biteT;
+
             public void Hide() { if (_go) _go.SetActive(false); if (_wall != null) { Arena.I?.Remove(_wall); _wall = null; } }
 
             /// <summary>Flies in a short arc, lands, then does its work where it stands.</summary>
@@ -186,6 +232,8 @@ namespace Kitchen
                     case "jam_bomb": JamBomb(); break;
                     case "popcorn": Popcorn(); break;
                     case "dough_ball": DoughBall(); break;
+                    case "kolobok": Kolobok(); break;
+                    case "barrel": Barrel(); break;
                     case "cheese": Cheese(); break;
                     case "fan": Fan(); break;
                     case "tureen": Tureen(); break;
@@ -280,7 +328,9 @@ namespace Kitchen
                 if (_t >= _u.time) { Vanish(); return; }
                 _fx.offset = new Vector2(Mathf.Sin(_t * 70f) * 0.03f, 0f); if (_t < _next) return; _next = _t + 0.16f;
                 _fx.Squash(1.1f, 0.9f); Sfx.I?.Play("pop", 0.4f, Random.Range(1.3f, 1.8f), x: _pos.x);
-                Projectile.Shoot(Mid + new Vector2(0f, 0.4f), Quaternion.Euler(0f, 0f, Random.Range(-70f, 70f)) * new Vector2(Random.value < 0.5f ? -11f : 11f, 2f), _u.damage, Content.Spr("popcorn_grain"), 0.7f);
+                var grain = Projectile.Shoot(Mid + new Vector2(0f, 0.4f), Quaternion.Euler(0f, 0f, Random.Range(-70f, 70f)) * new Vector2(Random.value < 0.5f ? -11f : 11f, 2f), _u.damage, Content.Spr("popcorn_grain"), 0.7f);
+                if (DishEffects.Has("sh_pop_caramel")) grain.onHit = e => e.status.Caramelize(2f);
+                if (DishEffects.Has("sh_pop_follow") && Combat.Player) _pos.x = Mathf.MoveTowards(_pos.x, Combat.Player.body.pos.x, 4f * 0.16f);      // it trots after Tim
             }
 
             // rolls along the floor until a wall and grows as it goes
@@ -293,6 +343,47 @@ namespace Kitchen
                     if (!e.dead && e.Targetable && !_hit.Contains(e) && new Rect(_pos.x - 0.6f * k, _pos.y, 1.2f * k, 1.1f * k).Overlaps(e.Hurtbox)) { _hit.Add(e); e.TakeHit(new HitInfo { team = Team.Player, damage = _u.damage * k, point = e.Center, dir = _dir, knockDistance = 1.6f, knockTime = 0.25f, stun = 0.8f, stunsHeavy = true, power = 2, bowls = true, hitstopFrames = 4, source = "utensil" }); Sfx.I?.Play("pin_hit", 0.8f, x: _pos.x); }
                 if (Arena.I.Blocked(_pos + new Vector2(_dir * 0.7f, 0.5f)) || _t > _u.time) { _sr.transform.localRotation = Quaternion.identity; _fx.hold = Vector2.one; Vanish(); Patch.Put(Patch.Kind.Dough, _pos, 2.6f, 4f); }
             }
+
+            // rolls to the nearest beast; beasts near it lose Tim and turn to it; three bites (or shots, with rusks) and it is eaten
+            void Kolobok()
+            {
+                float dt = GameTime.Delta; Enemy near = null; float bd = 99f;
+                foreach (var e in Combat.Enemies) if (!e.dead && e.Targetable && !e.IsBoss && Mathf.Abs(e.Center.y - Mid.y) < 2.5f) { float d = Mathf.Abs(e.Center.x - _pos.x); if (d < bd) { bd = d; near = e; } }
+                if (near && bd > 0.9f)
+                {
+                    _dir = near.Center.x >= _pos.x ? 1 : -1; float nx = _pos.x + _dir * 3f * dt;
+                    if (!Arena.I.Blocked(new Vector2(nx + _dir * 0.4f, _pos.y + 0.4f))) _pos.x = nx;
+                    _sr.transform.Rotate(0f, 0f, -_dir * 300f * dt);
+                }
+                var s = Arena.I.SurfaceBelow(_pos.x, _pos.y + 0.4f); if (s == null) { _vel.y -= 30f * dt; _pos.y += _vel.y * dt; } else if (s.Top < _pos.y - 0.05f) { _vel.y -= 30f * dt; _pos.y = Mathf.Max(s.Top, _pos.y + _vel.y * dt); } else { _pos.y = s.Top; _vel.y = 0f; }
+                bool bitten = false; var me = new Rect(_pos.x - 0.4f, _pos.y, 0.8f, 0.8f);
+                foreach (var e in Combat.Enemies)
+                {
+                    if (e.dead || e.IsBoss || !e.Targetable || Mathf.Abs(e.Center.x - _pos.x) > 6f || Mathf.Abs(e.Center.y - Mid.y) > 2.5f) continue;
+                    e.status.Blinded(0.3f); if (Mathf.Abs(e.Center.x - _pos.x) > 0.8f && !e.InWindup) e.body.pos.x = Mathf.MoveTowards(e.body.pos.x, _pos.x, 2.6f * dt);
+                    bitten |= e.Hurtbox.Overlaps(me);
+                }
+                // rusks: the beasts' shots turn to the bun and are caught by it
+                if (DishEffects.Has("rusks")) foreach (var p in Projectile.Active) if (p.team == Team.Enemy) { var to = Mid - p.pos; if (to.sqrMagnitude < 0.5f) { p.Absorb(); bitten = true; } else if (to.sqrMagnitude < DishEffects.RuskReach * DishEffects.RuskReach) p.vel = Vector3.RotateTowards(p.vel, to.normalized * p.vel.magnitude, 6f * dt, 0f); }
+                // fish pie: a wet beast it bumps into slides off it hard; okroshka: a bun that rolls through a cloud swells and goes off
+                if (DishEffects.Has("fish_pie")) foreach (var e in Combat.Enemies.ToArray()) if (!e.dead && e.status.Wet && !e.IsBoss && e.Hurtbox.Overlaps(me) && DishEffects.Once("pie" + e.GetInstanceID(), 1f)) e.Push(e.Center.x >= _pos.x ? 1 : -1, 3.2f);
+                if (DishEffects.Has("okroshka") && Patch.Active.Any(c => c.kind == Patch.Kind.Ferment && Mathf.Abs(c.pos.x - _pos.x) < c.width * 0.5f && Mathf.Abs(c.pos.y - _pos.y) < 1f)) { Patch.Burst(null, Mid, 1.6f); _bites = 0; }
+                if (bitten && _t >= _biteT) { _biteT = _t + 0.7f; _bites--; _fx.Squash(0.8f, 1.15f); Sfx.I?.Play("snack_munch", 0.5f, 1.3f, x: _pos.x); Fx.I?.Spawn("vfx_crumbs", Mid, 0f, 0.8f, 1, 42); }
+                if (_bites <= 0 || _t >= _u.time) { _sr.transform.localRotation = Quaternion.identity; Vanish(); DishEffects.BunGone(Mid); }
+            }
+
+            // the king's barrel: stands where Tim ate until a swing sends it rolling; it leaves clouds and goes off in a cascade
+            void Barrel()
+            {
+                float dt = GameTime.Delta;
+                if (_stage == 0) { if (_t >= _u.time) Vanish(); return; }
+                _pos.x += _dir * 7.5f * dt; _sr.transform.Rotate(0f, 0f, -_dir * 380f * dt);
+                if (_t >= _next) { _next = _t + 0.22f; Patch.Put(Patch.Kind.Ferment, _pos, 2.4f, 1.6f, 1.2f); }
+                if (Arena.I.Blocked(_pos + new Vector2(_dir * 0.6f, 0.4f)) || _t > 1.3f) { _sr.transform.localRotation = Quaternion.identity; for (int i = -1; i <= 1; i++) Patch.Burst(null, _pos + new Vector2(i * 1.6f, 0.5f), 1.4f); Vanish(); }
+            }
+            public bool Idle => _u && _u.id == "barrel" && _stage == 0;
+            public Vector2 Pos => _pos;
+            public void Kick(int dir) { _stage = 1; _dir = dir; _t = 0f; _next = 0f; Sfx.I?.Play("pin_roll", 0.8f, 0.7f, x: _pos.x); }
 
             // beasts leave Tim and go to the smell
             void Cheese()
@@ -322,7 +413,7 @@ namespace Kitchen
 
             void Grinder()
             {
-                if (_t >= _next) { _next = _t + 0.2f; _fx.Squash(1.08f, 0.94f); Sfx.I?.Play("whisk", 0.35f, 0.6f, x: _pos.x); foreach (var e in Combat.Enemies.ToArray()) if (!e.dead && e.Targetable && new Rect(_dir > 0 ? _pos.x : _pos.x - 1.8f, _pos.y, 1.8f, 1.6f).Overlaps(e.Hurtbox)) e.TakeHit(new HitInfo { team = Team.Player, damage = _u.damage, point = e.Center, dir = -_dir, knockDistance = 0.08f, knockTime = 0.06f, stun = 0.15f, hitstopFrames = 1, source = "utensil" }); }
+                if (_t >= _next) { _next = _t + 0.2f; _fx.Squash(1.08f, 0.94f); Sfx.I?.Play("whisk", 0.35f, 0.6f, x: _pos.x); foreach (var e in Combat.Enemies.ToArray()) if (!e.dead && e.Targetable && new Rect(_dir > 0 ? _pos.x : _pos.x - 1.8f, _pos.y, 1.8f, 1.6f).Overlaps(e.Hurtbox)) { e.TakeHit(new HitInfo { team = Team.Player, damage = _u.damage, point = e.Center, dir = -_dir, knockDistance = 0.08f, knockTime = 0.06f, stun = 0.15f, hitstopFrames = 1, source = "utensil" }); DishEffects.Ground(e, Mid, _dir); } }
                 if (_t >= _u.time) Vanish();
             }
 
@@ -368,7 +459,8 @@ namespace Kitchen
                 _dir = best.Center.x >= _pos.x ? 1 : -1; _fx.facing = _dir;
                 _fx.Squash(1.2f, 0.75f);
                 Sfx.I?.Play("toaster", 0.7f, x: _pos.x);
-                Projectile.Shoot(Mid + new Vector2(0f, 0.35f), (best.Center - Mid - new Vector2(0f, 0.35f)).normalized * 15f, _u.damage, Content.Spr("toast"), 0.8f);
+                var toast = Projectile.Shoot(Mid + new Vector2(0f, 0.35f), (best.Center - Mid - new Vector2(0f, 0.35f)).normalized * 15f, _u.damage, Content.Spr("toast"), 0.8f);
+                toast.onHit = DishEffects.Toasted;
             }
         }
     }

@@ -16,8 +16,8 @@ MonoBehaviour:
   cuisine: 2
   slot: 0
   icon: {fileID: 21300000, guid: c061a382f0554644d9a45e9b7375f34e, type: 3}
-  a: 12
-  b: 2
+  a: 30
+  b: 12
   c: 0
   starter: 0
   guest: vampire
@@ -25,3 +25,7 @@ MonoBehaviour:
   second: 0
   signature: 0
   key: 
+  flavor: 3
+  seasoning: 0
+  need: 0
+  sharpen: 

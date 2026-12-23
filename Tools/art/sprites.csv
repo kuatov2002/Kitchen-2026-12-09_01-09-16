@@ -565,3 +565,84 @@ cellar_glow5;cellar;1.73;1.1;200;b;;a low clump of six tiny glowing honey-amber 
 cellar_tiles1;tex;4;4;200;c;;stone tileset, dual grid, 4x4 atlas
 cellar_tiles;tex;4;4;200;c;;stone tileset, dual grid, 4x4 atlas
 cellar_back1_1;cellar_back;32;18;200;b;;This is a MIDDLE layer on a transparent background: silhouettes in #6e6390 with a few details in #7d72a0 of an earthen b
+cuisine_cheese;ui;1;1;100;c+;;a cornflower-blue round cheese with holes, a stretching string of melted cheese
+cuisine_coffee;ui;1;1;100;c+;;a small brown coffee cup with a curl of steam
+cuisine_bakery;ui;1;1;100;c+;;a golden-orange round loaf of bread with a cross cut on top
+gadget_kolobok;gadget;0.8;0.8;200;b+;;a round golden bun with a cheeky little face, two raisin eyes and a grin, strictly from the side
+dish_mozzarella;dish;3;3;100;c;;a ball of white mozzarella torn open, long stretching strings of cheese, a basil leaf
+dish_fondue;dish;3;3;100;c;;a small pot of bubbling cheese fondue with a fork dipping bread in, cheese strings
+dish_khachapuri_boat;dish;3;3;100;c;;a boat-shaped Georgian cheese bread with melted cheese inside, golden crust
+dish_cheese_sticks;dish;3;3;100;c;;three breaded fried cheese sticks, one pulled apart with a long cheese string
+dish_four_cheese;dish;3;3;100;c;;a small pizza with four different cheeses in four quarters, bubbling
+dish_suluguni;dish;3;3;100;c;;a braided smoked suluguni cheese plait, glossy amber
+dish_raclette;dish;3;3;100;c;;a half wheel of raclette cheese melting onto potatoes, scraped with a knife
+dish_syrnik;dish;3;3;100;c;;three golden fried cottage-cheese pancakes with sour cream and a berry
+dish_cheese_casserole;dish;3;3;100;c;;a square slice of baked cottage-cheese casserole with a golden top and raisins
+dish_mousetrap_cheese;dish;3;3;100;c;;a wedge of yellow holey cheese sitting on a wooden mousetrap, the spring cocked
+dish_espresso;dish;3;3;100;c;;a tiny white espresso cup of black coffee with golden crema, a coffee bean beside
+dish_cappuccino;dish;3;3;100;c;;a cappuccino cup with a fluffy milk foam heart on top
+dish_ristretto;dish;3;3;100;c;;two tiny espresso cups side by side, very dark coffee
+dish_raf;dish;3;3;100;c;;a tall glass of creamy raf coffee with vanilla, layered pale brown
+dish_turka;dish;3;3;100;c;;a copper Turkish coffee pot with coffee foaming up over the rim
+dish_coffee_to_go;dish;3;3;100;c;;a paper take-away coffee cup with a lid and a cardboard sleeve, steam
+dish_americano;dish;3;3;100;c;;a big mug of black americano coffee, steam rising
+dish_choco_beans;dish;3;3;100;c;;a small bowl of shiny chocolate-covered coffee beans
+dish_cold_brew;dish;3;3;100;c;;a glass of cold brew coffee with ice cubes and a straw
+dish_fifth_cup;dish;3;3;100;c;;a wobbly stack of five coffee cups, the top one spilling
+dish_meat_pie;dish;3;3;100;c;;a golden baked Russian meat pie, one end bitten, minced meat inside
+dish_kolobok;dish;3;3;100;c;;a round golden bun with a cheeky little face rolling on a plate
+dish_bagel;dish;3;3;100;c;;a glossy golden bagel with poppy seeds
+dish_karavai;dish;3;3;100;c;;a big round festive loaf with braided dough decorations and a salt cellar on top
+dish_baguette;dish;3;3;100;c;;a long crusty French baguette with diagonal cuts
+dish_kolobok_buns;dish;3;3;100;c;;three small round buns with tiny faces in a basket
+dish_puff_pastry;dish;3;3;100;c;;a flaky layered puff pastry, many golden layers visible
+dish_kulebyaka;dish;3;3;100;c;;a long braided kulebyaka pie cut open showing layers of fish, rice and egg
+dish_rusks;dish;3;3;100;c;;a small heap of golden dried bread rusks
+dish_burnt;dish;3;3;100;c;;a slightly burnt round pie, dark crust edges, a wisp of smoke, still appetizing
+cuisine_seasoning;ui;1;1;100;c+;;a small wooden salt and spice box with a pinch of spice
+cuisine_sharpen;ui;1;1;100;c+;;a grey sharpening whetstone with a spark
+gadget_barrel;gadget;0.9;0.9;200;b+;;a small wooden pickling barrel with iron hoops and bubbles at the lid, strictly from the side
+dish_chili_challenge;dish;3;3;100;c;;a bowl of glowing red chili with a warning flag stuck in it, steam and sparks
+dish_fried_squid;dish;3;3;100;c;;golden fried squid rings in a paper cone with a lemon wedge
+dish_aging_barrel;dish;3;3;100;c;;a small oak barrel of pickles with a wooden tap, cucumbers around
+dish_nachos;dish;3;3;100;c;;a plate of nachos with melted cheese sauce and sliced red chili
+dish_fire_espresso;dish;3;3;100;c;;a tiny espresso cup with a little flame dancing on the crema
+dish_fish_pie;dish;3;3;100;c;;a golden fish pie with a fish tail sticking out of the crust
+dish_honey_cheese_plate;dish;3;3;100;c;;a cheese plate with wedges of cheese and a dipper of honey dripping
+dish_adjarian_khachapuri;dish;3;3;100;c;;a boat-shaped cheese bread with an egg yolk in the middle and butter
+dish_latte;dish;3;3;100;c;;a tall glass of latte with milk layers and foam
+dish_tiramisu;dish;3;3;100;c;;a square of tiramisu dusted with cocoa, creamy layers
+dish_ice_latte;dish;3;3;100;c;;a glass of iced latte with ice cubes and a straw
+dish_okroshka;dish;3;3;100;c;;a bowl of cold okroshka soup with herbs and a handful of rusks on top
+dish_cheese_wheel;dish;3;3;100;c;;a whole golden cheese wheel rolling, a slice cut out
+dish_night_shift;dish;3;3;100;c;;a coffee pot under a crescent moon and stars, steam curling
+dish_giant_karavai;dish;3;3;100;c;;an enormous round festive loaf on an embroidered towel, braided decorations
+dish_season_hot;dish;3;3;100;c;;a pinch of red chili flakes in a tiny wooden spoon
+dish_season_salt;dish;3;3;100;c;;a small heap of coarse salt crystals with a wooden spoon
+dish_season_sour;dish;3;3;100;c;;a halved lemon with a drop running down
+dish_season_bitter;dish;3;3;100;c;;a sprig of bitter herbs and a coffee bean
+dish_season_sweet;dish;3;3;100;c;;a small jar of sugar with a sugar cube on the lid
+dish_season_umami;dish;3;3;100;c;;a dark bowl of soy sauce with a mushroom beside
+dish_season_balance;dish;3;3;100;c;;a small balance scale with spices on both pans
+dish_sh_toast_lift;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (toast lift) and a spark, simple
+dish_sh_toast_burn;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (toast burn) and a spark, simple
+dish_sh_whisk_foam;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (whisk foam) and a spark, simple
+dish_sh_whisk_drag;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (whisk drag) and a spark, simple
+dish_sh_pop_caramel;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (pop caramel) and a spark, simple
+dish_sh_pop_follow;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (pop follow) and a spark, simple
+dish_sh_grind_spit;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (grind spit) and a spark, simple
+dish_sh_grind_cutlet;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (grind cutlet) and a spark, simple
+dish_sh_iron_hot;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (iron hot) and a spark, simple
+dish_sh_iron_weight;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (iron weight) and a spark, simple
+dish_sh_marble_bowl;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (marble bowl) and a spark, simple
+dish_sh_marble_cold;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (marble cold) and a spark, simple
+dish_sh_bread_dough;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (bread dough) and a spark, simple
+dish_sh_bread_crust;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (bread crust) and a spark, simple
+dish_sh_chili_smoke;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (chili smoke) and a spark, simple
+dish_sh_chili_flare;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (chili flare) and a spark, simple
+dish_sh_black_pull;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (black pull) and a spark, simple
+dish_sh_black_stun;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (black stun) and a spark, simple
+dish_sh_dumpling_flat;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (dumpling flat) and a spark, simple
+dish_sh_dumpling_throw;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (dumpling throw) and a spark, simple
+dish_sh_glass_double;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (glass double) and a spark, simple
+dish_sh_glass_cuts;dish;3;3;100;c;;a grey whetstone with a small kitchen tool icon (glass cuts) and a spark, simple

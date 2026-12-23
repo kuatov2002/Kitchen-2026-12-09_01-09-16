@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Kitchen
@@ -23,7 +24,75 @@ namespace Kitchen
         public bool Frozen => _frozenT > 0f;
         public int Ferment => _ferm;
         public bool Blind => _blindT > 0f && !_e.IsBoss;       // flour in the eyes: it has lost Tim
-        public bool Any => Burning || Wet || Sticky || Frozen || _ferm > 0 || _frost > 0f;
+        public bool Any => Burning || Wet || Sticky || Frozen || _ferm > 0 || _frost > 0f || Tied || Dough;
+
+        // ------------------------------------------------------------------ the cheese cuisine: a string of up to four
+        public const int TieMax = 4;
+        /// <summary>Everyone in one string shares this list; null when the beast is free. A share of the damage to one goes to the rest (DishEffects.Hurt).</summary>
+        public List<Enemy> Tie;
+        public bool Tied => Tie != null;
+        float _tieT; LineRenderer _thread; static Material _threadMat;
+
+        /// <summary>Ties two beasts into one string: the second joins the first one's, a full string takes nobody. Renewed for 6 s.</summary>
+        public static void Bind(Enemy a, Enemy b)
+        {
+            if (!a || !b || a == b || a.dead || b.dead) return;
+            var t = a.status.Tie ?? b.status.Tie ?? new List<Enemy>();
+            foreach (var e in new[] { a, b })
+            {
+                if (e.status.Tie == t) continue;
+                if (t.Count >= TieMax) break;
+                e.status.Untie(); t.Add(e); e.status.Tie = t;
+            }
+            if (t.Count < 2) { foreach (var e in t) e.status.Tie = null; t.Clear(); return; }
+            foreach (var e in t) e.status._tieT = 6f;
+        }
+
+        public void Untie()
+        {
+            if (Tie == null) return;
+            var t = Tie; Tie = null; t.Remove(_e);
+            if (t.Count == 1) { t[0].status.Tie = null; t.Clear(); }
+            if (_thread) _thread.enabled = false;
+        }
+
+        /// <summary>A string of melted cheese to the next one in the string, behind both and see-through: what warns stays in sight.</summary>
+        void Thread()
+        {
+            int i = Tie != null ? Tie.IndexOf(_e) : -1;
+            if (i < 0 || i >= Tie.Count - 1) { if (_thread) _thread.enabled = false; return; }
+            if (!_thread)
+            {
+                if (!_threadMat) _threadMat = new Material(Shader.Find("Sprites/Default"));
+                var go = new GameObject("cheese"); go.transform.SetParent(_e.transform, false);
+                _thread = go.AddComponent<LineRenderer>(); _thread.sharedMaterial = _threadMat; _thread.positionCount = 2; _thread.useWorldSpace = true;
+                _thread.startWidth = _thread.endWidth = 0.09f; _thread.startColor = _thread.endColor = new Color(1f, 0.86f, 0.45f, 0.8f); _thread.numCapVertices = 2;
+            }
+            _thread.enabled = true; _thread.sortingOrder = _e.spriteRenderer.sortingOrder - 1;
+            var to = Tie[i + 1].Center; var from = _e.Center; var mid = (from + to) * 0.5f + Vector2.down * 0.25f;
+            _thread.positionCount = 3; _thread.SetPosition(0, from); _thread.SetPosition(1, mid); _thread.SetPosition(2, to);
+        }
+
+        // ------------------------------------------------------------------ the bakery: dough that bakes
+        float _doughT, _doughDmg; int _layers;
+        /// <summary>In dough: after a moment it bakes and takes back a share of all the damage it took meanwhile.</summary>
+        public bool Dough => _doughT > 0f;
+        public int Layers => _layers;
+        public void Knead()
+        {
+            if (_e.dead) return;
+            if (Dough) { if (DishEffects.Has("puff_pastry")) _layers = Mathf.Min(DishEffects.LayerMax, _layers + 1); return; }      // the timer never restarts: dough always bakes
+            _layers = 1; _doughDmg = 0f; _doughT = DishEffects.DoughTime;
+            _e.fx.Squash(1.1f, 0.92f);
+        }
+        public void Rise(float dmg) { if (Dough) _doughDmg += dmg; }
+        public void Bake(float mult = 1f)
+        {
+            if (!Dough || _e.dead) return;
+            float d = _doughDmg * mult; int l = _layers;
+            _doughT = 0f; _doughDmg = 0f; _layers = 0;
+            DishEffects.Baked(_e, d, l);
+        }
 
         public const int CutsMax = 5;
         public int Cuts { get; private set; }
@@ -70,7 +139,8 @@ namespace Kitchen
                 float p = 1f;
                 if (Sticky) p = Mathf.Min(p, _caramelK);
                 if (_slowT > 0f) p = Mathf.Min(p, _slowK);
-                if (_frost > 0f) p = Mathf.Min(p, 1f - 0.35f * _frost / FrostMax);
+                if (_frost > 0f) p = Mathf.Min(p, (1f - 0.35f * _frost / FrostMax) * DishEffects.ChillPace);
+                if (Tied) p *= DishEffects.TiedPace;
                 return _e.IsBoss ? Mathf.Max(p, 0.8f) : p;       // nothing holds a boss, it only drags its feet a little
             }
         }
@@ -79,6 +149,7 @@ namespace Kitchen
         {
             _heatT = _wetT = _caramelT = _fermT = _frost = _frozenT = _slowT = _blindT = 0f; _ferm = 0; _heat = 0; Pips(); _flareCool = _touchT = -99f;
             Cuts = 0; Notches(); _burstT = -99f;
+            Untie(); _doughT = _doughDmg = 0f; _layers = 0;
             DropLoop();
         }
 
@@ -144,8 +215,17 @@ namespace Kitchen
 
         public void Wetten(float time) { if (_e.dead) return; _wetT = Mathf.Max(_wetT, time); if (Burning && DishEffects.Has("fire_ukha")) { _wetT = 0f; DishEffects.Steam(_e); } }
         public bool Chilled => _frost > 0f;
+        public float Frost => _frost;
 
-        public void Caramelize(float time, float pace = 0.55f) { if (_e.dead) return; _caramelK = Sticky ? Mathf.Min(_caramelK, pace) : pace; _caramelT = Mathf.Max(_caramelT, time); }
+        /// <summary>The caramel broken off at once (gingerbread).</summary>
+        public void Unstick() => _caramelT = 0f;
+        static bool _gluing;
+        public void Caramelize(float time, float pace = 0.55f)
+        {
+            if (_e.dead) return; _caramelK = Sticky ? Mathf.Min(_caramelK, pace) : pace; _caramelT = Mathf.Max(_caramelT, time);
+            // cheese plate with honey: the caramel runs down the string
+            if (Tied && !_gluing && DishEffects.Has("honey_cheese_plate")) { _gluing = true; foreach (var o in Tie.ToArray()) if (o != _e) o.status.Caramelize(time, pace); _gluing = false; }
+        }
 
         public void Slow(float time, float pace) { _slowK = pace; _slowT = Mathf.Max(_slowT, time); }
         public void Blinded(float time) { _blindT = Mathf.Max(_blindT, time); }
@@ -175,26 +255,33 @@ namespace Kitchen
         {
             if (_e.dead || Frozen) return;
             if (Wet && DishEffects.Has("stroganina")) amount = FrostMax;
+            amount *= DishEffects.ChillMult;
             _frost = Mathf.Min(FrostMax, _frost + amount * (_e.Armoured ? 0.6f : 1f)); _frostT = 3f;
             if (_frost < FrostMax) return;
-            _frost = 0f; _frozenT = (_e.Armoured ? 1.3f : 2.2f) * DishEffects.FrozenTime;
+            _frost = 0f; _frozenT = _e.Armoured ? 1.3f : 2.2f;
             _e.Freeze(); DishEffects.Frozen(_e);
             Sfx.I?.Play("freeze", 0.8f, x: _e.body.pos.x);
         }
 
+        float _shatterT = -99f;
+        /// <summary>The ice was cracked by this very blow (the puck sends it flying).</summary>
+        public bool JustShattered => GameTime.Now - _shatterT is >= 0f and < 0.1f;
         /// <summary>A blow on a frozen body cracks the ice: it pays out at once and the ice is gone.</summary>
         public float Shatter()
         {
             if (!Frozen) return 1f;
-            _frozenT = 0f; _frost = 0f;
+            _frozenT = 0f; _frost = 0f; _shatterT = GameTime.Now;
             Fx.I?.Spawn("vfx_ice", _e.Center, 0, 1.2f, 1, 45);
             Sfx.I?.Play("shatter", 0.9f, x: _e.body.pos.x); DishEffects.Shattered(_e);
-            return Burning && DishEffects.Has("pepper_ice_cream") ? 3f : 2f;
+            return DishEffects.ShatterMult;
         }
 
         public void Tick(float dt)
         {
-            if (_e.dead) { if (Cuts > 0) { Cuts = 0; Notches(); } if (_heat > 0) { _heat = 0; Pips(); } DropLoop(); return; }
+            if (_e.dead) { if (Cuts > 0) { Cuts = 0; Notches(); } if (_heat > 0) { _heat = 0; Pips(); } if (Tied) { DishEffects.Untied(_e); Untie(); } _doughT = 0f; DropLoop(); return; }
+            if (Tied && (_tieT -= dt) <= 0f) Untie();
+            Thread();
+            if (Dough && (_doughT -= dt) <= 0f) { _doughT = 0.001f; Bake(); if (_e.dead) return; }
             if (Cuts > 0 && (_cutT -= dt) <= 0f) { Cuts = 0; Notches(); }
             _wetT -= dt; _caramelT -= dt; _slowT -= dt; _blindT -= dt;
             if (_frozenT > 0f) _frozenT -= dt;
@@ -204,7 +291,7 @@ namespace Kitchen
             {
                 // it smoulders: 2 a second for each step; with no new fire for 3 s a step goes out every 2 s
                 _burnTick += dt;
-                if (_burnTick >= 0.5f) { _burnTick -= 0.5f; _e.Scald(_heat * 1f * DishEffects.FireTime); if (_e.dead) return; }
+                if (_burnTick >= 0.5f) { _burnTick -= 0.5f; DishEffects.Dot = true; _e.Scald(_heat * 1f * DishEffects.FireTime); DishEffects.Dot = false; if (_e.dead) return; }
                 if ((_heatT -= dt) <= 0f && !DishEffects.Has("chili_oil")) { _heat--; _heatT = 2f; Pips(); }      // chili oil: heat never goes out
             }
             Look();
@@ -212,7 +299,7 @@ namespace Kitchen
 
         void Look()
         {
-            _e.fx.tint = Frozen ? new Color(0.62f, 0.86f, 1f) : Burning ? new Color(1f, 0.82f, 0.66f) : Sticky ? new Color(1f, 0.88f, 0.55f) : _ferm > 0 ? new Color(0.86f, 1f, 0.66f) : Wet ? new Color(0.72f, 0.9f, 0.95f) : _frost > 0f ? Color.Lerp(Color.white, new Color(0.7f, 0.88f, 1f), _frost / FrostMax) : Color.white;
+            _e.fx.tint = Frozen ? new Color(0.62f, 0.86f, 1f) : Burning ? new Color(1f, 0.82f, 0.66f) : Dough ? new Color(1f, 0.9f, 0.7f) : Sticky ? new Color(1f, 0.88f, 0.55f) : _ferm > 0 ? new Color(0.86f, 1f, 0.66f) : Wet ? new Color(0.72f, 0.9f, 0.95f) : _frost > 0f ? Color.Lerp(Color.white, new Color(0.7f, 0.88f, 1f), _frost / FrostMax) : Color.white;
             _e.Swell = 1f + 0.09f * _ferm;
             string want = Frozen ? "" : Burning ? "vfx_flame" : _ferm > 0 ? "vfx_bubbles" : Sticky ? "vfx_caramel" : Wet ? "vfx_drops" : "";
             if (want == _loopId && (_loop == null || _loop.active)) return;

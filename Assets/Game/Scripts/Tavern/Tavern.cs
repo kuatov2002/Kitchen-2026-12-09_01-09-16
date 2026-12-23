@@ -27,9 +27,18 @@ namespace Kitchen
 
         public static IEnumerable<string> Present(MetaSave m) => m.guests.Select(g => g.id);
 
+        /// <summary>The three later cuisines come with the runs, not with a guest (yet): cheese from the 4th, coffee from the 6th, bakery from the 8th.</summary>
+        public static readonly (Cuisine c, int runs)[] Later = { (Cuisine.Cheese, 4), (Cuisine.Coffee, 6), (Cuisine.Bakery, 8) };
+        static void LaterCuisines(MetaSave m)
+        {
+            foreach (var (c, runs) in Later)
+                if (m.runs >= runs) foreach (var d in Content.I.dishes) if (d.cuisine == c && !d.fusion && !d.signature && !m.recipes.Contains(d.id)) m.recipes.Add(d.id);
+        }
+
         /// <summary>After a run: one newcomer at most, so each arrival is an event.</summary>
         public static void Arrivals(MetaSave m)
         {
+            LaterCuisines(m);
             foreach (var (id, when) in Who)
                 if (m.Guest(id) == null && Content.I.guests.Contains(id) && when(m)) { m.guests.Add(new GuestSave { id = id, arrivedRun = m.runs }); Brings(id, m); Telemetry.Log("guest", id); return; }
         }
@@ -50,13 +59,14 @@ namespace Kitchen
             foreach (var d in Content.I.dishes) if (d.starter && !m.recipes.Contains(d.id)) m.recipes.Add(d.id);
             foreach (var u in Content.I.utensils) if (u.starter && !m.utensils.Contains(u.id)) m.utensils.Add(u.id);
             foreach (var g in m.guests) Brings(g.id, m);
+            LaterCuisines(m);
             return m;
         }
 
         /// <summary>The librarian's pages: a species popped ten times is a filled page, and filled pages give back torn-out recipes.</summary>
         public static int Pages(MetaSave m) => m.bestiary.Count(b => b.n >= PageKills && Content.Enemy(b.id));
         public const int PageKills = 10;
-        public static readonly (int pages, string dish)[] Torn = { (3, "iceberg"), (5, "blue_cheese"), (7, "dragon_chili"), (9, "oysters"), (11, "king_barrel"), (13, "syrup"), (15, "leviathan"), (17, "jubilee_cake"), (19, "permafrost") };
+        public static readonly (int pages, string dish)[] Torn = { (3, "iceberg"), (5, "blue_cheese"), (7, "dragon_chili"), (9, "oysters"), (11, "king_barrel"), (13, "syrup"), (15, "leviathan"), (17, "jubilee_cake"), (19, "permafrost"), (21, "cheese_wheel"), (23, "night_shift"), (25, "giant_karavai") };
         public static string Restore(MetaSave m)
         {
             if (m.Guest("ghost") == null) return null;

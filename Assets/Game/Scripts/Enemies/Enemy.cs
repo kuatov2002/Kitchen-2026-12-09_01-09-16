@@ -248,7 +248,7 @@ namespace Kitchen
             bool trap = Level.I && Level.I.DeadlyFor(this);
             if (!body.grounded && !trap) return;
             float dmg = trap ? 9999f : _hurl; _hurl = 0f; if (_hurlBurns) status.Burn(7f, 3f);
-            Fx.I?.Spawn("vfx_dust", body.pos, 0f, 1.2f, 1, 18); Sfx.I?.Play("body_thud_heavy", 0.8f, 0.9f, x: body.pos.x); if (!dead) Scald(dmg);
+            Fx.I?.Spawn("vfx_dust", body.pos, 0f, 1.2f, 1, 18); Sfx.I?.Play("body_thud_heavy", 0.8f, 0.9f, x: body.pos.x); if (!dead) Scald(dmg); DishEffects.Landed(this);
         }
 
         void KnockMove(float dt)
@@ -264,9 +264,27 @@ namespace Kitchen
             else body.vel.x = 0f;
             Gravity(dt);
             Arena.I.Move(body, body.vel * dt);
+            if (_knockT < _knockTime && !_slammed && _knockDist >= 0.9f && status.Wet && !dead) Slammed();
+            if (_knockT < _knockTime && !_slammed && status.Sticky && body.wallDir == (int)Mathf.Sign(_knockDir) && !dead && DishEffects.Has("salted_caramel")) { _slammed = true; DishEffects.StuckToWall(this); }
             if (body.grounded) _airHits = 0;
             if (_bowls) Bowl();
             if (_hurl > 0f && !dead) Flying();
+        }
+
+        bool _slammed;
+        /// <summary>The marble pin's sharpening: this flight knocks over the first one in its way.</summary>
+        public void Bowls() => _bowls = true;
+        /// <summary>A wet body flying from a blow hits a wall or a beast in its way: the slam of the sea cuisine, once a flight.</summary>
+        void Slammed()
+        {
+            int dir = (int)Mathf.Sign(_knockDir);
+            Enemy hit = null;
+            if (body.wallDir != dir)
+            {
+                foreach (var o in Combat.Enemies) if (o != this && !o.dead && o.Targetable && (o.body.pos.x - body.pos.x) * dir > 0f && o.Hurtbox.Overlaps(body.Rect)) { hit = o; break; }
+                if (!hit) return;
+            }
+            _slammed = true; DishEffects.Slam(this, hit);
         }
 
         /// <summary>Skittles: a light enemy sent flying by a heavy hit knocks over the first one in its way, an armoured one's windup too.</summary>
@@ -300,6 +318,7 @@ namespace Kitchen
             if (h.team == Team.Player) dealt = DishEffects.DamageTo(this, dealt);
             hp -= dealt;
             LastDamage = dealt;
+            DishEffects.Hurt(this, dealt);
             Direct = true; Damaged?.Invoke(this, dealt); Direct = false;
             fx.Flash(F.impactFlashFrames);
             _jitterUntil = GameTime.RealNow + (Mathf.Max(h.hitstopFrames, 4) + 2) / 60f;
@@ -334,7 +353,7 @@ namespace Kitchen
                 // light: flies back along the knock curve, attack interrupted
                 Interrupt();
                 fx.Squash(0.78f, 1.2f);
-                StartKnock(h.dir, h.knockDistance * (status.Wet ? 1.6f : 1f), h.knockTime * (status.Wet ? 1.3f : 1f));
+                StartKnock(h.dir, h.knockDistance * (status.Wet ? 1.6f : 1f) * (h.team == Team.Player ? DishEffects.Knock : 1f), h.knockTime * (status.Wet ? 1.3f : 1f));
                 bool airborne = !body.grounded;
                 if (stuns) { Stun(h.stun); body.vel.y = 4.5f; }
                 else { hitstunLeft = Mathf.Max(hitstunLeft, Mathf.Min(h.stun, 0.8f)); if (h.stunsHeavy) hitstunLeft = 0.35f; Play(data.id + "_hurt"); body.vel.y = 1.5f; }
@@ -351,7 +370,7 @@ namespace Kitchen
         }
 
         /// <summary>Takes health off and lets the HUD know.</summary>
-        protected void Wound(float dmg) { hp -= dmg; LastDamage = dmg; Damaged?.Invoke(this, dmg); }
+        protected void Wound(float dmg) { hp -= dmg; LastDamage = dmg; Damaged?.Invoke(this, dmg); DishEffects.Hurt(this, dmg); }      // a boss's damage feeds dough and strings too
         public virtual bool IsBoss => false;
         protected float LastPlanned => _plannedWindup;
 
@@ -367,8 +386,8 @@ namespace Kitchen
         public virtual void Scald(float dmg)
         {
             if (dead) return;
-            dmg = DishEffects.DamageTo(this, dmg);
-            hp -= dmg; Damaged?.Invoke(this, dmg);
+            dmg = DishEffects.DamageTo(this, DishEffects.Spice(dmg));
+            hp -= dmg; Damaged?.Invoke(this, dmg); DishEffects.Hurt(this, dmg);
             fx.Glint(0.06f);
             if (hp <= 0f) Die(new HitInfo { team = Team.Player, dir = facing == 0 ? 1 : -facing, knockDistance = 0.2f, knockTime = 0.1f });
         }
@@ -385,7 +404,7 @@ namespace Kitchen
         /// <summary>Frozen solid: whatever it was doing is over.</summary>
         public virtual void Freeze() { if (dead) return; Interrupt(); fx.Flash(2); fx.Squash(0.9f, 1.1f); }
 
-        protected void StartKnock(float dir, float dist, float time) { _knockDir = dir; _knockDist = dist; _knockTime = Mathf.Max(0.01f, time); _knockT = 0f; }
+        protected void StartKnock(float dir, float dist, float time) { _slammed = false; _knockDir = dir; _knockDist = dist; _knockTime = Mathf.Max(0.01f, time); _knockT = 0f; }
 
         protected void Interrupt()
         {

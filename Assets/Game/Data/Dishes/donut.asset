@@ -17,11 +17,15 @@ MonoBehaviour:
   slot: 4
   icon: {fileID: 21300000, guid: 7fe43c8abb833674085534141f194c6f, type: 3}
   a: 10
-  b: 15
-  c: 0
+  b: 40
+  c: 12
   starter: 1
   guest: 
   fusion: 0
   second: 0
   signature: 0
   key: 
+  flavor: 3
+  seasoning: 0
+  need: 0
+  sharpen: 

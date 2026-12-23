@@ -104,7 +104,7 @@ namespace Kitchen
         }
 
         public float MaxHp => Game.Run != null ? Game.Run.maxHp : F.maxHp;
-        public int SnackMax => Game.Run != null ? Game.Run.snackMax : F.snackMax;
+        public int SnackMax => (Game.Run != null ? Game.Run.snackMax : F.snackMax) + DishEffects.ExtraSnacks;      // the sweet tooth seasoning: one more basket
 
         void OnDestroy()
         {
@@ -113,7 +113,7 @@ namespace Kitchen
         }
 
         /// <summary>Takes a weapon in hand: its string, answer, toss and plop, its own sheets.</summary>
-        public WeaponAspect aspect; public string Rule => aspect != null ? aspect.rule : ""; float Tempo => aspect != null ? aspect.tempo : 1f;
+        public WeaponAspect aspect; public string Rule => aspect != null ? aspect.rule : ""; float Tempo => (aspect != null ? aspect.tempo : 1f) * DishEffects.Tempo;
         public void Equip(WeaponData w, string style = "")
         {
             weapon = w; _empty = false; aspect = w ? System.Array.Find(w.aspects, a => a.id == style) : null;
@@ -338,7 +338,8 @@ namespace Kitchen
             if (x != 0) facing = x;
             _stride = x != 0 && x == _strideDir && !Combat.Threat && body.wallDir != x ? _stride + dt : 0f; _strideDir = x;
             Hurry = 1f + F.hurry * Mathf.Clamp01((_stride - 0.4f) / 0.5f);
-            float want = x * F.runSpeed * Footing * Cold * Hurry * Mired; Mired = 1f;
+            float want = x * F.runSpeed * Footing * Cold * Hurry * Mired * DishEffects.SugarStride(this); Mired = 1f;
+            if (GameTime.Now < _slideUntil) want = _rollDir * F.runSpeed * 1.3f;      // crushed ice: the roll slides on a little, the stick does not hold him
             if (GameTime.Now < _gluedT) { want = 0f; _jumpT = -99f; }
             if (GameTime.Now < _steadyT) { if (Buffered(_jumpT, F.jumpBuffer)) _steadyT = -99f; else want = 0f; }
             _water = Water.At(body.pos + new Vector2(0f, 0.5f));
@@ -549,6 +550,7 @@ namespace Kitchen
         void StartAttack(int i)
         {
             _attackT = -99f; _nextSwingQueued = false;
+            DishEffects.Swung(this);
             int x = InputX();
             if (x == 0) x = _pressDir;
             _pressDir = 0;
@@ -576,7 +578,7 @@ namespace Kitchen
             _pressUp = false;
             if (answer)
             {
-                _atk = counter; i = combo.Length - 1; _damageMult = _counterMult; _counterUntil = -99f; CounterCount++;
+                _atk = counter; i = combo.Length - 1; _damageMult = _counterMult; _counterUntil = -99f; CounterCount++; DishEffects.Answered(this);
             }
             else if (up) { _atk = toss; i = combo.Length - 2; }   // the string goes on with the heavy: toss, then bat it into the others
             state = State.Attack; stateT = 0f; comboIndex = i; _attackFromAir = !body.grounded; _contactReal = -1f;
@@ -781,7 +783,8 @@ namespace Kitchen
             if (Rule == "wave" && a == combo[^1] && !_shot)
             {
                 _shot = true; for (int i = 1; i <= 3; i++) Fx.I?.Spawn("vfx_dust", body.pos + new Vector2(facing * (1.4f + i), 0f), 0f, 1.1f, facing, 18);
-                foreach (var e in Combat.Enemies.ToArray()) if (e.Targetable && !_hitThisSwing.Contains(e) && (e.Center.x - body.pos.x) * facing is > 0f and < 5f && Mathf.Abs(e.body.pos.y - body.pos.y) < 1f) { _hitThisSwing.Add(e); e.TakeHit(new HitInfo { team = Team.Player, damage = Styled(a, e) * 0.6f, point = e.Center, dir = facing, knockDistance = 0.8f, knockTime = 0.2f, stun = 0.6f, stunsHeavy = true, power = 1, hitstopFrames = 3, source = this }); _anyHit = true; }
+                bool both = DishEffects.Has("sh_glass_double");      // a sharpening: the wave runs both ways
+                foreach (var e in Combat.Enemies.ToArray()) if (e.Targetable && !_hitThisSwing.Contains(e) && ((e.Center.x - body.pos.x) * facing is > 0f and < 5f || both && (e.Center.x - body.pos.x) * facing is < 0f and > -5f) && Mathf.Abs(e.body.pos.y - body.pos.y) < 1f) { _hitThisSwing.Add(e); e.TakeHit(new HitInfo { team = Team.Player, damage = Styled(a, e) * 0.6f, point = e.Center, dir = e.Center.x >= body.pos.x ? 1 : -1, knockDistance = 0.8f, knockTime = 0.2f, stun = 0.6f, stunsHeavy = true, power = 1, hitstopFrames = 3, source = this }); _anyHit = true; DishEffects.Waved(e); }
             }
             if (Stage.I != null && Stage.I.Struck(hb, a, facing)) { _anyHit = true; _missChecked = true; }
             // reflected projectiles can be batted too
@@ -830,6 +833,7 @@ namespace Kitchen
                 _attackT = -99f;
                 state = State.PlopLand; stateT = 0f;
                 fx.hold = Vector2.one; fx.Squash(1.45f, 0.6f);
+                DishEffects.Plopped(this);
                 PlayAnim(plop.anim);
                 _hitThisSwing.Clear(); _plopHit = false;
                 Fx.I?.Spawn("vfx_dust", body.pos + new Vector2(-0.5f, 0f), 0, 1.4f, -1, 18);
@@ -902,6 +906,7 @@ namespace Kitchen
             for (int i = 0; i < 4; i++) { var f = Fx.I?.Spawn("vfx_dust", Center + new Vector2(facing * (0.8f + 0.7f * i), Random.Range(-0.3f, 0.5f)), 0f, 1.5f, facing, 42); if (f != null) { f.velocity = new Vector2(facing * 2f, 0.3f); f.life = 0.6f; f.fadeFrom = 0.3f; } }
             Sfx.I?.Play("sneeze", 0.9f); Fx.I?.Shake(0.2f, new Vector2(facing, 0f));
             foreach (var e in Combat.Enemies.ToArray()) if (!e.dead && e.Targetable && (e.Center.x - body.pos.x) * facing is > -0.3f and < 3.6f && Mathf.Abs(e.Center.y - Center.y) < 1.8f) { e.TakeHit(new HitInfo { team = Team.Player, damage = weapon.throwing.damage, point = e.Center, dir = facing, knockDistance = 0.3f, knockTime = 0.12f, stun = time, stunsHeavy = true, power = 2, hitstopFrames = 3, source = this, attack = weapon.throwing }); if (!e.dead) e.StunFor(time); }
+            DishEffects.Sneezed(this, at);
         }
 
         // ------------------------------------------------------------------ the pizza peel: into the oven with you
@@ -1076,7 +1081,7 @@ namespace Kitchen
         /// <summary>The grater held out in front: whoever strikes from there scrapes himself.</summary>
         public float GraterUntil = -99f; public float GraterBite;
         bool Grated => GameTime.Now < GraterUntil;
-        bool BlocksFrom(float attackerX) => (state == State.Bong || Grated) && Mathf.Sign(attackerX - body.pos.x) == facing;
+        bool BlocksFrom(float attackerX) => (state == State.Bong || Grated) && (Mathf.Sign(attackerX - body.pos.x) == facing || state == State.Bong && DishEffects.Has("jubilee_cake"));      // the jubilee cake: the Bong covers his back too
 
         void Blocked(in HitInfo hit, float attackerX)
         {
@@ -1161,7 +1166,7 @@ namespace Kitchen
 
         void TickSnack(float dt)
         {
-            body.vel.x = 0f;
+            body.vel.x = InputX() * F.runSpeed * DishEffects.SnackStride;      // coffee to go: eaten on the run
             Gravity(dt, 1f);
             Step(dt, 0);
             // three bites, crumbs fly with each (the sound's rhythm): the meal is seen, not only heard
@@ -1176,8 +1181,9 @@ namespace Kitchen
             if (stateT >= F.snackDuration - 0.0005f)
             {
                 snacks--;
-                hp = Mathf.Min(MaxHp, hp + F.snackHeal / 100f * MaxHp + DishEffects.SnackBonus());
-                DishEffects.Snack(this);
+                float heal = F.snackHeal / 100f * MaxHp + DishEffects.SnackBonus();
+                hp = Mathf.Min(MaxHp, hp + heal * DishEffects.SnackNow);
+                DishEffects.Snack(this, heal);
                 Sfx.I?.Play("snack_done", 0.9f);
                 Fx.I?.Spawn("vfx_pop-cloud", Center + new Vector2(0, 0.5f), 0, 0.35f, 1, 42);
                 fx.Squash(1.1f, 1.1f);
@@ -1201,6 +1207,7 @@ namespace Kitchen
             if (!body.grounded) _airRollUsed = true;
             state = State.Roll; stateT = 0f; _rollStartT = GameTime.Now; _jumpAfterRoll = false; _dodgedThisRoll = false;
             RollCount++;
+            DishEffects.RollStarted(this);
             PlayAnim("tim_roll");
             Sfx.I?.Play("roll", 0.7f);
             Fx.I?.Spawn("vfx_dust", body.pos + new Vector2(-_rollDir * 0.3f, 0f), 0, 0.9f, -(int)_rollDir, 18);
@@ -1213,8 +1220,9 @@ namespace Kitchen
         {
             // front-loaded push-off: fast start easing out, same total distance
             // RT read a frame or two before the stick: the first 3 frames of the roll still turn it (feel round 2: rolled into the crocodile)
-            if (stateT < 0.05f && InputX() != 0 && InputX() != (int)_rollDir) { _rollDir = InputX(); facing = (int)_rollDir; }
-            float k = Mathf.Clamp01(stateT / F.rollDuration);
+            float dur = DishEffects.RollTime(F.rollDuration);      // the cheese wheel: two seconds, steered all the way
+            if ((stateT < 0.05f || dur > F.rollDuration) && InputX() != 0 && InputX() != (int)_rollDir) { _rollDir = InputX(); facing = (int)_rollDir; }
+            float k = Mathf.Clamp01(stateT / dur);
             body.vel.x = _rollDir * F.rollDistance / F.rollDuration * (1f + F.rollFrontLoad * (1f - 2f * k));
             DishEffects.RollTick(this);
             if (!body.grounded && stateT < 0.25f) { Gravity(dt, 0.3f); body.vel.y = Mathf.Max(body.vel.y, -4f); }      // a shallow arc, not a rail
@@ -1235,10 +1243,11 @@ namespace Kitchen
                 PlayAnim("tim_jump-rise");
                 return;
             }
-            if (stateT >= F.rollDuration - 0.0005f) { EndRoll(); state = State.Move; stateT = 0f; PlayAnim("tim_idle"); }
+            if (stateT >= dur - 0.0005f) { EndRoll(); state = State.Move; stateT = 0f; PlayAnim("tim_idle"); }
         }
 
-        void EndRoll() { _rollCdUntil = GameTime.Now + F.rollCooldown * DishEffects.RollRest(); if (body.grounded) _airRollUsed = false; }
+        float _slideUntil = -99f;
+        void EndRoll() { _rollCdUntil = GameTime.Now + F.rollCooldown * DishEffects.RollRest(); DishEffects.RollEnded(this); if (DishEffects.Has("crushed_ice") && body.grounded) _slideUntil = GameTime.Now + 0.3f; if (body.grounded) _airRollUsed = false; }
 
         public float RollCooldownUntil => _rollCdUntil;
         public bool AirRollUsed => _airRollUsed;
@@ -1255,7 +1264,7 @@ namespace Kitchen
             bool fromAbove = state == State.Bong && hit.source is Enemy over && over.Center.y > Center.y + 0.5f && Mathf.Abs(over.Center.x - body.pos.x) < 1.2f;
             // a beast that starts its rush already on top of him is in front of the pan, not behind it (feel round 8: a rabbit's dash went through the guard)
             bool onTop = state == State.Bong && Mathf.Abs(ax - body.pos.x) < 0.6f;
-            if (hit.blockable && (BlocksFrom(ax) || fromAbove || onTop)) { Blocked(hit, ax); Defended(hit.source, false); return HitResult.Blocked; }
+            if (hit.blockable && (BlocksFrom(ax) || fromAbove || onTop)) { Blocked(hit, ax); Defended(hit.source, false); DishEffects.Blocked(); return HitResult.Blocked; }
             if (GameTime.Now < _trailSafe && (hit.source is "fire" or "frost" || hit.attack && hit.attack == _dodgedAtk && ReferenceEquals(hit.source, _dodged))) return HitResult.Ignored;      // the trail of the beast he has just gone through
             if (Invulnerable)
             {
@@ -1288,7 +1297,7 @@ namespace Kitchen
             Sfx.I?.Play("hurt_crunch", 1f, 1f, 0.05f, 1.6f);
             Sfx.I?.Play("sub_thud", 0.9f);
             _invulnUntil = GameTime.Now + F.invulnAfterHit;
-            _knockDir = hit.dir; _knockDist = F.hurtKnockDistance; _knockTime = F.hurtKnockTime; _knockT = 0f;
+            _knockDir = hit.dir; _knockDist = F.hurtKnockDistance * DishEffects.TimKnock; _knockTime = F.hurtKnockTime; _knockT = 0f;
             body.vel = new Vector2(0f, body.grounded ? 3f : Mathf.Max(body.vel.y, 2f));
             body.grounded = false;
             Log(interruptedSnack ? "snack_interrupted" : "hurt");

@@ -72,9 +72,13 @@ namespace Kitchen
 
         public static readonly Color[] CuisineColor =
         {
-            new(0.82f, 0.25f, 0.2f), new(0.13f, 0.56f, 0.55f), new(0.93f, 0.68f, 0.16f), new(0.45f, 0.62f, 0.25f), new(0.86f, 0.93f, 0.97f)
+            new(0.82f, 0.25f, 0.2f), new(0.13f, 0.56f, 0.55f), new(0.93f, 0.68f, 0.16f), new(0.45f, 0.62f, 0.25f), new(0.86f, 0.93f, 0.97f),
+            new(0.39f, 0.55f, 0.92f), new(0.45f, 0.29f, 0.18f), new(0.85f, 0.5f, 0.2f)      // cornflower cheese, coffee brown, crust orange
         };
-        public static readonly string[] CuisineIcon = { "cuisine_spicy", "cuisine_sea", "cuisine_sweet", "cuisine_ferment", "cuisine_ice" };
+        /// <summary>A seasoning and a sharpening belong to no cuisine: a warm grey and a steel frame of their own.</summary>
+        public static Color FrameColor(DishData d) => d.seasoning ? new Color(0.76f, 0.68f, 0.52f) : d.sharpen != "" ? new Color(0.58f, 0.63f, 0.68f) : CuisineColor[(int)d.cuisine];
+        public static string FrameIcon(DishData d) => d.seasoning ? "cuisine_seasoning" : d.sharpen != "" ? "cuisine_sharpen" : CuisineIcon[(int)d.cuisine];
+        public static readonly string[] CuisineIcon = { "cuisine_spicy", "cuisine_sea", "cuisine_sweet", "cuisine_ferment", "cuisine_ice", "cuisine_cheese", "cuisine_coffee", "cuisine_bakery" };
     }
 
     /// <summary>A screen over the stopped game. One at a time is on top and gets the input; closing it gives the world back.</summary>

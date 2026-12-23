@@ -234,3 +234,9 @@ hint.plop;Плюх
 hint.pause;Управление
 set.mercy;Пощада раненому: {0}
 set.mercy.note;Когда супа меньше 40, удары врагов приходят по одному
+flavor.Hot;острое
+flavor.Salty;солёное
+flavor.Sweet;сладкое
+flavor.Sour;кислое
+flavor.Bitter;горькое
+flavor.Umami;умами

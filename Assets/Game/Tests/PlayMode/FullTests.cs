@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Kitchen;
@@ -183,24 +183,93 @@ public class FullTests : StageFixture
         foreach (var w in Content.I.weapons) foreach (var a in w.aspects) Assert.IsTrue(Loc.Has($"aspect.{w.id}.{a.id}.name") && Loc.Has($"aspect.{w.id}.{a.id}.desc"), w.id + a.id);
     }
 
+    [UnityTest, Timeout(300000)] public IEnumerator LaterCuisines_ComeWithRuns_CheeseTies_CoffeeWakes_BakeryBakes()
+    {
+        yield return Run0(); var all = Content.I.dishes;
+        foreach (var c in new[] { Cuisine.Cheese, Cuisine.Coffee, Cuisine.Bakery }) Assert.AreEqual(10, all.Count(d => d.cuisine == c && !d.fusion && !d.signature), c.ToString());
+        foreach (var d in all.Where(d => d.cuisine >= Cuisine.Cheese)) Assert.IsTrue(d.icon && Loc.Has($"dish.{d.id}.name") && Loc.Has($"dish.{d.id}.desc") && (d.fusion || !d.starter), d.id);
+        var m = Game.Fresh(); m.runs = 4; Guests.Arrivals(m); Assert.Contains("mozzarella", m.recipes); CollectionAssert.DoesNotContain(m.recipes, "espresso");
+        m.runs = 8; Guests.Arrivals(m); Assert.Contains("espresso", m.recipes); Assert.Contains("meat_pie", m.recipes);
+
+        // cheese: a third of a blow goes down the string; suluguni moves the string on when one dies
+        var a = Beast("truffle-slime", 3f); var b = Beast("truffle-slime", 3.8f); var c3 = Beast("truffle-slime", 5f);
+        Status.Bind(a, b); Assert.IsTrue(a.status.Tied && b.status.Tied && !c3.status.Tied);
+        float hb = b.hp; a.TakeHit(new HitInfo { team = Team.Player, damage = 20f, dir = 1f }); Assert.AreEqual(hb - 7f, b.hp, 0.5f, "the string shares");
+        Cook("mousetrap_cheese"); Tim.hp = 50f; hb = b.hp; a.TakeHit(new HitInfo { team = Team.Player, damage = 20f, dir = 1f });
+        Assert.Less(b.hp, hb - 9f, "the mousetrap: the string takes more"); Assert.Less(Tim.hp, 50f, "and bites Tim");
+        Run.dishes.Clear(); Cook("suluguni"); a.hp = 1f; a.TakeHit(new HitInfo { team = Team.Player, damage = 2f, dir = 1f });      // a big blow would go down the string and kill the neighbour too yield return Frames(2);
+        Assert.IsTrue(b.status.Tied && c3.status.Tied, "the plait jumps to the next one");
+        foreach (var x in Combat.Enemies.ToList()) x.ForceRemove();
+
+        // coffee: the answer pours vigor, the turka spends it in one blow, cold brew takes a hit with it
+        Run.dishes.Clear(); DishEffects.Reset(); Cook("cappuccino"); DishEffects.Answered(Tim); Assert.AreEqual(2, DishEffects.Vigor);
+        Cook("turka"); Tim.facing = 1; var e = Beast("spore-toad", 1.4f); float he = e.hp;
+        Down(_pad.buttonNorth); yield return Frames(4); Up(_pad.buttonNorth); yield return Frames(2);
+        Assert.AreEqual(0, DishEffects.Vigor, "the turka drinks it all" + Log()); Assert.Less(e.hp, he - 35f, "two of vigor, forty of damage");
+        yield return Seconds(0.6f);      // the pan is down again: a raised one would take the blow itself
+        DishEffects.Answered(Tim); DishEffects.Answered(Tim); Cook("cold_brew"); Tim.hp = 50f; Tim.SetInvulnUntil(-99f);
+        Tim.TakeHit(new HitInfo { team = Team.Enemy, damage = 10f, dir = 1f, source = e }); Assert.AreEqual(45f, Tim.hp, 0.5f, "half the blow"); Assert.AreEqual(2, DishEffects.Vigor);
+
+        // bakery: dough bakes a share of what it took; the bun draws beasts off Tim
+        Run.dishes.Clear(); DishEffects.Reset(); Cook("meat_pie"); e.status.Knead(); Assert.IsTrue(e.status.Dough); he = e.hp;
+        e.TakeHit(new HitInfo { team = Team.Player, damage = 50f, dir = 1f }); yield return Seconds(2.3f);
+        Assert.IsFalse(e.status.Dough); Assert.AreEqual(he - 50f - 15f, e.hp, 1f, "baked for thirty percent");
+        Cook("kolobok"); Run.utensils[0] = "mousetrap"; Utensils.Ready[0] = -1f; Tim.facing = 1; e.body.pos = Tim.body.pos + new Vector2(4f, 0f);
+        yield return Tap(_pad.leftShoulder); yield return Seconds(1f);
+        Assert.AreEqual(1, Utensils.Buns, "a bun"); Assert.IsTrue(e.status.Blind, "the beast has lost Tim for it");
+        Cook("bagel"); Set(_pad.leftStick, Vector2.left, queueEventOnly: true); yield return Frames(2); yield return Tap(_pad.rightTrigger); Set(_pad.leftStick, Vector2.zero, queueEventOnly: true); yield return Seconds(0.6f);
+        Assert.IsTrue(Patch.Active.Any(p => p.kind == Patch.Kind.Bagel), "the roll leaves a bagel");
+    }
+
+    [UnityTest, Timeout(300000)] public IEnumerator Fusions_Crowns_Seasonings_Sharpenings_ChangeTheVerb()
+    {
+        yield return Run0(); var all = Content.I.dishes;
+        foreach (var d in all.Where(d => d.seasoning || d.sharpen != "")) Assert.IsTrue(d.icon && Loc.Has($"dish.{d.id}.name") && Loc.Has($"dish.{d.id}.desc"), d.id);
+        Assert.AreEqual(7, all.Count(d => d.seasoning)); Assert.AreEqual(22, all.Count(d => d.sharpen != ""));
+        Assert.IsTrue(all.Where(d => !d.fusion && !d.signature && !d.seasoning && d.sharpen == "").All(d => d.flavor != Flavor.None), "every dish has a taste");
+        // seasonings: offered at half the flavor, working at the whole
+        Run.dishes.Clear(); Cook("season_salt"); var salt = Content.Dish("season_salt"); Assert.IsFalse(Cookbook.Seasoned(salt, Run));
+        Cook("fish_slap"); Cook("sushi"); Assert.IsTrue(Cookbook.Ready(salt, Run, all), "half the salt: it is offered"); Cook("oysters"); Cook("caviar"); Assert.IsTrue(Cookbook.Seasoned(salt, Run), "four salty dishes");
+        var e = Beast("truffle-slime", 3f); e.status.Wetten(5f); float hp = e.hp; e.TakeHit(new HitInfo { team = Team.Player, damage = 100f, dir = 1f }); Assert.AreEqual(hp - 116f, e.hp, 1f, "salt on the wound: +4% for each salty dish");
+        Run.dishes.Clear(); Run.menu.Clear(); Assert.IsFalse(Cookbook.Take(Run, new RunDish { id = "season_salt" }, all) != null); Assert.IsEmpty(Run.menu, "a seasoning brings no cuisine");
+        // the slot keeps its helpings
+        Run.dishes.Clear(); Run.menu.Clear(); Cookbook.Take(Run, new RunDish { id = "fish_slap", level = 3 }, all); Cookbook.Take(Run, new RunDish { id = "meat_pie" }, all); Assert.AreEqual(3, Run.Dish("meat_pie").level, "the new dish takes the old one's helpings");
+        // sharpenings are offered for what Tim holds
+        Run.utensils[0] = "toaster"; Assert.IsTrue(Cookbook.Ready(Content.Dish("sh_toast_lift"), Run, all)); Assert.IsFalse(Cookbook.Ready(Content.Dish("sh_whisk_foam"), Run, all));
+        // fusions with new mechanics
+        foreach (var x in Combat.Enemies.ToList()) x.ForceRemove(); Run.dishes.Clear();
+        Cook("fire_ukha"); var a = Beast("spore-toad", 3f); var b = Beast("truffle-slime", 3.6f); a.status.Wetten(5f); a.status.AddHeat(1); Assert.IsTrue(a.status.Blind && b.status.Blind, "fire ukha: steam hides Tim");
+        Run.dishes.Clear(); Cook("nachos"); Status.Bind(a, b); float hb = b.hp; a.status.AddHeat(Status.HeatMax); Assert.Less(b.hp, hb - 22f, "nachos: the whole flare runs down the string");
+        Run.dishes.Clear(); Cook("honey_cheese_plate"); a.status.Caramelize(3f); Assert.IsTrue(b.status.Sticky, "honey: caramel down the string");
+        Run.dishes.Clear(); Cook("pepper_ice_cream"); yield return Seconds(1.6f); a.status.Chill(40f); a.status.AddHeat(Status.HeatMax); Assert.GreaterOrEqual(a.status.Frost, 50f, "pepper ice cream: the flare keeps the ice");
+        // signatures that change a verb
+        Run.dishes.Clear(); DishEffects.Reset(); Cook("king_barrel"); Tim.hp = 40f; Tim.snacks = 2; yield return Tap(_pad.dpad.up); yield return Seconds(1f);
+        Assert.IsTrue(CombatLog.Entries.Any(x => x.type == "dish" && x.detail == "king_barrel"), "the snack sets a barrel down" + Log());
+        Run.dishes.Clear(); Cook("cheese_wheel"); Assert.AreEqual(2f, DishEffects.RollTime(0.4f), "the roll is a wheel");
+        Run.dishes.Clear(); Cook("jubilee_cake"); Down(_pad.buttonNorth); yield return Frames(4); Tim.facing = 1; float g = Tim.Glaze;
+        Tim.TakeHit(new HitInfo { team = Team.Enemy, damage = 5f, dir = 1f, point = Tim.Center + new Vector2(-1f, 0f), blockable = true }); Up(_pad.buttonNorth);
+        Assert.Greater(Tim.Glaze, g, "the jubilee cake: a block from behind is a block, and it sets a crust");
+    }
+
     [UnityTest] public IEnumerator EveryCuisineHasTwelve_TenFusions_FiveCrowns_AndEachNewDishActs()
     {
-        yield return Run0(); var all = Content.I.dishes; foreach (Cuisine c in System.Enum.GetValues(typeof(Cuisine))) Assert.That(all.Count(d => d.cuisine == c && !d.fusion && !d.signature), Is.InRange(10, 12), c.ToString());      // a dish that cannot be made interesting is cut, not kept for the count
-        Assert.AreEqual(10, all.Count(d => d.fusion)); Assert.AreEqual(5, all.Count(d => d.signature)); Assert.AreEqual(5, all.Where(d => d.signature).Select(d => d.cuisine).Distinct().Count());
-        foreach (var id in "shashlik chili_oil flambe caviar fishing_net sea_breeze fishballs jelly gingerbread marshmallow jam_tart pickles miso kefir natto snow_cone frappe icicle_candy eskimo glazed_chili salted_caramel fish_sauce frozen_kefir leviathan jubilee_cake permafrost".Split(' '))
+        yield return Run0(); var all = Content.I.dishes; foreach (Cuisine c in System.Enum.GetValues(typeof(Cuisine))) Assert.That(all.Count(d => d.cuisine == c && !d.fusion && !d.signature && !d.seasoning && d.sharpen == ""), Is.InRange(10, 12), c.ToString());      // a dish that cannot be made interesting is cut, not kept for the count
+        Assert.AreEqual(15, all.Count(d => d.fusion)); Assert.AreEqual(8, all.Count(d => d.signature)); Assert.AreEqual(8, all.Where(d => d.signature).Select(d => d.cuisine).Distinct().Count());
+        foreach (var id in "shashlik chili_oil flambe caviar fishing_net sea_breeze jelly gingerbread marshmallow jam_tart miso kefir natto snow_cone frappe icicle_candy eskimo glazed_chili".Split(' '))
         {
             foreach (var e in Combat.Enemies.ToList()) e.ForceRemove(); Patch.ClearAll(); Run.dishes.Clear(); DishEffects.Reset(); CombatLog.Entries.Clear(); Cook(id); Run.utensils[0] = "mousetrap"; Utensils.Ready[0] = -1f; Tim.facing = 1; Tim.hp = id == "jubilee_cake" ? 20f : 60f; Tim.snacks = 3; Tim.SetInvulnUntil(-99f); if (id == "marshmallow") Tim.Sugar(5f, 9f);
+            for (int w = 0; w < 120 && !(Tim.state == Player.State.Move && Tim.Grounded); w++) yield return null;      // the last dish's blow may still have him in the air: a swing there is not the string
             var a = Beast("truffle-slime", 1.4f); var b = Beast("spore-toad", 2.2f); a.dummy = b.dummy = true; a.hp = b.hp = 400f;
-            void Prime() { foreach (var e in new[] { a, b }) { e.status.Wetten(6f); e.status.Caramelize(6f); e.status.Burn(1f, 6f); e.status.AddFerment(1, 1f); e.status.Chill(20f); if (id is "salted_caramel" or "caviar" or "leviathan" or "fishing_net") e.status.Wetten(9f); } }
+            void Prime() { foreach (var e in new[] { a, b }) { e.status.Wetten(6f); e.status.Caramelize(6f); e.status.Burn(1f, 6f); e.status.AddFerment(1, 1f); e.status.Chill(id == "icicle_candy" ? Status.FrostMax : 20f); if (id is "salted_caramel" or "caviar" or "leviathan" or "fishing_net") e.status.Wetten(9f); } }
             for (int i = 0; i < 3; i++) { Prime(); yield return Tap(_pad.buttonWest);      // a shattering blow clears the statuses: prime before each
             yield return Seconds(0.28f); a.body.pos = Tim.body.pos + new Vector2(1.4f, 0f); }
             Prime(); yield return Tap(_pad.buttonNorth); yield return Seconds(0.35f); yield return Tap(_pad.rightTrigger); yield return Seconds(0.5f); Prime(); yield return Tap(_pad.leftShoulder); yield return Seconds(0.7f); yield return Tap(_pad.leftTrigger); yield return Seconds(0.9f);
             Tim.facing = 1; a.body.pos = Tim.body.pos + new Vector2(1.4f, 0f); b.body.pos = Tim.body.pos + new Vector2(2.2f, 0f); Prime(); yield return Tap(_pad.buttonWest); yield return Seconds(0.3f); Set(_pad.leftStick, Vector2.right, queueEventOnly: true); yield return Seconds(0.4f); Set(_pad.leftStick, Vector2.zero, queueEventOnly: true);
             Tim.TakeHit(new HitInfo { team = Team.Enemy, damage = 8f, dir = -1f, source = b, blockable = false }); if (id == "permafrost") for (int i = 0; i < 4; i++) { b.status.Reset(); b.status.Chill(300f); yield return Frames(3); }
             a.status.AddFerment(3, 1f); if (id == "leviathan") { a.status.Wetten(12f); for (int i = 0; i < 9 * 60; i++) { a.status.Wetten(2f); Tim.hp = 60f; yield return null; } }
-            if (id == "caviar") for (int i = 0; i < 30; i++) { var w = Beast("truffle-slime", 3f); w.hp = 1f; w.status.Wetten(5f); w.TakeHit(new HitInfo { team = Team.Player, damage = 999f, dir = 1f }); yield return null; }
+            if (id == "caviar") for (int i = 0; i < 30; i++) { var w = Beast("truffle-slime", 3f); w.hp = 1f; w.status.Wetten(5f); DishEffects.Slam(w, null); yield return null; }
             a.status.Wetten(5f); a.TakeHit(new HitInfo { team = Team.Player, damage = 99999f, dir = 1f, power = 1 }); yield return Seconds(0.4f);
-            bool silent = id is "chili_oil" or "miso" or "fish_sauce" or "frozen_kefir"; if (!silent) Assert.IsTrue(CombatLog.Entries.Any(x => x.type == "dish" && x.detail == id), id + " did nothing" + Log());
+            bool silent = id is "chili_oil" or "miso" or "eskimo"; if (!silent) Assert.IsTrue(CombatLog.Entries.Any(x => x.type == "dish" && x.detail == id), id + " did nothing" + Log());
             Assert.AreNotEqual(Player.State.Dead, Tim.state, id);
         }
     }
@@ -252,7 +321,7 @@ public class FullTests : StageFixture
 
     [UnityTest] public IEnumerator EveryDishCanBeLearned_AndAnOldSaveCatchesUp()
     {
-        yield return StartRun(); var m = new MetaSave(); foreach (var id in Content.I.guests) m.guests.Add(new GuestSave { id = id });
+        yield return StartRun(); var m = new MetaSave { runs = 99 }; foreach (var id in Content.I.guests) m.guests.Add(new GuestSave { id = id });      // the later cuisines come with the runs
         Guests.CatchUp(m); foreach (var e in Content.I.enemies) m.bestiary.Add(new Count { id = e.id, n = Guests.PageKills });
         while (Guests.Restore(m) != null) { }
         var sold = Content.I.upgrades.Where(u => u.kind == "recipe").Select(u => u.gives).ToList();

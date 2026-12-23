@@ -84,6 +84,7 @@ namespace Kitchen
                 _touched[e] = GameTime.Now; _left--;
                 int d = _back ? (tim.body.pos.x >= e.body.pos.x ? 1 : -1) : _dir;
                 var r = e.TakeHit(new HitInfo { team = Team.Player, damage = _atk.damage, point = Combat.ContactPoint(box, e.Hurtbox), dir = d, knockDistance = _back ? _atk.knockDistance * 2f : _atk.knockDistance, knockTime = _atk.knockTime, stun = _atk.stun, stunsHeavy = _atk.stunsHeavy, power = _atk.power, hitstopFrames = _atk.hitstopFrames, source = this, attack = _atk });
+                if (r != HitResult.Ignored) DishEffects.Whisked(_atk, e, _back);      // the whisk's sharpenings
                 if (r != HitResult.Ignored) Combat.PlayerHitFeedback(_atk, e, r, e.Center, d);
             }
             return true;
